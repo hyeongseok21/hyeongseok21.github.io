@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f6f2">
+  <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="Tempo compactor 반복 장애 안정화, AL2에서 AL2023 Stateful migration 복구, 상용 EKS 1.32에서 1.33 업그레이드 완료까지 이어진 Kubernetes 운영 사례입니다.">
-  <title>Tempo 반복 장애 대응과 EKS 1.33 업그레이드 | 서형석 포트폴리오</title>
+  <title>Tempo 반복 장애 안정화 / Stateful workload 이관과 EKS 업그레이드 | 서형석 포트폴리오</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-9">
 </head>
 <body>
@@ -20,7 +20,7 @@
         <div>
           <span class="case-category">Kubernetes 운영</span>
           <span class="eyebrow">04 · Kubernetes 운영</span>
-          <h1>Tempo 반복 장애 대응과<br>EKS 1.33 업그레이드</h1>
+          <h1>Tempo 반복 장애 안정화 /<br>Stateful workload 이관과 EKS 업그레이드</h1>
           <p class="lead">Tempo compactor를 재시작하면 잠시 회복했지만 약 이틀 안에 같은 장애가 돌아왔습니다. PVC, retention, query memory까지 원인을 넓혀 조정한 뒤 같은 패턴은 3개월 넘게 재발하지 않았습니다. 이어 AL2023 전환 중 멈춘 Stateful workload를 순서대로 옮기고 상용 EKS 1.33 업그레이드를 완료했습니다.</p>
         </div>
         <aside class="case-facts">
@@ -47,7 +47,7 @@
             <thead><tr><th>사건</th><th>처음 보인 증상</th><th>재시작 밖에서 확인한 제약</th></tr></thead>
             <tbody>
               <tr><td>Tempo 반복 장애</td><td>compactor 재생성 뒤 일시 회복, 약 2일 내 재발</td><td>compaction backlog·PVC 여유·query memory·retention이 같은 저장 경로에 결합</td></tr>
-              <tr><td>Node migration</td><td>신규 Stateful Pod가 Pending / FailedAttachVolume</td><td>RWO detach–attach 순서와 EBS AZ가 RollingUpdate의 new-first 전략과 충돌</td></tr>
+              <tr><td>Node migration</td><td>신규 Stateful Pod가 Pending / FailedAttachVolume</td><td>이 workload에서 관측한 Pod 교체 순서가 RWO detach–attach와 EBS AZ 제약에 막힘</td></tr>
               <tr><td>EKS 1.33 upgrade</td><td>control plane update 성공 여부만으로 종료하기 쉬움</td><td>add-on·webhook·PDB·Stateful PVC·ingress SLO·관측 파이프라인의 사후 검증 필요</td></tr>
             </tbody>
           </table></div>
@@ -107,7 +107,7 @@
           <div class="decision-grid">
             <article><b>RWO</b><p>기존 Pod가 volume을 사용하는 동안 다른 node의 신규 Pod가 같은 EBS를 attach할 수 없습니다.</p></article>
             <article><b>AZ topology</b><p>EBS volume과 새 node의 zone이 같아야 하며 affinity가 scheduling 후보를 더 제한합니다.</p></article>
-            <article><b>RollingUpdate</b><p>새 Pod를 Ready로 만든 뒤 기존 Pod를 내리는 일반 전략이 이 workload에서는 성립하지 않았습니다.</p></article>
+            <article><b>Rollout order</b><p>이 workload에서 새 Pod가 기존 volume을 먼저 요구하는 순서가 만들어져 RWO detach 이전에 진행되지 못했습니다.</p></article>
             <article><b>기각한 방법</b><p>전체 node 강제 drain은 여러 Stateful workload의 unavailable 구간과 detach 순서를 동시에 잃게 합니다.</p></article>
           </div>
           <div class="callout"><span>제약 조건</span><strong>RWO old/new attach 제한 ∩ EBS AZ 일치 ∩ new-Pod-first RollingUpdate = Stateful rollout 정체</strong></div>
@@ -147,7 +147,7 @@ sum by (namespace, statefulset) (
   kube_statefulset_status_replicas
   - kube_statefulset_status_replicas_ready
 ) != 0</code></pre></div>
-          <p>kube-state-metrics와 Kubernetes event exporter를 GitOps로 배포하고, cluster/ingress/control plane/stateful/observability/Redpanda/Mimir/Tempo의 8개 panel과 Go/No-Go runbook을 문서화했습니다.</p>
+          <p><code>or vector(0)</code>만 보면 metric series 자체가 사라진 경우도 정상 0으로 오해할 수 있습니다. exporter <code>up</code>과 series 존재 여부를 함께 확인했습니다. kube-state-metrics와 Kubernetes event exporter를 GitOps로 배포하고, cluster/ingress/control plane/stateful/observability/Redpanda/Mimir/Tempo의 8개 panel과 Go/No-Go runbook을 문서화했습니다.</p>
         </section>
 
         <section class="article-section subsection reveal" id="upgrade">
@@ -181,7 +181,7 @@ sum by (namespace, statefulset) (
           <a class="next-case" href="/jeonneungit/"><div><span>전체 프로젝트</span><strong>오늘상담 운영 포트폴리오로 돌아가기</strong></div><b>→</b></a>
         </section>
 
-        <section class="article-section legacy-section" id="talk-legacy">
+        <section class="article-section legacy-section" id="talk-legacy" hidden>
           <span class="eyebrow">08 · 기술 대화 주제</span>
           <div class="tech-talk-intro">
             <h2>Tempo가 죽어 trace가 보이지 않을 때<br>업그레이드를 계속할 수 있을까</h2>
@@ -195,7 +195,7 @@ sum by (namespace, statefulset) (
           </div>
         </section>
 
-        <section class="article-section legacy-section" id="boundary">
+        <section class="article-section legacy-section" id="boundary" hidden>
           <span class="eyebrow">09 · 근거와 범위</span><h2>장애 안정화, node migration,<br>1.33 완료 근거를 분리합니다.</h2>
           <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>내용</th><th>확인 상태</th><th>근거와 사용 범위</th></tr></thead><tbody>
             <tr><td>Tempo compactor 장애 전파 경로 분석</td><td><strong>운영 기록</strong></td><td>반복 장애와 운영 조치 기록. 정확한 outage 시간은 주장하지 않음</td></tr>

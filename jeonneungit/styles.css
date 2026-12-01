@@ -855,6 +855,18 @@ footer { padding: 18px 4vw; color: #c5d1ca; background: #24332b; border-color: #
 }
 .scope-note strong { display: block; margin-bottom: 4px; font-size: 12px; }
 .scope-note p { margin: 0; color: #4f5d55; font-size: 11px; line-height: 1.7; }
+.future-details { padding: 0; overflow: hidden; }
+.future-details > summary {
+  padding: 15px 17px;
+  cursor: pointer;
+  color: #31443a;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.future-details > summary strong { display: inline; margin: 0; }
+.future-details[open] > summary { border-bottom: 1px solid #cbd5cd; }
+.future-detail-body { padding: 0 17px 17px; }
+.future-detail-body > .article-section { padding-right: 0; padding-left: 0; }
 
 .schema-dag {
   display: grid;
@@ -1396,4 +1408,19 @@ footer { padding: 18px 4vw; color: #c5d1ca; background: #24332b; border-color: #
   .bottleneck-bars article > div:first-child,
   .actual-flow-diagram > figcaption { flex-direction: column; gap: 4px; }
   .stacked-bar i { overflow: hidden; font-size: 8px; }
+}
+
+/* Reading copy keeps the same accessible size across desktop and mobile. */
+body { font-size: 16px; }
+.hero-lead,
+.section-heading > p,
+.case-card-main > p,
+.case-hero .lead,
+.article-section > p,
+.boundary-note,
+.scope-note p { font-size: 16px; }
+@media (max-width: 680px) {
+  body,
+  .case-hero .lead,
+  .article-section > p { font-size: 16px; }
 }

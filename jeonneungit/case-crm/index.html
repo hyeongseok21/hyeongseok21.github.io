@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f6f2">
+  <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="센터별 복제 스크립트와 수작업 판단으로 운영하던 CRM 고객 데이터 이관을 승인된 매핑과 검증 결과를 재사용하는 작업으로 바꾼 사례입니다.">
   <title>복제 스크립트에서 승인 가능한 CRM 이관으로 | 서형석 포트폴리오</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-9">
@@ -151,6 +151,9 @@
           <div class="boundary-note"><code>Memo.entityId</code>에는 Client·Schedule·Counsel·Invoice를 향한 물리 FK가 없습니다. MySQL이 보장하는 것은 Center와 MemoType 관계까지이므로, <code>entityType + entityId</code> 조합의 유효성 및 orphan 검사는 domain adapter와 post-load validation이 책임져야 합니다.</div>
         </section>
 
+        <details class="scope-note future-details">
+          <summary><strong>후속 확장 설계 보기</strong> · LLM 후보 제안, durable run state와 대량 이관 실패 처리</summary>
+          <div class="future-detail-body">
         <section class="article-section legacy-section" id="llm">
           <span class="evidence-label proposed">후속 설계</span>
           <span class="eyebrow">05 · 자동 추천의 범위</span><h2>자동으로 만든 매핑 후보는<br>승인 자료로만 사용합니다.</h2>
@@ -226,8 +229,11 @@
           <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>Tempo 장애 안정화와 EKS 1.33 업그레이드</strong></div><b>→</b></a>
         </section>
 
+          </div>
+        </details>
+
         <section class="article-section legacy-section" id="evidence">
-          <span class="eyebrow">08 · 근거와 범위</span><h2>속도 개선의 적용 조건을<br>수치와 함께 적습니다.</h2>
+          <span class="eyebrow">적용 범위</span><h2>3분은 승인된 매핑을 재사용한<br>Client Preview·Validation 시간입니다</h2>
           <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>내용</th><th>확인 상태</th><th>적용 조건</th></tr></thead><tbody>
             <tr><td>숙련자 기준 2시간+ → 약 30분</td><td><strong>운영 기록</strong></td><td>Python 변환·검증 툴의 모듈화, 전후 row 비교, 결과 색상화 범위</td></tr>
             <tr><td>비숙련자 기준 약 3시간 → 약 3분</td><td><strong>운영 기록</strong></td><td>동일 CRM, 승인 mapping 존재, Client Layer 반복 이관, Preview/Validation 구간</td></tr>

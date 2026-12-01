@@ -29,7 +29,7 @@
 
     <nav class="local-nav" aria-label="프로젝트 2 목차"><div class="local-nav-inner"><a href="/levit/project-2/" aria-current="page">개요</a><a href="/levit/project-2/discovery.html">판매처 발굴</a><a href="/levit/project-2/browser-runtime.html">브라우저 런타임</a><a href="/levit/project-2/backfill.html">대량 작업 복구</a><a href="/levit/project-2/contracts.html">복구와 데이터 조건</a></div></nav>
 
-    <section class="workflow-context-section shell natural-workflow">
+    <section class="workflow-context-section shell natural-workflow" id="targeting">
       <div class="workflow-context-copy">
         <span class="eyebrow">업무 흐름</span>
         <h2>판매처를 찾는 실행과<br>상품을 수집하는 실행</h2>
@@ -54,8 +54,8 @@
       </header>
       <div class="technical-case-body">
         <div class="case-prose">
-          <p>처음에는 외부 검색 API나 connection pool이 상한이라고 봤습니다. 하지만 설정한 동시성의 10분의 1 정도만 실제로 실행 중이라는 계산부터 설명할 수 없었습니다. 코드를 따라가 보니 chunk 하나가 실행 단위와 checkpoint 단위를 동시에 맡고 있었습니다.</p>
-          <p>한 chunk의 느린 요청이 끝나기 전에는 다음 작업이 빈 슬롯을 채우지 못했고, 실패 시에는 이미 끝난 query까지 다시 처리했습니다. worker가 전체 queue에서 빈 슬롯을 채우도록 바꾸고, 결과 저장과 retry 상태를 실행 scheduling에서 분리했습니다. chunk는 진행 위치를 남기는 용도로만 유지했습니다.</p>
+          <p>초기 proxy 경로와 connection reuse를 개선한 뒤에도 설정한 동시성의 10분의 1 정도만 실행 중이었습니다. 코드를 따라가 보니 chunk 하나가 실행 단위와 checkpoint 단위를 동시에 맡아, 마지막 느린 요청을 기다리는 동안 다음 chunk가 빈 slot을 채우지 못했습니다.</p>
+          <p>여러 chunk window가 하나의 <code>SlotGate</code>를 공유하도록 바꿨습니다. Gate는 전체 in-flight 상한을 지키고, 끝난 window 자리에는 다음 chunk가 바로 들어왔습니다. 동시성 상한과 재시작 위치를 같은 경계로 묶지 않은 것이 핵심이었습니다.</p>
         </div>
         <aside class="case-facts">
           <div><span>설정 동시성</span><strong>256</strong></div>
@@ -75,7 +75,7 @@
       <div class="technical-case-body">
         <div class="case-prose">
           <p>1,000건 canary는 성공했지만 seller가 3곳에 집중되어 있었습니다. 전체 작업에서는 seller별 rate limit이 달랐고, 특정 seller의 작업이 연속해서 배치되면 전체 처리율이 흔들렸습니다. 작업을 seller 기준으로 섞되 seller별 cap은 유지했습니다.</p>
-          <p>작업 완료, 결과 publish, offset commit도 분리했습니다. 뒤쪽 작업이 먼저 끝나면 결과는 바로 발행하고, offset은 중간 gap이 사라진 가장 긴 연속 완료 구간까지만 전진시켰습니다. 장애 직후에는 중복이 생길 수 있으므로 deterministic ID와 upsert로 같은 결과를 다시 써도 안전하게 만들었습니다.</p>
+          <p>작업 완료, 결과 publish, offset commit을 분리했습니다. 뒤쪽 작업이 먼저 끝나면 결과는 바로 발행하고, offset은 중간 gap이 사라진 가장 긴 연속 완료 구간까지만 전진시키는 방식으로 운영했습니다. 발행 후 commit 전 장애에서는 중복이 가능하므로 deterministic identity와 downstream upsert가 필요한 계약이며, 공개 자료에서는 실제 sink 구현까지 검증한 것으로 쓰지 않습니다.</p>
         </div>
         <aside class="case-facts">
           <div><span>처리 모델</span><strong>at-least-once</strong></div>
@@ -94,7 +94,7 @@
       </header>
       <div class="technical-case-body">
         <div class="case-prose">
-          <p>process RSS는 공유 페이지를 중복해서 포함할 수 있어 container가 실제로 사용하는 메모리와 다릅니다. cgroup working set, renderer 수, CPU를 같은 시간축에 놓고 보니 working set은 2.4–3.5GiB 사이였고 renderer 수는 줄었으며 메모리는 톱니형으로 회수됐습니다.</p>
+          <p>process RSS 합계는 공유 페이지를 중복 계산할 수 있지만 당시 PSS는 측정하지 못했습니다. 별도 운영 구간에서 cgroup working set, renderer 수와 CPU를 함께 보니 working set은 약 2.4–3.5GiB였고 renderer가 줄 때 RSS도 하락했습니다.</p>
           <p>증가는 steady-state보다 lane 초기화 구간에 몰렸습니다. CPU burst와 메모리 상승이 함께 나타났고 초기화가 끝난 뒤에는 같은 속도로 계속 증가하지 않았습니다. 기존 gate를 유지한 채 8-lane 실행에서 메모리, CPU, restart 지표를 확인해 lane 수보다 초기화 phase의 admission을 관리해야 한다고 판단했습니다.</p>
         </div>
         <aside class="case-facts">
@@ -103,7 +103,7 @@
           <div><span>관측 구간 restart</span><strong>0</strong></div>
         </aside>
       </div>
-      <div class="case-footer"><p>누수 대응으로 lane을 줄이는 대신, 브라우저 초기화가 겹치는 구간을 제어하는 쪽으로 운영 기준을 바꿨습니다.</p><a class="story-link" href="/levit/project-2/browser-runtime.html">런타임 분석 상세 보기</a></div>
+      <div class="case-footer"><p>이 관측은 모든 leak 가능성을 배제하지 않습니다. 당시 병목 판단을 steady-state 누수에서 동시 초기화 burst로 좁히고, 선행 gate와 lane 8 설정의 운영 자원 상한을 검증했습니다.</p><a class="story-link" href="/levit/project-2/browser-runtime.html">런타임 분석 상세 보기</a></div>
     </section>
 
     <section class="contracts-appendix shell natural-appendix">

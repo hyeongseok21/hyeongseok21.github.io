@@ -80,6 +80,15 @@
           <i aria-hidden="true">→</i>
           <div><span>Persist</span><strong>Journal / Checkpoint</strong><small>continue · hold · stop</small></div>
         </div>
+        <div class="code-block"><div class="source-line"><span>Checkpoint contract · 공개용 축약</span><span>판단 상태와 외부 행동 receipt 분리</span></div><pre><code>{
+  "step": 64,
+  "hypotheses": [{ "id": "h7", "status": "hold" }],
+  "observations": [{ "id": "o18", "source": "site" }],
+  "budget": { "modelCalls": 20, "siteActions": 2 },
+  "effects": [{ "operationId": "op-2", "status": "completed" }],
+  "executionContext": null
+}</code></pre></div>
+        <p><code>executionContext</code>는 checkpoint에 직렬화하지 않고 재개 시 다시 획득했습니다. 반면 완료된 effect의 <code>operationId</code>는 남겨 runner가 같은 외부 행동을 자동 재생하지 않도록 했습니다.</p>
         <div class="invariant-grid">
           <article><span>Invariant</span><strong>Budget continuity</strong><p>재시작이 모델 호출과 사이트 행동 예산을 초기화하지 않습니다.</p></article>
           <article><span>Invariant</span><strong>Permission before action</strong><p>외부 도구로 넘기기 직전에 runner가 실행 가능 상태를 검사합니다.</p></article>

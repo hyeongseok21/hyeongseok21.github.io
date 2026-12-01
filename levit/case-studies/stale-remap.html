@@ -31,7 +31,7 @@
     <article class="article">
       <header class="article-header case-article-header">
         <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#case-studies">Selected Cases</a></div>
-        <div class="case-header-meta"><span class="case-keyword">Catalog Matching</span><span>Offline Evaluation · HOLD</span><span>LLM · Multimodal</span></div>
+        <div class="case-header-meta"><span class="case-keyword">ML Evaluation</span><span>Offline Evaluation · HOLD</span><span>LLM · Multimodal</span></div>
         <h1>삭제된 네이버 상품 ID를 새 카탈로그로 바꿔도 되는지 검증했다</h1>
         <p class="dek">검색·리뷰·판매처·임베딩은 후보 생성기로 제한하고, deterministic gate·이미지·LLM judge를 공통 검증기로 구성했습니다. 같은 상품이라는 판단과 실제 후속 상품이라는 증거를 분리했고, 시간 방향을 증명하지 못해 production write는 하지 않았습니다.</p>
         <div class="headline-metrics">
@@ -43,7 +43,7 @@
 
       <section class="article-section" id="task">
         <span class="kicker">Actual task</span>
-        <h2>비슷한 상품을 찾는 것보다, 바꿔도 되는 좌표임을 증명해야 했습니다.</h2>
+        <h2>유사 상품을 찾은 뒤에도 기존 ID를 교체할 근거가 부족했습니다</h2>
         <p>네이버 상품 A가 삭제되거나 판매 종료되면 가격 관측이 끊겼습니다. B를 찾지 못하면 결측이 남지만, 같은 상품의 다른 옵션이나 단순 유사 상품을 연결하면 잘못된 가격이 고객에게 노출됩니다.</p>
         <div class="proof-obligations">
           <article><span>G1</span><strong>A가 실제로 죽었는가</strong><p>일시 장애나 부분 snapshot을 terminal 상태로 오인하지 않습니다.</p></article>
@@ -122,22 +122,6 @@
           <div><span>Independent dual judge</span><strong>92.8%</strong><small>precision</small></div>
           <div><span>DINO ≥ .90 + dual judge</span><strong>99.4%</strong><small>development gold · 독립 성과 아님</small></div>
         </div>
-        <details class="case-evidence">
-          <summary>LLM 출력 계약 보기</summary>
-          <pre><code>{
-  "label": "same | variant | diff | unsure",
-  "confidence": 0.0,
-  "attributes": {
-    "brand": "match | mismatch | unknown",
-    "modelCode": "match | mismatch | unknown",
-    "quantity": "match | mismatch | unknown",
-    "size": "match | mismatch | unknown",
-    "bundle": "match | mismatch | unknown"
-  },
-  "optionSelectable": false,
-  "reasonCodes": ["image_same_product", "name_core_match"]
-}</code></pre>
-        </details>
       </section>
 
       <section class="article-section" id="multimodal">
@@ -170,8 +154,8 @@
       </section>
 
       <section class="article-section" id="decision">
-        <span class="kicker">Decision policy &amp; safe apply</span>
-        <h2>강한 비LLM 규칙을 먼저 적용하고, 불통과분만 LLM 경로로 보냈습니다.</h2>
+        <span class="kicker">적용 판단</span>
+        <h2>강한 규칙을 통과한 후보와 추가 판정이 필요한 후보를 분리했습니다</h2>
         <div class="policy-cascade">
           <article><span>Stage 1 · R*</span><strong>동일성 흔적이 있어야 승인</strong><p>이름·이미지·판매처·숫자 일치가 있는 후보만 남깁니다.</p><b>3.97%</b></article>
           <i>불통과만</i>
@@ -179,21 +163,7 @@
           <i>합집합</i>
           <article class="policy-result"><span>Candidate estimate</span><strong>5.48% · 약 32.6만</strong><p>공통 23,259 표본의 current-time 후보입니다.</p><b>gold 보정 5.43%</b></article>
         </div>
-        <div class="safe-apply-flow">
-          <div><span>Default</span><strong>Dry-run</strong><small>쓰기 0</small></div><i>→</i>
-          <div><span>Freshness</span><strong>Evidence age</strong><small>stale evidence 거부</small></div><i>→</i>
-          <div><span>Mutation</span><strong>CAS + transaction</strong><small>coordinate drift · cycle guard</small></div><i>→</i>
-          <div><span>Recovery</span><strong>Ledger + revert</strong><small>wave provenance</small></div>
-        </div>
-        <details class="case-evidence">
-          <summary>코드 근거 · 안전 적용 계약</summary>
-          <pre><code>async with open_session() as session:
-  verdict = judge_cycle(old_nv_mid, new_nv_mid, prior_reverse, prior_target)
-  swapped = await schedule.swap_source(..., session=session)  # CAS
-  await ledger.record(..., applied=swapped, session=session)
-
-# dry_run=True가 기본이며, wave 단위 revert 경로를 별도로 둔다.</code></pre>
-        </details>
+        <p>후보 coverage는 늘었지만 successor 방향과 장기 가격 회복을 증명하지 못했습니다. 따라서 이 단계의 산출물은 운영 write 경로가 아니라 dry-run 평가와 사람 검수 대상으로 남겼습니다.</p>
       </section>
 
       <section class="article-section" id="boundary">
@@ -218,7 +188,7 @@
     </article>
   </main>
 
-  <footer><span>Selected Case · Catalog Matching Evaluation</span><span><a href="/levit/#case-studies">Back to portfolio</a></span></footer>
+  <footer><span>Selected Case · ML Evaluation</span><span><a href="/levit/#case-studies">Back to portfolio</a></span></footer>
   <script src="/levit/app.js?v=17"></script>
 </body>
 </html>

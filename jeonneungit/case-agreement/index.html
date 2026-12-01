@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f6f2">
+  <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="동의서 이미지 처리 시간을 단계별로 측정해 CPU 병목을 줄이고, S3 I/O 병목과 병렬 처리의 한계를 확인한 뒤 상담사 경로를 비동기화한 경험입니다.">
-  <title>동의서 이미지 비동기 처리와 정합성 설계 | 서형석 포트폴리오</title>
+  <title>동의서 이미지 생성 병목 분석 및 API 비동기화 | 서형석 포트폴리오</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-10">
 </head>
 <body>
@@ -21,7 +21,7 @@
         <div>
           <span class="case-category">기술</span>
           <span class="eyebrow">01 · 동의서 이미지 처리</span>
-          <h1>동의서 이미지 비동기 처리와<br>정합성 설계</h1>
+          <h1>동의서 이미지 생성 병목 분석 및<br>API 비동기화</h1>
           <p class="lead">상담사가 동의서를 대신 작성하면 API가 이미지 합성과 S3 저장까지 기다렸습니다. Lambda 내부 시간을 단계별로 기록해 PNG 인코딩 병목을 줄였고, 다음 병목이 S3 I/O로 옮겨간 것을 확인했습니다. 페이지 병렬 처리가 이미 적용된 상태에서 실행 시간의 한계까지 확인한 뒤, 상담사 업무만 접수와 완료를 분리했습니다.</p>
         </div>
         <aside class="case-facts">
@@ -49,8 +49,8 @@
         <section class="article-section reveal" id="first-call">
           <span class="evidence-label measurement">운영 기록</span>
           <span class="eyebrow">01 · 상담사가 겪은 문제</span>
-          <h2>상담사는 첫 호출의<br>2.5초를 기다리고 있었습니다.</h2>
-          <p>상담사가 고객 대신 동의서를 작성하는 기능은 연속적으로 쓰이지 않았습니다. 상담사가 실제로 버튼을 누르는 시점에는 Lambda가 식어 있는 경우가 많았고, 이때 API 응답은 약 2.5초가 걸렸습니다. 반복 호출로 warm 상태가 된 뒤의 숫자보다 업무 중 처음 누른 한 번이 더 중요한 경로였습니다.</p>
+          <h2>상담사 동의서 작성 API의<br>첫 호출은 약 2.5초 걸렸습니다</h2>
+          <p>상담사가 고객 대신 동의서를 작성하는 기능은 간헐적으로 호출됐습니다. 첫 요청의 API 응답은 약 2.5초였고 cold start가 포함될 수 있었습니다. 사용자 응답은 첫 호출 기준, 함수 내부 단계 비교는 warm-up 이후로 나눠 측정했습니다.</p>
           <div class="experience-split">
             <div>
               <span>상담사 화면에서 기록한 응답</span>
@@ -226,7 +226,12 @@ get=113  load=53  canvas=21  text=10 toBuffer=24   put=408  total=648</code></pr
           <span class="evidence-label proposed">운영에 넣지 않은 설계</span>
           <span class="eyebrow">06 · 비동기 전환 뒤의 정합성</span>
           <h2>key가 있다는 것과<br>이미지가 있다는 것이 달라졌습니다.</h2>
-          <p>`Event` 호출이 202를 반환하면 MySQL에는 예정된 target key가 남지만 Lambda가 끝났다는 보장은 없습니다. S3 object가 아직 생성 중일 수도 있고, 실행이 timeout으로 끝나 영원히 없을 수도 있습니다. 자동 복구까지 만든다면 MySQL을 작업 원장으로 두고 Redis는 실행 중복만 줄이며, S3는 결과 객체 존재를 증명하는 역할로 나눕니다.</p>
+          <p>Lambda Invoke의 접수 응답 202를 확인하고 예정된 target key를 반환하면, key는 있지만 S3 object가 아직 없을 수 있습니다. 실제 운영에서는 정상 요청을 비동기화하고 누락 건은 동기 재생성한 뒤 S3에서 확인했습니다.</p>
+
+          <details class="scope-note future-details">
+            <summary><strong>후속 자동 복구 설계 보기</strong> · 운영에는 반영하지 않은 MySQL job/outbox·Redis lock·S3 검증 구조</summary>
+            <div class="future-detail-body">
+          <p>자동 복구까지 만든다면 MySQL을 작업 원장으로 두고 Redis는 실행 중복만 줄이며, S3는 결과 객체 존재를 증명하는 역할로 나눕니다.</p>
 
           <figure class="agreement-architecture" aria-labelledby="agreement-architecture-title">
             <figcaption id="agreement-architecture-title"><strong>자동 복구까지 만든다면</strong><span>운영에 넣지 않은 MySQL · Redis · S3 상태 전이 설계</span></figcaption>
@@ -297,13 +302,15 @@ get=113  load=53  canvas=21  text=10 toBuffer=24   put=408  total=648</code></pr
   <span class="kw">AND</span> generation = :generation
   <span class="kw">AND</span> status = <span class="str">'PROCESSING'</span>;</code></pre>
           </div>
+            </div>
+          </details>
         </section>
 
         <section class="article-section reveal" id="decision">
           <span class="evidence-label measurement">운영 1년</span>
           <span class="eyebrow">07 · 어디까지 운영할 것인가</span>
-          <h2>6,797회 중 13건을 위해<br>상시 복구 구조를 넣지는 않았습니다.</h2>
-          <p>2025년 5월 28일부터 2026년 5월 28일까지 운영 Lambda는 6,797회 실행됐고 실행 오류는 13건, throttles는 0건이었습니다. 오류율은 0.191%였습니다. 13건 중 12건은 정확히 30초 timeout, 1건은 20.27초 뒤 `ECONNRESET`이었습니다.</p>
+          <h2>정상 경로는 비동기화하고<br>누락 건은 동기 재생성했습니다</h2>
+          <p>2025년 5월 28일부터 2026년 5월 28일까지 운영 Lambda는 6,797회 실행됐고 실행 오류는 13건, throttles는 0건이었습니다. 오류율은 0.191%였습니다. 13건은 함수 실행 오류이며 최종 객체 누락이나 사용자 피해 건수와 같은 지표가 아닙니다. 12건은 30초 timeout, 1건은 20.27초 뒤 <code>ECONNRESET</code>이었습니다.</p>
           <div class="ops-metrics">
             <article><span>Invocations</span><strong>6,797</strong><p>운영 함수 · 1년</p></article>
             <article><span>Errors</span><strong>13</strong><p>Lambda 실행 오류 · 0.191%</p></article>

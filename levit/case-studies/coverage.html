@@ -30,9 +30,9 @@
     <article class="article">
       <header class="article-header case-article-header">
         <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#case-studies">Selected Cases</a></div>
-        <div class="case-header-meta"><span class="case-keyword">Measurement System</span><span>Production</span><span>Commerce Discovery</span></div>
-        <h1>제한된 검색어로 전체 상품 커버리지를 판단할 수 없었다</h1>
-        <p class="dek">약 100개 검색어에 의존하던 측정을 taxonomy·자동완성·연관검색으로 확장했습니다. Head·Mid·Tail과 검색어 출처를 함께 층화하고, 같은 표본·같은 상품 좌표·같은 회차에서 쿠팡과 네이버의 보유율을 측정했습니다.</p>
+        <div class="case-header-meta"><span class="case-keyword">Business Impact</span><span>Production</span><span>Commerce Discovery</span></div>
+        <h1>자동발송 시드와 연관검색으로 쿠팡 수집 표면을 넓혔다</h1>
+        <p class="dek">쿠팡 몰 공급을 늘리려면 어떤 검색어를 더 수집해야 하는지부터 정해야 했습니다. 자동발송 검색어를 seed로 삼아 연관검색 API로 확장하고, 검색어 출처와 수요 층을 보존한 같은 표본에서 쿠팡·네이버의 상품 보유 범위를 비교했습니다.</p>
         <div class="headline-metrics">
           <div><strong>7개 Phase</strong><span>반복 가능한 측정 단위</span></div>
           <div><strong>7,000 queries</strong><span>쿠팡 1회 측정 규모</span></div>
@@ -42,7 +42,7 @@
 
       <section class="article-section" id="task">
         <span class="kicker">Actual task</span>
-        <h2>검색어를 늘리는 일이 아니라, 커버리지의 분모를 만드는 일이었습니다.</h2>
+        <h2>수작업 seed로는 어디까지 찾았고 무엇을 놓쳤는지 알 수 없었습니다</h2>
         <p>쇼포트가 보유한 외부 상품을 평가하려면 먼저 몰 검색 결과에서 어떤 상품을 발견할 수 있는지 알아야 했습니다. 수작업 검색어는 인기 상품과 이미 알고 있는 카테고리에 편향됐고, 플랫폼마다 다른 검색어를 쓰면 두 coverage 수치가 서로 다른 질문에 답하게 됐습니다.</p>
         <div class="case-context-strip">
           <div><span>Before</span><strong>약 100개 수작업 seed</strong><p>검색어 선택에 따라 커버리지가 달라졌지만 포함 확률과 재현 경로가 없었습니다.</p></div>
@@ -69,20 +69,6 @@
           <article><span>재현성</span><strong>Fixed seed</strong><p>같은 pool과 seed로 같은 표본을 다시 만들 수 있게 했습니다.</p></article>
           <article><span>추정 가능성</span><strong>Inclusion probability</strong><p>각 query가 속한 cell 크기와 포함 확률을 결과 행에 보존했습니다.</p></article>
         </div>
-        <details class="case-evidence">
-          <summary>코드 근거 · 층화 표본 추출</summary>
-          <pre><code>const draw = shuffled(
-  eligible.sort((a, b) =&gt; a.query.localeCompare(b.query)),
-  seed + cellIndex * 1009,
-).slice(0, needed);
-
-return {
-  ...row,
-  cellPopulation: cell.length,
-  inclusionProbability: quota / cell.length,
-};</code></pre>
-          <p><code>demand-frame-sampling.ts</code>에서 플랫폼 중립 표본 프레임과 seed 기반 추출을 함께 관리했습니다.</p>
-        </details>
       </section>
 
       <section class="article-section" id="identity">
@@ -94,15 +80,6 @@ return {
           <article class="accepted-rule"><span>공식 판정</span><strong>Raw item AND catalog SKU AND platform mapping</strong><p>검색 결과와 실제 구매 단위의 전체 좌표가 이어질 때만 보유로 인정했습니다.</p><b>Conservative ownership</b></article>
         </div>
         <p>SmartStore 검색 API의 <code>nvMid</code>와 실제 channel product ID가 다를 수 있는 예외도 별도 좌표로 처리했습니다. 보수적인 AND 판정은 false positive를 줄이지만 alias와 정규화가 부족하면 false negative가 늘어나는 선택입니다.</p>
-        <details class="case-evidence">
-          <summary>코드 근거 · 좌표 정규화와 silent fallback 금지</summary>
-          <pre><code>const candidateId = platform === 'smartstore'
-  ? getSafeSmartstoreCoreCandidateId(item) ?? item.productId
-  : item.productId;
-
-// matching source 오류는 raw 결과로 대체하지 않고 run 실패로 전파한다.</code></pre>
-          <p>검색 API 좌표와 Core DB 좌표의 차이를 명시하고, 매칭 실패를 낮은 품질의 성공으로 바꾸지 않았습니다.</p>
-        </details>
       </section>
 
       <section class="article-section" id="lineage">
@@ -140,7 +117,7 @@ return {
 
       <section class="article-section" id="boundary">
         <span class="kicker">Result &amp; boundary</span>
-        <h2>이 작업이 보장한 것은 더 큰 숫자가 아니라 설명 가능한 측정입니다.</h2>
+        <h2>23.9배는 고객 수요가 아니라 실제로 관측한 raw SKU 표면의 변화입니다</h2>
         <div class="boundary-list">
           <div><span>Built</span><b>반복 가능한 측정 프레임</b><p>검색어 출처·층·포함 확률·회차와 소유 판정을 연결했습니다.</p></div>
           <div><span>Measured</span><b>관측된 공급 표면</b><p>23.9배는 raw SKU 레코드의 증가이며 고유 상품 수가 아닙니다.</p></div>
@@ -160,7 +137,7 @@ return {
     </article>
   </main>
 
-  <footer><span>Selected Case · Measurement System</span><span><a href="/levit/#case-studies">Back to portfolio</a></span></footer>
+  <footer><span>Selected Case · Business Impact</span><span><a href="/levit/#case-studies">Back to portfolio</a></span></footer>
   <script src="/levit/app.js?v=17"></script>
 </body>
 </html>

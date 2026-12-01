@@ -19,12 +19,12 @@
       <div class="portfolio-hero-grid">
         <div class="portfolio-hero-copy">
           <div class="eyebrow">서형석 · Levit · ML Backend / Data Systems</div>
-          <h1>레브잇에서 가격 데이터와<br><span>상품 수집 시스템을 만들었습니다.</span></h1>
-          <p class="hero-lead">외부 판매처의 가격을 다시 확인하는 시스템과, 수요에서 판매처·상품으로 이어지는 주기 수집 파이프라인을 맡았습니다. 아래에는 업무의 규모보다 문제를 어떻게 나눠 보고 설계를 바꿨는지를 중심으로 정리했습니다.</p>
+          <h1>커머스 가격 검증과<br><span>상품 수집 시스템</span></h1>
+          <p class="hero-lead">외부 판매처의 가격을 다시 관측해 저장된 최저가를 검증했고, 수요 데이터에서 판매처를 찾은 뒤 PLP·PDP를 반복 수집하는 파이프라인을 개발했습니다.</p>
           <div class="hero-actions"><a class="button primary" href="#projects">프로젝트 보기</a><a class="button secondary" href="#case-studies">추가 사례</a></div>
         </div>
         <aside class="portfolio-facts" aria-label="주요 작업 규모">
-          <div><span>가격 재검증</span><strong>10K catalog → 79K+ SKU</strong><p>외부 가격 관측과 비교 기준 설계</p></div>
+          <div><span>가격 재검증</span><strong>10K catalog → 약 79K SKU 관측 단위</strong><p>외부 가격 관측과 비교 기준 설계</p></div>
           <div><span>판매처 발굴</span><strong>368,093 queries · 전량 환산 55–57분</strong><p>후반 실측 처리율 기준 · 검색 결과를 mall·seller 단위로 정규화</p></div>
           <div><span>상품 수집</span><strong>7.09M PDP work offsets · 10h 33m</strong><p>backlog 소진 확인 · 결과 적재 지표 별도</p></div>
         </aside>
@@ -33,8 +33,8 @@
 
     <section class="project-index shell home-project" id="projects">
       <div class="section-heading compact-heading">
-        <div><span class="eyebrow">Main projects</span><h2>레브잇에서 맡은<br>두 가지 큰 업무</h2></div>
-        <p>하나는 저장된 가격을 다시 판단하는 일이었고, 다른 하나는 수요가 있는 판매처와 상품을 반복해서 수집하는 일이었습니다.</p>
+        <div><span class="eyebrow">Main projects</span><h2>가격 검증과<br>주기 수집</h2></div>
+        <p>두 프로젝트 모두 불확실한 외부 I/O를 다루지만, 하나는 비교의 정확성, 다른 하나는 반복 실행의 처리량과 복구가 중심이었습니다.</p>
       </div>
 
       <article class="project-card project-card-one natural-project-card">
@@ -42,9 +42,9 @@
           <span class="project-no">PROJECT 01</span>
           <h2>가격 신선도 평가 시스템 구축과 정책 재설계</h2>
           <p class="project-intro">쇼포트에 저장된 1등 SKU와 결제 가격이 지금도 유효한지 확인하려면, 외부 가격을 다시 보는 것만으로는 부족했습니다. 같은 상품과 같은 가격 의미를 비교하고 있는지부터 확인해야 했습니다.</p>
-          <div class="headline-scale"><span>처리 범위</span><strong>10,000 catalog → 79,000+ SKU requests</strong><small>외부 판매처 timeout과 부분 실패가 포함된 한 회차의 관측 작업</small></div>
+          <div class="headline-scale"><span>처리 범위</span><strong>10,000 catalog → 약 79,000 SKU 관측 단위</strong><small>일부 SKU는 여러 외부 가격 요청으로 다시 나뉨</small></div>
           <dl class="project-decisions">
-            <div><dt>부분 완료를 보존하는 실행 모델</dt><dd>외부 요청 계층의 재시도를 제한하고, cron에서는 일시적 실패만 별도 재관측했습니다. 서로 다른 회차의 가격을 섞지 않고 더 나은 관측 결과를 선택했습니다.</dd></div>
+            <div><dt>마감 안에서 완료된 관측 보존</dt><dd>Scraper는 120초가 지나면 끝나지 않은 task를 취소하되 완료 결과를 남겼습니다. Cron의 2차 관측에서는 서로 다른 시간창을 필드별로 섞지 않고 더 나은 catalog 레코드 전체를 선택했습니다.</dd></div>
             <div><dt>비교 가능한 가격의 조건</dt><dd>SKU identity, 배송비 포함 결제 가격, 관측 시점과 결측 상태를 공통 판정 기준으로 만들었습니다.</dd></div>
             <div><dt>재관측 정책의 적용 범위</dt><dd>상대 위험 순서는 사용할 수 있었지만 절대 재관측 주기는 근거가 부족해 배포하지 않았습니다.</dd></div>
           </dl>
@@ -66,7 +66,7 @@
           <p class="project-intro">36.8만 검색어에서 수집할 몰을 찾고, 공통 엔진이 넓게 덮는 판매처의 PLP와 PDP를 Kafka·S3까지 처리했습니다. 매주 다시 돌릴 수 있게 만드는 과정에서 검색, 브라우저, Kafka 단계의 병목을 각각 다르게 다뤘습니다.</p>
           <div class="headline-scale blue"><span>처리율과 관측 구간</span><strong>query → mall · 전량 환산 55–57분<br>PDP work backlog 소진 확인 · 10시간 33분 38초</strong></div>
           <dl class="project-decisions blue">
-            <div><dt>설정값과 달랐던 실제 동시성</dt><dd>concurrency 256인데 실제 in-flight가 약 29였고, 원인은 외부 API가 아니라 chunk barrier였습니다.</dd></div>
+            <div><dt>설정값과 달랐던 실제 동시성</dt><dd>공급 경로를 개선한 뒤에도 concurrency 256에서 실제 in-flight는 약 29였습니다. 느린 chunk를 기다리는 동안 빈 slot이 생기는 실행 구조를 확인했습니다.</dd></div>
             <div><dt>결과 발행과 offset commit의 분리</dt><dd>끝난 결과는 바로 publish하되 재시작 위치는 연속 완료된 구간까지만 전진시켰습니다.</dd></div>
             <div><dt>브라우저 메모리 병목의 재진단</dt><dd>process RSS 대신 cgroup working set과 CPU를 함께 보고 steady-state 누수가 아닌 초기화 burst로 좁혔습니다.</dd></div>
           </dl>
@@ -84,8 +84,8 @@
 
     <section class="technical-talk-section shell" id="technical-notes">
       <div class="section-heading compact-heading">
-        <div><span class="eyebrow">Detailed notes</span><h2>본문에서 생략한<br>구현과 판단</h2></div>
-        <p>catalog 재관측, 배송비 미관측 처리, Kafka commit 규칙처럼 설명이 더 필요한 내용은 별도 페이지에 적었습니다.</p>
+        <div><span class="eyebrow">Implementation notes</span><h2>구현 상세</h2></div>
+        <p>마감·재관측·가격 판정·동시성·복구 위치를 실제 실행 단위별로 나눠 정리했습니다.</p>
       </div>
       <div class="talk-topic-grid natural-notes">
         <a href="/levit/project-1/execution.html#cron-retry-contract"><span>Project 01 · 분산 관측</span><strong>catalog 재관측과 품질 기반 결과 선택</strong><p>시간창이 다른 SKU 결과를 합치지 않고, 더 나은 전체 관측 레코드를 고른 기준</p></a>
@@ -99,48 +99,44 @@
 
     <section class="selected-cases-section shell" id="case-studies">
       <div class="section-heading">
-        <div><span class="eyebrow">Other work</span><h2>별도로 정리한<br>네 가지 사례</h2></div>
-        <p>두 메인 프로젝트에 넣기에는 결이 다른 작업입니다. 비즈니스 커버리지, catalog matching, agent runtime과 보안을 각각 한 사례로 정리했습니다.</p>
+        <div><span class="eyebrow">Selected case studies</span><h2>추가 사례</h2></div>
+        <p>커버리지 확대와 ML 평가에서는 문제를 정의하고 의사결정 기준을 만든 과정을, 에이전트 런타임과 보안에서는 실행 상태와 권한 검증을 더 구체적으로 다룹니다.</p>
       </div>
       <div class="case-study-grid">
         <a class="selected-case-card impact-card" href="/levit/case-studies/coverage.html">
           <div class="case-card-meta"><span class="case-keyword">Business Impact</span><span>Production</span></div>
           <h3>쿠팡 상품 커버리지 측정과 확장</h3>
-          <p>자동발송 검색어와 연관검색 API로 seed를 확장하고, 동일한 상품 좌표와 회차에서 쿠팡·네이버 커버리지를 비교했습니다.</p>
+          <p>쿠팡 공급을 늘리려면 어떤 검색어를 더 수집해야 하는지가 불명확했습니다. 자동발송 검색어를 seed로 삼고 연관검색 API로 확장한 뒤, 같은 상품 좌표에서 판매처 커버리지 변화를 측정했습니다.</p>
           <div class="case-card-result"><strong>7 phases · 7,000 queries</strong><span>6.6M → 158M observed raw SKU</span></div>
           <b class="case-card-link">자세히 보기</b>
         </a>
         <a class="selected-case-card evaluation-card" href="/levit/case-studies/stale-remap.html">
           <div class="case-card-meta"><span class="case-keyword">ML Evaluation</span><span>Offline Evaluation · HOLD</span></div>
           <h3>삭제된 네이버 상품 ID의 stale remap 평가</h3>
-          <p>후보 생성과 exact identity, successor direction, 가격 회복을 나누고 LLM·멀티모달 판정을 공통 기준으로 평가했습니다.</p>
+          <p>삭제된 상품 ID와 새 ID의 유사도만으로는 안전한 remap을 결정할 수 없었습니다. 후보 생성, 동일 상품 판정, 후계 방향과 가격 회복을 분리하고 사람·LLM·멀티모달 모델을 같은 평가표로 비교했습니다.</p>
           <div class="case-card-result"><strong>5.48% candidates · 0 writes</strong><span>Human gold · production HOLD</span></div>
           <b class="case-card-link">자세히 보기</b>
         </a>
         <a class="selected-case-card agent-card" href="/levit/case-studies/agentic-browser-runtime.html">
           <div class="case-card-meta"><span class="case-keyword">Agent Infrastructure</span><span>Validated Prototype</span></div>
           <h3>중단된 브라우저 실험의 상태 복원</h3>
-          <p>가설·관측·예산은 이어가되 이미 완료된 사이트 행동은 다시 실행하지 않는 durable runtime을 설계했습니다.</p>
+          <p>브라우저 실험이 중단되면 관측 기록뿐 아니라 이미 수행한 외부 행동도 함께 복원해야 했습니다. checkpoint에 가설·관측·예산과 action receipt를 나눠 기록해 완료 행동의 재실행을 막았습니다.</p>
           <div class="case-card-result"><strong>Step 64 → 65</strong><span>18 observations restored · action replay 0</span></div>
           <b class="case-card-link">자세히 보기</b>
         </a>
         <a class="selected-case-card security-card" href="/levit/case-studies/keyring-security.html">
           <div class="case-card-meta"><span class="case-keyword">Security</span><span>Audit Complete · Draft Runtime</span></div>
           <h3>재개된 실행의 keyring 권한 검증</h3>
-          <p>task 존재와 현재 attempt의 외부 행동 권한을 분리하고, 실제 행동 직전에 task·attempt·epoch를 다시 확인하도록 설계했습니다.</p>
+          <p>재개된 오래된 실행이 현재 브라우저 세션의 자격 증명을 사용할 수 있는 문제가 있었습니다. 작업의 존재와 현재 attempt의 권한을 분리하고 외부 행동 직전에 task·attempt·epoch를 다시 검사했습니다.</p>
           <div class="case-card-result"><strong>1 → 0</strong><span>Expired execution accepted · same Chrome</span></div>
           <b class="case-card-link">자세히 보기</b>
         </a>
       </div>
     </section>
 
-    <section class="evidence-note shell" aria-label="내용 표기 기준">
-      <strong>내용 표기 기준</strong>
-      <p><b>Implemented</b>는 코드나 운영 경로에 반영한 내용, <b>Measured</b>는 실행 구간과 분모가 있는 관측, <b>HOLD</b>는 분석했지만 배포하지 않은 결정을 뜻합니다. handoff 이후의 결과는 직접 완료한 성과로 적지 않았습니다.</p>
-    </section>
   </main>
 
-  <footer><span>서형석 · Levit · ML / Data Systems Engineering</span><span>Private review draft · 2026</span></footer>
+  <footer><span>서형석 · Levit · ML / Data Systems Engineering</span><span>2026</span></footer>
   <script src="/levit/app.js?v=18"></script>
 </body>
 </html>
