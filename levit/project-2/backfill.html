@@ -1,0 +1,84 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="수백만 외부 PDP 작업에서 seller skew, batch straggler와 복구 위치를 분리한 과정"><title>03 대량 작업 발행·복구 · Project 02</title><link rel="stylesheet" href="/levit/styles.css?v=28"></head>
+<body class="project-two"><div class="progress"><span id="reading-progress"></span></div>
+<header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>Levit Systems Portfolio</span></a>
+<nav class="global-nav"><a href="/levit/project-1/">Project 01 · Freshness</a><a href="/levit/project-2/" aria-current="page">Project 02 · Pipeline</a><a href="/levit/#case-studies">Selected Cases</a></nav>
+</header>
+
+
+<nav class="local-nav"><div class="local-nav-inner"><a href="/levit/project-2/">개요</a><a href="/levit/project-2/discovery.html">01 판매처 발굴</a><a href="/levit/project-2/browser-runtime.html">02 브라우저 수집</a><a href="/levit/project-2/backfill.html" aria-current="page">03 대량 작업 복구</a><a href="/levit/project-2/contracts.html">부록 · 복구와 데이터 조건</a></div></nav>
+
+
+<main class="article-shell">
+  <aside class="article-rail"><span>On this page</span><ol><li><a href="#where">Where this emerged</a></li><li><a href="#canary">Canary blind spot</a></li><li><a href="#interleave">Seller interleave</a></li><li><a href="#barrier">Batch barrier</a></li><li><a href="#commit">Commit watermark</a></li><li><a href="#result">Measured result</a></li><li><a href="#recovery">Corrective recovery</a></li></ol></aside>
+
+<article class="article">
+
+<header class="article-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 02</a><span>/</span><b>03</b></div><span class="eyebrow">03 · Long-running crawl jobs</span>
+<h1>장시간 크롤링 작업의 결과 발행과 복구 경계를 분리했다</h1>
+<p class="dek">이 workload의 한 job은 외부 판매처 PDP 요청, parsing, 결과 발행을 포함했습니다. P2–P3 seller의 수백만 job에서 마지막 straggler가 전체 batch를 막자, 완료 결과는 순서와 무관하게 즉시 보이게 하고 재시작 offset은 빠짐없이 끝난 연속 prefix까지만 전진시켰습니다.</p><div class="headline-metrics"><div><strong>≈7.84M jobs</strong><span>P2–P3 bulk seed scope</span></div><div><strong>7.09M jobs</strong><span>observed long-drain completion</span></div><div><strong>10h 33m 38s</strong><span>external I/O workload · 10 pods</span></div></div><div class="status-note"><b>Workload semantics:</b> 각 작업은 외부 요청 비용과 seller-local rate limit을 가집니다. 아래 처리율은 운영 개선을 비교하기 위한 근거이며 일반적인 stream engine 처리량 benchmark가 아닙니다.</div></header>
+
+
+
+<section class="article-section" id="where"><span class="kicker">Where this emerged</span>
+<h2>Cafe24 PDP bulk seed</h2>
+<p>별도 work/result topic과 consumer group, KEDA 0–10 pod를 사용했습니다. P2–P3 전체 seed 규모는 약 7.84M job이었고, 주기 수집과 같은 Kafka→S3→Databricks 경로로 결과를 보냈습니다.</p><div class="process-split">
+<article><span>WORK PATH</span><strong>Seller PDP jobs</strong><p>partitioned Kafka input · seller-local concurrency limit</p><b>KEDA 0–10 pods</b></article>
+
+<article><span>RESULT PATH</span><strong>Kafka result → S3</strong><p>result event · landing file · downstream Bronze</p><b>at-least-once · deterministic identity</b></article>
+</div></section>
+
+
+
+<section class="article-section" id="canary"><span class="kicker">Canary blind spot</span>
+<h2>Canary 이후에 드러난 scheduling 병목</h2>
+<p>초기 1,000건 canary는 HTTP 200, 가격 보유, success 1,000/1,000, restart 0, S3 sink lag 0으로 통과했습니다. 하지만 입력은 3개 seller에 집중돼 있었고 seller당 동시 요청 상한 4에 걸려 pod당 약 2.2건/s에 머물렀습니다.</p><div class="hypothesis-shift"><div><span>CANARY VERDICT</span><strong>수집 정확성과 결과 경로는 동작한다.</strong><p>1,000건 success만 보면 full seed도 같은 방식으로 확장될 것처럼 보였습니다.</p></div><i>≠</i><div><span>FULL-WORKLOAD QUESTION</span><strong>seller skew와 poll batch가 전체 concurrency를 실제로 사용할 수 있는가?</strong><p>성공 여부와 scheduling 대표성은 별도 검증이 필요했습니다.</p></div></div></section>
+
+
+
+<section class="article-section" id="interleave"><span class="kicker">Stage 1 · Seller interleave</span>
+<h2>Seller-interleaved seed</h2>
+<p>같은 seller의 job이 poll batch 앞에 연속 배치되면 worker concurrency를 높여도 seller-local limit 4 뒤에 줄만 길어집니다. seller별로 번갈아 job을 발행해 최근 2,000개가 2,000개 seller에서 하나씩 오도록 분산했습니다.</p><div class="decision-grid">
+<article><b>Before · seller-clustered</b><p>앞쪽 1,000개가 3개 seller에 집중돼 pod당 약 2.2/s.</p></article>
+
+<article><b>After · seller-interleaved</b><p>10 pods 합계 처리량이 약 61/s까지 상승.</p></article>
+</div><p>seller skew를 제거한 뒤에도 consumer는 poll batch 전체가 끝날 때까지 다음 poll과 commit을 기다렸습니다. 병목이 입력 분포에서 batch barrier로 이동했습니다.</p></section>
+
+
+
+<section class="article-section" id="barrier"><span class="kicker">Stage 2 · Batch barrier</span>
+<h2>Poll batch의 35–45초 straggler</h2>
+<p>단기 대응으로 pod concurrency를 64→512, batch를 256→2,048로 올리자 처리량은 61→144/s가 됐습니다. 그러나 CPU는 약 1 core였고 memory는 2.5–2.9GiB까지 올라 3GiB limit에서 OOMKilled가 1회 발생했습니다.</p><div class="failure-list">
+<article><strong>잘못된 다음 해석</strong><p>partition과 pod가 부족하므로 30개까지 늘리면 된다는 결론.</p></article>
+
+<article><strong>실제 제약</strong><p>pod 내부의 batch straggler와 메모리 위험이 infra 확장보다 먼저 나타남.</p></article>
+</div><div class="callout"><span>REVERSIBLE DECISION</span><strong>30 pod·30 partition 증설을 보류하고 concurrency 256, memory 4GiB, 10 pod/partition으로 돌아왔습니다.</strong><p>partition 증설은 ordering 단위와 운영 topology를 장기적으로 늘립니다. 이 운영점의 기존 batch barrier 처리량은 약 78/s였습니다.</p></div></section>
+
+
+
+<section class="article-section" id="commit"><span class="kicker">Stage 3 · Contiguous commit watermark</span>
+<h2>작업 완료·결과 발행·재시작 offset</h2>
+<p>완료되는 결과는 순서와 관계없이 즉시 publish하되, commit은 partition에서 빠짐없이 publish가 끝난 가장 긴 연속 구간까지만 전진시켰습니다.</p><figure class="commit-diagram"><figcaption><b>Completion-order publish · contiguous commit</b><span>결과 가시성과 복구 위치를 분리합니다.</span></figcaption><div class="offset-row"><span>100<small>running</small></span><span class="done">101<small>published</small></span><span class="done">102<small>published</small></span><span>103<small>next</small></span></div><div class="commit-state before"><b>100이 아직 실행 중</b><p>101·102 result는 보이지만 빈틈을 건너뛰지 않음</p><code>commit watermark = 100</code></div><div class="commit-state after"><b>100도 published</b><p>연속 완료 prefix가 연결되어 한 번에 전진</p><code>commit next offset = 103</code></div></figure><p>발행 후 commit 전에 process가 죽으면 결과가 다시 발행될 수 있는 at-least-once 구조입니다. 그래서 결과 topic 발행량과 고유 저장 건수를 분리하고 deterministic event ID와 downstream upsert로 중복을 다뤘습니다.</p><div class="boundary-list"><div><span>01</span><b>Execution complete</b><p>외부 PDP 요청과 parsing이 끝남</p></div><div><span>02</span><b>Result visible</b><p>Kafka result topic에 event 발행</p></div><div><span>03</span><b>Recovery position</b><p>연속 완료 prefix 다음 offset commit</p></div></div></section>
+
+
+
+<section class="article-section" id="result"><span class="kicker">Measured result</span>
+<h2>7.09M개 외부 I/O 작업을 소진한 관측 구간</h2>
+<table class="evidence-table"><thead><tr><th>Window</th><th>Workload</th><th>Observed completion</th><th>Interpretation</th></tr></thead><tbody><tr><td>Pre-deploy operating point</td><td>10 pods · concurrency 256 · batch barrier</td><td>~78 crawl jobs/s</td><td>비교 기준</td></tr><tr><td>Post-deploy · 560s</td><td>118,844 committed work offsets</td><td><strong>212.2 crawl jobs/s</strong></td><td>짧은 배포 후 관측창 · 복합 변경</td></tr><tr><td>Long drain · 10h 33m 38s</td><td>7,094,618 committed work offsets</td><td><strong>7.09M completed jobs</strong></td><td>잔여 backlog 소진 구간 · 평균 하한 186.6 jobs/s</td></tr></tbody></table><div class="status-note"><b>귀속과 지표 경계:</b> 같은 배포에 timeout·parser 변경도 포함돼 212.2 jobs/s를 commit watermark 하나의 단독 효과로 주장하지 않습니다. work offset, result event, 고유 저장량, S3 landing과 Bronze 도착량도 서로 다른 지표입니다.</div></section>
+
+
+
+<section class="article-section" id="recovery"><span class="kicker">Corrective recovery · separate campaign</span>
+<h2>5,913건 옵션 결함 replay</h2>
+<p>초기 문서는 가격 수집에 성공했지만 다축 옵션 일부를 놓쳤고 raw HTML을 보존하지 않아 parser 수정 후 PDP를 다시 요청해야 했습니다. dry-run 43,871건에서 recoverable 5,913건만 선택해 Kafka에 발행했고 S3 도착까지 검증했습니다.</p><div class="decision-grid">
+<article><b>5,913 / 5,913</b><p>Kafka publish receipts · failures 0 · unique reference IDs 5,913.</p></article>
+
+<article><b>S3 verified</b><p>10 files · sample 584/584. 해당 checkpoint의 Bronze 완료는 주장하지 않음.</p></article>
+</div><p>수정 전 backlog의 offset tail cutover와 corrected reseed handoff까지 포함한 상세 복구 경계는 Appendix로 분리했습니다.</p><a class="runtime-link in-article" href="/levit/project-2/contracts.html#corrective"><span>Recovery appendix</span><strong>왜 backfill이 필요했고 어디까지 완료로 확인했는가</strong><b>→</b></a></section>
+
+    <a class="next-page" href="/levit/project-2/contracts.html"><div><span>Appendix</span><strong>Data &amp; Recovery Contracts · corrective replay와 offset cutover</strong></div><b>→</b></a>
+  </article>
+
+</main>
+
+<footer><span>Project 02 · 대량 작업 발행·복구</span><span><a href="/levit/project-2/">Back to overview</a></span></footer>
+<script src="/levit/app.js?v=17"></script></body></html>

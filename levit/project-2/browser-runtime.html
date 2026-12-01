@@ -1,0 +1,84 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="SmartStore browser worker의 memory-leak 가설을 CPU·memory·renderer evidence로 재검토한 과정"><title>02 브라우저 수집 · Project 02</title><link rel="stylesheet" href="/levit/styles.css?v=28"></head>
+<body class="project-two"><div class="progress"><span id="reading-progress"></span></div>
+<header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>Levit Systems Portfolio</span></a>
+<nav class="global-nav"><a href="/levit/project-1/">Project 01 · Freshness</a><a href="/levit/project-2/" aria-current="page">Project 02 · Pipeline</a><a href="/levit/#case-studies">Selected Cases</a></nav>
+</header>
+
+
+<nav class="local-nav"><div class="local-nav-inner"><a href="/levit/project-2/">개요</a><a href="/levit/project-2/discovery.html">01 판매처 발굴</a><a href="/levit/project-2/browser-runtime.html" aria-current="page">02 브라우저 수집</a><a href="/levit/project-2/backfill.html">03 대량 작업 복구</a><a href="/levit/project-2/contracts.html">부록 · 복구와 데이터 조건</a></div></nav>
+
+
+<main class="article-shell">
+  <aside class="article-rail"><span>On this page</span><ol><li><a href="#where">Where this emerged</a></li><li><a href="#stall">Dead-lane stall</a></li><li><a href="#hypothesis">Initial hypothesis</a></li><li><a href="#evidence">Evidence</a></li><li><a href="#control">Phase boundary</a></li><li><a href="#validation">Production validation</a></li><li><a href="#limits">Unproven claims</a></li></ol></aside>
+
+<article class="article">
+
+<header class="article-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 02</a><span>/</span><b>02</b></div><span class="eyebrow">02 · 브라우저 수집</span>
+<h1>Chromium 수집의 병목과 메모리 제어</h1>
+<p class="dek">Chrome process tree의 RSS 합계가 약 6GiB까지 올라 memory leak을 의심했습니다. 그러나 container working set, renderer lifecycle, CPU 시계열을 함께 보자 단조 증가하는 누수보다 warm/anchor 초기화가 겹치는 순간의 resource burst가 주원인에 가까웠습니다.</p><div class="headline-metrics"><div><strong>4 → 87/min</strong><span>stalled partition after dead-lane fail-fast</span></div><div><strong>4,755 / 6,144MiB</strong><span>max production container memory</span></div><div><strong>0 restarts</strong><span>10 pods · observed production window</span></div></div><div class="status-note"><b>기여 경계:</b> 자원 시계열을 분석해 leak 가설을 약화하고 병목을 initialization burst로 좁혔습니다. 선행 warm/anchor admission gate와 lane 5→8 설정의 production 자원 상한을 검증했으며, 선행 변경 전체를 직접 구현한 것으로 쓰지 않습니다.</div></header>
+
+
+
+<section class="article-section" id="where"><span class="kicker">Where this emerged</span>
+<h2>SmartStore Window PDP worker</h2>
+<p>Cafe24는 HTTP 경로로 처리했지만 SmartStore Window 상품은 상세 경로가 막혀 Chromium worker로 옮겼습니다. 한 lane은 acquire, warm/Window, anchor navigation, PDP extraction, cleanup의 여러 phase를 거칩니다.</p><div class="phase-flow"><div><span>01</span><b>Acquire</b><small>healthy lane</small></div><i>→</i><div class="heavy"><span>02</span><b>Warm / Window</b><small>CPU + memory burst</small></div><i>→</i><div class="heavy"><span>03</span><b>Anchor</b><small>navigation · render</small></div><i>→</i><div><span>04</span><b>Extract PDP</b><small>steady parsing</small></div><i>→</i><div><span>05</span><b>Cleanup</b><small>page close</small></div></div><p>평균 lane 수만 보면 짧은 초기화 burst가 가려집니다. 따라서 browser count와 무거운 phase의 동시 진입을 분리해서 봤습니다.</p></section>
+
+
+
+<section class="article-section" id="stall"><span class="kicker">First execution bottleneck</span>
+<h2>Dead lane의 90초 대기</h2>
+<p>모든 browser lane이 unavailable인데도 각 product가 슬롯을 얻기 위해 같은 90초 timeout을 반복했습니다. 회복 가능한 queueing이 아니라 존재하지 않는 자원을 다시 확인하는 대기였습니다.</p><div class="barrier-compare">
+<article>
+<header><span>BEFORE</span><strong>No lane · wait 90s</strong></header>
+<p>각 상품이 동일한 unavailable 상태를 개별 timeout으로 재확인</p><b>stalled partition 4/min</b></article>
+
+<article>
+<header><span>AFTER</span><strong>No lane · fail fast</strong></header>
+<p>lane pool 상태를 확인하고 retry 가능한 실패로 즉시 반환</p><b>stalled partition 87/min</b></article>
+</div><p>전체 처리량은 532→666건/분으로 관측됐습니다. 대형 판매자가 partition 앞을 채우는 별도 문제는 새 ticket의 key를 나눠 ordering scope를 줄였습니다.</p><div class="status-note"><b>해석:</b> 브라우저 실행 자체를 21배 빠르게 만든 결과가 아닙니다. 복구 불가능한 대기를 queue에서 제거해 정체 partition이 다음 작업으로 진행하게 한 결과입니다.</div></section>
+
+
+
+<section class="article-section" id="hypothesis"><span class="kicker">Initial hypothesis</span>
+<h2>Renderer leak 가설</h2>
+<p>lane을 5→8로 늘리는 과정에서 Chrome child process RSS 합계가 약 6GiB까지 올랐습니다. 숫자만 보면 process leak 또는 OOM risk처럼 보였습니다.</p><div class="hypothesis-shift"><div><span>INITIAL HYPOTHESIS</span><strong>renderer leak이 memory를 계속 쌓는다.</strong><p>lane 수를 줄이거나 process recycle을 먼저 고려할 수 있는 해석이었습니다.</p></div><i>→</i><div><span>REVISED HYPOTHESIS</span><strong>warm/anchor가 동시에 시작될 때 CPU·memory burst가 겹친다.</strong><p>steady lane을 줄이기보다 heavy phase의 admission을 따로 제어해야 했습니다.</p></div></div></section>
+
+
+
+<section class="article-section" id="evidence"><span class="kicker">Evidence that changed the hypothesis</span>
+<h2>Chrome RSS와 container working set</h2>
+<table class="evidence-table"><thead><tr><th>Signal</th><th>Observed</th><th>Interpretation</th></tr></thead><tbody><tr><td>Chrome child RSS sum</td><td>~6GiB</td><td>shared physical page 중복 가능 · container memory와 직접 비교 금지</td></tr><tr><td>Container working set</td><td><strong>2.4–3.5GiB</strong></td><td>실제 pod pressure에 더 가까운 지표</td></tr><tr><td>Renderer lifecycle</td><td>renderer 감소 시 RSS도 하락</td><td>단조 leak 가설을 약화</td></tr><tr><td>Memory time series</td><td>sawtooth · cleanup 후 하락</td><td>phase-local allocation과 일치</td></tr><tr><td>Normal lane CPU</td><td>~0.36 core</td><td>steady state 자체는 낮음</td></tr><tr><td>Pod CPU median</td><td>~1.8 / 4 cores</td><td>지속 포화가 아니라 initialization 순간 burst</td></tr></tbody></table><div class="callout"><span>DIAGNOSIS</span><strong>‘메모리 누수를 수정하는 문제’에서 ‘동시 브라우저 초기화의 CPU·memory burst를 제어하는 문제’로 판단이 바뀌었습니다.</strong></div></section>
+
+
+
+<section class="article-section" id="control"><span class="kicker">Technical boundary</span>
+<h2>8 lanes · warm/anchor gate 2</h2>
+<p>lane을 다시 5개로 줄이면 이미 준비된 page의 PDP extraction 병렬성까지 잃습니다. 선행 gate는 lane 8개를 유지하면서 warm/anchor phase만 동시에 2개까지 진입시켰습니다.</p><figure class="lane-diagram"><figcaption><b>Two-level admission</b><span>job concurrency와 initialization burst concurrency를 분리합니다.</span></figcaption><div class="lane-pool"><span>lane 1</span><span>lane 2</span><span>lane 3</span><span>lane 4</span><span>lane 5</span><span>lane 6</span><span>lane 7</span><span>lane 8</span></div><div class="phase-gate"><b>Warm / Anchor gate</b><strong>2 permits</strong><small>동시 navigation·render burst만 제한</small></div><div class="steady-pool"><b>Steady extraction</b><span>준비된 lane은 PDP parsing과 cleanup을 계속 수행</span></div></figure><table class="evidence-table compact-table"><thead><tr><th>Configuration</th><th>Peak RSS</th><th>Success</th><th>Use</th></tr></thead><tbody><tr><td>Local · 5 lanes</td><td>1.94GiB</td><td>baseline</td><td>같은 환경 내부 비교</td></tr><tr><td>Local · 8 lanes + gate 2</td><td><strong>2.76GiB</strong></td><td><strong>96–98%</strong></td><td>production 절대값과 직접 비교하지 않음</td></tr></tbody></table></section>
+
+
+
+<section class="article-section" id="validation"><span class="kicker">Production validation</span>
+<h2>10개 pod 운영 관측</h2>
+<div class="visual-metrics browser-results"><div><span>Pods</span><strong>10</strong><small>production rollout</small></div><div><span>Max CPU</span><strong>3.806 / 4</strong><small>cores · observed window</small></div><div><span>Max memory</span><strong>4,755 / 6,144</strong><small>MiB · container</small></div><div><span>Restarts</span><strong>0</strong><small>observed window</small></div></div><p>Window 단계 성공률은 100%, 상세 정보 채움률은 97–98.6%였습니다. 자원 상한과 결과 품질을 함께 본 이유는 fail-fast나 timeout 축소가 실패를 빨리 반환해 throughput만 높이는 착시를 만들 수 있기 때문입니다.</p></section>
+
+
+
+<section class="article-section" id="limits"><span class="kicker">What remains unproven</span>
+<h2>측정 범위와 한계</h2>
+<div class="failure-list">
+<article><strong>Lane ≠ throughput</strong><p>lane 5→8은 60% 증가지만 처리량도 60% 증가했다고 주장하지 않습니다.</p></article>
+
+<article><strong>Window-bounded</strong><p>restart 0회는 해당 production 관측창에 한정됩니다.</p></article>
+
+<article><strong>Different memory metrics</strong><p>로컬 RSS 절대값과 production container working set을 직접 비교하지 않습니다.</p></article>
+
+<article><strong>Leak not universally disproven</strong><p>당시 주원인 가설을 약화한 것이며 모든 traffic·browser version의 leak 가능성을 영구 배제한 것은 아닙니다.</p></article>
+</div></section>
+
+    <a class="next-page" href="/levit/project-2/backfill.html"><div><span>Next</span><strong>03 · Kafka 대량 적재의 결과 발행과 commit 경계</strong></div><b>→</b></a>
+  </article>
+
+</main>
+
+<footer><span>Project 02 · 브라우저 수집</span><span><a href="/levit/project-2/">Back to overview</a></span></footer>
+<script src="/levit/app.js?v=17"></script></body></html>

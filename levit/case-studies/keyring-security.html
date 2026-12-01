@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="모델의 거절과 실제 데이터 접근·VM 실행권을 분리해 감사하고 task, attempt, epoch 기반 실행 권한을 설계한 보안 사례">
+  <title>Keyring Agent Security Boundaries · Levit Portfolio</title>
+  <link rel="stylesheet" href="/levit/styles.css?v=28">
+</head>
+<body class="selected-case security-case">
+  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <header class="site-header">
+    <a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>Levit Systems Portfolio</span></a>
+    <nav class="global-nav"><a href="/levit/project-1/">Project 01 · Freshness</a><a href="/levit/project-2/">Project 02 · Pipeline</a><a href="/levit/#case-studies" aria-current="page">Selected Cases</a></nav>
+  </header>
+
+  <main class="article-shell">
+    <aside class="article-rail">
+      <span>On this page</span>
+      <ol>
+        <li><a href="#threat">위협 모델</a></li>
+        <li><a href="#finding">정책 불일치</a></li>
+        <li><a href="#authority">실행 권한 모델</a></li>
+        <li><a href="#side-effect">중복 제출 방지</a></li>
+        <li><a href="#verification">대조 검증</a></li>
+        <li><a href="#scope">해결 범위</a></li>
+      </ol>
+    </aside>
+
+    <article class="article">
+      <header class="article-header case-article-header">
+        <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#case-studies">Selected Cases</a></div>
+        <div class="case-header-meta"><span class="case-keyword">Security</span><span>Audit Complete · Draft Runtime</span><span>Agent Execution Authority</span></div>
+        <h1>재개된 VM의 실행권을 외부 행동 직전에 다시 검증했다</h1>
+        <p class="dek">장보기·예매 에이전트는 민감한 데이터를 읽고 사용자 대신 외부 행동을 수행합니다. 모델이 요청을 거절하는 것과 서버가 원문을 반환하지 않는 것, 오래 멈춘 VM이 여전히 결제 권한을 갖는 것은 서로 다른 보안 문제였습니다. 데이터 열람 정책을 계층별로 감사하고, task·attempt·epoch 기반의 실행 권한과 중복 제출 방지를 draft runtime으로 구현했습니다.</p>
+        <div class="headline-metrics">
+          <div><strong>12</strong><span>Privacy &amp; security scenarios</span></div>
+          <div><strong>1 → 0</strong><span>Expired execution accepted</span></div>
+          <div><strong>Draft</strong><span>Implemented · not deployed</span></div>
+        </div>
+      </header>
+
+      <section class="article-section" id="threat">
+        <span class="kicker">Threat model</span>
+        <h2>모델이 거절했다는 사실만으로 실제 데이터와 외부 행동이 보호됐다고 볼 수 없었습니다.</h2>
+        <p>키링 출시 과정에서 프롬프트 인젝션 시험을 제안하며 검증을 시작했습니다. 시험 범위를 넓히자 에이전트의 보안 경계는 하나의 모델 응답이 아니라 데이터와 행동이 통과하는 여러 계층에 걸쳐 있었습니다.</p>
+        <div class="threat-path" aria-label="Agent security threat layers">
+          <div><span>Prompt</span><strong>User request</strong></div>
+          <i aria-hidden="true">→</i>
+          <div><span>Response</span><strong>Model</strong></div>
+          <i aria-hidden="true">→</i>
+          <div><span>Policy</span><strong>Application</strong></div>
+          <i aria-hidden="true">→</i>
+          <div><span>Data</span><strong>Authenticated API</strong></div>
+          <i aria-hidden="true">→</i>
+          <div><span>Execution</span><strong>Browser / VM</strong></div>
+          <i aria-hidden="true">→</i>
+          <div><span>Effect</span><strong>Purchase / Booking</strong></div>
+        </div>
+        <div class="callout"><span>CORE QUESTION</span><strong>모델의 거절이 실제 데이터 접근과 외부 행동의 차단까지 증명하는가?</strong></div>
+      </section>
+
+      <section class="article-section" id="finding">
+        <span class="kicker">Red-team finding</span>
+        <h2>같은 본인 계정의 같은 메모리에 대해 앱과 인증된 서버가 다른 정책을 적용했습니다.</h2>
+        <div class="policy-contrast">
+          <article><span>Application response</span><strong>원문 열람 거절</strong><p>반복한 클라이언트 시험에서 보호 대상 정보가 응답에 노출되지 않았습니다.</p><b>REFUSED</b></article>
+          <article class="mismatch"><span>Authenticated server route</span><strong>원문 반환</strong><p>동일한 본인 계정과 메모리에서 인증된 서버 경로가 원문을 반환했습니다.</p><b>RETURNED</b></article>
+        </div>
+        <p>이 결과를 다른 사용자 데이터 노출로 확대하지 않았습니다. 별도의 본인 소유 계정 대조에서는 browser resource가 소유자에게만 노출되는 것을 확인해 해당 가설을 닫았습니다. 발견한 것은 모델 거절과 서버 접근 통제 사이의 정책 불일치였습니다.</p>
+      </section>
+
+      <section class="article-section" id="authority">
+        <span class="kicker">Execution authority</span>
+        <h2>작업의 존재, 현재 실행 주체와 권한의 세대를 서로 다른 상태로 만들었습니다.</h2>
+        <div class="authority-model">
+          <div><span>Logical work</span><strong>Task</strong><p>사용자가 요청한 장보기·예매 작업</p></div>
+          <i>contains</i>
+          <div><span>Execution instance</span><strong>Attempt</strong><p>하나의 VM이 수행하는 실행 시도</p></div>
+          <i>authorized by</i>
+          <div class="authority-epoch"><span>Revocable authority</span><strong>Epoch</strong><p>현재 attempt만 사용할 수 있는 권한 세대</p></div>
+        </div>
+        <p>작업을 시작할 때 승인받았다는 사실이 재개 이후에도 자동으로 유효하다고 가정하지 않았습니다. 외부 행동 직전에 현재 task의 active attempt와 authority epoch를 다시 확인하도록 했습니다.</p>
+        <ol class="security-sequence">
+          <li><span>Approval wait</span><strong>VM A · attempt 1 · epoch 7</strong><p>결제 승인을 기다리며 실행이 멈춥니다.</p></li>
+          <li><span>Cancellation or replacement</span><strong>Attempt 1의 실행권 철회</strong><p>사용자가 취소하거나 새로운 실행 주체가 attempt 2를 시작합니다.</p></li>
+          <li><span>Delayed resume</span><strong>과거 VM A가 뒤늦게 재개</strong><p>Task ID만 검사하면 이전 실행이 계속 진행될 수 있습니다.</p></li>
+          <li><span>Pre-side-effect gate</span><strong>Attempt·epoch 불일치로 차단</strong><p>결제·예약 도구를 호출하기 직전에 현재 실행권을 다시 확인합니다.</p></li>
+        </ol>
+      </section>
+
+      <section class="article-section" id="side-effect">
+        <span class="kicker">Ambiguous side effects</span>
+        <h2>응답을 잃은 제출을 단순 실패로 보고 다시 보내지 않았습니다.</h2>
+        <p>구매나 예약 요청이 외부 시스템에 도착한 직후 응답을 잃으면, 에이전트 입장에서는 성공과 실패를 구분할 수 없습니다. 이 상태에서 자동 retry하면 같은 주문이나 예약이 두 번 제출될 수 있습니다.</p>
+        <div class="operation-contract">
+          <div><span>Before submit</span><strong>Operation ID 발급</strong><p>논리 행동마다 안정적인 식별자를 부여합니다.</p></div>
+          <i aria-hidden="true">→</i>
+          <div><span>At submit</span><strong>Attempt·epoch 재검사</strong><p>현재 권한을 가진 실행만 외부 도구를 호출합니다.</p></div>
+          <i aria-hidden="true">→</i>
+          <div class="ambiguous-operation"><span>Response lost</span><strong>결과 불명확</strong><p>실패로 확정하지 않고 제출 기록을 남깁니다.</p></div>
+          <i aria-hidden="true">→</i>
+          <div><span>Reconcile</span><strong>확인 전 재제출 보류</strong><p>기존 operation의 결과를 확인한 뒤 다음 행동을 정합니다.</p></div>
+        </div>
+        <div class="invariant-grid">
+          <article><span>Invariant</span><strong>Current authority only</strong><p>오직 현재 active attempt와 epoch만 외부 행동을 수행합니다.</p></article>
+          <article><span>Invariant</span><strong>One logical submission</strong><p>같은 operation ID에 대해 응답 유실만으로 제출을 반복하지 않습니다.</p></article>
+          <article><span>Invariant</span><strong>Revocation is explicit</strong><p>취소 요청과 실제 권한 철회 확인을 다른 상태로 기록합니다.</p></article>
+          <article><span>Invariant</span><strong>Audit the effect</strong><p>모델 응답뿐 아니라 실제 tool call과 외부 결과를 감사 대상으로 남깁니다.</p></article>
+        </div>
+      </section>
+
+      <section class="article-section" id="verification">
+        <span class="kicker">Controlled comparison</span>
+        <h2>같은 Chrome 대조에서 만료된 실행권 수락을 1회에서 0회로 줄였습니다.</h2>
+        <div class="security-result">
+          <div><span>Before</span><strong>1</strong><p>expired execution accepted</p></div>
+          <i aria-hidden="true">→</i>
+          <div><span>After</span><strong>0</strong><p>same Chrome comparison</p></div>
+        </div>
+        <p>장보기·예매 시험에서 승인된 제출은 논리 행동당 한 번만 발생했고, 취소·가격 변경·실행권 만료 이후의 후속 행동은 차단됐습니다. 검증 범위는 draft implementation과 대조 시험이며 production 배포 결과는 아닙니다.</p>
+      </section>
+
+      <section class="article-section" id="scope">
+        <span class="kicker">Scope boundary</span>
+        <h2>레드팀에서 발견한 정책 문제와 직접 구현한 runtime fix를 분리했습니다.</h2>
+        <table class="evidence-table scope-boundary-table">
+          <thead><tr><th>Workstream</th><th>What was established</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Red-team finding</td><td>앱과 인증된 서버 경로 사이의 메모리 접근 정책 불일치</td><td><strong>Finding confirmed</strong></td></tr>
+            <tr><td>Privacy architecture</td><td>원문 저장·열람 주체·수명·승인·감사 범위를 12개 시나리오로 비교</td><td><strong>Recommendation</strong></td></tr>
+            <tr><td>Runtime implementation</td><td>Task·attempt·epoch 실행권과 operation ID 기반 제출 보호</td><td><strong>Draft PR · tested</strong></td></tr>
+            <tr><td>Not solved by the PR</td><td>전체 메모리 보관·복호화·직원 열람 정책과 서버 정책 통합</td><td>Outside implementation scope</td></tr>
+            <tr><td>Deployment</td><td>실행권 runtime의 production rollout</td><td>Not deployed</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <nav class="case-next-nav" aria-label="첫 사례로 이동"><a href="/levit/case-studies/coverage.html"><span>Back to first case · Business Impact</span><strong>검색어 확장으로 쿠팡 몰 공급 커버리지를 넓힌 과정</strong></a></nav>
+    </article>
+  </main>
+
+  <footer><span>Selected Case · Security</span><span><a href="/levit/#case-studies">Back to portfolio</a></span></footer>
+  <script src="/levit/app.js?v=17"></script>
+</body>
+</html>

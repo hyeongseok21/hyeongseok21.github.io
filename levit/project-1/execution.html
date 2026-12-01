@@ -1,0 +1,99 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="부분 실패에서도 완료된 가격 관측을 보존하고 회차를 닫는 분산 실행 설계"><title>01 분산 관측 · Project 01</title><link rel="stylesheet" href="/levit/styles.css?v=28"></head>
+<body><div class="progress"><span id="reading-progress"></span></div>
+<header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>Levit Systems Portfolio</span></a>
+<nav class="global-nav"><a href="/levit/project-1/" aria-current="page">Project 01 · Freshness</a><a href="/levit/project-2/">Project 02 · Pipeline</a><a href="/levit/#case-studies">Selected Cases</a></nav>
+</header>
+
+
+<nav class="local-nav"><div class="local-nav-inner"><a href="/levit/project-1/">개요</a><a href="/levit/project-1/execution.html" aria-current="page">01 분산 관측</a><a href="/levit/project-1/evidence.html">02 가격 비교 기준</a><a href="/levit/project-1/policy.html">03 재관측 정책</a></div></nav>
+
+
+<main class="article-shell"><aside class="article-rail"><span>On this page</span><ol><li><a href="#problem">Problem space</a></li><li><a href="#flow">Request flow</a></li><li><a href="#lock">Lock granularity</a></li><li><a href="#retry">Retry control</a></li><li><a href="#completion">Run completion</a></li><li><a href="#details">Code evidence</a></li></ol></aside>
+
+<article class="article">
+
+<header class="article-header"><div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/project-1/">Project 01</a><span>/</span><b>분산 관측</b></div><span class="eyebrow">01 · 분산 관측</span>
+<h1>Catalog fan-out과 외부 요청 병목</h1>
+<p class="dek">10,000개 catalog는 평균 79,000개 SKU와 추가 측정 요청으로 늘어났습니다. 느린 요청 하나가 catalog 전체를 기다리게 했고, 재시도는 다음 요청의 지연까지 키웠습니다. Lock 범위와 재시도 단위, 회차 종료 조건을 차례로 바꿨습니다.</p><div class="headline-metrics"><div><strong>120s → 8.6s</strong><span>catalog latency p95</span></div><div><strong>3.62 → 1.11–1.13</strong><span>mean attempts / SKU</span></div><div><strong>4,875s → 491–529s</strong><span>1,500-item observation</span></div></div></header>
+
+
+
+<section class="article-section" id="problem"><span class="kicker">관찰한 문제</span>
+<h2>10K catalog가 79K+ SKU 요청으로 늘어나는 구조</h2>
+<p><b>Catalog</b>는 같은 상품의 묶음이고 <b>SKU</b>는 판매처·옵션·셀러별 관측 단위입니다. Catalog당 평균 7.9개 SKU가 있었고, 일부 SKU는 direct·Naver reference·Danawa reference 요청으로 다시 나뉘었습니다.</p><div class="comparison-pair">
+<article><span>Catalog → SKU</span><strong>10,000 × 7.9 ≈ 79,000</strong><p>10K는 fan-out 전의 catalog 수입니다.</p></article>
+
+<article><span>SKU → HTTP</span><strong>Σ(SKU × arm × attempt)</strong><p>timeout, retry, WAF warm-up이 실제 요청 수를 더 늘렸습니다.</p></article>
+</div><div class="callout"><span>실제 병목</span><strong>한 개의 straggler가 catalog fan-in을 막고, 재시도가 뒤따르는 요청의 tail latency까지 늘렸습니다.</strong><p>Head-of-line blocking과 retry amplification이 함께 발생했습니다.</p></div></section>
+
+
+
+<section class="article-section" id="flow"><span class="kicker">실행 흐름</span>
+<h2>SKU task 생성과 HTTP admission</h2>
+<ol class="request-timeline"><li><b>Snapshot</b><span>대상 catalog·SKU와 관측 시점을 먼저 고정</span></li><li><b>Fan-out</b><span>두 shard가 독립 실행하고 SKU task를 생성</span></li><li><b>Admission</b><span>판매처별 semaphore·deadline을 통과한 요청만 시작</span></li><li><b>Fan-in</b><span>완료된 SKU 결과부터 회수하고 실패 이유를 상태로 저장</span></li><li><b>Close</b><span>heartbeat와 deadline을 보고 partial 또는 complete로 종료</span></li></ol><div class="deadline-strip"><div><span>Scraper deadline</span><strong>120s</strong><small>외부 관측의 최대 실행 시간</small></div><i>≤</i><div><span>Caller deadline</span><strong>150s</strong><small>응답 직렬화·전송 여유 포함</small></div></div></section>
+
+
+
+<section class="article-section" id="lock"><span class="kicker">변경 01 · Lock granularity</span>
+<h2>Platform lock에서 adapter instance lock으로</h2>
+<p>로그에서 충돌이 난 자원은 플랫폼 전체가 아니라 adapter 내부의 <code>state[externalId]</code>였습니다. 기존 lock은 상태를 공유하지 않는 세 측정 경로까지 순서대로 실행하고 있었습니다.</p>
+    <figure class="case-visual lock-visual"><figcaption><b>Lock scope: platform에서 state ownership으로</b><span>정합성 lock과 외부 요청 상한을 분리했습니다.</span></figcaption><div class="lock-compare">
+<section class="lock-side before">
+<header><span>BEFORE</span><strong>(platform, externalId)</strong></header>
+<div class="shared-state"><span>직렬화 범위</span><b>direct + ref_naver + ref_danawa</b><small>독립 adapter도 같은 queue에서 대기</small></div><div class="arm-stack serial"><div><i>1</i><b>direct</b><small>running</small></div><div><i>2</i><b>ref_naver</b><small>waiting</small></div><div><i>3</i><b>ref_danawa</b><small>waiting</small></div></div></section>
+
+<section class="lock-side after">
+<header><span>AFTER</span><strong>(adapterRef, externalId)</strong></header>
+<div class="shared-state"><span>직렬화 범위</span><b>같은 mutable state의 중복 task</b><small>adapter가 다르면 병렬 실행</small></div><div class="arm-stack parallel"><div><i>A</i><b>direct</b></div><div><i>B</i><b>ref_naver</b></div><div><i>C</i><b>ref_danawa</b></div></div></section>
+</div><div class="visual-metrics"><div><span>Correctness</span><strong>31% → 0%</strong><small>duplicate-identity KeyError</small></div><div><span>Critical path</span><strong>Σ arm → max arm</strong><small>불필요한 직렬 대기 제거</small></div><div><span>Rate control</span><strong>separate semaphore</strong><small>플랫폼별 외부 요청 상한 유지</small></div></div><p class="visual-footnote">Lock 단독 throughput A/B가 없어서 전체 성능 개선을 이 변경 하나에 귀속하지 않았습니다.</p></figure>
+  </section>
+
+
+
+<section class="article-section" id="retry"><span class="kicker">변경 02 · Retry amplification</span>
+<h2>Naver 전용 lane과 SKU 단위 재시도</h2>
+<p>Naver SKU의 성공률은 낮았지만 catalog 전체 재시도에 계속 포함되고 있었습니다. 이미 성공한 SKU까지 다시 호출되면서 공용 slot과 WAF 요청량만 늘어났습니다. Naver 계열을 별도 semaphore로 옮기고, cooldown 뒤에는 소수의 probe만 허용했습니다.</p><div class="retry-compare">
+<article><span>BEFORE · shared retry</span><strong>catalog 전체 재실행</strong><p>이미 성공한 SKU까지 다시 호출해 요청량이 늘어났습니다.</p><div class="retry-budget"><b>success</b><b>success</b><b class="bad">timeout</b><i>→</i><b class="bad">all retry</b></div></article>
+
+<article><span>AFTER · isolated lane</span><strong>실패한 SKU·arm만 재시도</strong><p>성공 결과는 재사용하고, 실패한 Naver 요청만 별도 lane에서 제한했습니다.</p><div class="retry-budget"><b class="good">reuse</b><b class="good">reuse</b><b class="bad">retry</b><i>→</i><b class="good">bounded</b></div></article>
+</div><table class="evidence-table compact-table"><thead><tr><th>측정 항목</th><th>변경 전</th><th>변경 후</th></tr></thead><tbody><tr><td>SKU당 평균 시도</td><td>3.62</td><td><strong>1.11–1.13</strong></td></tr><tr><td>1,500건 관측 · outbound pool</td><td>4,875s</td><td><strong>491–529s</strong></td></tr><tr><td>Naver 요청률</td><td>9.12 req/s</td><td><strong>1.61 req/s</strong></td></tr></tbody></table></section>
+
+
+
+<section class="article-section" id="completion"><span class="kicker">변경 03 · Completion state</span>
+<h2>complete·partial·abandoned</h2>
+<p>Worker가 끝났다는 이유만으로 성공 처리하지 않았습니다. 모든 SKU가 끝나면 <code>complete</code>, 일부 결과만 있으면 <code>partial</code>, heartbeat가 끊기면 <code>abandoned</code>로 저장했습니다. Deadline을 넘긴 회차도 이미 완료된 SKU 결과는 남겼습니다.</p><div class="state-grid">
+<article><span>complete</span><strong>선택한 SKU가 모두 terminal</strong><p>성공·실패 이유가 모두 확정된 회차</p></article>
+
+<article><span>partial</span><strong>일부 결과만 terminal</strong><p>완료 결과와 누락 SKU를 함께 저장</p></article>
+
+<article><span>abandoned</span><strong>heartbeat 만료</strong><p>프로세스 소실 또는 장시간 무응답</p></article>
+</div><div class="formula">run closed ≠ every SKU succeeded<br>run closed = every task terminal or deadline reached + partial results persisted</div><p class="case-conclusion"><b>결과:</b> 두 shard에서 10,000 catalog를 약 35분에 관측했습니다. 이는 가격 판정 건수가 아니라 한 회차의 관측 처리량입니다.</p></section>
+
+
+
+<section class="article-section details-section" id="details"><span class="kicker">구현 코드</span>
+<h2>Lock·admission·run state</h2>
+
+    <details class="deep-details"><summary><span><b>State ownership lock과 별도 admission</b><small>정합성 범위와 외부 요청량 제어를 다른 primitive로 유지</small></span><i>열기</i></summary><div class="detail-body"><div class="code-block"><div class="source-line"><span>price_precision.py · naver_warm.py</span><span>lock + semaphore</span></div><pre><code>key = (id(runtime.engine), adapter_ref, external_id)
+<span class="kw">async with</span> locks[key]:
+    result = <span class="kw">await</span> adapter.measure(external_id)
+
+<span class="kw">async with</span> platform_semaphore:
+    response = <span class="kw">await</span> send_with_deadline(request)</code></pre></div></div></details>
+    <details class="deep-details"><summary><span><b>Run state와 partial result 저장</b><small>process lifecycle과 observation completeness 분리</small></span><i>열기</i></summary><div class="detail-body"><div class="code-block"><div class="source-line"><span>run.ts · price_precision.py</span><span>terminal state</span></div><pre><code><span class="kw">type</span> RunState = <span class="str">"running"</span> | <span class="str">"complete"</span> | <span class="str">"partial"</span> | <span class="str">"abandoned"</span>;
+
+<span class="kw">await</span> persist({
+  state: deadlineHit ? <span class="str">"partial"</span> : <span class="str">"complete"</span>,
+  completedResults,
+  missingSkuIds,
+  heartbeatAt
+});</code></pre></div></div></details>
+  </section>
+
+  <a class="next-page" href="/levit/project-1/evidence.html"><div><span>Next</span><strong>02 · 관측 결과를 비교 가능한 가격 계약으로 만들기</strong></div><b>→</b></a>
+</article>
+</main>
+
+<footer><span>Project 01 · 분산 관측</span><span><a href="/levit/project-1/">Back to overview</a></span></footer>
+<script src="/levit/app.js?v=16"></script></body></html>

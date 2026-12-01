@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="센터별 복제 스크립트와 수작업 판단으로 운영하던 CRM 고객 데이터 이관을 승인된 매핑과 검증 결과를 재사용하는 작업으로 바꾼 사례입니다.">
+  <title>복제 스크립트에서 승인 가능한 CRM 이관으로 | 서형석 포트폴리오</title>
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-9">
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <header class="site-header">
+    <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-eks/">다음 · Kubernetes</a></nav>
+  </header>
+  <main>
+    <section class="case-hero shell">
+      <div class="breadcrumbs"><a href="/jeonneungit/">홈</a><span>/</span><span>프로젝트 03</span></div>
+      <div class="case-hero-grid">
+        <div>
+          <span class="case-category">운영 리드타임 · 비숙련자 3시간 → 3분</span>
+          <span class="eyebrow">03 · CRM 데이터 이관</span>
+          <h1>복제 스크립트에서<br>승인 가능한 CRM 이관으로</h1>
+          <p class="lead">고객사마다 Excel 형식과 예외가 달라 같은 판단을 반복하고 있었습니다. Python 변환·검증 도구를 정리하고 승인된 매핑을 재사용하면서 비숙련자의 반복 작업을 약 3시간에서 3분으로 줄였습니다. 실제 반영한 Client layer와, Raw Excel까지 직접 받는 후속 설계를 나눠 설명합니다.</p>
+        </div>
+        <aside class="case-facts">
+          <div><span>입력</span><strong>고객 Excel / 기존 CRM</strong></div>
+          <div><span>실제 반영</span><strong>Client layer 변환·검증 도구</strong></div>
+          <div><span>후속 설계</span><strong>Raw Excel 해석·승인·업로드 분리</strong></div>
+        </aside>
+      </div>
+    </section>
+    <section class="metric-band"><div class="metric-grid shell">
+      <div><strong>2시간+ → 30분</strong><span>숙련자 · Python 변환·검증 툴 1차 개선</span></div>
+      <div><strong>약 3시간 → 3분</strong><span>비숙련자 · 승인 mapping 재사용 시 Preview/Validation</span></div>
+      <div><strong>2년간 약 30건</strong><span>처리량보다 매핑 정합성을 우선했던 운영 조건</span></div>
+    </div></section>
+
+    <nav class="local-nav"><div class="local-nav-inner"><a href="#field">반복되던 일</a><a href="#contract">선택</a><a href="#pipeline">실제 반영</a><a href="#schema">DB 의존성</a><a href="#talk">조건이 달라진다면</a></div></nav>
+    <div class="case-layout">
+      <article class="article">
+        <section class="article-section reveal" id="field">
+          <span class="evidence-label production">실제 코드</span><span class="evidence-label measurement">운영 기록</span>
+          <span class="eyebrow">01 · 현장 문제</span>
+          <h2>센터별 코드를 복제할 때마다<br>같은 판단을 다시 하고 있었습니다.</h2>
+          <p>같은 “담당자”, “고객 등급”, “메모”도 고객별 CRM마다 저장 방식과 예외가 달랐습니다. 잘못된 identity나 reference를 운영 DB에 먼저 넣으면 복구가 단순 재실행이 아니라 삭제·복원 작업이 됩니다.</p>
+          <div class="decision-grid">
+            <article><b>1차 · 변환 툴 개선</b><p>변환 로직 모듈화, 전후 row 수 비교, 검증 결과 색상화로 숙련자 작업을 2시간 이상에서 약 30분으로 줄였습니다.</p></article>
+            <article><b>2차 · 문제 범위 확장</b><p>Raw Excel 전처리까지 맡게 되면서 “이미 CRM 형식으로 정리된 입력”이라는 기존 전제가 깨졌습니다.</p></article>
+          </div>
+          <h3>입력 범위가 넓어지며 기존 전제가 깨졌습니다.</h3>
+          <div class="evidence-table-wrap context-ledger"><table class="evidence-table">
+            <thead><tr><th>단계</th><th>기존 작업</th><th>문제가 커진 이유</th></tr></thead>
+            <tbody>
+              <tr><td>입력 준비</td><td>작업자가 특정 CRM 형식으로 Excel을 수작업 전처리</td><td>Raw Excel까지 범위가 넓어지며 표준 입력이라는 전제가 사라짐</td></tr>
+              <tr><td>변환</td><td>고객사별 Python script로 컬럼·값을 변환</td><td>예외가 코드와 작업자 기억에 흩어져 유사 이관도 처음부터 판단</td></tr>
+              <tr><td>검증</td><td>별도 DB에 넣고 row·관계를 사람이 확인</td><td>검증 기준과 승인 근거가 분산되고 운영 센터의 reference와 차이 발생</td></tr>
+              <tr><td>운영 반영</td><td>검증된 파일을 상용 DB 전송</td><td>identity·FK·memo 귀속이 확정되지 않으면 Load 후 복구 비용이 큼</td></tr>
+            </tbody>
+          </table></div>
+          <div class="problem-grid">
+            <article><b>컬럼 의미</b><p>같은 의미의 컬럼명이 다르고 같은 컬럼명이 다른 의미를 가집니다.</p></article>
+            <article><b>고객 식별</b><p>이름·전화번호·생년월일의 형식과 품질이 달라 단일 key로 고객을 병합하기 어렵습니다.</p></article>
+            <article><b>기준 정보 연결</b><p>담당자·등급·유형은 문자열이 아니라 대상 센터에 존재하는 reference id여야 합니다.</p></article>
+            <article><b>원본 보존</b><p>직접 mapping되지 않는 컬럼도 memo, tag, special note로 보존할지 명시적으로 결정해야 합니다.</p></article>
+          </div>
+          <div class="callout"><span>바꾼 방식</span><strong>작업자 머릿속에 있던 매핑과 예외를 다시 확인할 수 있는 규칙과 검증 결과로 남겼습니다.</strong></div>
+        </section>
+
+        <section class="article-section reveal" id="contract">
+          <span class="eyebrow">02 · ETL 선택</span><h2>잘못 합친 고객은 되돌리기 어려워<br>적재 전에 관계부터 확인했습니다.</h2>
+          <div class="scope-note"><strong>당시 Extract 범위</strong><p>원본 CRM에서 connector로 자동 추출할 수 있었지만, 실제 업무는 고객이 수기로 추출한 Excel을 전달하는 기존 방식을 유지하고 있었습니다. 따라서 이 설계의 입력 경계는 “전달받은 Raw Excel”이며, connector 기반 Extract 자동화까지 비교한 것이 아닙니다. 당시 검토한 선택지는 <b>Load 후 보정</b>과 <b>Transform·Validate 후 Load</b>였습니다.</p></div>
+          <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>비교</th><th>사내 이관팀의 ELT</th><th>오늘상담에서 유지한 ETL</th></tr></thead><tbody>
+            <tr><td><strong>식별자</strong></td><td>auto-increment PK</td><td>UUID 기반 고객·담당자 관계</td></tr>
+            <tr><td><strong>메모 구조</strong></td><td>도메인별 별도 메모 테이블</td><td><code>memoEntityType</code>으로 귀속을 정하는 단일 Memo</td></tr>
+            <tr><td><strong>보정 시점</strong></td><td>Load 후 관계 보정이 비교적 쉬움</td><td>Load 전에 관계와 메모 귀속을 확정해야 함</td></tr>
+            <tr><td><strong>결론</strong></td><td>먼저 적재한 뒤 보정</td><td>Resolve·Approval을 강화한 뒤 적재</td></tr>
+          </tbody></table></div>
+          <div class="decision-grid">
+            <article><b>잘못된 고객 병합</b><p>서로 다른 고객이 하나로 합쳐지면 새 고객 한 명을 추가하는 것보다 복구 비용이 큽니다.</p></article>
+            <article><b>없는 기준 정보 참조</b><p>존재하지 않는 담당자·등급·memo type을 먼저 적재하면 운영 데이터가 불완전해집니다.</p></article>
+            <article><b>조용한 원본 손실</b><p>대상 schema에 없는 원본 컬럼이 오류 없이 버려질 수 있습니다.</p></article>
+            <article><b>적재 조건</b><p>고객 식별, 참조 관계, 원본 보존 위치를 확정하고 검증을 통과한 결과만 올립니다.</p></article>
+          </div>
+          <div class="architecture"><div class="flow">
+            <div class="node"><b>Raw Excel</b><small>customer data</small></div>
+            <div class="node"><b>Interpret</b><small>mapping candidates</small></div>
+            <div class="node"><b>Resolve</b><small>identity · reference</small></div>
+            <div class="node accent"><b>Validate</b><small>deterministic + human</small></div>
+            <div class="node cyan"><b>Upload</b><small>approved snapshot</small></div>
+          </div></div>
+        </section>
+
+        <section class="article-section reveal" id="pipeline">
+          <span class="evidence-label production">병합된 MVP 코드</span><span class="evidence-label proposed">운영 전 후속 설계</span>
+          <span class="eyebrow">03 · 실제 반영과 후속 설계</span><h2>실제 코드는 interpret·execute까지,<br>7단계 절차는 그다음 설계입니다.</h2>
+          <div class="scope-note"><strong>실제 반영한 범위</strong><p>운영 반영 대상과 같은 DB에 센터를 먼저 만들어 기준값 차이를 줄이고, <code>interpret / execute</code>와 in-memory run snapshot을 구현했습니다. 동일 CRM의 승인된 mapping을 재사용하는 Client layer 반복 이관에서 Preview·Validation 준비 시간을 줄인 범위입니다.</p></div>
+          <p><strong>아래 7단계는 Raw Excel까지 직접 받게 됐을 때 정리한 후속 설계입니다.</strong> 기존 별도 DB 검증 흐름을 바로 없애지 않고 단계적 전환의 안전장치로 남겼습니다.</p>
+          <ol class="timeline">
+            <li><b>1 · Interpretation</b><span>무의미 row를 제거하고 기준 row와 컬럼별 값 분포를 확인합니다.</span></li>
+            <li><b>2 · Identity</b><span>사전 정의된 mapping rule로 고객·담당자 식별 기준을 확정합니다.</span></li>
+            <li><b>3 · Reference Resolve</b><span>도메인별 foreign key table을 기준으로 source·level·type·memoType을 연결합니다.</span></li>
+            <li><b>4 · Preservation</b><span>직접 매핑되지 않는 컬럼을 memoType 대응, 신규 생성, combine, tag, drop 중 하나로 확정합니다.</span></li>
+            <li><b>5 · Preview</b><span>모든 컬럼의 처리 방식이 확정된 뒤에만 업로드 전 결과를 만듭니다.</span></li>
+            <li><b>6 · Validation</b><span>사람의 승인과 분리된 deterministic rule로 관계·손실·오류를 검증합니다.</span></li>
+            <li><b>7 · Batch Upload API</b><span>검증을 통과한 row만 기존 batch upload 경계로 전달합니다.</span></li>
+          </ol>
+          <div class="code-block"><div class="source-line"><span>client-conversion.service.ts · merged MVP shape</span></div><pre><code><span class="kw">const</span> interpretation = <span class="kw">await</span> parseExcel(file);
+<span class="kw">const</span> rows = <span class="kw">await</span> parseExcelToData(file);
+<span class="kw">const</span> mapping = <span class="kw">await</span> resolveMappingSpec(
+  interpretation,
+  instructions,
+);
+
+<span class="kw">const</span> preview = buildPayloadPreview(rows, mapping.mappingSpec);
+<span class="kw">const</span> validation = <span class="kw">await</span> validatePayload(centerId, preview);
+
+<span class="kw">const</span> run = runStore.create({
+  interpretation, rows, mapping, preview, validation,
+  latestExecutablePayload: validation.hasBlockingError ? <span class="kw">null</span> : preview,
+});</code></pre></div>
+          <div class="boundary-note">현재 run state는 프로세스 메모리에 있어 재시작 뒤 resume할 수 없습니다. Durable artifact store, mapping history와 세분화된 task-state gate는 구현 완료가 아니라 후속 범위입니다.</div>
+        </section>
+
+        <section class="article-section reveal" id="schema">
+          <span class="evidence-label production">Prisma schema 확인</span><span class="evidence-label production">Client layer 대응 완료</span><span class="evidence-label proposed">후속 layer</span>
+          <span class="eyebrow">04 · 오늘상담 DB 스키마 DAG</span>
+          <h2>Client 종속 테이블까지 처리했고,<br>다음 순서는 Schedule·Counsel입니다.</h2>
+          <p>Client row와 함께 Phone·담당자·Tag·ClientConnection·고객 Memo까지 Client 종속 경계를 처리했습니다. 후속 이관은 이 완료 지점을 기준으로 Schedule/Counsel을 올린 뒤, 가장 아래의 Invoice와 Payment로 내려갑니다.</p>
+          <div class="schema-dag" role="img" aria-label="공통 polymorphic Memo와 Center 기준 정보에서 Client 종속 테이블, Schedule과 Counsel, Invoice와 Payment 순서로 내려가는 오늘상담 데이터베이스 의존성">
+            <div class="memo-rail">
+              <div class="memo-rail-label">공통 축<br>Polymorphic Memo</div>
+              <div class="memo-rail-body"><strong>Memo</strong><code>entityId + entityType: MemoEntityType</code><span>CLIENT</span><span>CLIENT_SCHEDULE</span><span>CENTER_SCHEDULE</span><span>COUNSEL</span><span>INVOICE</span><span>EXPENSE</span><span>PHONE_RECORD</span><span>NOTE</span></div>
+            </div>
+            <div class="dag-layer"><div class="dag-label">Layer 0<br>Center 기준 정보</div><div class="dag-nodes"><span class="dag-node">Center</span><span class="dag-node">UserToCenter</span><span class="dag-node">ClientLevel</span><span class="dag-node">ClientType</span><span class="dag-node">ClientSource</span><span class="dag-node">PhoneType</span><span class="dag-node">MemoType</span><span class="dag-node">Tag</span><span class="dag-node">ClientConnectionType</span></div></div>
+            <div class="dag-arrow" aria-hidden="true"></div>
+            <div class="dag-layer complete"><div class="dag-label">Layer 1<br>Client root · 완료</div><div class="dag-nodes"><span class="dag-node primary">Client</span><span class="dag-node">referrer → Client</span><span class="dag-node">centerId</span><span class="dag-node">level / type / source FK</span></div></div>
+            <div class="dag-arrow" aria-hidden="true"></div>
+            <div class="dag-layer complete"><div class="dag-label">Layer 2<br>Client 종속 · 완료</div><div class="dag-nodes"><span class="dag-node primary">Phone</span><span class="dag-node primary">ClientToCounselor</span><span class="dag-node primary">ClientToTag</span><span class="dag-node primary">ClientConnection</span><span class="dag-node primary">Memo[CLIENT]</span></div></div>
+            <div class="dag-arrow" aria-hidden="true"></div>
+            <div class="dag-layer next"><div class="dag-label">Layer 3<br>Schedule / Counsel</div><div class="dag-nodes"><span class="dag-node future">Schedule</span><span class="dag-inline-arrow">↔</span><span class="dag-node bridge">ScheduleToCounsel</span><span class="dag-inline-arrow">↔</span><span class="dag-node future">Counsel</span><span class="dag-node bridge">CounselSubject</span><span class="dag-node bridge">ScheduleToCounselSubject</span><span class="dag-node bridge">CounselToCounselSubject</span><span class="dag-node future">Memo[SCHEDULE / COUNSEL]</span></div></div>
+            <div class="dag-arrow" aria-hidden="true"></div>
+            <div class="dag-layer last"><div class="dag-label">Layer 4<br>Invoice / Payment</div><div class="dag-nodes"><span class="dag-node future">Invoice</span><span class="dag-inline-arrow">→</span><span class="dag-node future">Payment</span><span class="dag-node bridge">ScheduleToInvoice</span><span class="dag-node bridge">InvoiceToCounselSubject</span><span class="dag-node future">Memo[INVOICE]</span></div></div>
+          </div>
+          <div class="decision-grid">
+            <article><b>완료 경계</b><p>Client row뿐 아니라 clientId가 필요한 Phone·담당자·Tag·Connection·Memo까지 하나의 Client layer로 대응했습니다.</p></article>
+            <article><b>Memo의 공통성</b><p><code>Memo.entityId</code>는 여러 도메인을 가리키고 <code>entityType</code> enum이 대상을 구분합니다. 따라서 Memo는 각 레이어에 중복된 테이블이 아니라 공통 저장소입니다.</p></article>
+            <article><b>후속 위상 순서</b><p>Client를 선행 조건으로 Schedule·Counsel을 변환하고, 연결 테이블의 양쪽 ID가 확정된 뒤 관계 row를 만듭니다.</p></article>
+            <article><b>최하단 정산 경계</b><p>Invoice를 만든 뒤에야 <code>invoiceId</code>를 참조하는 Payment를 적재할 수 있습니다. 재실행도 Invoice와 Payment checkpoint를 분리해야 합니다.</p></article>
+          </div>
+          <div class="boundary-note"><code>Memo.entityId</code>에는 Client·Schedule·Counsel·Invoice를 향한 물리 FK가 없습니다. MySQL이 보장하는 것은 Center와 MemoType 관계까지이므로, <code>entityType + entityId</code> 조합의 유효성 및 orphan 검사는 domain adapter와 post-load validation이 책임져야 합니다.</div>
+        </section>
+
+        <section class="article-section legacy-section" id="llm">
+          <span class="evidence-label proposed">후속 설계</span>
+          <span class="eyebrow">05 · 자동 추천의 범위</span><h2>자동으로 만든 매핑 후보는<br>승인 자료로만 사용합니다.</h2>
+          <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>역할</th><th>담당 범위</th><th>이유</th></tr></thead><tbody>
+            <tr><td><strong>LLM</strong></td><td>header와 sample 기반 mapping 후보</td><td>모호한 의미 해석에 강함</td></tr>
+            <tr><td><strong>Deterministic code</strong></td><td>날짜·전화 정규화, reference 검사, duplicate 후보, validation</td><td>재현성과 reason code 필요</td></tr>
+            <tr><td><strong>Human</strong></td><td>고객별 예외, ambiguous identity, 보존 위치, 최종 승인</td><td>업무 맥락과 책임이 필요</td></tr>
+          </tbody></table></div>
+          <div class="code-block"><div class="source-line"><span>판단 기록 예시</span></div><pre><code>{
+  <span class="str">"rowIndex"</span>: 12,
+  <span class="str">"status"</span>: <span class="str">"AMBIGUOUS"</span>,
+  <span class="str">"matchedBy"</span>: [<span class="str">"normalized_phone"</span>, <span class="str">"name_birth"</span>],
+  <span class="str">"candidateClientIds"</span>: [<span class="str">"..."</span>, <span class="str">"..."</span>],
+  <span class="str">"blockingReason"</span>: <span class="str">"identity_duplicate_client_candidates"</span>
+}</code></pre></div>
+          <p>추천 모델이 바뀌더라도 승인된 mapping version과 실행 규칙이 같으면 같은 결과를 다시 만들 수 있어야 합니다. 자동 확정 비율보다 어떤 판단으로 변환했는지 되짚을 수 있는지가 더 중요했습니다.</p>
+        </section>
+
+        <section class="article-section legacy-section" id="quality">
+          <span class="evidence-label proposed">후속 검증 설계</span><span class="eyebrow">06 · 검증과 재실행</span>
+          <h2>업로드 성공 건수만으로는<br>잘못된 병합과 컬럼 손실을 찾을 수 없습니다.</h2>
+          <div class="decision-grid">
+            <article><b>Row reconciliation</b><p>유효·제외·신규·병합·실패 row의 합이 원본과 맞는지 확인합니다.</p></article>
+            <article><b>Field coverage</b><p>모든 source column이 map / preserve / discard 중 하나의 결정을 가져야 합니다.</p></article>
+            <article><b>Identity &amp; reference</b><p>AMBIGUOUS 분포와 unresolved / orphan reference 0건을 gate로 봅니다.</p></article>
+            <article><b>Golden diff</b><p>기존 수작업 결과와 field-level diff, memo label·순서, aggregate를 비교합니다.</p></article>
+          </div>
+          <div class="failure-list">
+            <article><strong>Instruction 변경</strong><p>mapping 이후 artifact를 무효화하고 downstream 단계만 재계산합니다.</p></article>
+            <article><strong>Pod restart</strong><p>현재 in-memory store의 한계입니다. durable run/artifact store로 resume해야 합니다.</p></article>
+            <article><strong>Upload timeout</strong><p>idempotency key와 uploaded snapshot id로 ambiguous outcome을 조회해야 합니다.</p></article>
+            <article><strong>Partial success</strong><p>batch atomicity 또는 row-level checkpoint와 reconciliation 계약이 필요합니다.</p></article>
+          </div>
+        </section>
+
+        <section class="article-section reveal" id="talk">
+          <span class="eyebrow">07 · 조건이 달라진다면</span>
+          <div class="tech-talk-intro">
+            <h2>이관이 매일 들어온다면<br>지금 구조로는 부족합니다.</h2>
+            <p>실제 운영은 2년 동안 약 30건이었고 매핑 정합성이 처리량보다 중요했습니다. 아래부터는 빈도와 데이터 양이 커졌을 때 다시 설계할 부분입니다.</p>
+          </div>
+          <div class="status-strip">
+            <div><span>현재 코드</span><strong>process-local Map run store</strong><p>interpretation, raw rows, mapping, preview, validation을 메모리에 보관하며 한 번에 최대 1,000 row를 받습니다.</p></div>
+            <div><span>당시 운영 조건</span><strong>2년간 약 30건, 정합성 우선</strong><p>반복되는 CRM 형태와 수기 이관 판단을 재사용하고, 모호한 mapping은 사람이 승인하는 방식을 택했습니다.</p></div>
+            <div><span>후속 설계</span><strong>durable run + mapping history</strong><p>승인 mapping, source fingerprint, validation 결과와 실행 이력을 저장해 같은 계열 이관에서 그대로 재사용합니다.</p></div>
+          </div>
+
+          <h3>Redis에 run state를 옮겼는데 용량이 부족해진다면</h3>
+          <p>현재 MVP는 Redis가 아니라 프로세스 메모리를 사용합니다. 확장하더라도 raw Excel과 전체 payload를 Redis에 영속시키지 않고, Redis에는 <code>runId → artifact pointer</code>, 짧은 lease와 진행률처럼 사라져도 복원 가능한 상태만 둡니다.</p>
+          <div class="evidence-table-wrap"><table class="evidence-table deep-dive-table"><thead><tr><th>압력 지점</th><th>처리 방안</th><th>완료 조건</th></tr></thead><tbody>
+            <tr><td>큰 raw rows·preview</td><td>원본 파일은 object storage, 정규화 snapshot은 MySQL 또는 chunked artifact에 저장하고 Redis에는 pointer·version·TTL만 둡니다.</td><td>Redis miss여도 runId로 durable snapshot 복원</td></tr>
+            <tr><td>maxmemory·eviction</td><td>active run quota로 신규 interpret만 제한하고, 상태 전이·승인 payload·retry count는 MySQL 같은 durable store에 둡니다.</td><td>Redis miss나 failover 뒤에도 runId로 복원</td></tr>
+            <tr><td>대용량 preview</td><td>row page를 chunk로 저장하고 화면에는 cursor 단위만 읽습니다. validation checkpoint도 같은 mappingVersion과 checksum에 묶습니다.</td><td>중간 batch부터 재개 가능</td></tr>
+          </tbody></table></div>
+
+          <h3>FK 의존 batch upload의 실패 경계</h3>
+          <p>현재 고객 batch engine은 PhoneType·ClientSource·ClientType·ClientLevel 같은 기준 row를 준비한 뒤, 고객 한 명씩 transaction을 실행합니다. 이 구조는 한 고객 내부의 Client–Phone–Counselor–Memo 관계는 보호하지만 batch 전체를 원자적으로 만들지는 않습니다.</p>
+          <div class="evidence-table-wrap"><table class="evidence-table deep-dive-table"><thead><tr><th>실패 지점</th><th>현재 발생 가능한 상태</th><th>확장 시 처리</th></tr></thead><tbody>
+            <tr><td>validate 후 reference 변경</td><td>승인 때 존재한 counselor·memoType·level이 upload 직전에 삭제·변경될 수 있습니다.</td><td>fixture version을 snapshot에 고정하고 upload 시작 시 FK set을 다시 검증</td></tr>
+            <tr><td>row 1 성공, row 2 실패</td><td>앞 row는 이미 commit되어 batch가 partial success가 됩니다.</td><td>batchId·rowKey·checkpoint와 reconciliation을 두고 all-or-nothing 또는 명시적 partial 계약 선택</td></tr>
+            <tr><td>timeout 뒤 결과 불명</td><td>클라이언트는 실패로 봤지만 DB에는 일부 row가 저장됐을 수 있습니다.</td><td>`(centerId, batchId, sourceRowId)` idempotency key와 status 조회 API로 재시도 판단</td></tr>
+            <tr><td>Memo의 polymorphic entityId</td><td>DB FK가 직접 강제되지 않아 entityType·entityId 조합 오류가 조용히 남을 수 있습니다.</td><td>domain adapter validation과 post-load orphan scan을 필수 gate로 둠</td></tr>
+          </tbody></table></div>
+
+          <h3>업무 빈도와 schema 다양성이 바뀐다면</h3>
+          <div class="scenario-grid">
+            <article class="scenario-card"><span>실제 선택 · 약 30건 / 2년</span><strong>사람 승인 + 반복 mapping 재사용</strong><p>이관 빈도는 낮고 오류 복구 비용은 컸습니다. 기존 mapping 옵션과 판단 이력을 솔루션화하고, 비슷한 CRM에는 승인된 규칙을 다시 적용하는 쪽이 합리적이었습니다.</p></article>
+            <article class="scenario-card"><span>가정 · 매일 1건 / 이력 없는 무작위 schema</span><strong>schema discovery + active review</strong><p>connector가 cursor와 schema fingerprint, type·null·cardinality·PII 후보를 수집합니다. semantic·통계·value pattern을 함께 보고 low confidence와 identity/FK 필드만 사람에게 질문합니다.</p></article>
+            <article class="scenario-card"><span>가정 · 높은 처리량</span><strong>staging + contract synthesis + shadow load</strong><p>mapping DSL과 validation contract를 자동 생성하고 격리된 staging에 shadow load합니다. row reconciliation, FK simulation, field coverage, aggregate diff를 통과한 snapshot만 운영 DB로 승격합니다.</p></article>
+          </div>
+          <div class="scope-note"><strong>Connector가 추가되면 바뀌는 경계</strong><p>Extract 단계에서 source cursor, schema version, deleted row, 증분 기준을 함께 보장해야 합니다. 그러면 connector checkpoint부터 최종 batchId까지 전체 이력을 이어서 확인할 수 있어야 합니다.</p></div>
+          <div class="boundary-note">3분은 승인된 매핑을 재사용하는 반복 이관의 Preview·Validation 기준입니다. 신규 컬럼 의미를 고객과 합의하는 시간과 최종 운영 DB 업로드 전체 시간은 포함하지 않습니다.</div>
+          <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>Tempo 장애 안정화와 EKS 1.33 업그레이드</strong></div><b>→</b></a>
+        </section>
+
+        <section class="article-section legacy-section" id="evidence">
+          <span class="eyebrow">08 · 근거와 범위</span><h2>속도 개선의 적용 조건을<br>수치와 함께 적습니다.</h2>
+          <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>내용</th><th>확인 상태</th><th>적용 조건</th></tr></thead><tbody>
+            <tr><td>숙련자 기준 2시간+ → 약 30분</td><td><strong>운영 기록</strong></td><td>Python 변환·검증 툴의 모듈화, 전후 row 비교, 결과 색상화 범위</td></tr>
+            <tr><td>비숙련자 기준 약 3시간 → 약 3분</td><td><strong>운영 기록</strong></td><td>동일 CRM, 승인 mapping 존재, Client Layer 반복 이관, Preview/Validation 구간</td></tr>
+            <tr><td>동일 DB 센터 생성 + 7단계 승인 workflow</td><td><strong>후속 설계</strong></td><td>문제 확장 후 확정한 설계. 기존 별도 검증 DB는 단계적 전환 안전장치로 유지</td></tr>
+            <tr><td>2년 · 약 30회 이관 경험</td><td><strong>운영 기록</strong></td><td>내부 운영 기록. 고객명과 민감정보 제외</td></tr>
+            <tr><td>20개 변형 · 66 scripts · 23단계</td><td><strong>코드·운영 기록</strong></td><td>구형 저장소 확인 결과. 신규 정확도 근거가 아닌 문제 규모 근거</td></tr>
+            <tr><td>6 suites / 18 tests</td><td><strong>테스트 확인</strong></td><td>병합 MVP conversion module 범위</td></tr>
+          </tbody></table></div>
+          <div class="boundary-note">3분은 승인된 mapping을 재사용하는 반복 이관의 Preview/Validation 기준입니다. 신규 컬럼 의미를 고객과 합의하는 시간, 예외 규칙 설계, 최종 운영 DB 업로드 전체 시간은 포함하지 않습니다. Mapping 이력 저장과 자동 후보 추천은 아직 운영에 넣지 않은 후속 설계입니다.</div>
+          <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>Tempo 장애 안정화와 EKS Stateful workload 이동</strong></div><b>→</b></a>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer><span>03 · CRM 데이터 이관</span><span>후보 제안 · 규칙 기반 변환 · 사람의 승인</span></footer>
+  <script src="/jeonneungit/app.js"></script>
+</body></html>

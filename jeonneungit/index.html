@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="B2B CRM 오늘상담의 백엔드 개발과 EKS 운영을 맡아 수작업 운영, 레거시 서버와 서비스 규모 대비 과한 인프라 구성을 재정리한 사례입니다.">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>오늘상담 백엔드 개발 및 운영 | 서형석</title>
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-9">
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <header class="site-header">
+    <a class="brand" href="/jeonneungit/" aria-label="포트폴리오 홈"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+    <nav class="global-nav" aria-label="주요 탐색"><a href="#cases">프로젝트</a><a href="#talk">더 이야기할 것</a></nav>
+  </header>
+
+  <main>
+    <section class="hero shell">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">전능아이티 · Backend Engineer</div>
+          <h1>오늘상담 백엔드<br><em>개발 및 운영</em></h1>
+          <p class="hero-lead">오늘상담은 상담센터가 고객, 일정, 상담, 메시지와 알림을 관리하는 B2B CRM입니다. 정식 출시 뒤 약 1년 동안 백엔드 개발과 EKS 운영을 혼자 맡으며, 초기 프로덕트에 남아 있던 수작업 운영과 서비스 규모 대비 과한 인프라 구성을 업무 흐름에 맞게 재정리했습니다.</p>
+          <div class="hero-actions"><a class="button primary" href="#cases">주요 작업 보기 <span>↓</span></a></div>
+        </div>
+        <aside class="hero-ledger" aria-label="오늘상담 운영 결과">
+          <div><span>담당</span><strong>백엔드 개발 · 데이터 이관 · EKS 운영</strong></div>
+          <div><span>기간</span><strong>정식 출시 후 약 1년</strong></div>
+          <div><span>대표 결과</span><strong>이관 3시간 → 3분 · node 12 → 9 · 월 비용 약 20% 절감</strong></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="light-section cases" id="cases">
+      <div class="shell">
+        <header class="section-heading">
+          <div><span class="eyebrow">전능아이티 · 주요 작업</span><h2>오늘상담 운영 개선 사례</h2></div>
+          <p>각 사례에는 당시 문제, 검토한 선택지, 실제 반영 범위와 결과를 적었습니다. 반영하지 않은 설계는 별도로 표시했습니다.</p>
+        </header>
+
+        <div class="case-list">
+          <a class="case-card reveal" href="/jeonneungit/case-agreement/">
+            <div class="case-no">01</div>
+            <div class="case-card-main">
+              <span class="case-category">동의서 이미지 · 비동기 처리와 정합성</span>
+              <h3>동의서 이미지 비동기 처리와<br>정합성 설계</h3>
+              <p>고객과 상담사의 완료 조건을 나누고 상담사 경로는 Lambda Event로 접수했습니다. 전체 상태 머신까지 운영에 넣지는 않았고, 실제 누락 건만 동기로 다시 만들고 S3에서 확인하도록 마무리했습니다.</p>
+              <p class="case-result-line"><strong>2.5초 → 0.6초</strong><span>이미지 완료 시간이 아니라 API 접수 응답 기록</span></p>
+            </div>
+          </a>
+
+          <a class="case-card reveal" href="/jeonneungit/case-alerts/">
+            <div class="case-no">02</div>
+            <div class="case-card-main">
+              <span class="case-category">알림 인프라 · 비용 절감</span>
+              <h3>실시간 알림 구조 전환:<br>Kafka/Redpanda에서 Redis Pub/Sub으로</h3>
+              <p>알림 이력은 MySQL에 남고, Redis는 화면을 갱신하는 실시간 신호만 맡게 했습니다. Redpanda broker의 anti-affinity가 사라지면서 EKS node도 12대에서 9대로 줄었습니다.</p>
+              <p class="case-result-line"><strong>node 12 → 9</strong><span>월 EKS 비용 약 20% 절감</span></p>
+            </div>
+          </a>
+
+          <a class="case-card reveal" href="/jeonneungit/case-crm/">
+            <div class="case-no">03</div>
+            <div class="case-card-main">
+              <span class="case-category">CRM 데이터 이관 · 작업 시간 단축</span>
+              <h3>복제 스크립트에서<br>승인 가능한 CRM 이관으로</h3>
+              <p>고객사마다 다른 Excel과 예외 규칙을 코드와 작업자 기억에 남겨두지 않고, 승인한 매핑과 검증 결과로 보존했습니다. Client와 종속 테이블까지 처리한 실제 범위와 후속 확장 설계를 분리해 설명합니다.</p>
+              <p class="case-result-line"><strong>비숙련자 약 3시간 → 3분</strong><span>승인된 매핑을 재사용한 Preview·Validation 기준</span></p>
+            </div>
+          </a>
+
+          <a class="case-card reveal" href="/jeonneungit/case-eks/">
+            <div class="case-no">04</div>
+            <div class="case-card-main">
+              <span class="case-category">Kubernetes 운영</span>
+              <h3>Tempo 반복 장애 대응과<br>EKS 1.33 업그레이드</h3>
+              <p>compactor 재시작으로 끝내지 않고 PVC, retention과 query memory까지 원인을 넓혀 조정했습니다. 이후 RWO EBS 때문에 멈춘 AL2023 migration을 복구하고 상용 EKS 1.33 업그레이드를 마쳤습니다.</p>
+              <p class="case-result-line"><strong>같은 장애 패턴 3개월 이상 무재발</strong><span>AL2023 전환 · EKS 1.33 완료</span></p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="talk-index" id="talk" aria-labelledby="talk-index-title">
+      <div class="shell">
+        <header class="section-heading compact-heading">
+          <div><span class="eyebrow">면접에서 이어갈 내용</span><h2 id="talk-index-title">기술적으로 더 이야기할 수 있는 주제</h2></div>
+          <p>당시 선택의 전제와, 조건이 달라질 때 다시 검토할 지점을 사례별로 정리했습니다.</p>
+        </header>
+        <div class="talk-list">
+          <a href="/jeonneungit/case-agreement/#talk"><span>동의서 이미지</span><strong>MySQL·Redis·S3 사이에서 어느 실패까지 흡수할 것인가</strong><p>commit, lock TTL, S3 PUT과 READY 전환 사이의 실패 경계를 다룹니다.</p></a>
+          <a href="/jeonneungit/case-alerts/#talk"><span>실시간 알림</span><strong>어떤 조건에서 Pub/Sub을 버리고 Streams나 Kafka로 돌아갈 것인가</strong><p>재생 기간, 소비자 수와 publish 누락 허용 범위로 판단합니다.</p></a>
+          <a href="/jeonneungit/case-crm/#talk"><span>CRM 데이터 이관</span><strong>이관 빈도와 스키마 다양성이 커지면 무엇부터 바꿀 것인가</strong><p>Redis 용량, FK batch 실패와 무이력 schema를 함께 살펴봅니다.</p></a>
+          <a href="/jeonneungit/case-eks/#talk"><span>Kubernetes 운영</span><strong>관측 시스템 자체가 불안정할 때 무엇을 중단 기준으로 삼을 것인가</strong><p>Tempo self-health, RWO EBS와 업그레이드 Go/No-Go 기준을 연결합니다.</p></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>서형석 · Backend Engineer</span><span>오늘상담 정식 출시 이후 1년의 운영 기록</span></footer>
+  <script src="/jeonneungit/app.js"></script>
+</body>
+</html>

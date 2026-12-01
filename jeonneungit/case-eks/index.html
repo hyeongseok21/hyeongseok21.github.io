@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="Tempo compactor 반복 장애 안정화, AL2에서 AL2023 Stateful migration 복구, 상용 EKS 1.32에서 1.33 업그레이드 완료까지 이어진 Kubernetes 운영 사례입니다.">
+  <title>Tempo 반복 장애 대응과 EKS 1.33 업그레이드 | 서형석 포트폴리오</title>
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-9">
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <header class="site-header">
+    <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-agreement/">동의서 사례</a></nav>
+  </header>
+  <main>
+    <section class="case-hero shell">
+      <div class="breadcrumbs"><a href="/jeonneungit/">홈</a><span>/</span><span>프로젝트 04</span></div>
+      <div class="case-hero-grid">
+        <div>
+          <span class="case-category">Kubernetes 운영</span>
+          <span class="eyebrow">04 · Kubernetes 운영</span>
+          <h1>Tempo 반복 장애 대응과<br>EKS 1.33 업그레이드</h1>
+          <p class="lead">Tempo compactor를 재시작하면 잠시 회복했지만 약 이틀 안에 같은 장애가 돌아왔습니다. PVC, retention, query memory까지 원인을 넓혀 조정한 뒤 같은 패턴은 3개월 넘게 재발하지 않았습니다. 이어 AL2023 전환 중 멈춘 Stateful workload를 순서대로 옮기고 상용 EKS 1.33 업그레이드를 완료했습니다.</p>
+        </div>
+        <aside class="case-facts">
+          <div><span>1부 · 반복 장애 대응</span><strong>Tempo compactor → storage/query 전파</strong></div>
+          <div><span>2부 · 업그레이드</span><strong>AL2023 node migration + EKS 1.33</strong></div>
+          <div><span>공통 완료 조건</span><strong>Pod Ready가 아니라 storage와 data path 확인</strong></div>
+        </aside>
+      </div>
+    </section>
+    <section class="metric-band"><div class="metric-grid shell">
+      <div><strong>3개월+ 무재발</strong><span>같은 Tempo 장애 패턴의 운영 기록</span></div>
+      <div><strong>EKS 1.32 → 1.33</strong><span>상용 control plane 업그레이드 완료</span></div>
+      <div><strong>Tempo PVC 35Gi → 100Gi</strong><span>80Gi를 거쳐 두 차례 증설한 Git 이력</span></div>
+    </div></section>
+
+    <nav class="local-nav"><div class="local-nav-inner"><a href="#tempo">1부 · Tempo 장애</a><a href="#migration">2부 · EKS 업그레이드</a><a href="#talk">더 이야기할 것</a></div></nav>
+    <div class="case-layout">
+      <article class="article">
+        <section class="article-section legacy-section" id="overview">
+          <span class="evidence-label measurement">운영 기록</span><span class="evidence-label production">GitOps 확인</span><span class="eyebrow">01 · 세 번의 운영 작업</span>
+          <h2>Pod가 다시 뜬 뒤에도<br>실제 데이터 경로는 복구되지 않을 수 있었습니다.</h2>
+          <p>Tempo 장애, AL2023 node migration, EKS 1.33 control plane 업그레이드는 시점과 증상이 달랐지만 같은 운영 기준을 사용했습니다. Pod가 다시 뜨거나 AWS update가 완료됐다는 상태만으로 종료하지 않고, resource·storage·webhook·ingress·관측 data path가 실제로 정상인지 확인했습니다.</p>
+          <div class="evidence-table-wrap context-ledger"><table class="evidence-table">
+            <thead><tr><th>사건</th><th>처음 보인 증상</th><th>재시작 밖에서 확인한 제약</th></tr></thead>
+            <tbody>
+              <tr><td>Tempo 반복 장애</td><td>compactor 재생성 뒤 일시 회복, 약 2일 내 재발</td><td>compaction backlog·PVC 여유·query memory·retention이 같은 저장 경로에 결합</td></tr>
+              <tr><td>Node migration</td><td>신규 Stateful Pod가 Pending / FailedAttachVolume</td><td>RWO detach–attach 순서와 EBS AZ가 RollingUpdate의 new-first 전략과 충돌</td></tr>
+              <tr><td>EKS 1.33 upgrade</td><td>control plane update 성공 여부만으로 종료하기 쉬움</td><td>add-on·webhook·PDB·Stateful PVC·ingress SLO·관측 파이프라인의 사후 검증 필요</td></tr>
+            </tbody>
+          </table></div>
+          <div class="decision-grid">
+            <article><b>1단계 · Tempo 장애</b><p>compactor를 재생성해 일시 복구했지만 약 2일 내 같은 패턴이 재발했습니다. storage와 query path까지 장애 전파 경로를 넓혀 봤습니다.</p></article>
+            <article><b>2단계 · Node 전환</b><p>Stateless Pod는 이동했지만 Stateful Pod는 RWO EBS를 old/new가 동시에 attach할 수 없어 Pending에 머물렀습니다.</p></article>
+            <article><b>3단계 · EKS 1.33</b><p>AL2023 전환 뒤 8개 관측 패널과 dev/prod runbook으로 전·중·후 검증 범위를 고정하고 상용 control plane 업그레이드를 완료했습니다.</p></article>
+            <article><b>공통 완료 조건</b><p>다음 단계는 “Pod가 생성됨”이 아니라 resource·storage·data path가 모두 준비됐을 때만 진행합니다.</p></article>
+            <article><b>중단 조건</b><p>OOM/Evicted, storage pressure, FailedAttachVolume, StatefulSet gap, ingress SLO 이상이 보이면 rollout을 중단합니다.</p></article>
+          </div>
+          <div class="callout"><span>종료 조건</span><strong>Pod 상태만 보지 않고 workload가 쓰는 resource, storage, ingress와 관측 경로가 모두 정상일 때 작업을 끝냈습니다.</strong></div>
+        </section>
+
+        <section class="article-section reveal" id="tempo">
+          <span class="evidence-label measurement">장애 대응 기록</span><span class="eyebrow">02 · Tempo 장애 원인</span>
+          <h2>1부. Compactor를 재시작해도<br>이틀 뒤 같은 장애가 돌아왔습니다.</h2>
+          <div class="architecture"><div class="flow">
+            <div class="node"><b>Compactor failure</b><small>restart · OOM / Evicted</small></div>
+            <div class="node"><b>Compaction delayed</b><small>block lifecycle backlog</small></div>
+            <div class="node accent"><b>Storage pressure</b><small>PVC · object storage</small></div>
+            <div class="node"><b>Query instability</b><small>memory · latency</small></div>
+            <div class="node cyan"><b>Trace outage</b><small>observability unavailable</small></div>
+          </div></div>
+          <div class="decision-grid">
+            <article><b>재시작은 증상만 제거</b><p>Pod 재생성 후 일시적으로 정상처럼 보였지만 동일 장애가 반복돼 root cause가 프로세스 생명주기 밖에 있음을 확인했습니다.</p></article>
+            <article><b>저장 공간 압박</b><p>compaction 지연과 PVC 여유 부족이 겹치면 새 block 처리와 query가 같은 저장 계층 압박을 받습니다.</p></article>
+            <article><b>Query 경로 연결</b><p>compactor 문제를 ingestion 한 지점으로 한정하지 않고 query memory와 object storage 상태까지 함께 봤습니다.</p></article>
+            <article><b>관측 시스템의 자기 장애</b><p>Tempo가 불안정할 때 trace가 보이지 않는 상황을 “서비스 정상”으로 오인하지 않도록 self-health를 별도 gate로 뒀습니다.</p></article>
+          </div>
+          <div class="callout"><span>장애 전파 경로</span><strong>compactor failure → compaction backlog → storage pressure → query 불안정 → 모니터링 가용성 저하</strong></div>
+        </section>
+
+        <section class="article-section subsection reveal" id="stabilize">
+          <span class="evidence-label production">설정·manifest</span><span class="evidence-label measurement">운영 결과</span><span class="eyebrow">03 · 안정화 조치</span>
+          <h2>재시작으로 끝내지 않고<br>memory, PVC와 retention을 함께 봤습니다.</h2>
+          <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>변경</th><th>이유</th><th>확인 기준</th></tr></thead><tbody>
+            <tr><td>compactor / query memory 재조정</td><td>OOM·Evicted와 query 불안정 완화</td><td>restart·OOM 추이와 query path 확인</td></tr>
+            <tr><td>Tempo PVC 35Gi → 80Gi → 100Gi</td><td>compaction backlog가 남길 storage 여유 확보</td><td>PVC usage와 compaction 진행 상태 확인</td></tr>
+            <tr><td>trace retention 14일 → 7일</td><td>장애 당시 보관 가치와 storage 압박 재조정</td><td>운영 기록 기준. 현재 레포 설정은 다시 14일</td></tr>
+            <tr><td>object storage 상태 정리</td><td>compactor만 재시작해도 남는 downstream 상태 제거</td><td>block lifecycle과 query 결과 확인</td></tr>
+          </tbody></table></div>
+          <div class="state-flow"><span class="state bad">RECURRING FAILURE</span><span class="state-arrow">→</span><span class="state pending">RESOURCE + PVC + RETENTION</span><span class="state-arrow">→</span><span class="state">INGEST / QUERY VERIFY</span><span class="state-arrow">→</span><span class="state good">3+ MONTHS NO SAME PATTERN</span></div>
+          <p>PVC는 Git 이력에서 35Gi → 80Gi → 100Gi 증설을 확인했습니다. retention 14일 → 7일은 장애 대응 당시의 운영 기록이고 현재 레포의 336h 설정과 시점이 다릅니다. 3개월 무재발도 모든 Tempo 장애가 사라졌다는 뜻이 아니라 당시 식별한 compactor–storage–query 전파 패턴이 같은 형태로 다시 나타나지 않았다는 범위로만 적었습니다.</p>
+        </section>
+
+        <section class="article-section reveal" id="migration">
+          <span class="evidence-label measurement">작업 완료 기록</span><span class="eyebrow">04 · Stateful migration 원인</span>
+          <h2>2부. AL2023 노드로 옮기려는데<br>Stateful Pod가 새 노드에 붙지 않았습니다.</h2>
+          <p>AL2에서 AL2023 node group으로 전환할 때 Stateless workload로 IAM·network·scheduling을 먼저 검증했습니다. 그러나 Stateful 신규 Pod는 old Pod가 점유한 RWO EBS volume을 동시에 attach할 수 없었고, EBS와 node의 AZ까지 일치해야 했습니다.</p>
+          <div class="architecture"><div class="flow">
+            <div class="node"><b>Old Pod</b><small>EBS attached</small></div>
+            <div class="node"><b>RWO PVC</b><small>old/new attach X</small></div>
+            <div class="node accent"><b>RollingUpdate</b><small>new Pod first</small></div>
+            <div class="node"><b>AZ topology</b><small>candidate nodes restricted</small></div>
+            <div class="node cyan"><b>Pending</b><small>FailedAttachVolume</small></div>
+          </div></div>
+          <div class="decision-grid">
+            <article><b>RWO</b><p>기존 Pod가 volume을 사용하는 동안 다른 node의 신규 Pod가 같은 EBS를 attach할 수 없습니다.</p></article>
+            <article><b>AZ topology</b><p>EBS volume과 새 node의 zone이 같아야 하며 affinity가 scheduling 후보를 더 제한합니다.</p></article>
+            <article><b>RollingUpdate</b><p>새 Pod를 Ready로 만든 뒤 기존 Pod를 내리는 일반 전략이 이 workload에서는 성립하지 않았습니다.</p></article>
+            <article><b>기각한 방법</b><p>전체 node 강제 drain은 여러 Stateful workload의 unavailable 구간과 detach 순서를 동시에 잃게 합니다.</p></article>
+          </div>
+          <div class="callout"><span>제약 조건</span><strong>RWO old/new attach 제한 ∩ EBS AZ 일치 ∩ new-Pod-first RollingUpdate = Stateful rollout 정체</strong></div>
+        </section>
+
+        <section class="article-section subsection reveal" id="recovery">
+          <span class="evidence-label measurement">Runbook·완료 기록</span><span class="eyebrow">05 · 복구 절차</span>
+          <h2>자동 rollout을 멈추고<br>workload별 완료 조건을 확인했습니다.</h2>
+          <div class="state-flow"><span class="state">NODE READY</span><span class="state-arrow">→</span><span class="state">STATELESS VERIFIED</span><span class="state-arrow">→</span><span class="state pending">OLD NODE CORDON</span><span class="state-arrow">→</span><span class="state">VOLUME DETACHED</span><span class="state-arrow">→</span><span class="state good">SAME AZ + READY</span></div>
+          <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>단계</th><th>진행 조건</th><th>중단 조건</th></tr></thead><tbody>
+            <tr><td>AL2023 node ready</td><td>Ready, label, taint, IAM, CNI 확인</td><td>NotReady, add-on 오류</td></tr>
+            <tr><td>Stateless verified</td><td>ingress·API·observability 정상</td><td>5xx, p95, restart 증가</td></tr>
+            <tr><td>Old node cordoned</td><td>PDB와 dry-run drain 통과</td><td>eviction blocked</td></tr>
+            <tr><td>Volume detached</td><td>old attachment 해제 확인</td><td>detach timeout</td></tr>
+            <tr><td>Same AZ scheduled</td><td>volume AZ와 node AZ 일치</td><td>affinity mismatch</td></tr>
+            <tr><td>Ready verified</td><td>StatefulSet gap 0, ingest/query 정상</td><td>mount·readiness·data path 실패</td></tr>
+          </tbody></table></div>
+          <div class="boundary-note">Stateless 요청 drain과 RWO volume 이동은 다른 문제였습니다. API의 readiness·preStop 설정으로 EBS detach/attach 순서를 해결하려 하지 않고, old attachment 해제와 동일 AZ scheduling을 별도 gate로 관리했습니다.</div>
+        </section>
+
+        <section class="article-section subsection reveal" id="observability">
+          <span class="evidence-label production">실제 GitOps 구성</span><span class="eyebrow">06 · 관측 기준</span>
+          <h2>Pod Ready 뒤에도 volume event,<br>ingress와 data path를 확인했습니다.</h2>
+          <div class="decision-grid">
+            <article><b>Cluster 상태</b><p>NotReady node, Pending Pod, container restart를 확인합니다.</p></article>
+            <article><b>Stateful 안전성</b><p>FailedAttachVolume, FailedMount, StatefulSet desired-ready gap, PDB gap을 확인합니다.</p></article>
+            <article><b>사용자 영향</b><p>ingress 5xx와 p95, Tempo ingest/query로 변경이 실제 요청과 관측에 미치는 영향을 봅니다.</p></article>
+            <article><b>관측 자체의 상태</b><p>scrape `up`, OTel exporter queue와 fail로 “정상 0”과 “관측 불능”을 구분합니다.</p></article>
+          </div>
+          <div class="code-block"><div class="source-line"><span>Stateful safety · PromQL excerpts</span></div><pre><code><span class="cm"># volume attach / mount failures</span>
+sum(rate(kubernetes_event_count{
+  reason=~<span class="str">"FailedAttachVolume|FailedMount"</span>
+}[5m])) or vector(0)
+
+<span class="cm"># desired replicas not ready</span>
+sum by (namespace, statefulset) (
+  kube_statefulset_status_replicas
+  - kube_statefulset_status_replicas_ready
+) != 0</code></pre></div>
+          <p>kube-state-metrics와 Kubernetes event exporter를 GitOps로 배포하고, cluster/ingress/control plane/stateful/observability/Redpanda/Mimir/Tempo의 8개 panel과 Go/No-Go runbook을 문서화했습니다.</p>
+        </section>
+
+        <section class="article-section subsection reveal" id="upgrade">
+          <span class="evidence-label production">레포 확인</span><span class="evidence-label measurement">운영 완료 기록</span><span class="eyebrow">07 · EKS 1.33 업그레이드 결과</span>
+          <h2>Stateful workload까지 옮긴 뒤<br>상용 EKS를 1.33으로 올렸습니다.</h2>
+          <p>레포에는 AL2 호환성 문제를 제거한 AL2023 전환 기록, 개발·상용 runbook, 8개 관측 패널, kube-state-metrics와 event exporter 배포 이력이 남아 있습니다. 최종 control plane 업그레이드 완료는 운영 기록으로 확인하며, AWS `describe-update` 원본 출력이 레포에 없는 점은 별도로 표시합니다.</p>
+          <div class="status-strip">
+            <div><span>선행 조건</span><strong>AL2 → AL2023 완료</strong><p>RWO·AZ·RollingUpdate 충돌을 순차 migration으로 해결했습니다.</p></div>
+            <div><span>Control plane</span><strong>1.32 → 1.33 완료</strong><p>상용 EKS 업그레이드와 workload 이관을 마쳤습니다.</p></div>
+            <div><span>검증</span><strong>8 panels + runbook</strong><p>전·중·후 동일 신호로 Go/No-Go와 사후 점검을 수행했습니다.</p></div>
+          </div>
+          <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>항목</th><th>결과</th><th>레포에서 확인한 근거</th></tr></thead><tbody>
+            <tr><td>Deprecated API·호환성 사전 조사</td><td><strong>완료</strong></td><td>명시적 deprecated beta API 없음. 주 리스크를 webhook·drain·PVC·관측 공백으로 좁힘</td></tr>
+            <tr><td>AL2 → AL2023 node migration</td><td><strong>완료</strong></td><td>실행 계획에 완료 이력과 RWO·AZ·RollingUpdate 충돌 원인 기록</td></tr>
+            <tr><td>관측 기반 마련</td><td><strong>완료</strong></td><td>`kube-state-metrics`, `event-exporter` 상용 manifest와 OTel scrape 구성</td></tr>
+            <tr><td>업그레이드 판정 기준</td><td><strong>완료</strong></td><td>cluster·ingress·control plane·stateful·observability·Redpanda·Mimir·Tempo 8개 패널과 dev/prod runbook</td></tr>
+            <tr><td>상용 EKS control plane 1.32 → 1.33</td><td><strong>완료</strong></td><td>운영 완료 기록과 상세 포트폴리오 결과. AWS update raw output은 레포에 미보관</td></tr>
+            <tr><td>Add-on·webhook·PVC 사후 점검 수치</td><td>출력 미보관</td><td>검증 명령과 종료 조건은 있으나 당시 `ACTIVE`, event 0건 등 원본 출력은 없음</td></tr>
+          </tbody></table></div>
+          <div class="callout"><span>최종 결과</span><strong>Tempo의 같은 장애 패턴이 3개월 넘게 재발하지 않았고, Stateful workload의 AL2023 전환과 상용 EKS 1.33 업그레이드도 완료했습니다.</strong></div>
+        </section>
+
+        <section class="article-section reveal" id="talk">
+          <h2>이 사례에서 더 이야기할 수 있는 것</h2>
+          <ul class="plain-question-list">
+            <li><strong>Tempo가 죽어 trace 자체가 보이지 않을 때</strong><span>scrape up, OTel exporter queue와 ingest/query 경로를 나눠 ‘정상 0건’과 관측 장애를 구분합니다.</span></li>
+            <li><strong>RWO EBS workload를 다른 node group으로 옮길 때</strong><span>old attachment 해제, EBS와 node의 AZ 일치, desired-ready gap 0을 순서대로 확인합니다.</span></li>
+            <li><strong>업그레이드를 멈춰야 하는 순간</strong><span>FailedAttachVolume, FailedMount, PDB gap과 ingress SLO 이상을 다음 단계 진행 금지 조건으로 둡니다.</span></li>
+          </ul>
+          <div class="boundary-note">EKS 1.33 업그레이드는 완료했습니다. 레포에는 runbook, manifest와 8개 관측 패널 구성이 남아 있지만 당시 AWS update 원본 출력과 전후 Grafana 캡처는 보관되어 있지 않아 있는 것처럼 제시하지 않았습니다.</div>
+          <a class="next-case" href="/jeonneungit/"><div><span>전체 프로젝트</span><strong>오늘상담 운영 포트폴리오로 돌아가기</strong></div><b>→</b></a>
+        </section>
+
+        <section class="article-section legacy-section" id="talk-legacy">
+          <span class="eyebrow">08 · 기술 대화 주제</span>
+          <div class="tech-talk-intro">
+            <h2>Tempo가 죽어 trace가 보이지 않을 때<br>업그레이드를 계속할 수 있을까</h2>
+            <p>workload별 data path와 storage lifecycle을 기준으로 중단 시점을 설명합니다.</p>
+          </div>
+          <div class="tech-talk-grid">
+            <article class="tech-talk-card"><span>Tempo self-health</span><strong>trace가 없는 것과 관측이 죽은 것을 구분</strong><p>Tempo ingest/query, OTel exporter queue·fail, scrape up을 별도 gate로 두어 “정상 0건”을 장애 중 0건과 구분합니다.</p></article>
+            <article class="tech-talk-card"><span>Stateful rollout</span><strong>RWO·AZ·RollingUpdate의 제약 교차</strong><p>old attachment 해제, EBS와 node의 AZ 일치, StatefulSet desired-ready gap 0을 순서대로 확인합니다.</p></article>
+            <article class="tech-talk-card"><span>중단 조건</span><strong>자동 수렴을 기다리지 않을 신호</strong><p>FailedAttachVolume·FailedMount·PDB gap·ingress SLO 이상이 보이면 drain과 rollout을 멈추고 마지막 완료 checkpoint로 돌아갑니다.</p></article>
+            <article class="tech-talk-card"><span>조건 변경</span><strong>RWX 또는 multi-AZ storage라면?</strong><p>attach 제약은 줄지만 write ordering, replication lag, failover consistency가 새 gate가 됩니다. storage class가 달라지면 runbook도 다시 설계해야 합니다.</p></article>
+          </div>
+        </section>
+
+        <section class="article-section legacy-section" id="boundary">
+          <span class="eyebrow">09 · 근거와 범위</span><h2>장애 안정화, node migration,<br>1.33 완료 근거를 분리합니다.</h2>
+          <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>내용</th><th>확인 상태</th><th>근거와 사용 범위</th></tr></thead><tbody>
+            <tr><td>Tempo compactor 장애 전파 경로 분석</td><td><strong>운영 기록</strong></td><td>반복 장애와 운영 조치 기록. 정확한 outage 시간은 주장하지 않음</td></tr>
+            <tr><td>Tempo PVC·memory·retention 변경</td><td><strong>코드·운영 기록</strong></td><td>config·commit과 운영 기록. retention은 변경 당시 시점으로 한정</td></tr>
+            <tr><td>동일 패턴 3개월 이상 무재발</td><td><strong>운영 기록</strong></td><td>모든 Tempo 장애가 사라졌다는 의미로 일반화하지 않음</td></tr>
+            <tr><td>AL2 → AL2023 node migration 완료</td><td><strong>작업 완료 기록</strong></td><td>정확한 MTTR·무중단 수치는 주장하지 않음</td></tr>
+            <tr><td>kube-state-metrics / event exporter 배포</td><td><strong>실제 반영</strong></td><td>manifest와 커밋으로 확인</td></tr>
+            <tr><td>8개 monitoring panel + runbook</td><td><strong>실제 반영</strong></td><td>커밋 `c9a5e6b`</td></tr>
+            <tr><td>EKS 1.33 상용 upgrade 완료</td><td><strong>작업 완료 기록</strong></td><td>운영 완료 기록과 상세 포트폴리오 결과. `describe-update` 원본 출력은 레포에 미보관</td></tr>
+          </tbody></table></div>
+          <div class="boundary-note">1.33 완료는 운영 사실로 표기하되, 당시 add-on 상태값·webhook dry-run·PVC event 원본 출력까지 복원해 주장하지는 않습니다. 레포가 직접 증명하는 것은 관측 구성, runbook, manifest와 AL2023 전환 기록입니다.</div>
+          <a class="next-case" href="/jeonneungit/case-agreement/"><div><span>동의서 사례</span><strong>동의서 이미지 비동기 처리와 정합성 설계</strong></div><b>↗</b></a>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer><span>04 · Kubernetes 운영</span><span>Tempo 안정화 · AL2023 migration · EKS 1.33 완료</span></footer>
+  <script src="/jeonneungit/app.js"></script>
+</body></html>

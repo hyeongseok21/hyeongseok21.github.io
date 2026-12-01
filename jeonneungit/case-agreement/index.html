@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="동의서 이미지 처리 시간을 단계별로 측정해 CPU 병목을 줄이고, S3 I/O 병목과 병렬 처리의 한계를 확인한 뒤 상담사 경로를 비동기화한 경험입니다.">
+  <title>동의서 이미지 비동기 처리와 정합성 설계 | 서형석 포트폴리오</title>
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-10">
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <header class="site-header">
+    <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+    <nav class="global-nav"><a href="/jeonneungit/" aria-current="page">전체 프로젝트</a><a href="/jeonneungit/case-alerts/">다음 · 알림</a></nav>
+  </header>
+
+  <main>
+    <section class="case-hero shell">
+      <div class="breadcrumbs"><a href="/jeonneungit/">홈</a><span>/</span><span>프로젝트 01</span></div>
+      <div class="case-hero-grid">
+        <div>
+          <span class="case-category">기술</span>
+          <span class="eyebrow">01 · 동의서 이미지 처리</span>
+          <h1>동의서 이미지 비동기 처리와<br>정합성 설계</h1>
+          <p class="lead">상담사가 동의서를 대신 작성하면 API가 이미지 합성과 S3 저장까지 기다렸습니다. Lambda 내부 시간을 단계별로 기록해 PNG 인코딩 병목을 줄였고, 다음 병목이 S3 I/O로 옮겨간 것을 확인했습니다. 페이지 병렬 처리가 이미 적용된 상태에서 실행 시간의 한계까지 확인한 뒤, 상담사 업무만 접수와 완료를 분리했습니다.</p>
+        </div>
+        <aside class="case-facts">
+          <div><span>문제</span><strong>간헐적으로 쓰는 상담사 기능의 첫 호출 지연</strong></div>
+          <div><span>실제 반영</span><strong>JPEG 인코딩 · Lambda Event 비동기 호출</strong></div>
+          <div><span>운영 판단</span><strong>정상은 비동기 · 누락 retry는 동기 검증</strong></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="metric-band">
+      <div class="metric-grid shell">
+        <div><strong>2.5s → 0.6s</strong><span>상담사가 체감한 첫 호출 API 응답</span></div>
+        <div><strong>386ms → 24ms</strong><span>warm 상태 Lambda 내부 toBuffer 평균</span></div>
+        <div><strong>6,797회 / 13건</strong><span>운영 1년 Lambda 실행 / 오류</span></div>
+      </div>
+    </section>
+
+    <nav class="local-nav" aria-label="사례 내부 탐색"><div class="local-nav-inner">
+      <a href="#first-call">첫 호출</a><a href="#measure">단계별 측정</a><a href="#bottleneck">병목 이동</a><a href="#parallel">병렬 처리</a><a href="#async">비동기 전환</a><a href="#consistency">정합성 설계</a><a href="#decision">운영 판단</a><a href="#talk">기술 주제</a>
+    </div></nav>
+
+    <div class="case-layout">
+      <article class="article">
+        <section class="article-section reveal" id="first-call">
+          <span class="evidence-label measurement">운영 기록</span>
+          <span class="eyebrow">01 · 상담사가 겪은 문제</span>
+          <h2>상담사는 첫 호출의<br>2.5초를 기다리고 있었습니다.</h2>
+          <p>상담사가 고객 대신 동의서를 작성하는 기능은 연속적으로 쓰이지 않았습니다. 상담사가 실제로 버튼을 누르는 시점에는 Lambda가 식어 있는 경우가 많았고, 이때 API 응답은 약 2.5초가 걸렸습니다. 반복 호출로 warm 상태가 된 뒤의 숫자보다 업무 중 처음 누른 한 번이 더 중요한 경로였습니다.</p>
+          <div class="experience-split">
+            <div>
+              <span>상담사 화면에서 기록한 응답</span>
+              <strong>2.5초 → 0.6초</strong>
+              <p>cold invocation이 포함된 실제 체감 시간입니다. 비동기 전환 뒤 0.6초는 이미지 생성 완료가 아니라 요청 접수까지의 시간입니다.</p>
+            </div>
+            <div>
+              <span>원인을 분리하기 위한 실험</span>
+              <strong>warm-up 이후 반복 측정</strong>
+              <p>같은 이미지 5장을 각각 5회 실행해 cold start를 제외하고 Lambda 함수 내부 단계만 비교했습니다.</p>
+            </div>
+          </div>
+          <div class="boundary-note"><b>두 숫자는 같은 측정이 아닙니다.</b> `2.5초 → 0.6초`는 상담사 API의 실제 응답 시간이고, 아래 단계별 수치는 warm 상태에서 Lambda 내부 실행만 떼어 본 실험입니다.</div>
+        </section>
+
+        <section class="article-section reveal" id="measure">
+          <span class="evidence-label measurement">CloudWatch timing log</span>
+          <span class="eyebrow">02 · Lambda 내부 측정</span>
+          <h2>함수 전체 시간이 아니라<br>각 단계에 시간을 찍었습니다.</h2>
+          <p>S3에서 원본을 받고, 이미지를 canvas에 올리고, 서명과 텍스트를 그린 뒤, 다시 인코딩해 S3에 저장하는 함수였습니다. 총 실행 시간만 보면 어느 변경이 효과가 있는지 알 수 없어 각 단계 앞뒤에 로그를 남겼습니다. 변경 전후 모두 같은 5개 입력을 5회씩 실행했습니다.</p>
+
+          <div class="measurement-note">
+            <b>비교 조건</b><span>동일 입력 5개 × 각 5회 · 변경 전 25회 / 변경 후 25회 · warm-up 이후 측정 · 입력 평균 418,571 bytes</span>
+          </div>
+          <div class="timing-compare" aria-label="변경 전후 Lambda 단계별 평균 시간 비교">
+            <div class="timing-head"><span>단계</span><span>변경 전</span><span>변경 후</span><span>변화</span></div>
+            <div><b>S3 GET</b><span>108.44ms</span><span>113.08ms</span><em>+4.3%</em></div>
+            <div><b>loadImage</b><span>50.60ms</span><span>52.64ms</span><em>+4.0%</em></div>
+            <div><b>canvas + text</b><span>30.16ms</span><span>30.80ms</span><em>+2.1%</em></div>
+            <div class="highlight"><b>toBuffer</b><span>386.32ms</span><span>23.92ms</span><em>−93.8%</em></div>
+            <div><b>S3 PUT</b><span>401.44ms</span><span>408.36ms</span><em>+1.7%</em></div>
+            <div class="total"><b>Lambda 내부 합계</b><span>994.80ms</span><span>647.84ms</span><em>−34.9%</em></div>
+          </div>
+          <div class="status-strip">
+            <div><span>OUTPUT BYTES</span><strong>380,610 → 349,480</strong><p>평균 객체 크기 8.18% 감소</p></div>
+            <div><span>TOTAL P50</span><strong>981ms → 636ms</strong><p>warm 상태 Lambda 내부 실행</p></div>
+            <div><span>TOTAL P95</span><strong>1,350ms → 834ms</strong><p>warm 상태 Lambda 내부 실행</p></div>
+          </div>
+          <div class="code-block">
+            <div class="source-line"><span>CloudWatch 단계별 로그 집계 · 평균값</span></div>
+            <pre><code><span class="cm">// before · PNG/default buffer</span>
+get=108  load=51  canvas=21  text=9  toBuffer=386  put=401  total=995
+
+<span class="cm">// after · image/jpeg, quality: 0.95</span>
+get=113  load=53  canvas=21  text=10 toBuffer=24   put=408  total=648</code></pre>
+          </div>
+        </section>
+
+        <section class="article-section reveal" id="bottleneck">
+          <span class="evidence-label production">실제 반영 · 694e87e8</span>
+          <span class="eyebrow">03 · CPU 병목 축소</span>
+          <h2>PNG 인코딩을 줄이자<br>S3가 다음 병목으로 드러났습니다.</h2>
+          <p>출력 형식을 JPEG 0.95로 바꾸자 `toBuffer` 평균은 386ms에서 24ms로 줄었습니다. p50은 417ms에서 27ms, p95는 613ms에서 46ms가 됐습니다. 함수 전체 평균도 995ms에서 648ms로 줄었지만 S3 GET과 PUT 시간은 그대로였습니다.</p>
+          <div class="bottleneck-bars" aria-label="변경 전후 실행 시간 구성 비율">
+            <article>
+              <div><b>변경 전</b><span>Lambda 내부 994.8ms</span></div>
+              <div class="stacked-bar"><i class="cpu" style="width:47%">CPU·render 47.0%</i><i class="io" style="width:51.3%">S3 I/O 51.3%</i></div>
+            </article>
+            <article>
+              <div><b>변경 후</b><span>Lambda 내부 647.84ms</span></div>
+              <div class="stacked-bar"><i class="cpu" style="width:16.6%">16.6%</i><i class="io" style="width:80.5%">S3 I/O 80.5%</i></div>
+            </article>
+          </div>
+          <div class="code-block">
+            <div class="source-line"><span>utils/agreement/index.js · 변경한 출력 계약</span></div>
+            <pre><code><span class="kw">const</span> outputContentType = <span class="str">'image/jpeg'</span>;
+<span class="kw">const</span> outputJpegQuality = 0.95;
+
+<span class="kw">const</span> body = canvas.toBuffer(outputContentType, {
+  quality: outputJpegQuality,
+});
+
+<span class="kw">await</span> s3.send(<span class="kw">new</span> PutObjectCommand({
+  Bucket, Key: targetObjectKey, Body: body, ContentType: outputContentType,
+}));</code></pre>
+          </div>
+          <div class="callout"><span>측정으로 바뀐 판단</span><strong>인코딩을 더 줄이는 문제가 아니라, 이제 실행 시간의 80.5%를 차지한 S3 요청을 HTTP 응답 경로에서 떼어낼지 결정해야 했습니다.</strong></div>
+        </section>
+
+        <section class="article-section reveal" id="parallel">
+          <span class="evidence-label measurement">운영 로그</span>
+          <span class="eyebrow">04 · 병렬 처리 실험</span>
+          <h2>페이지 병렬 처리는 이미 있었고,<br>실패는 concurrency 제한이 아니었습니다.</h2>
+          <p>동의서 한 건은 여러 페이지로 나뉘며 각 페이지는 `Promise.all`로 별도 Lambda에 이미 병렬 제출되고 있었습니다. 병렬성을 더 높이면 전체 대기 시간이 줄 수 있는지 봤지만, 한 페이지 호출에서도 `ECONNRESET`과 30초 timeout이 있었고 동시 호출 수가 늘수록 실패가 함께 나타났습니다.</p>
+          <div class="experiment-grid">
+            <article><span>1 page</span><strong>ECONNRESET / timeout 확인</strong><p>단일 실행도 실패했습니다. 페이지를 직렬로 바꾸는 것만으로 없어지는 오류가 아니었습니다.</p></article>
+            <article><span>3 pages</span><strong>1개 timeout</strong><p>3개 묶음은 약 1분 뒤 다시 시도됐습니다.</p></article>
+            <article><span>4 pages</span><strong>4개 모두 timeout</strong><p>같은 기간의 단일 호출에서도 timeout이 함께 보였습니다.</p></article>
+            <article><span>Lambda throttles</span><strong>0</strong><p>계정 또는 함수 concurrency 제한에 막힌 결과로 볼 근거는 없었습니다.</p></article>
+          </div>
+          <div class="code-block">
+            <div class="source-line"><span>페이지 단위 호출 · 이미 적용돼 있던 구조</span></div>
+            <pre><code><span class="kw">const</span> signedPages = <span class="kw">await</span> Promise.all(
+  pages.map(({ order, areas, sourceObjectKey, targetObjectKey }) =&gt;
+    createAgreementImage({ order, areas, sourceObjectKey, targetObjectKey })
+  )
+);</code></pre>
+          </div>
+          <div class="boundary-note">한 페이지마다 S3 GET과 PUT이 함수의 임계 경로에 남습니다. 병렬 호출 수를 늘려도 한 호출 안의 I/O는 줄지 않고, 동시에 발생하는 S3 요청만 늘어납니다. 따라서 “Lambda 실행 엔진이 병렬화를 지원하지 않는다”가 아니라 <b>현재 분할 단위에서는 병렬화를 더해도 병목을 없애지 못한다</b>고 판단했습니다.</div>
+        </section>
+
+        <section class="article-section reveal" id="async">
+          <span class="evidence-label production">실제 반영 · edf4f383</span>
+          <span class="eyebrow">05 · 상담사 경로 비동기화</span>
+          <h2>이미지 생성 시간을 더 줄이는 대신<br>상담사 요청에서 떼어냈습니다.</h2>
+          <p>고객 직접 제출은 결과 피드백이 바로 필요했지만, 상담사는 접수 후 다른 화면에서 업무를 이어갔습니다. 두 경로의 완료 조건이 달랐기 때문에 상담사 경로만 Lambda 호출을 `RequestResponse`에서 `Event`로 바꿨습니다. API는 202를 확인하고 예정된 S3 key를 반환합니다.</p>
+
+          <figure class="actual-flow-diagram" aria-labelledby="actual-flow-title">
+            <figcaption id="actual-flow-title"><strong>실제 운영 흐름</strong><span>정상 요청은 접수와 생성 분리 · 누락 retry는 객체 확인까지 동기 처리</span></figcaption>
+            <div class="actual-flow-scroll">
+              <svg viewBox="0 0 1160 560" role="img" aria-labelledby="actual-flow-svg-title actual-flow-svg-desc">
+                <title id="actual-flow-svg-title">동의서 이미지 정상 비동기 경로와 동기 재시도 경로</title>
+                <desc id="actual-flow-svg-desc">상담사 API가 MySQL에 예정 key를 저장하고 Lambda Event를 접수한다. Lambda는 S3 원본을 읽어 JPEG를 생성해 저장한다. 재시도는 S3 HEAD로 객체 존재를 확인하고 없으면 동기 Lambda로 생성한 뒤 다시 확인한다.</desc>
+                <defs>
+                  <marker id="actual-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#356949"/></marker>
+                  <marker id="actual-retry-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#a56a20"/></marker>
+                </defs>
+                <rect class="actual-lane" x="22" y="42" width="1116" height="274" rx="14"/>
+                <rect class="actual-lane retry" x="22" y="342" width="1116" height="184" rx="14"/>
+                <text class="actual-lane-title" x="46" y="72">NORMAL · ASYNC</text>
+                <text class="actual-lane-title retry" x="46" y="372">MISSING OBJECT · SYNC RETRY</text>
+
+                <g class="actual-node api" transform="translate(52 126)"><rect width="160" height="92" rx="8"/><text x="80" y="34" text-anchor="middle">Counselor API</text><text class="sub" x="80" y="59" text-anchor="middle">survey submit</text></g>
+                <g class="actual-node mysql" transform="translate(278 86)"><rect width="190" height="114" rx="8"/><text x="95" y="34" text-anchor="middle">MySQL</text><text class="sub" x="95" y="60" text-anchor="middle">target key 저장</text><text class="meta" x="95" y="84" text-anchor="middle">object 완료 상태는 없음</text></g>
+                <g class="actual-node lambda" transform="translate(278 220)"><rect width="190" height="70" rx="8"/><text x="95" y="29" text-anchor="middle">Lambda Event</text><text class="sub" x="95" y="51" text-anchor="middle">202 Accepted</text></g>
+                <g class="actual-node s3" transform="translate(560 112)"><rect width="156" height="92" rx="8"/><text x="78" y="34" text-anchor="middle">S3 GET</text><text class="sub" x="78" y="59" text-anchor="middle">source image</text></g>
+                <g class="actual-node render" transform="translate(770 112)"><rect width="156" height="92" rx="8"/><text x="78" y="34" text-anchor="middle">Canvas → JPEG</text><text class="sub" x="78" y="59" text-anchor="middle">signature / text</text></g>
+                <g class="actual-node s3" transform="translate(976 112)"><rect width="136" height="92" rx="8"/><text x="68" y="34" text-anchor="middle">S3 PUT</text><text class="sub" x="68" y="59" text-anchor="middle">result object</text></g>
+
+                <path class="actual-edge" d="M212 160 L278 143" marker-end="url(#actual-arrow)"/><text class="actual-edge-label" x="245" y="137" text-anchor="middle">key</text>
+                <path class="actual-edge" d="M212 185 L278 250" marker-end="url(#actual-arrow)"/><text class="actual-edge-label" x="242" y="229" text-anchor="middle">Event</text>
+                <path class="actual-edge" d="M468 255 C516 255 520 158 560 158" marker-end="url(#actual-arrow)"/>
+                <path class="actual-edge" d="M716 158 L770 158" marker-end="url(#actual-arrow)"/>
+                <path class="actual-edge" d="M926 158 L976 158" marker-end="url(#actual-arrow)"/>
+
+                <g class="actual-fail" transform="translate(522 224)"><circle r="15"/><text y="4" text-anchor="middle">F1</text></g>
+                <text class="actual-fail-label" x="545" y="229">202 이후 timeout / ECONNRESET</text>
+                <g class="actual-fail" transform="translate(944 158)"><circle r="15"/><text y="4" text-anchor="middle">F2</text></g>
+                <text class="actual-fail-label" x="935" y="252" text-anchor="end">MySQL key 존재 · S3 object 부재</text>
+
+                <g class="actual-node api" transform="translate(72 400)"><rect width="150" height="82" rx="8"/><text x="75" y="32" text-anchor="middle">Retry API</text><text class="sub" x="75" y="56" text-anchor="middle">same target key</text></g>
+                <g class="actual-node s3" transform="translate(300 400)"><rect width="150" height="82" rx="8"/><text x="75" y="32" text-anchor="middle">S3 HEAD</text><text class="sub" x="75" y="56" text-anchor="middle">object exists?</text></g>
+                <g class="actual-node result" transform="translate(540 382)"><rect width="160" height="62" rx="8"/><text x="80" y="38" text-anchor="middle">있음 → 완료</text></g>
+                <g class="actual-node lambda" transform="translate(540 462)"><rect width="160" height="62" rx="8"/><text x="80" y="27" text-anchor="middle">없음 → Sync Lambda</text><text class="sub" x="80" y="47" text-anchor="middle">완료까지 대기</text></g>
+                <g class="actual-node s3" transform="translate(800 422)"><rect width="150" height="82" rx="8"/><text x="75" y="32" text-anchor="middle">S3 HEAD</text><text class="sub" x="75" y="56" text-anchor="middle">생성 결과 재검증</text></g>
+                <g class="actual-node result" transform="translate(1008 422)"><rect width="110" height="82" rx="8"/><text x="55" y="32" text-anchor="middle">완료</text><text class="sub" x="55" y="56" text-anchor="middle">object 확인</text></g>
+
+                <path class="actual-edge retry" d="M222 441 L300 441" marker-end="url(#actual-retry-arrow)"/>
+                <path class="actual-edge retry" d="M450 425 L540 412" marker-end="url(#actual-retry-arrow)"/><text class="actual-edge-label retry" x="493" y="405">200</text>
+                <path class="actual-edge retry" d="M450 457 L540 491" marker-end="url(#actual-retry-arrow)"/><text class="actual-edge-label retry" x="493" y="486">404</text>
+                <path class="actual-edge retry" d="M700 493 L800 463" marker-end="url(#actual-retry-arrow)"/>
+                <path class="actual-edge retry" d="M950 463 L1008 463" marker-end="url(#actual-retry-arrow)"/>
+              </svg>
+            </div>
+          </figure>
+
+          <div class="code-block">
+            <div class="source-line"><span>apps/main/src/aws/aws-lambda.service.ts · simplified</span></div>
+            <pre><code><span class="kw">const</span> { StatusCode } = <span class="kw">await</span> lambdaClient.send(
+  <span class="kw">new</span> InvokeCommand({
+    FunctionName: <span class="str">'mental-crm-agreement'</span>,
+    InvocationType: <span class="str">'Event'</span>,
+    Payload: JSON.stringify({ areas, sourceObjectKey, targetObjectKey }),
+  }),
+);
+
+<span class="kw">if</span> (StatusCode !== 202) <span class="kw">throw new</span> Error(<span class="str">'invoke rejected'</span>);
+<span class="kw">return</span> targetObjectKey; <span class="cm">// 접수 성공이며, object 존재를 뜻하지 않음</span></code></pre>
+          </div>
+        </section>
+
+        <section class="article-section reveal" id="consistency">
+          <span class="evidence-label proposed">운영에 넣지 않은 설계</span>
+          <span class="eyebrow">06 · 비동기 전환 뒤의 정합성</span>
+          <h2>key가 있다는 것과<br>이미지가 있다는 것이 달라졌습니다.</h2>
+          <p>`Event` 호출이 202를 반환하면 MySQL에는 예정된 target key가 남지만 Lambda가 끝났다는 보장은 없습니다. S3 object가 아직 생성 중일 수도 있고, 실행이 timeout으로 끝나 영원히 없을 수도 있습니다. 자동 복구까지 만든다면 MySQL을 작업 원장으로 두고 Redis는 실행 중복만 줄이며, S3는 결과 객체 존재를 증명하는 역할로 나눕니다.</p>
+
+          <figure class="agreement-architecture" aria-labelledby="agreement-architecture-title">
+            <figcaption id="agreement-architecture-title"><strong>자동 복구까지 만든다면</strong><span>운영에 넣지 않은 MySQL · Redis · S3 상태 전이 설계</span></figcaption>
+            <div class="agreement-arch-scroll">
+              <svg class="agreement-arch-svg" viewBox="0 0 1200 690" role="img" aria-labelledby="agreement-svg-title agreement-svg-desc">
+                <title id="agreement-svg-title">MySQL, Redis, S3를 통과하는 동의서 이미지 상태 전이</title>
+                <desc id="agreement-svg-desc">요청이 MySQL 작업 원장과 outbox에 기록되고 worker가 Redis 실행 락과 MySQL generation을 확인한 뒤 S3에 객체를 저장한다. 읽기와 누락 재시도는 MySQL 상태와 S3 객체를 함께 검증한다.</desc>
+                <defs>
+                  <marker id="agreement-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#3f7253"/></marker>
+                  <marker id="agreement-arrow-retry" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b56b2f"/></marker>
+                </defs>
+                <rect class="arch-lane" x="22" y="46" width="1156" height="356" rx="16"/>
+                <rect class="arch-lane retry" x="22" y="430" width="1156" height="224" rx="16"/>
+                <text class="arch-lane-title" x="46" y="78">NORMAL REQUEST · ASYNC FAST PATH</text>
+                <text class="arch-lane-title retry" x="46" y="462">READ / MISSING OBJECT RETRY</text>
+
+                <g class="arch-node actor" transform="translate(44 142)"><rect width="150" height="96" rx="10"/><text x="75" y="33" text-anchor="middle">Counselor</text><text class="sub" x="75" y="57" text-anchor="middle">agreement request</text><text class="meta" x="75" y="77" text-anchor="middle">업무 경로 분리</text></g>
+                <g class="arch-node api" transform="translate(244 126)"><rect width="174" height="128" rx="10"/><text x="87" y="34" text-anchor="middle">Agreement API</text><text class="sub" x="87" y="59" text-anchor="middle">deterministic key</text><text class="meta" x="87" y="82" text-anchor="middle">job 접수 후 202</text><text class="meta" x="87" y="103" text-anchor="middle">완료가 아닌 접수</text></g>
+                <g class="arch-node mysql" transform="translate(486 96)"><rect width="222" height="188" rx="12"/><text x="111" y="38" text-anchor="middle">MySQL</text><text class="role" x="111" y="65" text-anchor="middle">WORKFLOW SOURCE OF TRUTH</text><text class="sub" x="111" y="96" text-anchor="middle">job + transactional outbox</text><text class="meta" x="111" y="121" text-anchor="middle">status · attempt · generation</text><text class="meta" x="111" y="145" text-anchor="middle">result key · error · CAS</text><text class="meta strong" x="111" y="168" text-anchor="middle">PENDING → PROCESSING → READY</text></g>
+                <g class="arch-node worker" transform="translate(782 126)"><rect width="172" height="128" rx="10"/><text x="86" y="34" text-anchor="middle">Render Worker</text><text class="sub" x="86" y="59" text-anchor="middle">outbox consume</text><text class="meta" x="86" y="82" text-anchor="middle">generation CAS claim</text><text class="meta" x="86" y="103" text-anchor="middle">canvas → JPEG</text></g>
+                <g class="arch-node redis" transform="translate(782 292)"><rect width="172" height="84" rx="10"/><text x="86" y="30" text-anchor="middle">Redis</text><text class="sub" x="86" y="52" text-anchor="middle">SET job:generation NX EX</text><text class="meta" x="86" y="70" text-anchor="middle">in-flight dedupe only</text></g>
+                <g class="arch-node s3" transform="translate(1004 110)"><rect width="154" height="184" rx="12"/><text x="77" y="37" text-anchor="middle">S3</text><text class="role" x="77" y="62" text-anchor="middle">OBJECT STORE</text><text class="sub" x="77" y="93" text-anchor="middle">source / result image</text><text class="meta" x="77" y="119" text-anchor="middle">PUT deterministic key</text><text class="meta" x="77" y="143" text-anchor="middle">HEAD size · MIME</text><text class="meta strong" x="77" y="166" text-anchor="middle">workflow 상태는 판단하지 않음</text></g>
+                <g class="arch-node read" transform="translate(146 500)"><rect width="196" height="104" rx="10"/><text x="98" y="34" text-anchor="middle">Read / Retry API</text><text class="sub" x="98" y="59" text-anchor="middle">active generation 조회</text><text class="meta" x="98" y="82" text-anchor="middle">누락일 때 sync slow path</text></g>
+                <g class="arch-node result" transform="translate(984 500)"><rect width="174" height="104" rx="10"/><text x="87" y="34" text-anchor="middle">Verified response</text><text class="sub" x="87" y="59" text-anchor="middle">signed URL / key</text><text class="meta" x="87" y="82" text-anchor="middle">READY + HEAD 200</text></g>
+
+                <path class="arch-edge" d="M194 190 L244 190" marker-end="url(#agreement-arrow)"/><text class="arch-edge-label" x="219" y="178" text-anchor="middle">1 · request</text>
+                <path class="arch-edge" d="M418 190 L486 190" marker-end="url(#agreement-arrow)"/><text class="arch-edge-label" x="452" y="178" text-anchor="middle">2 · TX</text>
+                <path class="arch-edge" d="M708 190 L782 190" marker-end="url(#agreement-arrow)"/><text class="arch-edge-label" x="745" y="178" text-anchor="middle">3 · dispatch</text>
+                <path class="arch-edge" d="M868 254 L868 292" marker-end="url(#agreement-arrow)"/><text class="arch-edge-label" x="900" y="278">4 · lock</text>
+                <path class="arch-edge" d="M954 190 L1004 190" marker-end="url(#agreement-arrow)"/><text class="arch-edge-label" x="979" y="178" text-anchor="middle">5 · PUT</text>
+                <path class="arch-edge return" d="M1081 294 C1036 365 745 372 637 284" marker-end="url(#agreement-arrow)"/><text class="arch-edge-label" x="820" y="356" text-anchor="middle">6 · HEAD OK → READY CAS</text>
+                <path class="arch-edge retry" d="M342 552 C408 552 438 352 524 284" marker-end="url(#agreement-arrow-retry)"/><text class="arch-edge-label retry" x="410" y="480">7 · state</text>
+                <path class="arch-edge retry" d="M670 284 C780 430 935 422 1020 294" marker-end="url(#agreement-arrow-retry)"/><text class="arch-edge-label retry" x="840" y="414" text-anchor="middle">8 · active key → HEAD</text>
+                <path class="arch-edge retry" d="M1081 294 L1071 500" marker-end="url(#agreement-arrow-retry)"/><text class="arch-edge-label retry" x="1096" y="410">9 · verified</text>
+                <path class="arch-edge retry missing" d="M1004 264 C946 438 894 456 868 376" marker-end="url(#agreement-arrow-retry)"/><text class="arch-edge-label retry" x="938" y="448" text-anchor="middle">missing → sync render</text>
+
+                <g class="arch-fail-marker" transform="translate(450 213)"><circle r="16"/><text y="4" text-anchor="middle">F1</text></g>
+                <g class="arch-fail-marker" transform="translate(744 213)"><circle r="16"/><text y="4" text-anchor="middle">F2</text></g>
+                <g class="arch-fail-marker" transform="translate(842 273)"><circle r="16"/><text y="4" text-anchor="middle">F3</text></g>
+                <g class="arch-fail-marker" transform="translate(979 213)"><circle r="16"/><text y="4" text-anchor="middle">F4</text></g>
+                <g class="arch-fail-marker" transform="translate(894 343)"><circle r="16"/><text y="4" text-anchor="middle">F5</text></g>
+                <g class="arch-fail-marker" transform="translate(875 403)"><circle r="16"/><text y="4" text-anchor="middle">F6</text></g>
+              </svg>
+            </div>
+            <div class="arch-failure-grid" aria-label="요청 경계별 실패와 처리">
+              <article><span>F1 · API → MySQL</span><strong>job commit 전 실패</strong><p>job과 outbox를 함께 rollback하고 202를 반환하지 않습니다. 같은 idempotency key로 다시 요청합니다.</p></article>
+              <article><span>F2 · MySQL → Worker</span><strong>commit 뒤 dispatch 중단</strong><p>미발행 outbox를 poller가 다시 발행합니다. unique key로 중복 job을 막습니다.</p></article>
+              <article><span>F3 · Worker ↔ Redis/MySQL</span><strong>lock 만료 뒤 이전 worker 완료</strong><p>Redis가 아니라 MySQL generation CAS가 최종 실행권을 결정합니다.</p></article>
+              <article><span>F4 · Worker → S3</span><strong>PUT 결과 불명확</strong><p>결정적 key를 HEAD로 먼저 확인하고, 객체가 있으면 다시 렌더링하지 않습니다.</p></article>
+              <article><span>F5 · S3 → MySQL</span><strong>저장 뒤 READY 갱신 실패</strong><p>같은 generation의 S3 객체를 검증한 뒤 READY 전환만 다시 시도합니다.</p></article>
+              <article><span>F6 · Read / Retry</span><strong>READY지만 object 없음</strong><p>URL을 반환하지 않고 동기 render와 S3 HEAD 검증으로 연결합니다.</p></article>
+            </div>
+            <div class="architecture-invariant"><b>노출 조건</b><span>MySQL active generation이 <code>READY</code>이고 같은 key의 S3 <code>HEAD 200</code>이 확인된 결과만 반환합니다.</span></div>
+          </figure>
+
+          <div class="state-flow" aria-label="제안 상태 머신">
+            <span class="state pending">PENDING</span><span class="state-arrow">→</span>
+            <span class="state">PROCESSING</span><span class="state-arrow">→</span>
+            <span class="state good">READY</span><span class="state-arrow">or</span>
+            <span class="state pending">RETRY_WAIT</span><span class="state-arrow">→</span>
+            <span class="state bad">FAILED / DEAD_LETTER</span>
+          </div>
+          <div class="code-block">
+            <div class="source-line"><span>추가 설계 · 오래된 worker 완료를 막는 compare-and-set</span></div>
+            <pre><code><span class="kw">UPDATE</span> agreement_render_job
+<span class="kw">SET</span> status = <span class="str">'READY'</span>, completed_at = NOW()
+<span class="kw">WHERE</span> id = :jobId
+  <span class="kw">AND</span> generation = :generation
+  <span class="kw">AND</span> status = <span class="str">'PROCESSING'</span>;</code></pre>
+          </div>
+        </section>
+
+        <section class="article-section reveal" id="decision">
+          <span class="evidence-label measurement">운영 1년</span>
+          <span class="eyebrow">07 · 어디까지 운영할 것인가</span>
+          <h2>6,797회 중 13건을 위해<br>상시 복구 구조를 넣지는 않았습니다.</h2>
+          <p>2025년 5월 28일부터 2026년 5월 28일까지 운영 Lambda는 6,797회 실행됐고 실행 오류는 13건, throttles는 0건이었습니다. 오류율은 0.191%였습니다. 13건 중 12건은 정확히 30초 timeout, 1건은 20.27초 뒤 `ECONNRESET`이었습니다.</p>
+          <div class="ops-metrics">
+            <article><span>Invocations</span><strong>6,797</strong><p>운영 함수 · 1년</p></article>
+            <article><span>Errors</span><strong>13</strong><p>Lambda 실행 오류 · 0.191%</p></article>
+            <article><span>Timeout</span><strong>12</strong><p>정확히 30초</p></article>
+            <article><span>ECONNRESET</span><strong>1</strong><p>20.27초 뒤 발생</p></article>
+            <article><span>Throttles</span><strong>0</strong><p>concurrency 제한 증거 없음</p></article>
+          </div>
+          <div class="boundary-note">13건은 <b>Lambda 실행 오류</b>입니다. 이미지 누락 건수로 바꾸어 말하지 않았습니다. 테스트 함수를 합친 8,829회 / 31건도 운영 신뢰성 수치에 섞지 않았습니다.</div>
+
+          <div class="decision-finale">
+            <div class="not-shipped">
+              <span>운영에 넣지 않음</span>
+              <strong>MySQL job/outbox · worker · Redis lock · reconciliation</strong>
+              <p>자동 수렴은 강해지지만 새 상태와 모니터링, orphan 정리, 중복 실행과 S3 성공 후 DB 실패를 재현하는 검증까지 상시 운영해야 합니다.</p>
+            </div>
+            <div class="shipped">
+              <span>최종 운영 방식</span>
+              <strong>정상은 Event, 누락 retry만 동기 생성과 S3 HEAD</strong>
+              <p>대부분의 요청은 빠르게 접수합니다. target key에 객체가 없다고 확인된 경우에만 같은 key로 동기 생성하고, S3에서 다시 확인된 뒤 완료로 처리합니다.</p>
+            </div>
+          </div>
+          <div class="code-block">
+            <div class="source-line"><span>최종 운영 방식 · 별도 retry 코드 확인 전이므로 의사 코드로 표기</span></div>
+            <pre><code><span class="kw">const</span> targetKey = answer.signedFileKey ?? deterministicKey(surveyId, order);
+
+<span class="kw">if</span> (!(<span class="kw">await</span> s3ObjectExists(targetKey))) {
+  <span class="kw">await</span> createAgreementImageSync({
+    areas, sourceObjectKey, targetObjectKey: targetKey,
+  });
+  <span class="kw">await</span> assertAgreementObject(targetKey, {
+    contentType: <span class="str">'image/jpeg'</span>,
+  });
+}
+
+<span class="kw">return</span> targetKey;</code></pre>
+          </div>
+        </section>
+
+        <section class="article-section reveal" id="talk">
+          <h2>이 사례에서 더 이야기할 수 있는 기술적 지점</h2>
+          <ul class="plain-question-list">
+            <li><strong>cold start와 함수 실행 시간을 어떻게 분리했나?</strong><span>상담사 화면의 첫 호출은 사용자 체감 수치로 두고, Lambda 내부 최적화는 warm-up 후 동일 입력을 반복해 단계별 로그로 비교했습니다.</span></li>
+            <li><strong>병목이 이동했다는 것을 어떻게 확인했나?</strong><span>toBuffer는 93.8% 줄었지만 S3 GET·PUT 시간은 그대로였습니다. CPU·render 비중은 47.0%에서 16.6%로, S3 I/O는 51.3%에서 80.5%로 바뀌었습니다.</span></li>
+            <li><strong>병렬화를 더하지 않은 이유는?</strong><span>페이지 단위 병렬 호출이 이미 있었고 throttles는 0이었습니다. 단일 호출에서도 timeout과 ECONNRESET이 있었으며, 병렬성을 높여도 호출 안의 S3 I/O 임계 경로는 남았습니다.</span></li>
+            <li><strong>비동기 202의 성공 의미는?</strong><span>Lambda가 요청을 받았다는 뜻이지 S3 object가 생겼다는 뜻은 아닙니다. MySQL의 예정 key와 실제 객체 존재를 같은 상태로 취급하지 않습니다.</span></li>
+            <li><strong>전체 상태 머신을 넣는 기준은?</strong><span>오류 빈도와 복구 시간뿐 아니라 job/outbox, worker, lock, reconciliation, 장애 주입 테스트를 계속 운영할 비용까지 비교합니다.</span></li>
+          </ul>
+          <a class="next-case" href="/jeonneungit/case-alerts/"><div><span>다음 프로젝트</span><strong>MySQL을 원장으로 둔 실시간 알림 구조</strong></div><b>→</b></a>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer><span>01 · 동의서 이미지 비동기 처리와 정합성 설계</span><span>단계별 측정 · 병목 이동 · 비동기 정상 경로 · 동기 재시도</span></footer>
+  <script src="/jeonneungit/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="검색어 표본, 상품 좌표와 회차를 고정해 쿠팡·네이버 검색 커버리지를 반복 측정한 시스템 설계 사례">
+  <title>검색 커버리지 측정 프레임 확장 · Levit Portfolio</title>
+  <link rel="stylesheet" href="/levit/styles.css?v=28">
+</head>
+<body class="selected-case impact-case">
+  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <header class="site-header">
+    <a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>Levit Systems Portfolio</span></a>
+    <nav class="global-nav"><a href="/levit/project-1/">Project 01 · Freshness</a><a href="/levit/project-2/">Project 02 · Pipeline</a><a href="/levit/#case-studies" aria-current="page">Selected Cases</a></nav>
+  </header>
+
+  <main class="article-shell">
+    <aside class="article-rail">
+      <span>On this page</span>
+      <ol>
+        <li><a href="#task">실제 업무</a></li>
+        <li><a href="#frame">측정 프레임</a></li>
+        <li><a href="#identity">보유 판정</a></li>
+        <li><a href="#lineage">회차와 부분 실패</a></li>
+        <li><a href="#result">결과</a></li>
+        <li><a href="#boundary">주장 경계</a></li>
+      </ol>
+    </aside>
+
+    <article class="article">
+      <header class="article-header case-article-header">
+        <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#case-studies">Selected Cases</a></div>
+        <div class="case-header-meta"><span class="case-keyword">Measurement System</span><span>Production</span><span>Commerce Discovery</span></div>
+        <h1>제한된 검색어로 전체 상품 커버리지를 판단할 수 없었다</h1>
+        <p class="dek">약 100개 검색어에 의존하던 측정을 taxonomy·자동완성·연관검색으로 확장했습니다. Head·Mid·Tail과 검색어 출처를 함께 층화하고, 같은 표본·같은 상품 좌표·같은 회차에서 쿠팡과 네이버의 보유율을 측정했습니다.</p>
+        <div class="headline-metrics">
+          <div><strong>7개 Phase</strong><span>반복 가능한 측정 단위</span></div>
+          <div><strong>7,000 queries</strong><span>쿠팡 1회 측정 규모</span></div>
+          <div><strong>6.6M → 158M</strong><span>관측된 Coupang raw SKU</span></div>
+        </div>
+      </header>
+
+      <section class="article-section" id="task">
+        <span class="kicker">Actual task</span>
+        <h2>검색어를 늘리는 일이 아니라, 커버리지의 분모를 만드는 일이었습니다.</h2>
+        <p>쇼포트가 보유한 외부 상품을 평가하려면 먼저 몰 검색 결과에서 어떤 상품을 발견할 수 있는지 알아야 했습니다. 수작업 검색어는 인기 상품과 이미 알고 있는 카테고리에 편향됐고, 플랫폼마다 다른 검색어를 쓰면 두 coverage 수치가 서로 다른 질문에 답하게 됐습니다.</p>
+        <div class="case-context-strip">
+          <div><span>Before</span><strong>약 100개 수작업 seed</strong><p>검색어 선택에 따라 커버리지가 달라졌지만 포함 확률과 재현 경로가 없었습니다.</p></div>
+          <div><span>Decision</span><strong>버전이 있는 query frame</strong><p>발견 출처와 수요 층을 보존한 동일 표본을 플랫폼 실행에 전달했습니다.</p></div>
+          <div><span>Output</span><strong>회차별 coverage report</strong><p>분모·소유 판정·실패 원인까지 같은 run identity로 연결했습니다.</p></div>
+        </div>
+      </section>
+
+      <section class="article-section" id="frame">
+        <span class="kicker">Decision 01 · Sampling frame</span>
+        <h2>검색어 수보다 어떤 확률로 뽑혔는지를 남겼습니다.</h2>
+        <div class="coverage-flow" aria-label="검색 커버리지 측정 흐름">
+          <div class="flow-stage source-stage"><span>01 · Discover</span><strong>Taxonomy roots</strong><small>Naver 193 labels → 211 roots</small><b>Autocomplete 1,152 · Related 73</b></div>
+          <i aria-hidden="true">→</i>
+          <div class="flow-stage"><span>02 · Classify</span><strong>Head · Mid · Tail</strong><small>root demand / supplied count rank</small><b>출처 taxonomy · autocomplete · related</b></div>
+          <i aria-hidden="true">→</i>
+          <div class="flow-stage gate-stage"><span>03 · Sample</span><strong>tier × origin quota</strong><small>40% · 40% · 20%</small><b>fixed seed + inclusion probability</b></div>
+          <i aria-hidden="true">→</i>
+          <div class="flow-stage"><span>04 · Observe</span><strong>Platform runs</strong><small>Coupang · Naver 독립 실행</small><b>partial failure 보존</b></div>
+        </div>
+        <p>Naver에서는 1,447개 query pool에서 Phase별 600개를 뽑았고, 쿠팡은 같은 7개 Phase 계약 아래 Phase별 1,000개까지 확장했습니다. 두 운영값은 한 수치로 합치지 않고 각 플랫폼의 프레임과 요청 예산으로 따로 기록했습니다.</p>
+        <div class="decision-ledger">
+          <article><span>표본 단위</span><strong>tier × origin cell</strong><p>Head query에만 요청이 몰리지 않도록 수요 층과 발견 경로를 함께 층화했습니다.</p></article>
+          <article><span>재현성</span><strong>Fixed seed</strong><p>같은 pool과 seed로 같은 표본을 다시 만들 수 있게 했습니다.</p></article>
+          <article><span>추정 가능성</span><strong>Inclusion probability</strong><p>각 query가 속한 cell 크기와 포함 확률을 결과 행에 보존했습니다.</p></article>
+        </div>
+        <details class="case-evidence">
+          <summary>코드 근거 · 층화 표본 추출</summary>
+          <pre><code>const draw = shuffled(
+  eligible.sort((a, b) =&gt; a.query.localeCompare(b.query)),
+  seed + cellIndex * 1009,
+).slice(0, needed);
+
+return {
+  ...row,
+  cellPopulation: cell.length,
+  inclusionProbability: quota / cell.length,
+};</code></pre>
+          <p><code>demand-frame-sampling.ts</code>에서 플랫폼 중립 표본 프레임과 seed 기반 추출을 함께 관리했습니다.</p>
+        </details>
+      </section>
+
+      <section class="article-section" id="identity">
+        <span class="kicker">Decision 02 · Ownership contract</span>
+        <h2>상품 또는 SKU 일치를, 같은 구매 단위의 복합키 일치로 바꿨습니다.</h2>
+        <div class="identity-compare">
+          <article class="rejected-rule"><span>기존 판정</span><strong>Product OR SKU</strong><p>상품 family만 같거나 다른 옵션 하나가 연결돼도 보유 상품으로 집계될 수 있었습니다.</p><b>False positive</b></article>
+          <i aria-hidden="true">→</i>
+          <article class="accepted-rule"><span>공식 판정</span><strong>Raw item AND catalog SKU AND platform mapping</strong><p>검색 결과와 실제 구매 단위의 전체 좌표가 이어질 때만 보유로 인정했습니다.</p><b>Conservative ownership</b></article>
+        </div>
+        <p>SmartStore 검색 API의 <code>nvMid</code>와 실제 channel product ID가 다를 수 있는 예외도 별도 좌표로 처리했습니다. 보수적인 AND 판정은 false positive를 줄이지만 alias와 정규화가 부족하면 false negative가 늘어나는 선택입니다.</p>
+        <details class="case-evidence">
+          <summary>코드 근거 · 좌표 정규화와 silent fallback 금지</summary>
+          <pre><code>const candidateId = platform === 'smartstore'
+  ? getSafeSmartstoreCoreCandidateId(item) ?? item.productId
+  : item.productId;
+
+// matching source 오류는 raw 결과로 대체하지 않고 run 실패로 전파한다.</code></pre>
+          <p>검색 API 좌표와 Core DB 좌표의 차이를 명시하고, 매칭 실패를 낮은 품질의 성공으로 바꾸지 않았습니다.</p>
+        </details>
+      </section>
+
+      <section class="article-section" id="lineage">
+        <span class="kicker">Decision 03 · Run lineage</span>
+        <h2>숫자만 저장하지 않고 그 숫자를 만든 회차를 보존했습니다.</h2>
+        <div class="run-lineage-flow">
+          <div><span>Frame</span><strong>immutable keywords</strong><small>phase · sample seed · source</small></div>
+          <i>→</i>
+          <div><span>Runs</span><strong>Coupang / Naver</strong><small>completed · partial · failed</small></div>
+          <i>→</i>
+          <div><span>Match</span><strong>matching version</strong><small>failed source · partial reason</small></div>
+          <i>→</i>
+          <div><span>Admin</span><strong>run selector</strong><small>분모 · source · fallback 표시</small></div>
+        </div>
+        <p>한 플랫폼의 차단이 다른 플랫폼의 완료 결과를 지우지 않도록 실행과 적재를 분리했습니다. Admin에서 요청한 회차가 없을 때 최신값으로 대체하면 서로 다른 분모가 같은 결과처럼 보이므로, 해당 회차가 없으면 404를 반환했습니다.</p>
+        <div class="measurement-strip">
+          <div><span>Pool build</span><strong>951초</strong></div>
+          <div><span>Coupang</span><strong>197초 · 98.59%</strong></div>
+          <div><span>Naver</span><strong>68초 · 84.85%</strong></div>
+        </div>
+      </section>
+
+      <section class="article-section" id="result">
+        <span class="kicker">Production result</span>
+        <h2>프레임 확장은 실제 수집 표면과 기존 측정의 공백을 함께 드러냈습니다.</h2>
+        <div class="before-after-supply" aria-label="쿠팡 raw SKU record가 660만에서 1억 5800만으로 증가">
+          <div><span>Before</span><i style="--supply:4.2%"></i><strong>6.6M</strong></div>
+          <div class="after"><span>After</span><i style="--supply:100%"></i><strong>158M</strong></div>
+        </div>
+        <div class="result-pairs">
+          <article><span>Observed supply surface</span><strong>23.9×</strong><p><code>raw_coupang_items</code>에 적재된 SKU 레코드 기준입니다.</p></article>
+          <article><span>동일 Phase에서 새로 확인한 공백</span><strong>+14.1%p · +18.9%p</strong><p>쿠팡과 네이버에서 기존 프레임이 놓친 검색 결과를 확인했습니다.</p></article>
+        </div>
+      </section>
+
+      <section class="article-section" id="boundary">
+        <span class="kicker">Result &amp; boundary</span>
+        <h2>이 작업이 보장한 것은 더 큰 숫자가 아니라 설명 가능한 측정입니다.</h2>
+        <div class="boundary-list">
+          <div><span>Built</span><b>반복 가능한 측정 프레임</b><p>검색어 출처·층·포함 확률·회차와 소유 판정을 연결했습니다.</p></div>
+          <div><span>Measured</span><b>관측된 공급 표면</b><p>23.9배는 raw SKU 레코드의 증가이며 고유 상품 수가 아닙니다.</p></div>
+          <div><span>Not claimed</span><b>수요·매출 효과</b><p>고객 검색 수요, 전환 또는 매출이 같은 비율로 증가했다는 뜻이 아닙니다.</p></div>
+        </div>
+        <details class="case-evidence boundary-evidence">
+          <summary>남아 있는 측정 경계</summary>
+          <ul>
+            <li>Naver와 Coupang의 scope gate가 서로 다른 모집단을 사용한 회차는 coverage를 직접 비교하지 않습니다.</li>
+            <li>검색 결과가 0건인 query를 <code>out_of_scope</code>와 구분하는 <code>no_results</code> 상태가 추가로 필요했습니다.</li>
+            <li>Phase별 결과는 중복 SKU를 포함하므로 전체 coverage는 전역 중복 제거 후 계산합니다.</li>
+          </ul>
+        </details>
+      </section>
+
+      <nav class="case-next-nav" aria-label="다음 사례"><a href="/levit/case-studies/stale-remap.html"><span>Next · Catalog Matching Evaluation</span><strong>삭제된 네이버 상품 ID를 새 카탈로그로 바꿔도 되는지 검증한 과정</strong></a></nav>
+    </article>
+  </main>
+
+  <footer><span>Selected Case · Measurement System</span><span><a href="/levit/#case-studies">Back to portfolio</a></span></footer>
+  <script src="/levit/app.js?v=17"></script>
+</body>
+</html>
