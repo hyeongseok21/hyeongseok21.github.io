@@ -1,116 +1,98 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="36.8만 검색어에서 판매처를 확정하고 수백만 PDP 작업을 Kafka와 S3까지 반복 가능하게 처리한 수집 파이프라인">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="36.8만 검색어에서 판매처를 찾고 PLP·PDP 수집을 반복 실행 가능한 파이프라인으로 만든 과정">
   <title>Project 02 · 수요 기반 판매처 발굴과 상품 수집 파이프라인</title>
-  <link rel="stylesheet" href="/levit/styles.css?v=34">
+  <link rel="stylesheet" href="/levit/styles.css?v=35">
 </head>
 <body class="project-two">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
-  <header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>Levit Systems Portfolio</span></a><nav class="global-nav"><a href="/levit/project-1/">Project 01 · Freshness</a><a href="/levit/project-2/" aria-current="page">Project 02 · Pipeline</a><a href="/levit/#case-studies">Selected Cases</a></nav></header>
+  <header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · Backend / Data Systems</span></a><nav class="global-nav"><a href="/levit/project-1/">Project 01</a><a href="/levit/project-2/" aria-current="page">Project 02</a><a href="/levit/#case-studies">추가 사례</a></nav></header>
+
   <main>
-    <section class="project-hero shell project-two-hero">
+    <section class="project-hero shell editorial-project-hero project-two-hero">
       <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 02</b></div>
       <div class="project-hero-grid">
         <div>
-          <span class="eyebrow">Project 02</span>
+          <span class="eyebrow">주기 수집 · Async scheduling · Browser / Kafka</span>
           <h1>수요 기반 판매처 발굴과<br>상품 수집 파이프라인</h1>
-          <p class="lead">36.8만 query에서 수집할 몰을 찾고, 공통 엔진이 넓게 덮는 판매처의 PLP와 PDP를 Kafka·S3까지 처리했습니다. <strong>매주 같은 작업을 다시 돌릴 수 있도록</strong> 검색, 브라우저, 적재 단계의 병목과 복구 위치를 정리했습니다.</p>
+          <p class="lead">36.8만 검색어에서 판매처를 찾고, SmartStore·Cafe24 공통 엔진으로 PLP와 PDP를 수집해 Kafka와 S3까지 전달했습니다. 핵심은 일회성 수집 속도가 아니라 검색 대상부터 결과 도착까지 같은 작업을 다시 실행할 수 있게 경계를 나누는 일이었습니다.</p>
+          <div class="hero-contribution"><b>직접 수행</b><span>판매처 발굴 · search ingestion과 admission 제어 · browser 자원 진단 · 대량 작업 발행 및 복구 경계 설계</span></div>
         </div>
         <div class="project-facts">
-          <div><span>판매처 발굴</span><strong>368,093 queries → 105,570 mall documents<br>전량 환산 55–57분</strong></div>
-          <div><span>PDP work backlog</span><strong>7,094,618 offsets 소진<br>10시간 33분 38초</strong></div>
-          <div><span>공통 엔진 범위</span><strong>SmartStore 43% + Cafe24 34%</strong></div>
-          <div><span>반복 실행 단위</span><strong>weekly snapshot · checkpoint · landing receipt</strong></div>
+          <div><span>검색 입력</span><strong>368,093 canonical queries</strong></div>
+          <div><span>후반 관측 처리율</span><strong>6,500–6,700 queries / min</strong><small>여러 개선 이후의 구간 측정값 · 전체 campaign wall-clock 아님</small></div>
+          <div><span>PDP backlog</span><strong>7,094,618 work offsets · 10h 33m</strong><small>잔여 offset 소진 구간 · 저장 상품 수와 별도</small></div>
         </div>
       </div>
     </section>
 
-    <nav class="local-nav" aria-label="프로젝트 2 목차"><div class="local-nav-inner"><a href="/levit/project-2/" aria-current="page">개요</a><a href="/levit/project-2/discovery.html">판매처 발굴</a><a href="/levit/project-2/browser-runtime.html">브라우저 런타임</a><a href="/levit/project-2/backfill.html">대량 작업 복구</a><a href="/levit/project-2/contracts.html">복구와 데이터 조건</a></div></nav>
+    <nav class="local-nav" aria-label="프로젝트 2 목차"><div class="local-nav-inner"><a href="/levit/project-2/" aria-current="page">전체 흐름</a><a href="/levit/project-2/discovery.html">판매처 발굴</a><a href="/levit/project-2/browser-runtime.html">브라우저 수집</a><a href="/levit/project-2/backfill.html">대량 작업</a><a href="/levit/project-2/contracts.html">복구 조건</a></div></nav>
 
     <section class="workflow-context-section shell natural-workflow" id="targeting">
       <div class="workflow-context-copy">
-        <span class="eyebrow">업무 흐름</span>
-        <h2>판매처를 찾는 실행과<br>상품을 수집하는 실행</h2>
-        <p>수요 snapshot으로 query를 만든 뒤 검색 결과를 mall·seller로 정규화했습니다. 판매처별 우선순위를 정교하게 계산하기보다 SmartStore와 Cafe24처럼 많은 판매처를 함께 처리할 수 있는 공통 엔진을 먼저 구현했습니다.</p>
+        <span class="eyebrow">업무 배경</span>
+        <h2>판매처를 찾는 실행과<br>상품을 가져오는 실행</h2>
+        <p>수요 snapshot으로 검색어를 만들고 검색 결과를 mall·seller로 정규화했습니다. 개별 판매처의 우선순위를 정교하게 계산하기보다, 많은 판매처를 함께 처리할 수 있는 공통 엔진을 먼저 선택했습니다. 그 뒤 PLP·PDP와 적재를 별도 재시작 경계로 다뤘습니다.</p>
       </div>
       <ol class="workflow-map six" aria-label="판매처 발굴과 상품 수집 업무 흐름">
-        <li><span>01</span><strong>Demand snapshot</strong><small>422개 category의 수요 고정</small></li>
-        <li><span>02</span><strong>Query search</strong><small>368,093개 검색어 처리</small></li>
-        <li><span>03</span><strong>Mall / seller</strong><small>문서와 판매 주체 분리</small></li>
+        <li><span>01</span><strong>Demand snapshot</strong><small>수요와 검색 대상 고정</small></li>
+        <li><span>02</span><strong>Query search</strong><small>외부 검색 fan-out</small></li>
+        <li><span>03</span><strong>Mall / seller</strong><small>문서와 판매 주체 정규화</small></li>
         <li><span>04</span><strong>Engine coverage</strong><small>공통 수집 경로 선택</small></li>
         <li><span>05</span><strong>PLP / PDP</strong><small>HTTP와 browser 수집</small></li>
-        <li><span>06</span><strong>Kafka / S3</strong><small>commit과 landing 확인</small></li>
+        <li><span>06</span><strong>Kafka / S3</strong><small>발행·재시작·도착 확인</small></li>
       </ol>
-      <div class="workflow-outcomes" aria-label="실제 실행 결과"><div><span>query → mall</span><strong>전량 환산 55–57분</strong><p>후반 실측 6,500–6,700건/분 · 누적 캠페인 최종 실패 7건</p></div><div><span>PDP work backlog</span><strong>10시간 33분 38초</strong><p>잔여 7,094,618 work offsets 소진</p></div></div>
     </section>
 
-    <section class="technical-case shell">
-      <header class="technical-case-heading">
-        <span>Search ingestion</span>
-        <h2>chunk barrier가 줄인<br>실제 동시성</h2>
-        <p>concurrency를 256으로 설정했지만 처리율은 분당 280건에 머물렀습니다. 평균 residence time 6.2초를 대입하면 실제 in-flight는 약 29개였습니다.</p>
+    <article class="overview-story shell">
+      <header>
+        <span class="eyebrow">Main story</span>
+        <h2>설정한 concurrency보다<br>실제로 일하는 요청을 봤습니다</h2>
+        <p>검색 단계의 concurrency를 256까지 올렸지만 처리율은 분당 280건에 머물렀습니다. 외부 API가 느리다는 설명만으로는 부족했습니다. 평균 residence time 6.2초와 처리율을 함께 계산하면 실제 in-flight는 약 29개였고, 설정값의 10분의 1 수준이었습니다.</p>
       </header>
-      <div class="technical-case-body">
-        <div class="case-prose">
-          <p>초기 proxy 경로와 connection reuse를 개선한 뒤에도 설정한 동시성의 10분의 1 정도만 실행 중이었습니다. 코드를 따라가 보니 chunk 하나가 실행 단위와 checkpoint 단위를 동시에 맡아, 마지막 느린 요청을 기다리는 동안 다음 chunk가 빈 slot을 채우지 못했습니다.</p>
-          <p>여러 chunk window가 하나의 <code>SlotGate</code>를 공유하도록 바꿨습니다. Gate는 전체 in-flight 상한을 지키고, 끝난 window 자리에는 다음 chunk가 바로 들어왔습니다. 동시성 상한과 재시작 위치를 같은 경계로 묶지 않은 것이 핵심이었습니다.</p>
-        </div>
-        <aside class="case-facts">
-          <div><span>설정 동시성</span><strong>256</strong></div>
-          <div><span>계산한 실제 in-flight</span><strong>≈ 29</strong></div>
-          <div><span>최종 처리율</span><strong>6,500–6,700 / min</strong></div>
-        </aside>
-      </div>
-      <div class="case-footer"><p>후반 실측 처리율로 368,093건을 환산하면 55–57분입니다. 여러 설정과 재시작을 거친 전체 캠페인의 wall-clock은 이 값과 다릅니다. 최종 실패는 7건이었습니다.</p><a class="story-link" href="/levit/project-2/discovery.html">검색 처리 상세 보기</a></div>
-    </section>
 
-    <section class="technical-case shell">
-      <header class="technical-case-heading">
-        <span>Kafka backfill</span>
-        <h2>결과 발행과 offset commit을<br>같은 시점에 묶지 않았습니다</h2>
-        <p>수십 초 걸리는 PDP job 하나가 poll batch에 섞이면 이미 끝난 결과의 publish와 다음 poll까지 함께 늦어졌습니다.</p>
-      </header>
-      <div class="technical-case-body">
-        <div class="case-prose">
-          <p>1,000건 canary는 성공했지만 seller가 3곳에 집중되어 있었습니다. 전체 작업에서는 seller별 rate limit이 달랐고, 특정 seller의 작업이 연속해서 배치되면 전체 처리율이 흔들렸습니다. 작업을 seller 기준으로 섞되 seller별 cap은 유지했습니다.</p>
-          <p>작업 완료, 결과 publish, offset commit을 분리했습니다. 뒤쪽 작업이 먼저 끝나면 결과는 바로 발행하고, offset은 중간 gap이 사라진 가장 긴 연속 완료 구간까지만 전진시키는 방식으로 운영했습니다. 발행 후 commit 전 장애에서는 중복이 가능하므로 deterministic identity와 downstream upsert가 필요한 계약이며, 공개 자료에서는 실제 sink 구현까지 검증한 것으로 쓰지 않습니다.</p>
-        </div>
-        <aside class="case-facts">
-          <div><span>처리 모델</span><strong>at-least-once</strong></div>
-          <div><span>commit 기준</span><strong>longest contiguous prefix</strong></div>
-          <div><span>관측된 소진량</span><strong>7,094,618 work offsets</strong></div>
-        </aside>
-      </div>
-      <div class="case-footer"><p>10시간 33분 38초는 남은 work offsets가 소진됐음을 확인한 구간입니다. 결과 발행, S3 도착과 고유 상품 저장량은 별도 완료 조건으로 관리했습니다.</p><a class="story-link" href="/levit/project-2/backfill.html">발행과 복구 상세 보기</a></div>
-    </section>
+      <section class="overview-decision">
+        <span>01 · 병목 위치</span>
+        <div><h3>connection pool 다음에 남은 chunk barrier를 찾았습니다</h3><p>초기 proxy 경로와 connection reuse를 개선한 뒤에도 실제 동시성은 채워지지 않았습니다. 코드를 따라가 보니 chunk가 실행 단위와 checkpoint 단위를 동시에 맡고 있었습니다. 한 chunk의 마지막 느린 요청을 기다리는 동안 다음 chunk가 빈 slot을 사용할 수 없었습니다.</p></div>
+        <aside><strong>configured 256<br>effective ≈ 29</strong><small>처리율 × residence time으로 계산한 당시 실행 구간의 추정치입니다.</small></aside>
+      </section>
 
-    <section class="technical-case shell last">
-      <header class="technical-case-heading">
+      <section class="overview-decision">
+        <span>02 · 실행 경계</span>
+        <div><h3>동시성 상한과 재시작 위치를 같은 경계로 두지 않았습니다</h3><p>여러 chunk window가 하나의 application-level admission gate를 공유하게 했습니다. Gate는 전체 in-flight 상한을 지키고, 끝난 window의 자리에는 다음 chunk가 바로 들어갔습니다. query index는 await 전에 예약해 단일 event loop 안에서 중복 할당을 피했습니다. 여러 프로세스로 확장한다면 별도 coordinator가 필요한 경계도 남겼습니다.</p></div>
+        <aside><strong>6,500–6,700 / min</strong><small>후반 관측 처리율입니다. 36.8만 건을 이 속도로 환산한 시간을 실제 full run으로 사용하지 않았습니다.</small></aside>
+      </section>
+    </article>
+
+    <section class="operating-boundaries shell">
+      <header><span class="eyebrow">The rest of the pipeline</span><h2>검색 뒤에는 다른 실패 경계가 있었습니다</h2><p>브라우저 자원과 Kafka 복구는 검색 scheduling의 부속 최적화가 아니었습니다. 같은 주기 작업 안에서 서로 다른 관측값과 완료 조건이 필요했던 두 경계입니다.</p></header>
+      <div class="boundary-row">
         <span>Browser runtime</span>
-        <h2>Chrome RSS만으로는<br>메모리 누수를 판단할 수 없었습니다</h2>
-        <p>child process RSS 합계가 약 6GiB까지 올라가면서 lane을 늘릴수록 메모리가 계속 쌓이는 것처럼 보였습니다.</p>
-      </header>
-      <div class="technical-case-body">
-        <div class="case-prose">
-          <p>process RSS 합계는 공유 페이지를 중복 계산할 수 있지만 당시 PSS는 측정하지 못했습니다. 별도 운영 구간에서 cgroup working set, renderer 수와 CPU를 함께 보니 working set은 약 2.4–3.5GiB였고 renderer가 줄 때 RSS도 하락했습니다.</p>
-          <p>증가는 steady-state보다 lane 초기화 구간에 몰렸습니다. CPU burst와 메모리 상승이 함께 나타났고 초기화가 끝난 뒤에는 같은 속도로 계속 증가하지 않았습니다. 기존 gate를 유지한 채 8-lane 실행에서 메모리, CPU, restart 지표를 확인해 lane 수보다 초기화 phase의 admission을 관리해야 한다고 판단했습니다.</p>
-        </div>
-        <aside class="case-facts">
-          <div><span>container memory max</span><strong>4,755 / 6,144MiB</strong></div>
-          <div><span>CPU max</span><strong>3.806 / 4</strong></div>
-          <div><span>관측 구간 restart</span><strong>0</strong></div>
-        </aside>
+        <div><h3>메모리 누수처럼 보인 현상을 초기화 burst로 좁혔습니다</h3><p>process-tree RSS 합계만으로 결론내리지 않고 cgroup working set, renderer 수와 CPU를 함께 봤습니다. 별도 운영 구간에서 working set은 약 2.4–3.5GiB였고, 증가는 steady-state보다 lane 초기화 구간에 몰렸습니다. 모든 누수 가능성을 배제한 것이 아니라, admission을 관리해야 할 phase를 좁힌 결과입니다.</p></div>
+        <a href="/levit/project-2/browser-runtime.html">관측과 제어 상세</a>
       </div>
-      <div class="case-footer"><p>이 관측은 모든 leak 가능성을 배제하지 않습니다. 당시 병목 판단을 steady-state 누수에서 동시 초기화 burst로 좁히고, 선행 gate와 lane 8 설정의 운영 자원 상한을 검증했습니다.</p><a class="story-link" href="/levit/project-2/browser-runtime.html">런타임 분석 상세 보기</a></div>
+      <div class="boundary-row">
+        <span>Long-running jobs</span>
+        <div><h3>작업 완료, 결과 발행과 재시작 위치를 분리했습니다</h3><p>뒤쪽 작업이 먼저 끝나면 결과는 발행하되, 재시작 위치는 중간 gap이 사라진 연속 완료 구간까지만 전진하는 계약을 사용했습니다. 공개 자료에서는 실제 downstream upsert와 rebalance 안전성까지 검증했다고 쓰지 않습니다.</p></div>
+        <a href="/levit/project-2/backfill.html">발행과 복구 상세</a>
+      </div>
     </section>
 
-    <section class="contracts-appendix shell natural-appendix">
-      <div><span class="eyebrow">복구와 데이터 조건</span><h2>파서 수정 뒤에는 영향받은 데이터만 다시 처리했습니다</h2><p>기존 원본 HTML이 남아 있지 않아 영향을 받은 PDP를 선별해 다시 요청했습니다. 전량 raw HTML을 Kafka로 보관하는 안은 비용 대비 이점이 낮아 채택하지 않았습니다. 단계별 완료 상태와 identity·idempotency 조건은 별도 페이지에 정리했습니다.</p></div>
-      <a class="story-link" href="/levit/project-2/contracts.html">복구 조건 보기</a>
+    <section class="related-deep-dives shell">
+      <div><span class="eyebrow">Implementation details</span><h2>단계별 기술 문서</h2><p>각 단계에서 관측한 문제와 확인 가능한 구현 범위를 분리했습니다.</p></div>
+      <nav aria-label="Project 2 상세 문서">
+        <a href="/levit/project-2/discovery.html"><span>판매처 발굴</span><strong>실효 동시성과 shared admission</strong></a>
+        <a href="/levit/project-2/browser-runtime.html"><span>브라우저 수집</span><strong>RSS, cgroup working set과 초기화 phase</strong></a>
+        <a href="/levit/project-2/backfill.html"><span>대량 작업</span><strong>결과 발행과 contiguous commit 경계</strong></a>
+        <a href="/levit/project-2/contracts.html"><span>복구 조건</span><strong>parser replay와 완료 상태의 범위</strong></a>
+      </nav>
     </section>
   </main>
+
   <footer><span>Project 02 · 수요 기반 판매처 발굴과 상품 수집 파이프라인</span><span><a href="/levit/">Portfolio home</a></span></footer>
   <script src="/levit/app.js?v=18"></script>
-</body></html>
+</body>
+</html>

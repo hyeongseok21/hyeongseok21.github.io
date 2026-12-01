@@ -1,7 +1,7 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="36.8만 query의 검색 ingestion에서 실제 in-flight와 chunk barrier를 진단한 과정"><title>01 판매처 발굴 · Project 02</title><link rel="stylesheet" href="/levit/styles.css?v=28"></head>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="36.8만 query의 검색 ingestion에서 실제 in-flight와 chunk barrier를 진단한 과정"><title>01 판매처 발굴 · Project 02</title><link rel="stylesheet" href="/levit/styles.css?v=35"></head>
 <body class="project-two"><div class="progress"><span id="reading-progress"></span></div>
-<header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>Levit Systems Portfolio</span></a>
-<nav class="global-nav"><a href="/levit/project-1/">Project 01 · Freshness</a><a href="/levit/project-2/" aria-current="page">Project 02 · Pipeline</a><a href="/levit/#case-studies">Selected Cases</a></nav>
+<header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · Backend / Data Systems</span></a>
+<nav class="global-nav"><a href="/levit/project-1/">Project 01</a><a href="/levit/project-2/" aria-current="page">Project 02</a><a href="/levit/#case-studies">추가 사례</a></nav>
 </header>
 
 
@@ -15,7 +15,7 @@
 
 <header class="article-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 02</a><span>/</span><b>01</b></div><span class="eyebrow">01 · 판매처 발굴</span>
 <h1>판매처 발굴 파이프라인의 처리량 개선</h1>
-<p class="dek">검색 대상 368,093개를 외부 검색에 fan-out하는 단계에서 설정 concurrency를 올려도 실제 요청 슬롯은 채워지지 않았습니다. 공급 경로를 개선한 뒤에도 남은 차이를 처리율과 체류시간으로 계산했고, chunk scheduling과 재실행 경계가 실제 in-flight를 제한하는 것을 확인했습니다.</p><div class="headline-metrics"><div><strong>368,093</strong><span>canonical queries · full workload</span></div><div><strong>10–40 → 6,500–6,700/min</strong><span>common initial range → late-stage measured rate</span></div><div><strong>55–57 min</strong><span>full-workload equivalent · not wall-clock run</span></div></div><div class="status-note"><b>수치 해석:</b> 55–57분은 후반 관측 처리율로 368,093건을 환산한 값입니다. 실제 캠페인은 여러 설정과 재시작을 거쳤으며 단일 end-to-end full run이 아닙니다.</div></header>
+<p class="dek">검색 대상 368,093개를 외부 검색에 fan-out하는 단계에서 설정 concurrency를 올려도 실제 요청 슬롯은 채워지지 않았습니다. 공급 경로를 개선한 뒤에도 남은 차이를 처리율과 체류시간으로 계산했고, chunk scheduling과 재실행 경계가 실제 in-flight를 제한하는 것을 확인했습니다.</p><div class="headline-metrics"><div><strong>368,093</strong><span>canonical queries · full workload</span></div><div><strong>10–40 → 6,500–6,700/min</strong><span>common initial range → late-stage measured rate</span></div><div><strong>failure 7</strong><span>campaign residue after retries</span></div></div></header>
 
 
 

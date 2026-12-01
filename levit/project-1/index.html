@@ -1,109 +1,89 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="불안정한 외부 가격 응답을 비교 가능한 증거로 바꾸고 재관측 정책의 적용 범위를 결정한 시스템">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="외부 가격 관측을 비교 가능한 증거로 만들고 재관측 정책의 적용 범위를 결정한 과정">
   <title>Project 01 · 가격 신선도 평가 시스템 구축과 정책 재설계</title>
-  <link rel="stylesheet" href="/levit/styles.css?v=34">
+  <link rel="stylesheet" href="/levit/styles.css?v=35">
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
-  <header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>Levit Systems Portfolio</span></a><nav class="global-nav"><a href="/levit/project-1/" aria-current="page">Project 01 · Freshness</a><a href="/levit/project-2/">Project 02 · Pipeline</a><a href="/levit/#case-studies">Selected Cases</a></nav></header>
+  <header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · Backend / Data Systems</span></a><nav class="global-nav"><a href="/levit/project-1/" aria-current="page">Project 01</a><a href="/levit/project-2/">Project 02</a><a href="/levit/#case-studies">추가 사례</a></nav></header>
+
   <main>
-    <section class="project-hero shell">
+    <section class="project-hero shell editorial-project-hero">
       <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 01</b></div>
       <div class="project-hero-grid">
         <div>
-          <span class="eyebrow">Project 01</span>
+          <span class="eyebrow">가격 검증 · 외부 I/O · 데이터 품질</span>
           <h1>가격 신선도 평가 시스템<br>구축과 정책 재설계</h1>
-          <p class="lead">쇼포트에 저장된 최저가를 다시 확인했지만, HTTP 응답 성공만으로는 가격 오류율을 계산할 수 없었습니다. 다른 구매 옵션이 같은 SKU로 연결되거나 배송비가 빠진 가격이 섞였기 때문입니다.</p>
+          <p class="lead">쇼포트에 저장된 최저가가 지금도 유효한지 확인하는 시스템입니다. 한 회차에 1만 catalog가 약 7.9만 SKU 관측 단위로 펼쳐졌습니다. 제가 맡은 일은 외부 요청을 빠르게 끝내는 데서 끝나지 않았습니다. 어떤 관측을 같은 상품의 같은 가격으로 볼 수 있는지 정하고, 그 조건을 지키면서 회차를 닫아야 했습니다.</p>
+          <div class="hero-contribution"><b>직접 수행</b><span>외부 가격 관측 실행 개선 · SKU/가격 비교 기준 구현 · 신선도 분석 · 정책 적용 범위 결정</span></div>
         </div>
         <div class="project-facts">
-          <div><span>한 회차의 관측</span><strong>10K catalog → 약 79K SKU 관측 단위</strong></div>
-          <div><span>정책 분석에 사용한 판정</span><strong>64,507 comparable judgments</strong></div>
-          <div><span>실행 시간</span><strong>catalog latency p95 · 120s → 8.6s</strong></div>
-          <div><span>정책 적용</span><strong>상대 위험 순위 적용 · 절대 주기 변경 보류</strong></div>
+          <div><span>한 회차의 입력</span><strong>10K catalog → 약 79K SKU 관측 단위</strong></div>
+          <div><span>catalog 완료 시간</span><strong>p95 120s → 8.6s</strong><small>여러 실행 경로 개선이 함께 반영된 관측값</small></div>
+          <div><span>정책 분석 표본</span><strong>64,507 comparable judgments</strong></div>
+          <div><span>최종 판단</span><strong>상대 위험 순위 적용 · 절대 주기 변경 보류</strong></div>
         </div>
       </div>
     </section>
 
-    <nav class="local-nav" aria-label="프로젝트 1 목차"><div class="local-nav-inner"><a href="/levit/project-1/" aria-current="page">개요</a><a href="/levit/project-1/execution.html">분산 관측</a><a href="/levit/project-1/evidence.html">가격 비교 기준</a><a href="/levit/project-1/policy.html">재관측 정책</a></div></nav>
+    <nav class="local-nav" aria-label="프로젝트 1 목차"><div class="local-nav-inner"><a href="/levit/project-1/" aria-current="page">전체 흐름</a><a href="/levit/project-1/execution.html">관측 실행</a><a href="/levit/project-1/evidence.html">가격 비교 기준</a><a href="/levit/project-1/policy.html">정책 분석</a></div></nav>
 
     <section class="workflow-context-section shell natural-workflow">
       <div class="workflow-context-copy">
-        <span class="eyebrow">업무 흐름</span>
-        <h2>가격 재검증의 데이터 흐름</h2>
-        <p>한 회차의 catalog를 고정하고 판매처 가격을 다시 본 뒤, 비교 조건을 통과한 관측만 신선도 분석에 사용했습니다. 실행 속도, 가격의 의미, 정책 편향은 각각 다른 단계에서 드러난 문제였습니다.</p>
+        <span class="eyebrow">업무 배경</span>
+        <h2>가격을 다시 보는 일과<br>가격이 맞다고 판정하는 일</h2>
+        <p>Catalog snapshot을 고정하고 판매처 가격을 다시 관측한 뒤, 비교 조건을 통과한 레코드만 신선도 분석에 사용했습니다. 실행, 비교, 정책은 별개 시스템이 아니라 하나의 판정을 성립시키는 순서였습니다.</p>
       </div>
       <ol class="workflow-map five" aria-label="가격 신선도 평가 업무 흐름">
-        <li><span>01</span><strong>Catalog snapshot</strong><small>판정할 모집단과 시점 고정</small></li>
-        <li><span>02</span><strong>External observation</strong><small>SKU 단위 외부 요청</small></li>
-        <li><span>03</span><strong>Price evidence</strong><small>상품과 가격 의미 확인</small></li>
-        <li><span>04</span><strong>Freshness analysis</strong><small>비교 가능한 관측만 분석</small></li>
-        <li><span>05</span><strong>Policy decision</strong><small>재관측 순서와 적용 범위 결정</small></li>
+        <li><span>01</span><strong>Catalog snapshot</strong><small>판정 모집단과 시점 고정</small></li>
+        <li><span>02</span><strong>External observation</strong><small>SKU별 외부 가격 관측</small></li>
+        <li><span>03</span><strong>Comparable evidence</strong><small>상품과 가격 의미 확인</small></li>
+        <li><span>04</span><strong>Freshness analysis</strong><small>비교 가능한 표본만 분석</small></li>
+        <li><span>05</span><strong>Policy decision</strong><small>쓸 수 있는 결론의 범위 결정</small></li>
       </ol>
     </section>
 
-    <section class="technical-case shell">
-      <header class="technical-case-heading">
-        <span>분산 관측</span>
-        <h2>외부 요청의 tail latency와<br>부분 완료 처리</h2>
-        <p>카탈로그당 평균 7.9개 SKU 관측 단위가 있었고, 일부 SKU는 여러 외부 가격 요청으로 다시 나뉘었습니다. 느린 요청 하나가 catalog fan-in을 붙잡으면 완료된 관측까지 늦어졌습니다.</p>
+    <article class="overview-story shell">
+      <header>
+        <span class="eyebrow">Main story</span>
+        <h2>HTTP 성공률이 아니라<br>판정 가능한 관측을 늘렸습니다</h2>
+        <p>초기에는 외부 요청의 지연과 실패가 가장 눈에 띄었습니다. 하지만 응답을 더 많이 받아도 동일 SKU인지, 배송비가 포함된 같은 가격 의미인지 확인되지 않으면 가격 오류율을 계산할 수 없었습니다. 그래서 처리 속도와 데이터 품질을 따로 최적화하지 않고 하나의 판정 계약으로 연결했습니다.</p>
       </header>
-      <div class="technical-case-body">
-        <div class="case-prose">
-          <p>Scraper는 catalog마다 SKU task를 만들고 120초까지 기다렸습니다. 마감 시 완료된 결과는 보존하고, 남은 task는 취소·회수한 뒤 각 SKU에 <code>deadline_exceeded</code> 결과를 만들었습니다. 호출자는 150초를 사용해 응답 직렬화와 전송 시간을 남겼습니다.</p>
-          <p>Cron의 재관측은 이 요청 마감과 다른 계층입니다. 일시적 실패가 있는 catalog 전체를 다시 관측한 뒤, 판정 가능 여부와 직접 관측 완결성부터 비교해 더 나은 레코드 전체를 채택했습니다. 서로 다른 시간창의 SKU를 필드별로 합치지 않았습니다.</p>
-        </div>
-        <aside class="case-facts">
-          <div><span>재시도 책임 분리</span><strong>SKU 요청 제어 / catalog 재관측</strong></div>
-          <div><span>retry attempts</span><strong>3.62 → 1.11–1.13</strong></div>
-          <div><span>catalog latency p95</span><strong>120s → 8.6s</strong></div>
-        </aside>
-      </div>
-      <div class="case-footer"><p>실패 이유와 완료 상태를 남겨 후속 재관측을 제한했습니다. API 응답 지연과 관측 완결성은 별도 지표로 읽어야 합니다.</p><a class="story-link" href="/levit/project-1/execution.html">구현 상세 보기</a></div>
-    </section>
 
-    <section class="technical-case shell">
-      <header class="technical-case-heading">
-        <span>가격 비교 기준</span>
-        <h2>비교 가능한 가격의 조건을<br>따로 정의했습니다</h2>
-        <p>HTTP 200 응답이어도 다른 SKU이거나 상품가와 결제 가격의 의미가 다르면 신선도 평가에는 사용할 수 없었습니다.</p>
-      </header>
-      <div class="technical-case-body">
-        <div class="case-prose">
-          <p>수집 성공과 가격 비교 가능성을 분리했습니다. SKU identity, 판매 주체, 관측 시점, 상품가와 배송비 포함 가격을 각각 남겼고, 직접 관측과 fallback 가격도 구분했습니다. 상품 없음, 빈 결과, 수집 실패, 미관측은 모두 다른 상태로 취급했습니다.</p>
-          <p>배송비를 매번 추가 조회하면 외부 요청량이 크게 늘어납니다. 상품가와 가능한 배송비 하한만으로도 승자가 바뀔 수 없는 경우에는 추가 I/O 없이 판정을 끝냈습니다. 나머지 경우에만 배송비가 포함된 가격을 확인했습니다.</p>
-        </div>
-        <aside class="case-facts">
-          <div><span>필수 조건</span><strong>same SKU · same price meaning · provenance</strong></div>
-          <div><span>SKU identity match</span><strong>0% → 95.3%</strong></div>
-          <div><span>비교 가능률</span><strong>50.20% → 70.14%</strong></div>
-        </aside>
-      </div>
-      <div class="case-footer"><p>응답 수를 성공 지표로 쓰지 않고, 실제 정책 분석에 넣을 수 있는 관측의 비율을 별도로 관리했습니다.</p><a class="story-link" href="/levit/project-1/evidence.html">판정 기준 상세 보기</a></div>
-    </section>
+      <section class="overview-decision">
+        <span>01 · 비교 기준</span>
+        <div><h3>문자열 정규화가 아니라 entity resolution 문제로 봤습니다</h3><p>판매처마다 상품·옵션·셀러 식별자가 달랐습니다. 양쪽이 공유하는 식별자 중 우선순위가 높은 좌표를 비교하고, 기존 winner와 일치하는 후보가 여러 개면 단일 일치로 인정하지 않았습니다. 상품가, 배송비 포함 가격과 미관측 상태도 구분했습니다.</p></div>
+        <aside><strong>SKU identity match<br>0% → 95.3%</strong><small>기록된 대상 집합의 구조적 matching 결과이며 전체 catalog 정확도를 뜻하지 않습니다.</small></aside>
+      </section>
 
-    <section class="technical-case shell last">
-      <header class="technical-case-heading">
-        <span>재관측 정책</span>
-        <h2>기존 정책이 만든 표본 편향을<br>분석에 반영했습니다</h2>
-        <p>자주 재관측한 상품과 오래 보지 않은 상품은 처음부터 같은 확률로 표본에 들어오지 않았습니다. 관측된 변화율을 그대로 전체 catalog의 위험도로 사용할 수 없었습니다.</p>
-      </header>
-      <div class="technical-case-body">
-        <div class="case-prose">
-          <p>1등 SKU가 바뀐 경우와 동일 SKU의 결제 가격만 바뀐 경우를 분리하고, 시간 구간별 hazard를 비교했습니다. 구간에 따라 변화 위험은 2.5–3.4배 차이가 났지만 어떤 대상을 먼저 봐야 하는지에 대한 상대 순서는 비교적 안정적이었습니다.</p>
-          <p>따라서 위험 기반 ordering은 운영 우선순위에 사용했습니다. 반면 2.2–69.7시간으로 계산된 절대 주기는 바로 적용하지 않았습니다. 정책 변경이 다시 표본을 바꾸기 때문에 Shadow와 Holdout으로 확인할 단계가 더 필요했습니다.</p>
-        </div>
-        <aside class="case-facts">
-          <div><span>분석 규모</span><strong>64,507 judgments</strong></div>
-          <div><span>시간 구간별 차이</span><strong>hazard · 2.5–3.4×</strong></div>
-          <div><span>적용 범위</span><strong>relative order · APPLY<br>absolute cadence · HOLD</strong></div>
-        </aside>
-      </div>
-      <div class="case-footer"><p>분석 결과를 모두 정책으로 옮기지 않고, 표본 편향에 덜 민감한 상대 위험 순서만 먼저 사용했습니다.</p><a class="story-link" href="/levit/project-1/policy.html">정책 분석 상세 보기</a></div>
+      <section class="overview-decision">
+        <span>02 · 관측 실행</span>
+        <div><h3>부분 실패를 숨기지 않고 시간창을 섞지 않았습니다</h3><p>Scraper는 120초 마감까지 완료된 SKU 결과를 보존하고, 끝나지 않은 작업은 명시적인 실패 상태로 반환했습니다. Caller의 2차 관측은 실패 SKU만 덧붙이지 않고 catalog 전체를 다시 관측했습니다. 두 결과는 판정 가능성, 직접 관측 완결성과 성공·실패 수를 순서대로 비교해 더 나은 레코드 전체를 선택했습니다.</p></div>
+        <aside><strong>newer ≠ better</strong><small>서로 다른 시간창의 가격을 필드별로 합치지 않는 것이 우선이었습니다.</small></aside>
+      </section>
+
+      <section class="overview-decision">
+        <span>03 · 정책 판단</span>
+        <div><h3>분석 결과보다 적용 가능한 결론의 범위를 먼저 정했습니다</h3><p>기존 재관측 정책은 자주 본 상품과 오래 보지 않은 상품을 다른 확률로 표본에 넣었습니다. 시간 구간별 위험의 상대 순서는 운영 우선순위에 쓸 수 있었지만, 계산된 절대 주기는 정책 변경 이후에도 같은 분포가 유지된다는 보장이 없었습니다. 그래서 상대 순서만 적용하고 절대 cadence는 holdout 검증 전까지 보류했습니다.</p></div>
+        <aside><strong>relative order · APPLY<br>absolute cadence · HOLD</strong><small>분석을 완료했다는 사실과 운영에 배포할 수 있다는 판단을 분리했습니다.</small></aside>
+      </section>
+    </article>
+
+    <section class="related-deep-dives shell">
+      <div><span class="eyebrow">Implementation details</span><h2>판단의 근거가 필요할 때</h2><p>각 문서는 개요를 늘려 쓰는 대신 하나의 기술 질문과 구현 근거를 다룹니다.</p></div>
+      <nav aria-label="Project 1 상세 문서">
+        <a href="/levit/project-1/execution.html"><span>관측 실행</span><strong>Deadline, partial result와 catalog 재관측</strong></a>
+        <a href="/levit/project-1/evidence.html"><span>가격 비교 기준</span><strong>SKU identity, 배송비와 provenance</strong></a>
+        <a href="/levit/project-1/policy.html"><span>정책 분석</span><strong>표본 편향과 적용 범위</strong></a>
+      </nav>
     </section>
   </main>
+
   <footer><span>Project 01 · 가격 신선도 평가 시스템 구축과 정책 재설계</span><span><a href="/levit/">Portfolio home</a></span></footer>
   <script src="/levit/app.js?v=18"></script>
-</body></html>
+</body>
+</html>
