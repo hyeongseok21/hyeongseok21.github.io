@@ -52,16 +52,16 @@
       </header>
       <div class="technical-case-body">
         <div class="case-prose">
-          <p>처음에는 worker 수와 timeout 설정을 의심했습니다. 요청별 로그를 나눠 보니 실제 병목은 동시성 자체보다 catalog 단위의 완료 barrier에 가까웠습니다. SKU 하나가 늦어지면 fan-in이 끝나지 않았고, 재시도는 실패한 SKU가 아니라 catalog 전체에 걸렸습니다.</p>
-          <p>실행 상태를 <code>complete</code>, <code>partial</code>, <code>abandoned</code>로 나누고 완료된 SKU 결과는 다음 시도에서도 유지했습니다. adapter의 mutable state만 lock으로 보호하고, 외부 요청량은 별도의 semaphore로 제한했습니다. retry도 실패한 범위만 다시 열었습니다.</p>
+          <p>처음에는 worker 수와 timeout 설정을 의심했습니다. 요청별 로그를 나눠 보니 실제 병목은 동시성 자체보다 catalog 단위의 완료 barrier에 가까웠습니다. SKU 하나가 늦어지면 fan-in이 끝나지 않았고, cron의 재관측은 실패한 SKU만이 아니라 catalog 전체를 다시 측정했습니다.</p>
+          <p>adapter의 mutable state를 보호하는 lock과 외부 요청량을 제어하는 semaphore를 분리했습니다. scraper의 요청 단위 재시도와 cron의 catalog 재관측은 다른 계층입니다. cron은 일시적 실패 후보만 2차 측정하고, 시간창이 다른 SKU 결과를 임의로 합치지 않고 더 나은 catalog 관측 레코드 전체를 채택했습니다. 회차 종료와 관측 완결성 역시 별도 상태로 관리했습니다.</p>
         </div>
         <aside class="case-facts">
-          <div><span>바뀐 실행 단위</span><strong>catalog retry → failed SKU retry</strong></div>
+          <div><span>재시도 책임 분리</span><strong>SKU 요청 제어 / catalog 재관측</strong></div>
           <div><span>retry attempts</span><strong>3.62 → 1.11–1.13</strong></div>
           <div><span>catalog latency p95</span><strong>120s → 8.6s</strong></div>
         </aside>
       </div>
-      <div class="case-footer"><p>모든 SKU가 성공해야만 결과를 남기는 구조에서, 완료된 관측을 보존하고 실패 이유를 함께 넘기는 구조로 바뀌었습니다.</p><a class="story-link" href="/levit/project-1/execution.html">구현 상세 보기</a></div>
+      <div class="case-footer"><p>실패 이유와 완료 상태를 남겨 후속 재관측을 제한했습니다. API 응답 지연과 관측 완결성은 별도 지표로 읽어야 합니다.</p><a class="story-link" href="/levit/project-1/execution.html">구현 상세 보기</a></div>
     </section>
 
     <section class="technical-case shell">

@@ -9,13 +9,13 @@
 
 
 <main class="article-shell">
-  <aside class="article-rail"><span>On this page</span><ol><li><a href="#where">Where this emerged</a></li><li><a href="#canary">Canary blind spot</a></li><li><a href="#interleave">Seller interleave</a></li><li><a href="#barrier">Batch barrier</a></li><li><a href="#commit">Commit watermark</a></li><li><a href="#result">Measured result</a></li><li><a href="#recovery">Corrective recovery</a></li></ol></aside>
+  <aside class="article-rail"><span>On this page</span><ol><li><a href="#where">Where this emerged</a></li><li><a href="#canary">Canary blind spot</a></li><li><a href="#interleave">Seller interleave</a></li><li><a href="#barrier">Batch barrier</a></li><li><a href="#commit">Commit watermark</a></li><li><a href="#result">Measured result</a></li><li><a href="#recovery">Corrective recovery</a></li><li><a href="#commit-invariants">Commit invariants</a></li></ol></aside>
 
 <article class="article">
 
 <header class="article-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 02</a><span>/</span><b>03</b></div><span class="eyebrow">03 · Long-running crawl jobs</span>
 <h1>장시간 크롤링 작업의 결과 발행과 복구 경계를 분리했다</h1>
-<p class="dek">이 workload의 한 job은 외부 판매처 PDP 요청, parsing, 결과 발행을 포함했습니다. P2–P3 seller의 수백만 job에서 마지막 straggler가 전체 batch를 막자, 완료 결과는 순서와 무관하게 즉시 보이게 하고 재시작 offset은 빠짐없이 끝난 연속 prefix까지만 전진시켰습니다.</p><div class="headline-metrics"><div><strong>≈7.84M jobs</strong><span>P2–P3 bulk seed scope</span></div><div><strong>7.09M jobs</strong><span>observed long-drain completion</span></div><div><strong>10h 33m 38s</strong><span>external I/O workload · 10 pods</span></div></div><div class="status-note"><b>Workload semantics:</b> 각 작업은 외부 요청 비용과 seller-local rate limit을 가집니다. 아래 처리율은 운영 개선을 비교하기 위한 근거이며 일반적인 stream engine 처리량 benchmark가 아닙니다.</div></header>
+<p class="dek">이 workload의 한 job은 외부 판매처 PDP 요청, parsing, 결과 발행을 포함했습니다. P2–P3 seller의 수백만 job에서 마지막 straggler가 전체 batch를 막자, 완료 결과는 순서와 무관하게 즉시 보이게 하고 재시작 offset은 빠짐없이 끝난 연속 prefix까지만 전진시켰습니다.</p><div class="headline-metrics"><div><strong>≈7.84M jobs</strong><span>P2–P3 bulk seed scope</span></div><div><strong>7.09M offsets</strong><span>observed work-backlog drain</span></div><div><strong>10h 33m 38s</strong><span>external I/O workload · 10 pods</span></div></div><div class="status-note"><b>Workload semantics:</b> 각 작업은 외부 요청 비용과 seller-local rate limit을 가집니다. 아래 처리율은 운영 개선을 비교하기 위한 근거이며 일반적인 stream engine 처리량 benchmark가 아닙니다.</div></header>
 
 
 
@@ -57,13 +57,13 @@
 
 <section class="article-section" id="commit"><span class="kicker">Stage 3 · Contiguous commit watermark</span>
 <h2>작업 완료·결과 발행·재시작 offset</h2>
-<p>완료되는 결과는 순서와 관계없이 즉시 publish하되, commit은 partition에서 빠짐없이 publish가 끝난 가장 긴 연속 구간까지만 전진시켰습니다.</p><figure class="commit-diagram"><figcaption><b>Completion-order publish · contiguous commit</b><span>결과 가시성과 복구 위치를 분리합니다.</span></figcaption><div class="offset-row"><span>100<small>running</small></span><span class="done">101<small>published</small></span><span class="done">102<small>published</small></span><span>103<small>next</small></span></div><div class="commit-state before"><b>100이 아직 실행 중</b><p>101·102 result는 보이지만 빈틈을 건너뛰지 않음</p><code>commit watermark = 100</code></div><div class="commit-state after"><b>100도 published</b><p>연속 완료 prefix가 연결되어 한 번에 전진</p><code>commit next offset = 103</code></div></figure><p>발행 후 commit 전에 process가 죽으면 결과가 다시 발행될 수 있는 at-least-once 구조입니다. 그래서 결과 topic 발행량과 고유 저장 건수를 분리하고 deterministic event ID와 downstream upsert로 중복을 다뤘습니다.</p><div class="boundary-list"><div><span>01</span><b>Execution complete</b><p>외부 PDP 요청과 parsing이 끝남</p></div><div><span>02</span><b>Result visible</b><p>Kafka result topic에 event 발행</p></div><div><span>03</span><b>Recovery position</b><p>연속 완료 prefix 다음 offset commit</p></div></div></section>
+<p>완료되는 결과는 순서와 관계없이 즉시 publish하되, commit은 partition에서 빠짐없이 publish가 끝난 가장 긴 연속 구간까지만 전진시켰습니다.</p><figure class="commit-diagram"><figcaption><b>Completion-order publish · contiguous commit</b><span>결과 가시성과 복구 위치를 분리합니다.</span></figcaption><div class="offset-row"><span>100<small>running</small></span><span class="done">101<small>published</small></span><span class="done">102<small>published</small></span><span>103<small>next</small></span></div><div class="commit-state before"><b>100이 아직 실행 중</b><p>101·102 result는 보이지만 빈틈을 건너뛰지 않음</p><code>commit watermark = 100</code></div><div class="commit-state after"><b>100도 published</b><p>연속 완료 prefix가 연결되어 한 번에 전진</p><code>commit next offset = 103</code></div></figure><p>발행 후 commit 전에 process가 죽으면 결과가 다시 발행될 수 있는 at-least-once 구조입니다. 운영 기록에서는 결과 topic 발행량과 고유 저장 건수를 분리하고 deterministic event ID와 downstream upsert를 중복 제거 계약으로 뒀습니다. 실제 sink 구현은 별도 코드 확인이 필요합니다.</p><div class="boundary-list"><div><span>01</span><b>Execution complete</b><p>외부 PDP 요청과 parsing이 끝남</p></div><div><span>02</span><b>Result visible</b><p>Kafka result topic에 event 발행</p></div><div><span>03</span><b>Recovery position</b><p>연속 완료 prefix 다음 offset commit</p></div></div></section>
 
 
 
 <section class="article-section" id="result"><span class="kicker">Measured result</span>
-<h2>7.09M개 외부 I/O 작업을 소진한 관측 구간</h2>
-<table class="evidence-table"><thead><tr><th>Window</th><th>Workload</th><th>Observed completion</th><th>Interpretation</th></tr></thead><tbody><tr><td>Pre-deploy operating point</td><td>10 pods · concurrency 256 · batch barrier</td><td>~78 crawl jobs/s</td><td>비교 기준</td></tr><tr><td>Post-deploy · 560s</td><td>118,844 committed work offsets</td><td><strong>212.2 crawl jobs/s</strong></td><td>짧은 배포 후 관측창 · 복합 변경</td></tr><tr><td>Long drain · 10h 33m 38s</td><td>7,094,618 committed work offsets</td><td><strong>7.09M completed jobs</strong></td><td>잔여 backlog 소진 구간 · 평균 하한 186.6 jobs/s</td></tr></tbody></table><div class="status-note"><b>귀속과 지표 경계:</b> 같은 배포에 timeout·parser 변경도 포함돼 212.2 jobs/s를 commit watermark 하나의 단독 효과로 주장하지 않습니다. work offset, result event, 고유 저장량, S3 landing과 Bronze 도착량도 서로 다른 지표입니다.</div></section>
+<h2>7.09M개 외부 I/O work offset을 소진한 관측 구간</h2>
+<table class="evidence-table"><thead><tr><th>Window</th><th>Workload</th><th>Observed completion</th><th>Interpretation</th></tr></thead><tbody><tr><td>Pre-deploy operating point</td><td>10 pods · concurrency 256 · batch barrier</td><td>~78 crawl jobs/s</td><td>비교 기준</td></tr><tr><td>Post-deploy · 560s</td><td>118,844 committed work offsets</td><td><strong>212.2 crawl jobs/s</strong></td><td>짧은 배포 후 관측창 · 복합 변경</td></tr><tr><td>Long drain · 10h 33m 38s</td><td>7,094,618 committed work offsets</td><td><strong>7.09M work offsets advanced</strong></td><td>잔여 backlog 소진 구간 · 평균 하한 186.6 jobs/s</td></tr></tbody></table><div class="status-note"><b>귀속과 지표 경계:</b> 같은 배포에 timeout·parser 변경도 포함돼 212.2 jobs/s를 commit watermark 하나의 단독 효과로 주장하지 않습니다. work offset, result event, 고유 저장량, S3 landing과 Bronze 도착량도 서로 다른 지표입니다.</div></section>
 
 
 
@@ -75,7 +75,11 @@
 <article><b>S3 verified</b><p>10 files · sample 584/584. 해당 checkpoint의 Bronze 완료는 주장하지 않음.</p></article>
 </div><p>수정 전 backlog의 offset tail cutover와 corrected reseed handoff까지 포함한 상세 복구 경계는 Appendix로 분리했습니다.</p><a class="runtime-link in-article" href="/levit/project-2/contracts.html#corrective"><span>Recovery appendix</span><strong>왜 backfill이 필요했고 어디까지 완료로 확인했는가</strong><b>→</b></a></section>
 
-    <a class="next-page" href="/levit/project-2/contracts.html"><div><span>Appendix</span><strong>Data &amp; Recovery Contracts · corrective replay와 offset cutover</strong></div><b>→</b></a>
+    <section class="article-section" id="commit-invariants"><span class="kicker">Technical discussion · 검증할 실행 계약</span><h2>연속 commit이 지키는 것과 지키지 않는 것</h2>
+<p>핵심 계약은 partition별로 안전하게 결과 발행을 마친 구간까지만 재시작 위치를 전진시키는 것입니다. 결과가 발행됐지만 commit 전 장애가 나면 중복 발행이 가능하므로, 이 방식 자체가 exactly-once를 보장하지는 않습니다.</p>
+<table class="evidence-table"><thead><tr><th>상황</th><th>검증할 조건</th></tr></thead><tbody><tr><td>앞 offset의 장시간 실패</td><td>실패 처리 정책과 미완료 gap의 상한이 있어야 메모리 증가를 막을 수 있습니다.</td></tr><tr><td>publish 완료 전 commit</td><td>어떤 broker acknowledgement가 완료로 인정되는지 확인해야 합니다.</td></tr><tr><td>partition revoke</td><td>기존 실행자의 늦은 완료가 새 소유자의 진행 위치를 변경하지 않는지 확인해야 합니다.</td></tr><tr><td>publish 이후 장애</td><td>재소비한 결과의 deterministic identity와 저장소 중복 제거 계약을 검증해야 합니다.</td></tr></tbody></table>
+<p>위 항목들은 면접에서 검토할 안전성 조건입니다. 현재 공개 자료는 운영 기록과 개념적 알고리즘을 설명하며, 실제 offset tracker의 구현 및 장애 주입 테스트가 이 조건들을 모두 충족하는지는 별도 코드 확인이 필요합니다.</p></section>
+  <a class="next-page" href="/levit/project-2/contracts.html"><div><span>Appendix</span><strong>Data &amp; Recovery Contracts · corrective replay와 offset cutover</strong></div><b>→</b></a>
   </article>
 
 </main>

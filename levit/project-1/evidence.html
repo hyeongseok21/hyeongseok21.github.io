@@ -8,7 +8,7 @@
 <nav class="local-nav"><div class="local-nav-inner"><a href="/levit/project-1/">개요</a><a href="/levit/project-1/execution.html">01 분산 관측</a><a href="/levit/project-1/evidence.html" aria-current="page">02 가격 비교 기준</a><a href="/levit/project-1/policy.html">03 재관측 정책</a></div></nav>
 
 
-<main class="article-shell"><aside class="article-rail"><span>On this page</span><ol><li><a href="#definition">Metric definition</a></li><li><a href="#identity">Identity &amp; semantics</a></li><li><a href="#missing">Missingness</a></li><li><a href="#shipping">Shipping bound</a></li><li><a href="#details">Code evidence</a></li></ol></aside>
+<main class="article-shell"><aside class="article-rail"><span>On this page</span><ol><li><a href="#definition">Metric definition</a></li><li><a href="#identity">Identity &amp; semantics</a></li><li><a href="#missing">Missingness</a></li><li><a href="#shipping">Shipping bound</a></li><li><a href="#details">Explanatory model</a></li><li><a href="#identity-implementation">Identity implementation</a></li></ol></aside>
 
 <article class="article">
 
@@ -33,11 +33,11 @@
 <div class="contract-grid">
 <article><span>SKU 식별</span>
 <h3>Catalog ≠ SKU ≠ seller</h3>
-<p>배열과 문자열로 따로 저장되던 SKU key를 통합하고 item·option·seller 좌표를 남겼습니다.</p><code>catalogId + skuKey + sellerId</code></article>
+<p>배열과 문자열로 따로 저장되던 SKU key를 통합하고 item·option·seller 좌표를 남겼습니다.</p><code>canonical platform + offer identity</code></article>
 
 <article><span>결제 가격</span>
 <h3>price ≠ totalPrice</h3>
-<p>상품가, 배송비, 혜택가를 따로 저장하고 같은 기준의 가격끼리 winner를 계산했습니다.</p><code>price + shipping + benefit</code></article>
+<p>상품가, 배송비, 혜택가를 따로 저장하고 같은 기준의 가격끼리 winner를 계산했습니다.</p><code>item price · delivery fee · benefit evidence</code></article>
 
 <article><span>출처와 시점</span>
 <h3>직접 관측 ≠ fallback</h3>
@@ -62,7 +62,7 @@
 
 <section class="article-section" id="shipping"><span class="kicker">변경 03 · 배송비 미관측</span>
 <h2>배송비 미관측 SKU의 1등 가능성</h2>
-<p>기존에는 같은 catalog의 모든 SKU에 배송비가 있어야 비교할 수 있었습니다. 그러나 미관측 SKU의 상품가가 이미 확인된 배송비 포함 최저가보다 높다면, 배송비가 0원이어도 1등이 될 수 없습니다.</p><div class="bound-example"><div class="offer known"><span>Offer A · complete</span><b>₩10,000 + ₩1,000</b><strong>총액 ₩11,000 = L</strong></div><div class="versus">vs</div><div class="offer unknown"><span>Offer B · shipping unknown</span><b>₩12,000 + ?</b><strong>최소 총액 ≥ ₩12,000</strong></div><div class="bound-verdict"><span>확정 가능</span><b>B는 1등이 될 수 없다</b><p>상품가가 L 이하면 역전할 수 있으므로 비교 불가로 남깁니다.</p></div></div><div class="formula">unknown SKU price &gt; min(known price + shipping) → winner 후보에서 제외</div><div class="comparison-pair">
+<p>기존에는 같은 catalog의 모든 SKU에 배송비가 있어야 비교할 수 있었습니다. 그러나 미관측 SKU의 상품가가 이미 확인된 배송비 포함 최저가보다 높다면, 배송비가 0원이어도 1등이 될 수 없습니다.</p><div class="bound-example"><div class="offer known"><span>Offer A · complete</span><b>₩10,000 + ₩1,000</b><strong>총액 ₩11,000 = L</strong></div><div class="versus">vs</div><div class="offer unknown"><span>Offer B · shipping unknown</span><b>₩12,000 + ?</b><strong>최소 총액 ≥ ₩12,000</strong></div><div class="bound-verdict"><span>확정 가능</span><b>B는 1등이 될 수 없다</b><p>배송비가 음수가 아니고 가격 기준이 같다는 전제입니다. 상품가가 L 이하면 역전 또는 동률 가능성이 있어 보수적으로 비교 불가로 남깁니다.</p></div></div><div class="formula">unknown SKU price &gt; min(known price + shipping) → winner 후보에서 제외</div><div class="comparison-pair">
 <article><span>변경 전</span><strong>673 / 1,000 · 67.3%</strong><p>배송비 하나만 비어도 catalog 전체 제외</p></article>
 
 <article><span>변경 후</span><strong>721 / 1,000 · 72.1%</strong><p>동일 표본 재계산 · +4.8%p</p></article>
@@ -70,10 +70,10 @@
 
 
 
-<section class="article-section details-section" id="details"><span class="kicker">구현 코드</span>
-<h2>스키마와 winner 계산</h2>
+<section class="article-section details-section" id="details"><span class="kicker">설명용 모델</span>
+<h2>스키마와 winner 계산 의사 코드</h2>
 
-    <details class="deep-details"><summary><span><b>Price evidence schema</b><small>가격과 함께 출처·시점·실패 상태를 전달</small></span><i>열기</i></summary><div class="detail-body"><div class="code-block"><div class="source-line"><span>price_precision_models.py · precision-client.ts</span><span>cross-repo contract</span></div><pre><code><span class="kw">class</span> <span class="fn">PriceEvidence</span>(BaseModel):
+    <details class="deep-details"><summary><span><b>Price evidence schema</b><small>가격과 함께 출처·시점·실패 상태를 전달</small></span><i>열기</i></summary><div class="detail-body"><div class="code-block"><div class="source-line"><span>데이터 계약 · 설명용 의사 코드</span><span>서로 다른 출처의 관측 상태</span></div><pre><code><span class="kw">class</span> <span class="fn">PriceEvidence</span>(BaseModel):
     sku_key: str | <span class="kw">None</span>
     price: int | <span class="kw">None</span>
     shipping_fee: int | <span class="kw">None</span>
@@ -81,7 +81,9 @@
     source: Literal[<span class="str">"direct"</span>, <span class="str">"fallback"</span>, <span class="str">"none"</span>]
     observed_at: datetime | <span class="kw">None</span>
     outcome: Literal[<span class="str">"observed"</span>, <span class="str">"empty"</span>, <span class="str">"failed"</span>, <span class="str">"unobserved"</span>]</code></pre></div></div></details>
-    <details class="deep-details"><summary><span><b>Shipping lower-bound decision</b><small>미관측 값을 채우지 않고 winner 가능성만 계산</small></span><i>열기</i></summary><div class="detail-body"><div class="code-block"><div class="source-line"><span>measurement.ts</span><span>provable winner</span></div><pre><code><span class="kw">const</span> lowerBound = Math.<span class="fn">min</span>(...knownTotals);
+    <details class="deep-details"><summary><span><b>Shipping lower-bound decision</b><small>미관측 값을 채우지 않고 winner 가능성만 계산</small></span><i>열기</i></summary><div class="detail-body"><div class="code-block"><div class="source-line"><span>lower-bound 판정 · 설명용 의사 코드</span><span>확정 최저가 존재 · 비음수 배송비 전제</span></div><pre><code>// 전제: knownTotals에 유효한 가격이 하나 이상 존재
+// 미관측 비용의 하한이 0이며 가격 기준이 동일
+<span class="kw">const</span> lowerBound = Math.<span class="fn">min</span>(...knownTotals);
 <span class="kw">const</span> ambiguous = unknownShipping.<span class="fn">some</span>(
   sku =&gt; sku.price &lt;= lowerBound
 );
@@ -91,6 +93,12 @@
   : { comparable: <span class="kw">true</span>, winner: <span class="fn">argmin</span>(knownTotals) };</code></pre></div></div></details>
   </section>
 
+  <section class="article-section" id="identity-implementation"><span class="kicker">구현 확인 · Data normalization</span><h2>동일 SKU의 키와 동일성 판정을 분리한다</h2>
+<p>저장 원장과 실시간 응답이 서로 다른 키 표현을 사용하면 같은 상품을 수집했어도 매칭되지 않습니다. 실시간 응답을 내부 스키마로 정규화하고, 판매처 별칭과 옵션·상품 좌표를 같은 규칙으로 해석했습니다. 특히 하나의 상품 번호 아래 여러 구매 옵션이 있는 경우, 상품 번호만 같다고 동일한 offer로 확정하면 오매칭이 생깁니다.</p>
+<div class="comparison-pair"><article><span>정규화</span><strong>공통 키 공간</strong><p>판매처 이름과 가능한 식별 좌표를 통일해 집계 및 join에서 표현 차이를 줄입니다.</p></article><article><span>동일성 판정</span><strong>공통 좌표의 일치 여부</strong><p>양쪽에 존재하는 우선 좌표를 비교하고, 상위 좌표가 충돌하면 하위 좌표의 일치로 덮지 않습니다. 기존 winner와 일치하는 후보가 여러 개면 단일 일치로 인정하지 않으며, 공유 좌표가 없을 때 URL을 보조 근거로 사용합니다.</p></article></div>
+<p>가격의 비교 가능성도 하나의 boolean으로 뭉치지 않습니다. 기존 1등 SKU의 상품가 비교, 배송비 포함 가격 비교, 전체 직접 관측 완결성, fallback 포함 정책 판정은 서로 다른 조건입니다. 배송비가 없으면 총액을 만들지 않고, 혜택 정보 미관측을 혜택 없음과 구분합니다. 이 분리가 있어야 200 응답을 곧바로 정확한 가격의 증거로 사용하지 않습니다.</p>
+<p class="case-conclusion">canonical key 생성과 identity matching의 분리, 우선 좌표 비교, ambiguity 처리는 2026-10-05 TypeScript 구현 스냅샷에서 확인했습니다. 위의 lower-bound 규칙과 67.3→72.1% 재계산은 후속 업무 기록에 근거한 설명이며, 초기 스냅샷에서 동일한 함수 본문이나 최종 배포 revision까지 확인한 것은 아닙니다.</p>
+</section>
   <a class="next-page" href="/levit/project-1/policy.html"><div><span>Next</span><strong>03 · 비교 가능한 표본에서 정책 추론의 경계 정하기</strong></div><b>→</b></a>
 </article>
 </main>

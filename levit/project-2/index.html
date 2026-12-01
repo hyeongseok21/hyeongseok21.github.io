@@ -19,8 +19,8 @@
           <p class="lead">36.8만 query에서 수집할 몰을 찾고, 공통 엔진이 넓게 덮는 판매처의 PLP와 PDP를 Kafka·S3까지 처리했습니다. <strong>매주 같은 작업을 다시 돌릴 수 있도록</strong> 검색, 브라우저, 적재 단계의 병목과 복구 위치를 정리했습니다.</p>
         </div>
         <div class="project-facts">
-          <div><span>판매처 발굴</span><strong>368,093 queries → 105,570 mall documents<br>55–57분</strong></div>
-          <div><span>PDP 수집과 적재</span><strong>7,094,618 jobs<br>10시간 33분 38초</strong></div>
+          <div><span>판매처 발굴</span><strong>368,093 queries → 105,570 mall documents<br>전량 환산 55–57분</strong></div>
+          <div><span>PDP work backlog</span><strong>7,094,618 offsets 소진<br>10시간 33분 38초</strong></div>
           <div><span>공통 엔진 범위</span><strong>SmartStore 43% + Cafe24 34%</strong></div>
           <div><span>반복 실행 단위</span><strong>weekly snapshot · checkpoint · landing receipt</strong></div>
         </div>
@@ -43,7 +43,7 @@
         <li><span>05</span><strong>PLP / PDP</strong><small>HTTP와 browser 수집</small></li>
         <li><span>06</span><strong>Kafka / S3</strong><small>commit과 landing 확인</small></li>
       </ol>
-      <div class="workflow-outcomes" aria-label="실제 실행 결과"><div><span>query → mall</span><strong>55–57분</strong><p>368,093 query 처리 · 최종 실패 7건</p></div><div><span>PDP → Kafka / S3</span><strong>10시간 33분 38초</strong><p>7,094,618 jobs 처리</p></div></div>
+      <div class="workflow-outcomes" aria-label="실제 실행 결과"><div><span>query → mall</span><strong>전량 환산 55–57분</strong><p>후반 실측 6,500–6,700건/분 · 누적 캠페인 최종 실패 7건</p></div><div><span>PDP work backlog</span><strong>10시간 33분 38초</strong><p>잔여 7,094,618 work offsets 소진</p></div></div>
     </section>
 
     <section class="technical-case shell">
@@ -63,7 +63,7 @@
           <div><span>최종 처리율</span><strong>6,500–6,700 / min</strong></div>
         </aside>
       </div>
-      <div class="case-footer"><p>368,093건을 55–57분에 처리했고, 마지막까지 실패한 query는 7건이었습니다.</p><a class="story-link" href="/levit/project-2/discovery.html">검색 처리 상세 보기</a></div>
+      <div class="case-footer"><p>후반 실측 처리율로 368,093건을 환산하면 55–57분입니다. 여러 설정과 재시작을 거친 전체 캠페인의 wall-clock은 이 값과 다릅니다. 최종 실패는 7건이었습니다.</p><a class="story-link" href="/levit/project-2/discovery.html">검색 처리 상세 보기</a></div>
     </section>
 
     <section class="technical-case shell">
@@ -80,10 +80,10 @@
         <aside class="case-facts">
           <div><span>처리 모델</span><strong>at-least-once</strong></div>
           <div><span>commit 기준</span><strong>longest contiguous prefix</strong></div>
-          <div><span>완료 작업</span><strong>7,094,618 jobs</strong></div>
+          <div><span>관측된 소진량</span><strong>7,094,618 work offsets</strong></div>
         </aside>
       </div>
-      <div class="case-footer"><p>10시간 33분 38초 동안 작업을 처리했습니다. 완료 시점은 consumer 종료가 아니라 Kafka commit과 S3 landing receipt까지로 잡았습니다.</p><a class="story-link" href="/levit/project-2/backfill.html">발행과 복구 상세 보기</a></div>
+      <div class="case-footer"><p>10시간 33분 38초는 남은 work offsets가 소진됐음을 확인한 구간입니다. 결과 발행, S3 도착과 고유 상품 저장량은 별도 완료 조건으로 관리했습니다.</p><a class="story-link" href="/levit/project-2/backfill.html">발행과 복구 상세 보기</a></div>
     </section>
 
     <section class="technical-case shell last">
@@ -107,7 +107,7 @@
     </section>
 
     <section class="contracts-appendix shell natural-appendix">
-      <div><span class="eyebrow">복구와 데이터 조건</span><h2>파서 수정 뒤에는 영향받은 데이터만 다시 처리했습니다</h2><p>raw response와 parser version을 남기고 영향 범위를 특정해 selective replay했습니다. 단계별 완료 상태와 identity·idempotency 조건은 별도 페이지에 정리했습니다.</p></div>
+      <div><span class="eyebrow">복구와 데이터 조건</span><h2>파서 수정 뒤에는 영향받은 데이터만 다시 처리했습니다</h2><p>기존 원본 HTML이 남아 있지 않아 영향을 받은 PDP를 선별해 다시 요청했습니다. 전량 raw HTML을 Kafka로 보관하는 안은 비용 대비 이점이 낮아 채택하지 않았습니다. 단계별 완료 상태와 identity·idempotency 조건은 별도 페이지에 정리했습니다.</p></div>
       <a class="story-link" href="/levit/project-2/contracts.html">복구 조건 보기</a>
     </section>
   </main>
