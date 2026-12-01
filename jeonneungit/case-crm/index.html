@@ -5,7 +5,7 @@
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="센터별 복제 스크립트와 수작업 판단으로 운영하던 CRM 고객 데이터 이관을 승인된 매핑과 검증 결과를 재사용하는 작업으로 바꾼 사례입니다.">
   <title>복제 스크립트에서 승인 가능한 CRM 이관으로 | 서형석 포트폴리오</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-9">
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261202-11">
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -36,7 +36,7 @@
       <div><strong>2년간 약 30건</strong><span>처리량보다 매핑 정합성을 우선했던 운영 조건</span></div>
     </div></section>
 
-    <nav class="local-nav"><div class="local-nav-inner"><a href="#field">반복되던 일</a><a href="#contract">선택</a><a href="#pipeline">실제 반영</a><a href="#schema">DB 의존성</a><a href="#talk">조건이 달라진다면</a></div></nav>
+    <nav class="local-nav"><div class="local-nav-inner"><a href="#field">반복되던 일</a><a href="#contract">선택</a><a href="#pipeline">실제 반영</a><a href="#schema">DB 의존성</a></div></nav>
     <div class="case-layout">
       <article class="article">
         <section class="article-section reveal" id="field">
@@ -149,9 +149,10 @@
             <article><b>최하단 정산 경계</b><p>Invoice를 만든 뒤에야 <code>invoiceId</code>를 참조하는 Payment를 적재할 수 있습니다. 재실행도 Invoice와 Payment checkpoint를 분리해야 합니다.</p></article>
           </div>
           <div class="boundary-note"><code>Memo.entityId</code>에는 Client·Schedule·Counsel·Invoice를 향한 물리 FK가 없습니다. MySQL이 보장하는 것은 Center와 MemoType 관계까지이므로, <code>entityType + entityId</code> 조합의 유효성 및 orphan 검사는 domain adapter와 post-load validation이 책임져야 합니다.</div>
+          <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>Tempo 장애 안정화와 EKS 1.33 업그레이드</strong></div><b>→</b></a>
         </section>
 
-        <details class="scope-note future-details">
+        <details class="scope-note future-details" hidden>
           <summary><strong>후속 확장 설계 보기</strong> · LLM 후보 제안, durable run state와 대량 이관 실패 처리</summary>
           <div class="future-detail-body">
         <section class="article-section legacy-section" id="llm">

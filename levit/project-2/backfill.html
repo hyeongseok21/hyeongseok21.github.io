@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="수백만 외부 PDP 작업에서 seller skew, batch straggler와 복구 위치를 분리한 과정"><title>03 대량 작업 발행·복구 · Project 02</title><link rel="stylesheet" href="/levit/styles.css?v=35"></head>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="수백만 외부 PDP 작업에서 seller skew, batch straggler와 복구 위치를 분리한 과정"><title>03 대량 작업 발행·복구 · Project 02</title><link rel="stylesheet" href="/levit/styles.css?v=36"></head>
 <body class="project-two"><div class="progress"><span id="reading-progress"></span></div>
 <header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · Backend / Data Systems</span></a>
 <nav class="global-nav"><a href="/levit/project-1/">Project 01</a><a href="/levit/project-2/" aria-current="page">Project 02</a><a href="/levit/#case-studies">추가 사례</a></nav>
@@ -14,7 +14,7 @@
 <article class="article">
 
 <header class="article-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 02</a><span>/</span><b>03</b></div><span class="eyebrow">03 · Long-running crawl jobs</span>
-<h1>장시간 크롤링 작업의 결과 발행과 복구 경계를 분리했다</h1>
+<h1>비순차 완료에서 결과는 언제 발행하고 offset은 어디까지 commit할 것인가</h1>
 <p class="dek">이 workload의 한 job은 외부 판매처 PDP 요청, parsing, 결과 발행을 포함했습니다. P2–P3 seller의 수백만 job에서 마지막 straggler가 전체 batch를 막자, 완료 결과는 순서와 무관하게 즉시 보이게 하고 재시작 offset은 빠짐없이 끝난 연속 prefix까지만 전진시켰습니다.</p><div class="headline-metrics"><div><strong>≈7.84M jobs</strong><span>P2–P3 bulk seed scope</span></div><div><strong>7.09M offsets</strong><span>observed work-backlog drain</span></div><div><strong>10h 33m 38s</strong><span>external I/O workload · 10 pods</span></div></div><div class="status-note"><b>Workload semantics:</b> 각 작업은 외부 요청 비용과 seller-local rate limit을 가집니다. 아래 처리율은 운영 개선을 비교하기 위한 근거이며 일반적인 stream engine 처리량 benchmark가 아닙니다.</div></header>
 
 
@@ -78,7 +78,7 @@
     <section class="article-section" id="commit-invariants"><span class="kicker">Technical discussion · 검증할 실행 계약</span><h2>연속 commit이 지키는 것과 지키지 않는 것</h2>
 <p>핵심 계약은 partition별로 안전하게 결과 발행을 마친 구간까지만 재시작 위치를 전진시키는 것입니다. 결과가 발행됐지만 commit 전 장애가 나면 중복 발행이 가능하므로, 이 방식 자체가 exactly-once를 보장하지는 않습니다.</p>
 <table class="evidence-table"><thead><tr><th>상황</th><th>검증할 조건</th></tr></thead><tbody><tr><td>앞 offset의 장시간 실패</td><td>실패 처리 정책과 미완료 gap의 상한이 있어야 메모리 증가를 막을 수 있습니다.</td></tr><tr><td>publish 완료 전 commit</td><td>어떤 broker acknowledgement가 완료로 인정되는지 확인해야 합니다.</td></tr><tr><td>partition revoke</td><td>기존 실행자의 늦은 완료가 새 소유자의 진행 위치를 변경하지 않는지 확인해야 합니다.</td></tr><tr><td>publish 이후 장애</td><td>재소비한 결과의 deterministic identity와 저장소 중복 제거 계약을 검증해야 합니다.</td></tr></tbody></table>
-<p>위 항목들은 면접에서 검토할 안전성 조건입니다. 현재 공개 자료는 운영 기록과 개념적 알고리즘을 설명하며, 실제 offset tracker의 구현 및 장애 주입 테스트가 이 조건들을 모두 충족하는지는 별도 코드 확인이 필요합니다.</p></section>
+<p>현재 공개 자료는 운영 기록과 알고리즘의 의도를 설명합니다. 실제 offset tracker가 partition revoke와 늦은 완료까지 안전하게 처리하는지는 원본 구현과 장애 주입 테스트를 추가로 확인해야 합니다.</p></section>
   <a class="next-page" href="/levit/project-2/contracts.html"><div><span>Appendix</span><strong>Data &amp; Recovery Contracts · corrective replay와 offset cutover</strong></div><b>→</b></a>
   </article>
 

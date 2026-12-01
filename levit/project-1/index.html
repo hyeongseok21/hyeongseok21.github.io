@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="외부 가격 관측을 비교 가능한 증거로 만들고 재관측 정책의 적용 범위를 결정한 과정">
   <title>Project 01 · 가격 신선도 평가 시스템 구축과 정책 재설계</title>
-  <link rel="stylesheet" href="/levit/styles.css?v=35">
+  <link rel="stylesheet" href="/levit/styles.css?v=36">
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -49,20 +49,20 @@
 
     <article class="overview-story shell">
       <header>
-        <span class="eyebrow">Main story</span>
-        <h2>HTTP 성공률이 아니라<br>판정 가능한 관측을 늘렸습니다</h2>
-        <p>초기에는 외부 요청의 지연과 실패가 가장 눈에 띄었습니다. 하지만 응답을 더 많이 받아도 동일 SKU인지, 배송비가 포함된 같은 가격 의미인지 확인되지 않으면 가격 오류율을 계산할 수 없었습니다. 그래서 처리 속도와 데이터 품질을 따로 최적화하지 않고 하나의 판정 계약으로 연결했습니다.</p>
+        <span class="eyebrow">외부 가격 관측에서 생긴 문제</span>
+        <h2>부분 실패 뒤에도<br>비교 가능한 가격을 남겨야 했습니다</h2>
+        <p>외부 요청의 지연을 줄여도 동일 SKU인지, 배송비가 포함된 가격인지 확인되지 않으면 가격 오류율을 계산할 수 없습니다. 반대로 비교 기준만 엄격하게 만들면 실패가 많은 회차에서 표본이 줄어듭니다. 실행 과정과 가격 비교 조건을 함께 바꿨습니다.</p>
       </header>
 
       <section class="overview-decision">
         <span>01 · 비교 기준</span>
-        <div><h3>문자열 정규화가 아니라 entity resolution 문제로 봤습니다</h3><p>판매처마다 상품·옵션·셀러 식별자가 달랐습니다. 양쪽이 공유하는 식별자 중 우선순위가 높은 좌표를 비교하고, 기존 winner와 일치하는 후보가 여러 개면 단일 일치로 인정하지 않았습니다. 상품가, 배송비 포함 가격과 미관측 상태도 구분했습니다.</p></div>
+        <div><h3>문자열 정규화가 아니라 entity resolution 문제로 봤습니다</h3><p>판매처마다 상품·옵션·셀러 식별자가 달랐습니다. 양쪽이 공유하는 식별자 중 우선순위가 높은 좌표를 비교하고, 기존 winner와 일치하는 후보가 여러 개면 단일 일치로 인정하지 않았습니다. 상품가, 배송비 포함 가격과 미관측 상태도 구분했습니다.</p><a class="runtime-link in-article" href="/levit/project-1/evidence.html#shipping"><span>Entity resolution</span><strong>같은 SKU와 비교 가능한 가격은 어떤 조건으로 결정했는가</strong></a></div>
         <aside><strong>SKU identity match<br>0% → 95.3%</strong><small>기록된 대상 집합의 구조적 matching 결과이며 전체 catalog 정확도를 뜻하지 않습니다.</small></aside>
       </section>
 
       <section class="overview-decision">
         <span>02 · 관측 실행</span>
-        <div><h3>부분 실패를 숨기지 않고 시간창을 섞지 않았습니다</h3><p>Scraper는 120초 마감까지 완료된 SKU 결과를 보존하고, 끝나지 않은 작업은 명시적인 실패 상태로 반환했습니다. Caller의 2차 관측은 실패 SKU만 덧붙이지 않고 catalog 전체를 다시 관측했습니다. 두 결과는 판정 가능성, 직접 관측 완결성과 성공·실패 수를 순서대로 비교해 더 나은 레코드 전체를 선택했습니다.</p></div>
+        <div><h3>부분 실패를 숨기지 않고 시간창을 섞지 않았습니다</h3><p>Scraper는 120초 마감까지 완료된 SKU 결과를 보존하고, 끝나지 않은 작업은 명시적인 실패 상태로 반환했습니다. Caller의 2차 관측은 실패 SKU만 덧붙이지 않고 catalog 전체를 다시 관측했습니다. 두 결과는 판정 가능성, 직접 관측 완결성과 성공·실패 수를 순서대로 비교해 더 나은 레코드 전체를 선택했습니다.</p><a class="runtime-link in-article" href="/levit/project-1/execution.html#deadline"><span>Partial failure · deadline</span><strong>마감 뒤 완료 결과를 남기면서 관측 시간창을 지키는 방법</strong></a></div>
         <aside><strong>newer ≠ better</strong><small>서로 다른 시간창의 가격을 필드별로 합치지 않는 것이 우선이었습니다.</small></aside>
       </section>
 
@@ -74,12 +74,8 @@
     </article>
 
     <section class="related-deep-dives shell">
-      <div><span class="eyebrow">Implementation details</span><h2>판단의 근거가 필요할 때</h2><p>각 문서는 개요를 늘려 쓰는 대신 하나의 기술 질문과 구현 근거를 다룹니다.</p></div>
-      <nav aria-label="Project 1 상세 문서">
-        <a href="/levit/project-1/execution.html"><span>관측 실행</span><strong>Deadline, partial result와 catalog 재관측</strong></a>
-        <a href="/levit/project-1/evidence.html"><span>가격 비교 기준</span><strong>SKU identity, 배송비와 provenance</strong></a>
-        <a href="/levit/project-1/policy.html"><span>정책 분석</span><strong>표본 편향과 적용 범위</strong></a>
-      </nav>
+      <div><span class="eyebrow">정책 분석</span><h2>수치가 나와도<br>바로 정책으로 쓰지 않았습니다</h2><p>상대 위험 순서는 운영 우선순위에 사용했지만 절대 재관측 주기는 기존 정책이 만든 표본 편향을 제거한 뒤 다시 검증하기로 했습니다.</p></div>
+      <nav aria-label="Project 1 정책 분석 문서"><a href="/levit/project-1/policy.html"><span>Selection bias</span><strong>64,507건으로 어디까지 결론낼 수 있었는가</strong></a></nav>
     </section>
   </main>
 

@@ -1424,3 +1424,24 @@ body { font-size: 16px; }
   .case-hero .lead,
   .article-section > p { font-size: 16px; }
 }
+
+/* v11 · factual case questions and readable mobile navigation */
+.global-nav { font-size: 14px; }
+.global-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.local-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+.case-question {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 14px !important;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.case-question span { color: #316548; font-size: 13px; font-weight: 850; }
+.case-question strong { color: #26352d; font-size: 15px; line-height: 1.55; }
+@media (max-width: 700px) {
+  .site-header { min-height: 58px; }
+  .global-nav { gap: 4px; max-width: calc(100vw - 62px); overflow-x: auto; font-size: 14px; }
+  .global-nav a { display: inline-flex !important; align-items: center; min-height: 44px; padding: 0 9px; white-space: nowrap; }
+  .case-question { grid-template-columns: 1fr; gap: 4px; }
+}

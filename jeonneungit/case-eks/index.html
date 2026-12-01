@@ -5,7 +5,7 @@
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="Tempo compactor 반복 장애 안정화, AL2에서 AL2023 Stateful migration 복구, 상용 EKS 1.32에서 1.33 업그레이드 완료까지 이어진 Kubernetes 운영 사례입니다.">
   <title>Tempo 반복 장애 안정화 / Stateful workload 이관과 EKS 업그레이드 | 서형석 포트폴리오</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-9">
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261202-11">
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -36,7 +36,7 @@
       <div><strong>Tempo PVC 35Gi → 100Gi</strong><span>80Gi를 거쳐 두 차례 증설한 Git 이력</span></div>
     </div></section>
 
-    <nav class="local-nav"><div class="local-nav-inner"><a href="#tempo">1부 · Tempo 장애</a><a href="#migration">2부 · EKS 업그레이드</a><a href="#talk">더 이야기할 것</a></div></nav>
+    <nav class="local-nav"><div class="local-nav-inner"><a href="#tempo">Tempo 장애</a><a href="#migration">AL2023 이관</a><a href="#upgrade">EKS 1.33</a><a href="#talk">진행·중단 신호</a></div></nav>
     <div class="case-layout">
       <article class="article">
         <section class="article-section legacy-section" id="overview">
@@ -171,7 +171,7 @@ sum by (namespace, statefulset) (
         </section>
 
         <section class="article-section reveal" id="talk">
-          <h2>이 사례에서 더 이야기할 수 있는 것</h2>
+          <h2>업그레이드를 진행하거나 멈춘 신호</h2>
           <ul class="plain-question-list">
             <li><strong>Tempo가 죽어 trace 자체가 보이지 않을 때</strong><span>scrape up, OTel exporter queue와 ingest/query 경로를 나눠 ‘정상 0건’과 관측 장애를 구분합니다.</span></li>
             <li><strong>RWO EBS workload를 다른 node group으로 옮길 때</strong><span>old attachment 해제, EBS와 node의 AZ 일치, desired-ready gap 0을 순서대로 확인합니다.</span></li>

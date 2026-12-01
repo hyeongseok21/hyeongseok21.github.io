@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="부분 실패에서도 완료된 가격 관측을 보존하고 회차를 닫는 분산 실행 설계"><title>01 분산 관측 · Project 01</title><link rel="stylesheet" href="/levit/styles.css?v=35"></head>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="부분 실패에서도 완료된 가격 관측을 보존하고 회차를 닫는 분산 실행 설계"><title>01 분산 관측 · Project 01</title><link rel="stylesheet" href="/levit/styles.css?v=36"></head>
 <body><div class="progress"><span id="reading-progress"></span></div>
 <header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · Backend / Data Systems</span></a>
 <nav class="global-nav"><a href="/levit/project-1/" aria-current="page">Project 01</a><a href="/levit/project-2/">Project 02</a><a href="/levit/#case-studies">추가 사례</a></nav>
@@ -13,8 +13,8 @@
 <article class="article">
 
 <header class="article-header"><div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/project-1/">Project 01</a><span>/</span><b>분산 관측</b></div><span class="eyebrow">01 · 분산 관측</span>
-<h1>Catalog fan-out과 외부 요청 병목</h1>
-<p class="dek">카탈로그당 평균 7.9개, 약 79,000개의 SKU 관측 단위가 있었고 일부 SKU는 여러 외부 요청으로 다시 나뉘었습니다. 느린 요청 하나가 catalog fan-in을 붙잡는 동안 완료된 관측까지 늦어졌습니다. Scraper의 요청 마감과 Cron의 catalog 재관측을 서로 다른 실행 계약으로 다뤘습니다.</p><div class="headline-metrics"><div><strong>120s → 8.6s</strong><span>catalog latency p95</span></div><div><strong>3.62 → 1.11–1.13</strong><span>mean attempts / SKU</span></div><div><strong>4,875s → 491–529s</strong><span>1,500-item observation</span></div></div></header>
+<h1>마감 뒤에도 완료 결과를 남기면서 관측 시간창을 지키는 방법</h1>
+<p class="dek">카탈로그당 평균 7.9개, 약 79,000개의 SKU 관측 단위가 있었고 일부 SKU는 여러 외부 요청으로 다시 나뉘었습니다. 120초 안에 끝난 결과는 보존하고 pending task는 정리하되, 나중에 실패 SKU만 합쳐 서로 다른 시점의 가격을 한 레코드로 만들지는 않았습니다.</p><div class="headline-metrics"><div><strong>120s → 8.6s</strong><span>catalog latency p95</span></div><div><strong>3.62 → 1.11–1.13</strong><span>mean attempts / SKU</span></div><div><strong>4,875s → 491–529s</strong><span>1,500-item observation</span></div></div></header>
 
 
 

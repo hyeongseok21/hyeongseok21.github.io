@@ -5,7 +5,7 @@
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="동의서 이미지 처리 시간을 단계별로 측정해 CPU 병목을 줄이고, S3 I/O 병목과 병렬 처리의 한계를 확인한 뒤 상담사 경로를 비동기화한 경험입니다.">
   <title>동의서 이미지 생성 병목 분석 및 API 비동기화 | 서형석 포트폴리오</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-10">
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261202-11">
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -41,7 +41,7 @@
     </section>
 
     <nav class="local-nav" aria-label="사례 내부 탐색"><div class="local-nav-inner">
-      <a href="#first-call">첫 호출</a><a href="#measure">단계별 측정</a><a href="#bottleneck">병목 이동</a><a href="#parallel">병렬 처리</a><a href="#async">비동기 전환</a><a href="#consistency">정합성 설계</a><a href="#decision">운영 판단</a><a href="#talk">기술 주제</a>
+      <a href="#first-call">첫 호출</a><a href="#measure">단계별 측정</a><a href="#bottleneck">병목 이동</a><a href="#parallel">병렬 처리</a><a href="#async">비동기 전환</a><a href="#consistency">정합성 설계</a><a href="#decision">운영 결과</a>
     </div></nav>
 
     <div class="case-layout">
@@ -347,10 +347,11 @@ get=113  load=53  canvas=21  text=10 toBuffer=24   put=408  total=648</code></pr
 
 <span class="kw">return</span> targetKey;</code></pre>
           </div>
+          <a class="next-case" href="/jeonneungit/case-alerts/"><div><span>다음 프로젝트</span><strong>MySQL을 원장으로 둔 실시간 알림 구조</strong></div><b>→</b></a>
         </section>
 
-        <section class="article-section reveal" id="talk">
-          <h2>이 사례에서 더 이야기할 수 있는 기술적 지점</h2>
+        <section class="article-section legacy-section" id="talk" hidden>
+          <h2>측정과 운영 방식의 보충 설명</h2>
           <ul class="plain-question-list">
             <li><strong>cold start와 함수 실행 시간을 어떻게 분리했나?</strong><span>상담사 화면의 첫 호출은 사용자 체감 수치로 두고, Lambda 내부 최적화는 warm-up 후 동일 입력을 반복해 단계별 로그로 비교했습니다.</span></li>
             <li><strong>병목이 이동했다는 것을 어떻게 확인했나?</strong><span>toBuffer는 93.8% 줄었지만 S3 GET·PUT 시간은 그대로였습니다. CPU·render 비중은 47.0%에서 16.6%로, S3 I/O는 51.3%에서 80.5%로 바뀌었습니다.</span></li>

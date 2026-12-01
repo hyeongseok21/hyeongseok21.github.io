@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="SmartStore browser worker의 memory-leak 가설을 CPU·memory·renderer evidence로 재검토한 과정"><title>02 브라우저 수집 · Project 02</title><link rel="stylesheet" href="/levit/styles.css?v=35"></head>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="SmartStore browser worker의 memory-leak 가설을 CPU·memory·renderer evidence로 재검토한 과정"><title>02 브라우저 수집 · Project 02</title><link rel="stylesheet" href="/levit/styles.css?v=36"></head>
 <body class="project-two"><div class="progress"><span id="reading-progress"></span></div>
 <header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · Backend / Data Systems</span></a>
 <nav class="global-nav"><a href="/levit/project-1/">Project 01</a><a href="/levit/project-2/" aria-current="page">Project 02</a><a href="/levit/#case-studies">추가 사례</a></nav>
@@ -14,7 +14,7 @@
 <article class="article">
 
 <header class="article-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 02</a><span>/</span><b>02</b></div><span class="eyebrow">02 · 브라우저 수집</span>
-<h1>Chromium 수집의 병목과 메모리 제어</h1>
+<h1>Chrome child RSS 6GiB를 memory leak로 볼 수 있었나</h1>
 <p class="dek">Chrome process tree의 RSS 합계가 약 6GiB까지 올라 memory leak을 의심했습니다. 그러나 container working set, renderer lifecycle, CPU 시계열을 함께 보자 단조 증가하는 누수보다 warm/anchor 초기화가 겹치는 순간의 resource burst가 주원인에 가까웠습니다.</p><div class="headline-metrics"><div><strong>4 → 87/min</strong><span>stalled partition after dead-lane fail-fast</span></div><div><strong>4,755 / 6,144MiB</strong><span>max production container memory</span></div><div><strong>0 restarts</strong><span>10 pods · observed production window</span></div></div><div class="status-note"><b>기여 경계:</b> 자원 시계열을 분석해 leak 가설을 약화하고 병목을 initialization burst로 좁혔습니다. 선행 warm/anchor admission gate와 lane 5→8 설정의 production 자원 상한을 검증했으며, 선행 변경 전체를 직접 구현한 것으로 쓰지 않습니다.</div></header>
 
 

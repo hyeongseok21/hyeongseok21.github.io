@@ -5,7 +5,7 @@
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="Kafka/Redpanda를 Redis Pub/Sub으로 전환하고 broker anti-affinity를 해소해 EKS node를 12대에서 9대로, 월 비용을 약 20% 줄인 사례입니다.">
   <title>알림 구조 단순화: Kafka/Redpanda에서 Redis Pub/Sub으로 | 서형석 포트폴리오</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261201-9">
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261202-11">
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -37,7 +37,7 @@
       <div><strong>평시 1.5–3 RPS · burst 26 TPS</strong><span>durable broker보다 DB 복구와 가벼운 fan-out이 맞았던 부하</span></div>
     </div></section>
 
-    <nav class="local-nav"><div class="local-nav-inner"><a href="#reframe">문제 재정의</a><a href="#alternatives">선택</a><a href="#boundary">실제 반영</a><a href="#operations">운영 결과</a><a href="#talk">더 이야기할 것</a></div></nav>
+    <nav class="local-nav"><div class="local-nav-inner"><a href="#reframe">문제 재정의</a><a href="#alternatives">선택</a><a href="#boundary">실제 반영</a><a href="#operations">운영 결과</a><a href="#talk">선택 조건</a></div></nav>
     <div class="case-layout">
       <article class="article">
         <section class="article-section reveal" id="reframe">
@@ -168,7 +168,7 @@
         </section>
 
         <section class="article-section reveal" id="talk">
-          <h2>조건이 달라지면 전송 방식도 달라집니다.</h2>
+          <h2>Redis Pub/Sub을 선택할 수 있었던 운영 조건</h2>
           <ul class="plain-question-list">
             <li><strong>소비자별 ack와 짧은 replay가 필요하다면</strong><span>Redis Streams를 쓰되 pending, reclaim과 consumer ownership을 운영해야 합니다.</span></li>
             <li><strong>여러 서비스가 장기간 같은 이벤트를 재생해야 한다면</strong><span>Kafka/Redpanda의 partition, retention과 consumer lag가 다시 실제 요구사항이 됩니다.</span></li>
