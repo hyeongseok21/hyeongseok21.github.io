@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="159" viewBox="0 0 340 159" role="img" aria-labelledby="title description">
+  <title id="title">중단된 브라우저 실험의 재개</title>
+  <desc id="description">중단 전 관측과 미검증 가설을 따로 저장해 재개 시점에 기존 관측을 읽고 바뀔 수 있는 상태를 다시 확인했습니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="159" rx="8" fill="#fff" stroke="none"/>
+    <rect x="10" y="8" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="23" y="32" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">중단 전</text>
+    <text x="23" y="54" font-size="15" font-weight="500" fill="#202a3b" text-anchor="start">관측과 검증 전 가설을 따로 저장</text>
+    <path d="M170 74v10m-4-4 4 4 4-4" fill="none" stroke="#244c83" stroke-width="1.6"/>
+    <rect x="10" y="88" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="23" y="112" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">재개 후</text>
+    <text x="23" y="134" font-size="15" font-weight="500" fill="#202a3b" text-anchor="start">이전 관측을 읽고 상태를 다시 확인</text>
+  </g>
+</svg>

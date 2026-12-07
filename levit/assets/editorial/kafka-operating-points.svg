@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 318" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">처리율과 안정성을 함께 고려한 운영점 변화</title>
+  <desc id="desc">61, 144, 78, 212.2 초당 처리율의 관측 결과. 144에서 OOM이 발생하여 안정 운영점으로 복귀한 후 복합 변경 배포.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#54635b" />
+    </marker>
+  </defs>
+  <rect width="864" height="318" fill="#fff" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <text x="15" y="23" font-size="18" font-weight="650" fill="#263932" text-anchor="start">운영점별 관측 처리율</text>
+    <text x="849" y="23" font-size="15" font-weight="400" fill="#54635b" text-anchor="end">jobs 또는 work offsets / s</text>
+    <line x1="48" y1="226.0" x2="848" y2="226.0" stroke="#e1e7e2" />
+    <text x="40" y="230.0" font-size="15" font-weight="400" fill="#54635b" text-anchor="end">0</text>
+    <line x1="48" y1="186.0" x2="848" y2="186.0" stroke="#e1e7e2" />
+    <text x="40" y="190.0" font-size="15" font-weight="400" fill="#54635b" text-anchor="end">50</text>
+    <line x1="48" y1="146.0" x2="848" y2="146.0" stroke="#e1e7e2" />
+    <text x="40" y="150.0" font-size="15" font-weight="400" fill="#54635b" text-anchor="end">100</text>
+    <line x1="48" y1="106.0" x2="848" y2="106.0" stroke="#e1e7e2" />
+    <text x="40" y="110.0" font-size="15" font-weight="400" fill="#54635b" text-anchor="end">150</text>
+    <line x1="48" y1="66.0" x2="848" y2="66.0" stroke="#e1e7e2" />
+    <text x="40" y="70.0" font-size="15" font-weight="400" fill="#54635b" text-anchor="end">200</text>
+    <rect x="93" y="177.2" width="100" height="48.800000000000004" rx="3" fill="#46668b" opacity=".8" />
+    <text x="143" y="169.2" font-size="16" font-weight="650" fill="#46668b" text-anchor="middle">61</text>
+    <text x="143" y="249" font-size="15" font-weight="650" fill="#263932" text-anchor="middle">Seller interleave</text>
+    <text x="143" y="268" font-size="15" font-weight="400" fill="#54635b" text-anchor="middle">입력 분포 개선</text>
+    <rect x="293" y="110.8" width="100" height="115.2" rx="3" fill="#99652e" opacity=".8" />
+    <text x="343" y="102.8" font-size="16" font-weight="650" fill="#99652e" text-anchor="middle">144</text>
+    <text x="343" y="249" font-size="15" font-weight="650" fill="#263932" text-anchor="middle">Concurrency 512</text>
+    <text x="343" y="268" font-size="15" font-weight="400" fill="#54635b" text-anchor="middle">OOM 1회 발생</text>
+    <rect x="493" y="163.6" width="100" height="62.400000000000006" rx="3" fill="#54635b" opacity=".8" />
+    <text x="543" y="155.6" font-size="16" font-weight="650" fill="#54635b" text-anchor="middle">78</text>
+    <text x="543" y="249" font-size="15" font-weight="650" fill="#263932" text-anchor="middle">안정 운영점</text>
+    <text x="543" y="268" font-size="15" font-weight="400" fill="#54635b" text-anchor="middle">10 pods · 256</text>
+    <rect x="693" y="56.24000000000001" width="100" height="169.76" rx="3" fill="#387453" opacity=".8" />
+    <text x="743" y="48.24000000000001" font-size="16" font-weight="650" fill="#387453" text-anchor="middle">212.2</text>
+    <text x="743" y="249" font-size="15" font-weight="650" fill="#263932" text-anchor="middle">배포 후</text>
+    <text x="743" y="268" font-size="15" font-weight="400" fill="#54635b" text-anchor="middle">복합 변경 · 560s</text>
+    <text x="15" y="300" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">서로 다른 운영점의 관측값 · 초기 canary는 pod당 2.2건/초</text>
+  </g>
+  <view id="compact" viewBox="0 346 340 377" />
+  <g transform="translate(0 346)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="377" rx="0" fill="#fff" />
+    <text x="12" y="25" font-size="17" font-weight="700" fill="#263932" text-anchor="start">운영점별 관측 처리율</text>
+    <text x="12" y="48" font-size="15" font-weight="400" fill="#465550" text-anchor="start">jobs 또는 work offsets / s</text>
+    <text x="12" y="78" font-size="16" font-weight="650" fill="#263932" text-anchor="start">판매처 교차 발행</text>
+    <text x="328" y="78" font-size="16" font-weight="700" fill="#46668b" text-anchor="end">61</text>
+    <rect x="12" y="87" width="316" height="10" rx="3" fill="#e9eeeb" />
+    <rect x="12" y="87" width="90.8" height="10" rx="3" fill="#46668b" />
+    <text x="12" y="118" font-size="15" font-weight="400" fill="#465550" text-anchor="start">입력 분포 개선</text>
+    <text x="12" y="144" font-size="16" font-weight="650" fill="#263932" text-anchor="start">동시성 512</text>
+    <text x="328" y="144" font-size="16" font-weight="700" fill="#93602b" text-anchor="end">144</text>
+    <rect x="12" y="153" width="316" height="10" rx="3" fill="#e9eeeb" />
+    <rect x="12" y="153" width="214.4" height="10" rx="3" fill="#93602b" />
+    <text x="12" y="184" font-size="15" font-weight="400" fill="#465550" text-anchor="start">3GiB 제한에서 OOM 1회</text>
+    <text x="12" y="210" font-size="16" font-weight="650" fill="#263932" text-anchor="start">안정 운영점</text>
+    <text x="328" y="210" font-size="16" font-weight="700" fill="#465550" text-anchor="end">78</text>
+    <rect x="12" y="219" width="316" height="10" rx="3" fill="#e9eeeb" />
+    <rect x="12" y="219" width="116.2" height="10" rx="3" fill="#465550" />
+    <text x="12" y="250" font-size="15" font-weight="400" fill="#465550" text-anchor="start">10 pods · 동시성 256</text>
+    <text x="12" y="276" font-size="16" font-weight="650" fill="#263932" text-anchor="start">배포 후</text>
+    <text x="328" y="276" font-size="16" font-weight="700" fill="#387453" text-anchor="end">212.2</text>
+    <rect x="12" y="285" width="316" height="10" rx="3" fill="#e9eeeb" />
+    <rect x="12" y="285" width="316.0" height="10" rx="3" fill="#387453" />
+    <text x="12" y="316" font-size="15" font-weight="400" fill="#465550" text-anchor="start">복합 변경 · 560초 관측</text>
+    <text x="12" y="341" font-size="15" font-weight="400" fill="#465550" text-anchor="start">서로 다른 운영점의 관측값입니다.</text>
+    <text x="12" y="362" font-size="15" font-weight="400" fill="#465550" text-anchor="start">초기 canary 2.2건/초는 pod당 수치입니다.</text>
+  </g>
+</svg>

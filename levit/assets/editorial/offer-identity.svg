@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="159" viewBox="0 0 340 159" role="img" aria-labelledby="title description">
+  <title id="title">비교용 판매 오퍼 식별자</title>
+  <desc id="description">기존 원장과 재수집 결과의 서로 다른 키를 같은 판매처·상품·옵션 형식으로 정규화합니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="159" rx="8" fill="#fff" stroke="none"/>
+    <rect x="10" y="8" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="23" y="32" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">기존 원장과 재수집</text>
+    <text x="23" y="54" font-size="15" font-weight="500" fill="#202a3b" text-anchor="start">platform:id와 배열 키가 불일치</text>
+    <path d="M170 74v10m-4-4 4 4 4-4" fill="none" stroke="#244c83" stroke-width="1.6"/>
+    <rect x="10" y="88" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="23" y="112" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">비교용 키 정규화</text>
+    <text x="23" y="134" font-size="15" font-weight="500" fill="#202a3b" text-anchor="start">판매처 · 상품 · 옵션을 같은 형식으로</text>
+  </g>
+</svg>

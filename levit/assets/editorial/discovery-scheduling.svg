@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 331" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">Chunk barrier 제거 후 비어 있는 실행 slot을 다른 window가 사용</title>
+  <desc id="desc">가상의 4개 slot 시간축. 기존 chunk barrier와 변경 후 공유 admission의 개념적 비교.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#54635b" />
+    </marker>
+  </defs>
+  <rect width="864" height="331" fill="#fff" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <text x="14" y="24" font-size="16" font-weight="650" fill="#263932" text-anchor="start">BEFORE · Chunk barrier</text>
+    <text x="850" y="24" font-size="15" font-weight="400" fill="#99652e" text-anchor="end">빈 slot은 다음 chunk가 사용하지 못함</text>
+    <text x="14" y="58" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Slot 1</text>
+    <rect x="86" y="43" width="120" height="17" rx="3" fill="#46668b" opacity=".8" />
+    <rect x="206" y="43" width="355" height="17" fill="#eef0ed" />
+    <rect x="580" y="43" width="200" height="17" rx="3" fill="#387453" opacity=".75" />
+    <text x="14" y="82" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Slot 2</text>
+    <rect x="86" y="67" width="160" height="17" rx="3" fill="#46668b" opacity=".8" />
+    <rect x="246" y="67" width="315" height="17" fill="#eef0ed" />
+    <rect x="580" y="67" width="200" height="17" rx="3" fill="#387453" opacity=".75" />
+    <text x="14" y="106" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Slot 3</text>
+    <rect x="86" y="91" width="475" height="17" rx="3" fill="#99652e" opacity=".8" />
+    <rect x="561" y="91" width="0" height="17" fill="#eef0ed" />
+    <rect x="580" y="91" width="200" height="17" rx="3" fill="#387453" opacity=".75" />
+    <text x="14" y="130" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Slot 4</text>
+    <rect x="86" y="115" width="190" height="17" rx="3" fill="#46668b" opacity=".8" />
+    <rect x="276" y="115" width="285" height="17" fill="#eef0ed" />
+    <rect x="580" y="115" width="200" height="17" rx="3" fill="#387453" opacity=".75" />
+    <line x1="561" x2="561" y1="40" y2="143" stroke="#99652e" stroke-dasharray="5 3" />
+    <text x="561" y="156" font-size="15" font-weight="400" fill="#99652e" text-anchor="middle">barrier</text>
+    <text x="14" y="185" font-size="16" font-weight="650" fill="#263932" text-anchor="start">AFTER · Shared SlotGate</text>
+    <text x="850" y="185" font-size="15" font-weight="400" fill="#387453" text-anchor="end">실행 슬롯은 공유, checkpoint는 chunk 단위 유지</text>
+    <text x="14" y="218" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Slot 1</text>
+    <rect x="86" y="203" width="120" height="17" rx="3" fill="#46668b" opacity=".8" />
+    <rect x="211" y="203" width="175" height="17" rx="3" fill="#387453" opacity=".8" />
+    <rect x="391" y="203" width="160" height="17" rx="3" fill="#387453" opacity=".8" />
+    <rect x="556" y="203" width="170" height="17" rx="3" fill="#387453" opacity=".8" />
+    <text x="14" y="242" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Slot 2</text>
+    <rect x="86" y="227" width="160" height="17" rx="3" fill="#46668b" opacity=".8" />
+    <rect x="251" y="227" width="100" height="17" rx="3" fill="#387453" opacity=".8" />
+    <rect x="356" y="227" width="140" height="17" rx="3" fill="#387453" opacity=".8" />
+    <rect x="501" y="227" width="160" height="17" rx="3" fill="#387453" opacity=".8" />
+    <text x="14" y="266" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Slot 3</text>
+    <rect x="86" y="251" width="475" height="17" rx="3" fill="#99652e" opacity=".8" />
+    <rect x="566" y="251" width="200" height="17" rx="3" fill="#387453" opacity=".8" />
+    <text x="14" y="290" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Slot 4</text>
+    <rect x="86" y="275" width="190" height="17" rx="3" fill="#46668b" opacity=".8" />
+    <rect x="281" y="275" width="150" height="17" rx="3" fill="#387453" opacity=".8" />
+    <rect x="436" y="275" width="180" height="17" rx="3" fill="#387453" opacity=".8" />
+    <rect x="621" y="275" width="130" height="17" rx="3" fill="#387453" opacity=".8" />
+    <text x="14" y="314" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">설명용 시간축 · 실제 시간 분포는 별도 실험 근거 참고</text>
+  </g>
+  <view id="compact" viewBox="0 359 340 357" />
+  <g transform="translate(0 359)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="357" rx="0" fill="#fff" />
+    <text x="12" y="29" font-size="17" font-weight="700" fill="#263932" text-anchor="start">변경 전 · Chunk barrier</text>
+    <text x="12" y="60" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Slot 1</text>
+    <rect x="66" y="47" width="250" height="13" rx="2" fill="#ecefed" />
+    <rect x="66.0" y="47" width="40.2" height="13" rx="2" fill="#46668b" />
+    <rect x="243.8" y="47" width="72.0" height="13" rx="2" fill="#387453" />
+    <text x="12" y="83" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Slot 2</text>
+    <rect x="66" y="70" width="250" height="13" rx="2" fill="#ecefed" />
+    <rect x="66.0" y="70" width="54.599999999999994" height="13" rx="2" fill="#46668b" />
+    <rect x="243.8" y="70" width="72.0" height="13" rx="2" fill="#387453" />
+    <text x="12" y="106" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Slot 3</text>
+    <rect x="66" y="93" width="250" height="13" rx="2" fill="#ecefed" />
+    <rect x="66.0" y="93" width="168.0" height="13" rx="2" fill="#93602b" />
+    <rect x="243.8" y="93" width="72.0" height="13" rx="2" fill="#387453" />
+    <text x="12" y="129" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Slot 4</text>
+    <rect x="66" y="116" width="250" height="13" rx="2" fill="#ecefed" />
+    <rect x="66.0" y="116" width="65.4" height="13" rx="2" fill="#46668b" />
+    <rect x="243.8" y="116" width="72.0" height="13" rx="2" fill="#387453" />
+    <line x1="237.0" y1="43" x2="237.0" y2="132" stroke="#93602b" stroke-dasharray="4 3" />
+    <text x="12" y="151" font-size="15" font-weight="400" fill="#465550" text-anchor="start">다음 묶음은 가장 느린 요청이 끝날 때 시작</text>
+    <text x="12" y="194" font-size="17" font-weight="700" fill="#263932" text-anchor="start">변경 후 · 공유 SlotGate</text>
+    <text x="12" y="225" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Slot 1</text>
+    <rect x="66" y="212" width="250" height="13" rx="2" fill="#ecefed" />
+    <rect x="66.0" y="212" width="40.2" height="13" rx="2" fill="#46668b" />
+    <rect x="109.2" y="212" width="61.8" height="13" rx="2" fill="#387453" />
+    <rect x="174.0" y="212" width="56.400000000000006" height="13" rx="2" fill="#387453" />
+    <rect x="233.4" y="212" width="59.99999999999997" height="13" rx="2" fill="#387453" />
+    <text x="12" y="248" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Slot 2</text>
+    <rect x="66" y="235" width="250" height="13" rx="2" fill="#ecefed" />
+    <rect x="66.0" y="235" width="54.599999999999994" height="13" rx="2" fill="#46668b" />
+    <rect x="123.6" y="235" width="34.80000000000001" height="13" rx="2" fill="#387453" />
+    <rect x="161.4" y="235" width="49.19999999999999" height="13" rx="2" fill="#387453" />
+    <rect x="213.6" y="235" width="56.400000000000006" height="13" rx="2" fill="#387453" />
+    <text x="12" y="271" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Slot 3</text>
+    <rect x="66" y="258" width="250" height="13" rx="2" fill="#ecefed" />
+    <rect x="66.0" y="258" width="168.0" height="13" rx="2" fill="#93602b" />
+    <rect x="237.0" y="258" width="70.80000000000001" height="13" rx="2" fill="#387453" />
+    <text x="12" y="294" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Slot 4</text>
+    <rect x="66" y="281" width="250" height="13" rx="2" fill="#ecefed" />
+    <rect x="66.0" y="281" width="65.4" height="13" rx="2" fill="#46668b" />
+    <rect x="134.4" y="281" width="52.79999999999998" height="13" rx="2" fill="#387453" />
+    <rect x="190.2" y="281" width="63.60000000000002" height="13" rx="2" fill="#387453" />
+    <rect x="256.8" y="281" width="45.599999999999966" height="13" rx="2" fill="#387453" />
+    <text x="12" y="316" font-size="15" font-weight="400" fill="#465550" text-anchor="start">빈 슬롯에서 즉시 다음 요청 시작</text>
+    <text x="12" y="342" font-size="15" font-weight="400" fill="#465550" text-anchor="start">설명용 시간축 · checkpoint는 chunk 단위 유지</text>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 148" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">판매처 선정·상품 수집·결과 발행의 연결 구조</title>
+  <desc id="desc">수요 검색어부터 판매처 선정, PLP/PDP 수집, 결과 발행 및 저장으로 이어지는 업무 흐름 개념도. 상세 배포 토폴로지는 원본 아키텍처 참조.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#54635b" />
+    </marker>
+  </defs>
+  <rect width="864" height="148" fill="#fff" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="14" y="15" width="260" height="91" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="28" y="39" font-size="16" font-weight="650" fill="#263932" text-anchor="start">01 · 수요 → 판매처</text>
+    <text x="28" y="61" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">368,093 정규화 검색어</text>
+    <text x="28" y="80" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">판매처 목록·개발 순서</text>
+    <path d="M274 59 L300 59" fill="none" stroke="#54635b" stroke-width="1.7" marker-end="url(#arr)" />
+    <rect x="302" y="15" width="260" height="91" rx="8" fill="#f4f6f3" stroke="#b8c6bd" />
+    <text x="316" y="39" font-size="16" font-weight="650" fill="#263932" text-anchor="start">02 · 상품 수집</text>
+    <text x="316" y="61" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">PLP → PDP</text>
+    <text x="316" y="80" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">HTTP / Chromium</text>
+    <path d="M562 59 L588 59" fill="none" stroke="#54635b" stroke-width="1.7" marker-end="url(#arr)" />
+    <rect x="590" y="15" width="260" height="91" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="604" y="39" font-size="16" font-weight="650" fill="#263932" text-anchor="start">03 · 발행·적재</text>
+    <text x="604" y="61" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Kafka work / result</text>
+    <text x="604" y="80" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">S3 → Databricks</text>
+    <text x="14" y="131" font-size="15" font-weight="600" fill="#46668b" text-anchor="start">개선 위치: 공유 SlotGate</text>
+    <text x="302" y="131" font-size="15" font-weight="600" fill="#54635b" text-anchor="start">Lane과 초기화 자원 제어</text>
+    <text x="590" y="131" font-size="15" font-weight="600" fill="#387453" text-anchor="start">결과 발행과 commit 분리</text>
+  </g>
+  <view id="compact" viewBox="0 176 340 332" />
+  <g transform="translate(0 176)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="332" rx="0" fill="#fff" />
+    <rect x="10" y="12" width="320" height="86" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="23" y="37" font-size="17" font-weight="700" fill="#263932" text-anchor="start">수요 → 판매처</text>
+    <text x="23" y="61" font-size="15" font-weight="400" fill="#465550" text-anchor="start">368,093개 정규화 검색어</text>
+    <text x="23" y="83" font-size="15" font-weight="400" fill="#465550" text-anchor="start">판매처 목록·개발 순서 · 공유 SlotGate</text>
+    <line x1="170" y1="101" x2="170" y2="115" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="120" width="320" height="86" rx="8" fill="#f4f6f3" stroke="#9eafa5" />
+    <text x="23" y="145" font-size="17" font-weight="700" fill="#263932" text-anchor="start">상품 수집</text>
+    <text x="23" y="169" font-size="15" font-weight="400" fill="#465550" text-anchor="start">PLP → PDP · HTTP / Chromium</text>
+    <text x="23" y="191" font-size="15" font-weight="400" fill="#465550" text-anchor="start">브라우저 lane과 초기화 자원 제어</text>
+    <line x1="170" y1="209" x2="170" y2="223" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="228" width="320" height="86" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="23" y="253" font-size="17" font-weight="700" fill="#263932" text-anchor="start">발행·적재</text>
+    <text x="23" y="277" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Kafka work/result → S3 → Databricks</text>
+    <text x="23" y="299" font-size="15" font-weight="400" fill="#465550" text-anchor="start">결과 발행과 commit 분리</text>
+  </g>
+</svg>

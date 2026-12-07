@@ -1,0 +1,128 @@
+.shopport-book {
+    --book-ink: var(--ink, var(--foreground, #192632));
+    --book-muted: var(--muted-ink, var(--muted-foreground, #536473));
+    --book-paper: var(--paper, var(--background, #fff));
+    --book-blue: var(--link, var(--blue, #285783));
+    --book-amber: #855627;
+    --book-green: #246e5d;
+    --book-amber: light-dark(#855627, #e4a967);
+    --book-green: light-dark(#246e5d, #72c7b0);
+    --book-line: var(--rule, #d5dde3);
+    color: var(--book-ink);
+    margin: 0;
+    container-type: inline-size;
+  }
+  .shopport-book figcaption { display: grid; gap: .14em; margin-block-end: .5em; }
+  .shopport-book figcaption strong { font-weight: 650; }
+  .shopport-book figcaption span, .shopport-book .book-key { font-size: .83em; color: var(--book-muted); }
+  .shopport-book .book-key { list-style: none; display: flex; flex-wrap: wrap; gap: .2em 1em; margin: 0; padding: 0; }
+  .shopport-book .book-key li { display: inline-flex; align-items: center; gap: .4em; }
+  .shopport-book .book-key i { width: 1.45em; border-block-start: 2px solid var(--book-blue); }
+  .shopport-book .book-key .event { border-block-start: 2px dashed var(--book-amber); }
+  .shopport-book .book-key .store { border-block-start: 2px dotted var(--book-green); }
+  .shopport-book svg { width: 100%; height: auto; display: block; max-width: 100%; margin-block-start: .5em; overflow: visible; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  .shopport-book .book-narrow { display: none; }
+  .shopport-book text { fill: var(--book-ink); }
+  .shopport-book .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .shopport-book .repo-pmf { fill: color-mix(in srgb, var(--book-blue) 5%, var(--book-paper)); stroke: color-mix(in srgb, var(--book-blue) 50%, var(--book-paper)); }
+  .shopport-book .repo-scraper { fill: color-mix(in srgb, var(--book-amber) 5%, var(--book-paper)); stroke: color-mix(in srgb, var(--book-amber) 58%, var(--book-paper)); }
+  .shopport-book .repo-name { font-size: 14px; font-weight: 650; }
+  .shopport-book .node-title { font-size: 17px; font-weight: 650; }
+  .shopport-book .node-code, .shopport-book .node-copy { font-size: 13px; fill: var(--book-muted); }
+  .shopport-book .node-code.service-code { font-size: 12px; }
+  .shopport-book .node-code.endpoint-code { font-size: 12px; fill: var(--book-blue); }
+  .shopport-book .process, .shopport-book .external, .shopport-book .queue, .shopport-book .cylinder { fill: var(--book-paper); stroke-width: 1.25; }
+  .shopport-book .process.orch, .shopport-book .process.api { stroke: var(--book-blue); }
+  .shopport-book .process.worker { stroke: var(--book-amber); }
+  .shopport-book .external { stroke: var(--book-muted); stroke-dasharray: 4 3; }
+  .shopport-book .queue { fill: color-mix(in srgb, var(--book-amber) 5%, var(--book-paper)); stroke: var(--book-amber); }
+  .shopport-book .queue-rails { fill: none; stroke: var(--book-amber); stroke-width: 1.1; }
+  .shopport-book .message { fill: color-mix(in srgb, var(--book-amber) 82%, var(--book-paper)); }
+  .shopport-book .cylinder { fill: color-mix(in srgb, var(--book-green) 6%, var(--book-paper)); stroke: var(--book-green); }
+  .shopport-book .cylinder-top { fill: none; stroke: var(--book-green); stroke-width: 1; }
+  .shopport-book .edge, .shopport-book marker path { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .shopport-book .http-edge, .shopport-book .http-head { stroke: var(--book-blue); }
+  .shopport-book .event-edge, .shopport-book .event-head { stroke: var(--book-amber); }
+  .shopport-book .event-edge { stroke-dasharray: 5 4; }
+  .shopport-book .store-edge, .shopport-book .store-head { stroke: var(--book-green); }
+  .shopport-book .store-edge { stroke-dasharray: 1 4; }
+  .shopport-book .arrow-label { font-size: 13.5px; font-weight: 550; text-anchor: middle; stroke: var(--book-paper); stroke-width: 3.5px; paint-order: stroke fill; }
+  .shopport-book .arrow-label.left { text-anchor: start; }
+  .shopport-book .http-label { fill: var(--book-blue); }
+  .shopport-book .event-label { fill: var(--book-amber); }
+  .shopport-book .store-label { fill: var(--book-green); }
+  .shopport-book .book-narrow .node-title { font-size: 15.5px; }
+  .shopport-book .book-narrow .repo-name, .shopport-book .book-narrow .arrow-label { font-size: 13.5px; }
+  .shopport-book .book-narrow .node-code, .shopport-book .book-narrow .node-copy { font-size: 12.4px; }
+  @container (max-width: 800px) {
+    .shopport-book .book-wide { display: none; }
+    .shopport-book .book-narrow { display: block; width: min(100%, 440px); margin-inline: auto; }
+  }
+
+#shopport-api-execution {
+    --exec-accent: var(--link, var(--blue, #2458b8));
+    --exec-text: var(--ink, var(--foreground, #181818));
+    --exec-secondary: var(--muted-ink, var(--muted-foreground, #626b73));
+    --exec-rule: var(--rule, var(--muted, #d9dde1));
+    --exec-paper: var(--paper, var(--background, #fff));
+    --exec-plot: color-mix(in srgb, var(--exec-accent) 4%, var(--exec-paper));
+    --exec-lock: var(--viz-series-1, #315ee8);
+    --exec-global: var(--viz-series-2, #a34f29);
+    --exec-send: var(--viz-series-3, #0d765f);
+    display: block;
+    container-type: inline-size;
+    color: var(--exec-text);
+  }
+  #shopport-api-execution :where(h2, h3, p, ol, ul, figure) { margin: 0; }
+  #shopport-api-execution .text-small { font-size: .83em; }
+  #shopport-api-execution .exec-route { display: flex; flex-wrap: wrap; align-items: center; gap: .45em .55em; padding: 0; list-style: none; color: var(--exec-secondary); }
+  #shopport-api-execution .exec-route li { display: inline-flex; align-items: center; gap: .55em; }
+  #shopport-api-execution .exec-route li + li::before { content: '→'; font-weight: 400; color: var(--exec-secondary); }
+  #shopport-api-execution .exec-route .route-api { color: var(--exec-accent); font-weight: 650; }
+  #shopport-api-execution .exec-head { margin-block: .55em 1.2em; }
+  #shopport-api-execution .exec-head h3 { max-width: 32ch; font-size: clamp(1.35rem, 3cqi, 1.95rem); line-height: 1.3; letter-spacing: -.045em; }
+  #shopport-api-execution .exec-head p, #shopport-api-execution .exec-reading { max-width: 64ch; line-height: 1.66; word-break: keep-all; text-wrap: pretty; }
+  #shopport-api-execution .exec-head p { margin-block-start: .55em; }
+  #shopport-api-execution .exec-figure { border-block: 1px solid var(--exec-rule); padding-block: .82em .7em; }
+  #shopport-api-execution .exec-figure figcaption { font-weight: 650; color: var(--exec-text); }
+  #shopport-api-execution .exec-caption, #shopport-api-execution .exec-key, #shopport-api-execution .exec-note { color: var(--exec-secondary); }
+  #shopport-api-execution .exec-key { display: flex; flex-wrap: wrap; gap: .18em .9em; padding: 0; margin-block: .55em .85em; list-style: none; }
+  #shopport-api-execution .exec-key li { display: inline-flex; align-items: center; gap: .4em; }
+  #shopport-api-execution .exec-key i { display: inline-block; width: 1.2em; height: .28em; }
+  #shopport-api-execution .trace-lock { background: var(--exec-lock); }
+  #shopport-api-execution .trace-global { background: var(--exec-global); }
+  #shopport-api-execution .trace-send { background: var(--exec-send); }
+  #shopport-api-execution .trace-wire { background: repeating-linear-gradient(90deg, var(--exec-secondary) 0 3px, transparent 3px 6px); }
+  #shopport-api-execution .exec-traces { display: grid; gap: .75em; }
+  #shopport-api-execution .trace-panel { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); gap: 0 .55em; }
+  #shopport-api-execution .trace-head { grid-column: 1 / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: .1em .55em; margin-block-end: .16em; }
+  #shopport-api-execution .trace-head h3 { font-size: 1em; line-height: 1.35; font-weight: 650; }
+  #shopport-api-execution .trace-head p, #shopport-api-execution .trace-axis { color: var(--exec-secondary); }
+  #shopport-api-execution .trace-panel.after .trace-head h3 { color: var(--exec-accent); }
+  #shopport-api-execution .trace-axis { grid-column: 2; display: flex; justify-content: space-between; align-items: end; margin-block-end: .16em; font-variant-numeric: tabular-nums; }
+  #shopport-api-execution .trace-label { align-self: center; line-height: 1.15; white-space: nowrap; }
+  #shopport-api-execution .trace-label.group, #shopport-api-execution .trace-plot.group { margin-block-start: .28em; }
+  #shopport-api-execution .trace-plot { position: relative; height: 1.16em; background: repeating-linear-gradient(to right, var(--exec-rule) 0 1px, transparent 1px 25%), var(--exec-plot); }
+  #shopport-api-execution .trace-bar { position: absolute; inset-inline-start: var(--trace-start); width: var(--trace-length); height: .18em; }
+  #shopport-api-execution .trace-bar.trace-lock { inset-block-start: .12em; }
+  #shopport-api-execution .trace-bar.trace-global { inset-block-start: .43em; }
+  #shopport-api-execution .trace-bar.trace-send, #shopport-api-execution .trace-bar.trace-wire { inset-block-start: .74em; }
+  #shopport-api-execution .trace-reference { position: absolute; inset-block: 0; inset-inline-start: var(--trace-reference); border-inline-start: 1px dashed var(--exec-accent); opacity: .65; }
+  #shopport-api-execution .trace-label.highlight { color: var(--exec-accent); font-weight: 650; }
+  #shopport-api-execution .exec-note { margin-block-start: .7em; line-height: 1.53; }
+  #shopport-api-execution .exec-reading { margin-block: .75em .95em; }
+  #shopport-api-execution .exec-appendix { border-block: 1px solid var(--exec-rule); }
+  #shopport-api-execution .exec-appendix summary { padding-block: .6em; color: var(--exec-accent); font-weight: 600; cursor: pointer; }
+  #shopport-api-execution .exec-architecture { padding-block: .35em .8em; }
+  @container (max-width: 480px) {
+    #shopport-api-execution .trace-panel { grid-template-columns: 5.7em minmax(0, 1fr); gap: 0 .45em; }
+    #shopport-api-execution .trace-axis .trace-interim { display: none; }
+  }
+
+#shopport-api-execution { margin-block-start: 1rem; }
+#shopport-api-execution .exec-head h3 { color: var(--reading-title, var(--exec-text)); }
+#shopport-api-execution .exec-proof { margin-block: .7em 0; }
+#shopport-api-execution .exec-proof-link { margin-block-end: .85rem; }
+#shopport-api-execution .exec-architecture > figure { margin: 0; }
+#shopport-api-execution .exec-figure figcaption { font-family: inherit; }
+#shopport-api-execution .trace-plot { line-height: 1; }

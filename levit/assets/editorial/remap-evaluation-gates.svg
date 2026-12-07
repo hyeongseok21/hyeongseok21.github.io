@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 147" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">후보 발견·동일성·후속 관계·가격 회복은 서로 다른 평가 질문</title>
+  <desc id="desc">후보 검색과 동일성 검증의 평가 체계, 아직 입증되지 않은 successor 및 recovery 조건. 현재 후보 coverage 5.48%는 운영 복구가 아님.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#54635b" />
+    </marker>
+  </defs>
+  <rect width="864" height="147" fill="#fff" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="14" y="12" width="194" height="92" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="28" y="36" font-size="16" font-weight="650" fill="#263932" text-anchor="start">Retrieval</text>
+    <text x="28" y="58" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">후보 검색</text>
+    <text x="28" y="77" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Lexical · Text · Image</text>
+    <path d="M208 58 L225 58" fill="none" stroke="#54635b" stroke-width="1.7" marker-end="url(#arr)" />
+    <rect x="228" y="12" width="194" height="92" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="242" y="36" font-size="16" font-weight="650" fill="#263932" text-anchor="start">Verification</text>
+    <text x="242" y="58" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">동일 구매 단위</text>
+    <text x="242" y="77" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Option · DINO · LLM</text>
+    <path d="M422 58 L439 58" fill="none" stroke="#54635b" stroke-width="1.7" marker-end="url(#arr)" />
+    <rect x="442" y="12" width="194" height="92" rx="8" fill="#fbf4e8" stroke="#99652e" />
+    <text x="456" y="36" font-size="16" font-weight="650" fill="#263932" text-anchor="start">Successor</text>
+    <text x="456" y="58" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">시간 방향</text>
+    <text x="456" y="77" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">미입증</text>
+    <path d="M636 58 L653 58" fill="none" stroke="#54635b" stroke-width="1.7" marker-end="url(#arr)" />
+    <rect x="656" y="12" width="194" height="92" rx="8" fill="#fbf4e8" stroke="#99652e" />
+    <text x="670" y="36" font-size="16" font-weight="650" fill="#263932" text-anchor="start">Recovery</text>
+    <text x="670" y="58" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">미래 가격 회복</text>
+    <text x="670" y="77" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">기존 규칙 0 / 349</text>
+    <text x="14" y="130" font-size="15" font-weight="600" fill="#99652e" text-anchor="start">5.48%: 현재 시점 후보 coverage  /  운영 write 0: successor 방향과 장기 복구 검증 필요</text>
+  </g>
+  <view id="compact" viewBox="0 175 340 373" />
+  <g transform="translate(0 175)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="373" rx="0" fill="#fff" />
+    <rect x="10" y="12" width="320" height="64" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="23" y="37" font-size="17" font-weight="700" fill="#263932" text-anchor="start">Retrieval</text>
+    <text x="23" y="61" font-size="15" font-weight="400" fill="#465550" text-anchor="start">후보 검색 · Lexical / Text / Image</text>
+    <line x1="170" y1="79" x2="170" y2="93" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="98" width="320" height="64" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="23" y="123" font-size="17" font-weight="700" fill="#263932" text-anchor="start">Verification</text>
+    <text x="23" y="147" font-size="15" font-weight="400" fill="#465550" text-anchor="start">동일 구매 단위 · Option / DINO / LLM</text>
+    <line x1="170" y1="165" x2="170" y2="179" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="184" width="320" height="64" rx="8" fill="#fbf4e8" stroke="#93602b" />
+    <text x="23" y="209" font-size="17" font-weight="700" fill="#263932" text-anchor="start">Successor</text>
+    <text x="23" y="233" font-size="15" font-weight="400" fill="#465550" text-anchor="start">A→B 시간 방향 미입증</text>
+    <line x1="170" y1="251" x2="170" y2="265" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="270" width="320" height="64" rx="8" fill="#fbf4e8" stroke="#93602b" />
+    <text x="23" y="295" font-size="17" font-weight="700" fill="#263932" text-anchor="start">Recovery</text>
+    <text x="23" y="319" font-size="15" font-weight="400" fill="#465550" text-anchor="start">미래 가격 회복 · 기존 규칙 0/349</text>
+    <text x="13" y="356" font-size="15" font-weight="400" fill="#465550" text-anchor="start">5.48%는 현재 후보 비율 · 운영 쓰기 0건</text>
+  </g>
+</svg>

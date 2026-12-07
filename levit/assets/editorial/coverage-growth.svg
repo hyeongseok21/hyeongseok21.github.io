@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="153" viewBox="0 0 340 153" role="img" aria-labelledby="title description">
+  <title id="title">쿠팡 원본 상품 레코드</title>
+  <desc id="description">팀 수집 확대 기간의 쿠팡 원본 테이블 레코드 수. 약 660만 건에서 약 1억 5,800만 건으로 증가.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="153" rx="8" fill="#fff" stroke="none"/>
+    <text x="14" y="25" font-size="16" font-weight="700" fill="#202a3b" text-anchor="start">쿠팡 원본 상품 레코드</text>
+    <text x="14" y="51" font-size="15" font-weight="600" fill="#202a3b" text-anchor="start">약 660만 건</text>
+    <rect x="14" y="59" width="312" height="12" rx="3" fill="#edf3fb" stroke="none"/>
+    <rect x="14" y="59" width="13.032911392405063" height="12" rx="3" fill="#244c83" stroke="none"/>
+    <text x="14" y="96" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">약 1억 5,800만 건</text>
+    <rect x="14" y="104" width="312" height="12" rx="3" fill="#244c83" stroke="none"/>
+    <text x="14" y="139" font-size="13" font-weight="500" fill="#202a3b" text-anchor="start">쿠팡 원본 테이블 · 팀 수집 확대</text>
+  </g>
+</svg>

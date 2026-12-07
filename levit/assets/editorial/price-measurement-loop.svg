@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 148" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">관측 → 비교 → 정책: 각 단계의 산출물이 다음 단계의 입력이 된다</title>
+  <desc id="desc">기존 가격 원장과 실시간 관측을 비교 계약으로 정렬한 뒤 표집 확률과 시간을 보정해 상대 위험 순위를 결정하는 개념도.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#54635b" />
+    </marker>
+  </defs>
+  <rect width="864" height="148" fill="#fff" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="14" y="14" width="260" height="94" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="28" y="38" font-size="16" font-weight="650" fill="#263932" text-anchor="start">01 · 관측 실행</text>
+    <text x="28" y="60" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">고정 SKU 집합 · 관측 시계</text>
+    <text x="28" y="79" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">가격·실패·시각 evidence</text>
+    <path d="M274 61 L300 61" fill="none" stroke="#54635b" stroke-width="1.7" marker-end="url(#arr)" />
+    <rect x="302" y="14" width="260" height="94" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="316" y="38" font-size="16" font-weight="650" fill="#263932" text-anchor="start">02 · 비교 계약</text>
+    <text x="316" y="60" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">동일 오퍼·경로·가격 근거</text>
+    <text x="316" y="79" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">ComparisonRecord</text>
+    <path d="M562 61 L588 61" fill="none" stroke="#54635b" stroke-width="1.7" marker-end="url(#arr)" />
+    <rect x="590" y="14" width="260" height="94" rx="8" fill="#f4f6f3" stroke="#b8c6bd" />
+    <text x="604" y="38" font-size="16" font-weight="650" fill="#263932" text-anchor="start">03 · 위험 추정</text>
+    <text x="604" y="60" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">표집 확률·경과 시간 보정</text>
+    <text x="604" y="79" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">상대 재관측 우선순위</text>
+    <text x="14" y="133" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">입력: 기존 가격 원장 + 실시간 재관측</text>
+    <text x="850" y="133" font-size="15" font-weight="650" fill="#99652e" text-anchor="end">절대 재관측 주기: 보류</text>
+  </g>
+  <view id="compact" viewBox="0 176 340 353" />
+  <g transform="translate(0 176)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="353" rx="0" fill="#fff" />
+    <rect x="10" y="12" width="320" height="86" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="23" y="37" font-size="17" font-weight="700" fill="#263932" text-anchor="start">관측 실행</text>
+    <text x="23" y="61" font-size="15" font-weight="400" fill="#465550" text-anchor="start">고정 SKU 집합 · 관측 시계</text>
+    <text x="23" y="83" font-size="15" font-weight="400" fill="#465550" text-anchor="start">가격·실패·시각 기록</text>
+    <line x1="170" y1="101" x2="170" y2="115" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="120" width="320" height="86" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="23" y="145" font-size="17" font-weight="700" fill="#263932" text-anchor="start">비교 계약</text>
+    <text x="23" y="169" font-size="15" font-weight="400" fill="#465550" text-anchor="start">동일 오퍼·경로·가격 근거</text>
+    <text x="23" y="191" font-size="15" font-weight="400" fill="#465550" text-anchor="start">ComparisonRecord</text>
+    <line x1="170" y1="209" x2="170" y2="223" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="228" width="320" height="86" rx="8" fill="#f4f6f3" stroke="#9eafa5" />
+    <text x="23" y="253" font-size="17" font-weight="700" fill="#263932" text-anchor="start">위험 추정</text>
+    <text x="23" y="277" font-size="15" font-weight="400" fill="#465550" text-anchor="start">표집 확률·경과 시간 보정</text>
+    <text x="23" y="299" font-size="15" font-weight="400" fill="#465550" text-anchor="start">상대 재관측 우선순위</text>
+    <text x="13" y="336" font-size="15" font-weight="400" fill="#465550" text-anchor="start">기존 원장 + 실시간 재관측 · 절대 주기 보류</text>
+  </g>
+</svg>

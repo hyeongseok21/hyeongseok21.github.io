@@ -1,125 +1,119 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="36.8만 query의 검색 ingestion에서 실제 in-flight와 chunk barrier를 진단한 과정"><title>01 판매처 발굴 · Project 02</title><link rel="stylesheet" href="/levit/styles.css?v=36"></head>
-<body class="project-two"><div class="progress"><span id="reading-progress"></span></div>
-<header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · Backend / Data Systems</span></a>
-<nav class="global-nav"><a href="/levit/project-1/">Project 01</a><a href="/levit/project-2/" aria-current="page">Project 02</a><a href="/levit/#case-studies">추가 사례</a></nav>
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="36.8만 query의 검색 ingestion에서 실제 in-flight와 chunk barrier를 진단한 과정" name="description"/><title>판매처 발굴 | 서형석</title><link href="/levit/styles.css?v=levit-112" rel="stylesheet"/><link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/> <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
+</head>
+<body class="project-two case-reading case-reading-light collection-blog"><div class="progress"><span id="reading-progress"></span></div>
+<header class="site-header">
+<a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
+<nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/#case-studies">추가 사례</a></nav>
 </header>
-
-
-<nav class="local-nav"><div class="local-nav-inner"><a href="/levit/project-2/">개요</a><a href="/levit/project-2/discovery.html" aria-current="page">01 판매처 발굴</a><a href="/levit/project-2/browser-runtime.html">02 브라우저 수집</a><a href="/levit/project-2/backfill.html">03 대량 작업 복구</a><a href="/levit/project-2/contracts.html">부록 · 복구와 데이터 조건</a></div></nav>
-
-
-<main class="article-shell">
-  <aside class="article-rail"><span>On this page</span><ol><li><a href="#where">업무 위치</a></li><li><a href="#symptom">초기 가설</a></li><li><a href="#evidence">실효 동시성</a></li><li><a href="#intervention">변경 과정</a></li><li><a href="#slot-gate">SlotGate</a></li><li><a href="#recovery">재시작 경계</a></li><li><a href="#result">관측 결과</a></li><li><a href="#related">Serper I/O</a></li></ol></aside>
-
-<article class="article">
-
-<header class="article-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 02</a><span>/</span><b>01</b></div><span class="eyebrow">01 · 판매처 발굴</span>
-<h1>Concurrency 256인데 실제 in-flight는 왜 약 29였나</h1>
-<p class="dek">검색 대상 368,093개를 외부 검색에 fan-out하는 단계에서 설정 concurrency를 올려도 실제 요청 슬롯은 채워지지 않았습니다. 처리율과 체류시간으로 평균 실행 요청을 역산하고, chunk barrier와 application-level admission을 분리했습니다.</p><div class="headline-metrics"><div><strong>368,093</strong><span>canonical queries · full workload</span></div><div><strong>10–40 → 6,500–6,700/min</strong><span>common initial range → late-stage measured rate</span></div><div><strong>failure 7</strong><span>campaign residue after retries</span></div></div></header>
-
-
-
-<section class="article-section" id="where"><span class="kicker">Where this emerged</span>
-<h2>수요 데이터에서 판매처 후보까지</h2>
+<nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
+<a aria-current="page" href="/levit/project-2/discovery.html">판매처 발굴</a>
+<a href="/levit/project-2/browser-runtime.html">브라우저 수집</a>
+<a href="/levit/project-2/backfill.html">결과 발행과 복구</a>
+</nav>
+<main class="collection-main">
+<article class="article collection-article">
+<header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>판매처 발굴</b></div>
+<h1>판매처 발굴</h1>
+<p class="dek">검색 요청에 쓸 수 있는 슬롯이 비어 있는 이유를 좁혔습니다. 작업 공급을 바꾼 뒤, 성공 처리량을 보며 동시 요청 상한을 조절했습니다.</p>
+</header>
+<div class="case-prose article-flow" id="case-story">
+<section id="discovery-diagnosis">
+<div class="section-visual-copy">
+<h2>실효 동시성으로 chunk completion barrier를 진단했습니다</h2>
+<p>설정 동시성 256인데 처리량은 약 280건/분이었습니다. Little’s Law로 <code>(280/60) × 6.2초 ≈ 29</code>의 in-flight를 추정했습니다. 같은 연결 경로에서 chunk 크기만 200 → 2,000개로 바꾸자 약 1,170건/분까지 올라, 느린 요청이 chunk 경계에서 신규 작업 공급을 막는다는 가설을 뒷받침했습니다.</p>
+</div>
+<figure class="section-visual">
+<img alt="같은 연결 경로에서 검색 묶음 크기를 200개에서 2,000개로 변경하자 분당 약 280건에서 1,170건으로 관측됐습니다." decoding="async" height="151" src="/levit/assets/editorial/search-batch-throughput.svg" width="340"/>
+</figure>
+<details class="collection-evidence"><summary>실효 동시성 계산과 chunk 대조 기록</summary><div class="collection-evidence-body">
+<span aria-hidden="true" class="collection-anchor" id="case-sources"></span>
+<span aria-hidden="true" class="collection-anchor" id="case-source-content"></span>
+<span aria-hidden="true" class="collection-anchor" id="case-evidence"></span>
+<section class="collection-evidence-section" id="where">
+<h3>수요 데이터에서 판매처 후보까지</h3>
 <div class="process-split">
 <article><span>STAGE A</span><strong>Top500 keyword capture</strong><p>422개 카테고리 × 4개 연령 조건에서 rank 관측을 수집했습니다.</p><b>42,200 pages · 8,440 five-page batches</b></article>
-
 <article><span>STAGE B</span><strong>Keyword → mall discovery</strong><p>정규화된 query를 외부 검색에 fan-out해 판매처 evidence를 모았습니다.</p><b>368,093 queries · 105,570 mall docs</b></article>
 </div><p>Stage A의 반복 연결과 Stage B의 straggler scheduling은 서로 다른 문제였습니다. 두 fan-out을 같은 concurrency 값으로 묶지 않고 별도 관측 단위로 나눴습니다.</p></section>
-
-
-
-<section class="article-section" id="symptom"><span class="kicker">Symptom &amp; initial hypothesis</span>
-<h2>초기 가설: 외부 연결과 worker concurrency</h2>
-<p>기존 proxy 경로의 실패율은 60–80%였고 흔한 초기 처리량은 분당 10–40건이었습니다. 전체 workload에 적용하면 약 6.4–25.6일이며, 더 낮은 단기 구간에서는 ETA가 한 달을 넘기도 했습니다.</p><div class="hypothesis-shift"><div><span>INITIAL HYPOTHESIS</span><strong>설정 concurrency와 공급 경로가 부족하다.</strong><p>proxy를 교체하고 concurrency를 8→64→96→128→256으로 올렸습니다.</p></div><i>→</i><div><span>EVIDENCE-DRIVEN HYPOTHESIS</span><strong>설정값 아래에서 chunk barrier가 실제 slot을 비우고 있다.</strong><p>256을 설정했지만 Little’s Law로 계산한 평균 in-flight는 약 29였습니다.</p></div></div></section>
-
-
-
-<section class="article-section" id="evidence"><span class="kicker">Evidence that changed the hypothesis</span>
-<h2>처리율·체류시간으로 계산한 실제 동시 요청</h2>
-<div class="equation-card"><span>Little’s Law</span><strong>L = λW</strong><div><b>λ = 280 / 60 requests/s</b><b>W = 6.2s mean residence</b></div><p>L ≈ 280 / 60 × 6.2 ≈ <em>29 in-flight requests</em></p></div><p>configured concurrency는 256이었지만 실제로는 약 29건만 실행 중이었습니다. 외부 네트워크가 256개 요청을 모두 막은 것이 아니라, 200개 chunk의 마지막 straggler를 기다리는 동안 다음 chunk가 진입하지 못했습니다.</p><div class="barrier-compare">
+<section class="collection-evidence-section" id="symptom">
+<h3>초기 가설: 외부 연결과 worker concurrency</h3>
+<p>기존 proxy 경로의 실패율은 60–80%였고 흔한 초기 처리량은 분당 10–40건이었습니다. 전체 workload에 적용하면 약 6.4–25.6일이며, 더 낮은 단기 구간에서는 ETA가 한 달을 넘기도 했습니다. 처음에는 공급 경로와 설정 concurrency가 부족하다고 보고 proxy를 교체한 뒤 concurrency를 8에서 256까지 올렸습니다. 그러나 처리율과 체류시간으로 계산한 평균 in-flight는 약 29건에 불과했습니다. 병목 가설은 외부 연결 부족에서 설정값 아래의 실행 자리를 비우는 chunk barrier로 이동했습니다.</p></section>
+<section class="collection-evidence-section" id="evidence">
+<h3>처리율·체류시간으로 계산한 실제 동시 요청</h3>
+<figure class="editorial-figure discovery-measure">
+<figcaption>설정 동시성과 실제 실행 동시성 추정치</figcaption>
+<div class="editorial-pair">
+<p><span>설정 동시성</span><strong>256</strong></p>
+<p><span>실제 실행 요청 추정</span><strong>약 29</strong></p>
+</div>
+<p class="figure-note">Little’s Law · 분당 완료 280건 ÷ 60 × 평균 체류 6.2초 ≈ 동시 요청 29건</p>
+</figure><div class="case-evidence-group"><h3 class="case-evidence-subheading">묶음 200개 → 2,000개 진단 실험과 이전 도식</h3>
+<div class="barrier-compare">
 <article>
 <header><span>BEFORE</span><strong>Chunk-scoped slots</strong></header>
 <div class="barrier-row"><i></i><i></i><i></i><i class="slow"></i></div><p>대부분이 끝나도 느린 요청 하나가 다음 200개 진입을 막음</p><b>actual in-flight ≈29</b></article>
-
 <article>
 <header><span>DIAGNOSTIC TEST</span><strong>Chunk 200 → 2,000</strong></header>
 <div class="barrier-row flowing"><i></i><i></i><i></i><i></i><i></i><i></i></div><p>같은 실행 경로에서 barrier 간격만 늘리자 처리량 상승</p><b>~280 → 1,170/min</b></article>
+</div>
 </div></section>
-
-
-
-<section class="article-section" id="intervention"><span class="kicker">변경 과정</span>
-<h2>실행량·연결·scheduling·checkpoint</h2>
-<table class="evidence-table intervention-table"><thead><tr><th>Layer</th><th>Problem</th><th>Change</th><th>Observed result</th></tr></thead><tbody><tr><td>Page calls</td><td>Top500 25페이지 개별 진입</td><td>연속 5페이지를 같은 lease로 처리</td><td><strong>134.246s → 44.507s</strong><br>attempt 45 → 28</td></tr><tr><td>Request scope</td><td>모든 기간·필터 조합</td><td>overlap 측정 후 frame 고정</td><td><strong>242.6M → 42,200 pages</strong><br>8,440 batches</td></tr><tr><td>Supply path</td><td>proxy failure 60–80%</td><td>Webshare 경로와 concurrency sweep</td><td>96 short window ~329/min</td></tr><tr><td>Hidden queue</td><td>configured 256을 실효 동시성으로 해석</td><td>λW로 actual in-flight 계산</td><td><strong>≈29 in-flight</strong></td></tr><tr><td>Chunk barrier</td><td>straggler가 다음 chunk 차단</td><td>200→2,000 diagnostic test</td><td><strong>~280 → 1,170/min</strong></td></tr><tr><td>Execution boundary</td><td>chunk별 독립 slot 대기</td><td>여러 window가 FIFO SlotGate 공유</td><td>관측 구간 median <strong>1,634/min</strong></td></tr><tr><td>Late-stage operation</td><td>장시간 실패율·성공률 변동</td><td>두 지표를 함께 보며 concurrency 조절</td><td><strong>6,500–6,700/min</strong> · failures 7</td></tr></tbody></table><div class="status-note"><b>수치 귀속:</b> 최종 6,500–6,700/min은 공급 경로·공용 slot·checkpoint·운영 조정이 누적된 후반 관측치입니다. 한 변경의 단독 효과가 아닙니다.</div></section>
-
-<section class="article-section" id="slot-gate"><span class="kicker">Application admission</span>
-<h2>Chunk window와 전체 요청 상한을 분리했습니다</h2>
-<p>Window는 다음에 실행할 일을 미리 열어 두는 장치이고, <code>SlotGate</code>는 모든 window가 공유하는 실제 요청 상한입니다. 느린 chunk가 남아 있어도 다른 window가 빈 slot을 채우되, 합산 in-flight는 동적으로 읽는 limit를 넘지 않습니다.</p>
-<div class="code-block"><div class="source-line"><span>실제 TypeScript 구현을 공개용으로 축약</span><span>FIFO wait queue · idempotent release</span></div><pre><code>acquire(): Promise&lt;Release&gt; {
-  const granted = new Promise(resolve =&gt; this.waiters.push(resolve));
-  void this.pump();
-  return granted;
-}
-
-private async pump() {
-  const limit = await this.limit();
-  while (this.waiters.length &gt; 0 &amp;&amp; this.inFlight &lt; limit) {
-    this.inFlight += 1;
-    const resolve = this.waiters.shift()!;
-    let released = false;
-    resolve(() =&gt; {
-      if (released) return;
-      released = true;
-      this.inFlight -= 1;
-      void this.pump();
-    });
-  }
-}</code></pre></div>
-<p>테스트에서는 상한 준수, 실행 중 limit 증감, 이중 release, 느린 chunk를 기다리는 동안 다음 chunk 시작, 실패 chunk 이후 계속 진행을 확인했습니다. 대기열의 FIFO 순서는 구현돼 있지만 <code>acquire()</code>가 <code>AbortSignal</code>을 받지 않아 취소된 waiter를 제거하는 기능은 없습니다. 또한 work index와 request budget 예약은 한 Node.js event loop에서 <code>await</code> 전에 수행하는 구조이므로 worker thread나 여러 process로 그대로 확장할 수 없습니다.</p>
+</div></details>
 </section>
+<section id="shared-slots">
+<span class="case-anchor-alias" id="slot-gate" aria-hidden="true"></span>
+<div class="section-visual-copy">
+<h2>Admission은 공유하고 checkpoint는 chunk 단위로 유지했습니다</h2>
+<p>여러 chunk가 공용 슬롯을 사용하도록 하여 빈 슬롯에 다음 요청을 즉시 넣었습니다. 특정 관측 구간에서는 최종 실패율이 낮아도 전송 시도의 약 42%가 실패했고, 재시도가 슬롯을 점유했습니다. 이 <strong>retry amplification</strong>은 최종 실패 건수와 분리해 판단했습니다.</p>
+</div>
+<figure class="section-visual">
+<picture><source height="357" media="(max-width: 690px)" srcset="/levit/assets/editorial/discovery-scheduling.svg?v=1#compact" width="340"/><img alt="가상의 네 실행 슬롯 시간축입니다. 기존에는 가장 늦은 요청이 끝날 때까지 다음 묶음이 대기했고, 변경 후에는 다른 묶음이 빈 슬롯을 바로 사용합니다." decoding="async" height="331" src="/levit/assets/editorial/discovery-scheduling.svg?v=1" width="864"/></picture>
+</figure>
+<details class="collection-evidence"><summary>공유 슬롯 구현과 실패 검색어 재처리</summary><div class="collection-evidence-body">
+<section class="collection-evidence-section" id="intervention">
+<h3>실행량·연결·scheduling·checkpoint</h3>
+<p>공유 FIFO SlotGate 적용 후 중앙값은 1,634건/분이었습니다. 공급 경로와 checkpoint 등을 함께 조정한 후반 관측은 6,500–6,700건/분, 잔여 실패 7건이었습니다.</p><div class="status-note"><b>귀속 경계:</b> 최종 6,500–6,700/min은 공급 경로·공용 slot·checkpoint·운영 조정이 누적된 후반 관측치입니다. 한 변경의 단독 효과로 주장하지 않습니다.</div><div class="case-evidence-group"><h3 class="case-evidence-subheading">공급 경로·Top500 실험과 SlotGate 구현 근거</h3>
+<p>Top500 수집에서는 25페이지를 각각 새 연결로 열던 방식을 바꿔 연속 5페이지가 같은 lease를 사용하게 했습니다. 한 조합의 실행 시간은 134.246초에서 44.507초로 줄었고, 기간·필터 조합의 실제 중복을 측정해 요청 범위도 2억 4,260만 페이지에서 42,200페이지, 8,440개 batch로 좁혔습니다.</p><p>판매처 탐색에서는 Webshare 경로로 외부 실패를 먼저 낮춘 뒤, Little’s Law로 설정값 256과 실효 in-flight 29건의 차이를 확인했습니다. chunk를 200개에서 2,000개로 바꾸는 진단만으로 처리량이 약 280건에서 1,170건/분까지 올라 barrier를 확인했고, 여러 window가 FIFO SlotGate를 공유하게 바꾼 뒤 중앙값 1,634건/분을 관측했습니다. 공급 경로와 checkpoint, 장시간 운영 설정까지 조정한 후반 구간은 6,500–6,700건/분, 잔여 실패 7건이었습니다.</p>
+<div class="code-block primary-code">
+<div class="code-meta"><span>공용 실행 대기열 · Shared SlotGate</span><span>운영 스케줄러를 단순화한 코드</span></div>
+<pre><code>async def run_window(window):
+    for query in window:
+        await shared_slot_gate.submit(query)   # global capacity
 
+async for result in shared_slot_gate.completed():
+    await durable_success.upsert(result.query_id, result)
+    await retry_ledger.record_if_failed(result)
 
-
-<section class="article-section" id="recovery"><span class="kicker">Recovery boundary</span>
-<h2>성공 결과와 실패 query의 재시작 경계</h2>
-<div class="decision-grid">
-<article><b>Durable success</b><p>완료 결과와 canonical query ID를 먼저 저장해 process restart 이후 재요청하지 않았습니다.</p></article>
-
-<article><b>Failure ledger</b><p>실패 원인과 attempt를 별도 원장에 남겨 실패 항목만 다시 실행했습니다.</p></article>
-
-<article><b>Chunk checkpoint</b><p>실행 slot은 window 간 공유하지만 저장과 진행 상태는 bounded chunk로 닫았습니다.</p></article>
-
-<article><b>Completion rule</b><p>실패 ≤2% 또는 절대 2건 이하이면 chunk를 닫고 residue만 재시도했습니다.</p></article>
-</div><div class="callout"><span>BOUNDARY</span><strong>Chunk는 더 이상 실행 barrier가 아니지만, 저장·복구 경계로는 남아 있습니다.</strong></div></section>
-
-
-
-<section class="article-section" id="result"><span class="kicker">관측 결과</span>
-<h2>후반 처리량 6,500–6,700건/분</h2>
-<table class="evidence-table"><thead><tr><th>Claim</th><th>Evidence</th><th>What remains unproven</th></tr></thead><tbody><tr><td>초기 workload ETA</td><td>10–40/min → 6.4–25.6일</td><td>최악의 단기 single-digit 구간은 대표값이 아님</td></tr><tr><td>후반 처리율</td><td><strong>6,500–6,700/min</strong></td><td>캠페인 전체 시작부터 유지된 속도가 아님</td></tr><tr><td>전량 환산</td><td><strong>55–57분</strong> / 368,093 queries</td><td>단일 full-run wall-clock time이 아님</td></tr><tr><td>최종 residue</td><td>failure 7</td><td>외부 검색의 영구 완결성을 의미하지 않음</td></tr></tbody></table></section>
-
-
-
-<section class="article-section details-section" id="related"><span class="kicker">Serper async I/O</span>
-<h2>연결 재사용과 application admission은 다른 상한입니다</h2>
-<p>Serper 경로는 외부 응답 대기가 지배적인 I/O-bound workload였습니다. 동기 HTTP를 async로 바꾸고 FastAPI lifespan 동안 하나의 <code>httpx.AsyncClient</code>를 공유해 TCP/TLS 연결과 keep-alive를 재사용했습니다. Client 종료는 application lifespan에 묶었습니다.</p>
-<div class="code-block"><div class="source-line"><span>실제 구현을 공개용으로 축약</span><span>lifespan-owned HTTP client</span></div><pre><code>serper_client = httpx.AsyncClient(
-    limits=httpx.Limits(
-        max_connections=100,
-        max_keepalive_connections=100,
-        keepalive_expiry=30,
-    ),
-    trust_env=False,
-)
-stack.push_async_callback(serper_client.aclose)</code></pre></div>
-<table class="evidence-table compact-table"><thead><tr><th>Before</th><th>After</th><th>Latency</th><th>Interpretation</th></tr></thead><tbody><tr><td>9.49 RPS</td><td><strong>12.98 RPS · +37%</strong></td><td>p50 2.04s · p95 3.27s</td><td>async I/O와 connection reuse를 함께 적용한 결과</td></tr></tbody></table>
-<p>두 변경의 효과는 분리 측정하지 않았습니다. Connection pool 100은 한 process의 outbound connection 수를 제한할 뿐, 여러 caller와 coroutine을 합친 application-level in-flight를 제한하지 않습니다. 이 역할은 worker·SlotGate·요청/시간 예산이 맡았습니다.</p></section>
-
-    <a class="next-page" href="/levit/project-2/browser-runtime.html"><div><span>Next</span><strong>02 · Chromium 수집의 병목과 메모리 제어</strong></div><b>→</b></a>
-  </article>
-
+# The window may close its checkpoint; it does not own execution capacity.
+checkpoint.close_when(failure_rate &lt;= .02 or failures &lt;= 2)</code></pre>
+</div>
+</div></section>
+<section class="collection-evidence-section" id="recovery">
+<h3>성공 결과와 실패 query의 재시작 경계</h3>
+<p>완료 결과와 canonical query ID를 먼저 저장해 process가 재시작돼도 성공 건을 다시 요청하지 않았고, 실패 원인과 attempt는 별도 원장에 남겨 실패 항목만 재실행했습니다. 실행 slot은 여러 window가 공유하지만 저장과 진행 상태는 bounded chunk로 닫았습니다. 실패가 2% 이하이거나 절대 2건 이하이면 chunk를 완료 처리하고 residue만 재시도했습니다.</p></section>
+</div></details>
+</section>
+<section id="adaptive-concurrency">
+<h2>같은 상한에서도 처리량이 흔들려 동시성을 자동으로 조절했습니다</h2>
+<p>판매처 발굴에서는 <strong>같은 동시성 상한에서도 분당 성공 건수가 ±20% 흔들렸습니다.</strong> 설정 상한을 384 → 512로 높였을 때는 지연이 1.7초 → 4.2초로 늘면서도 성공 처리량이 증가했습니다. 지연만으로 포화를 판단하기 어려워, 성공 처리량과 실패율을 함께 보고 실행 중에 상한을 조절했습니다.</p>
+<p><strong>키워드 수집은 429 비율</strong>을 제어 신호로 썼습니다. <strong>판매처 발굴은 분당 성공 건수와 실패율</strong>을 보고, 성공 처리량이 늘고 실패가 적으면 상한을 높였습니다. 성공 처리량이 그대로면 이전 값으로 되돌렸고, 실패율이 15%를 넘으면 절반으로 줄였습니다(AIMD). 로컬 API 재시작에 따른 연결 실패는 혼잡 집계에서 분리했습니다.</p>
+<p>판매처 발굴의 판단에는 통상 6분의 관측 창을 사용했습니다. 실행기는 결정된 상한을 5초마다 읽어 신규 작업에 적용했습니다.</p>
+</section>
+<section class="" id="result">
+<h2>후반 실측과 전체 작업 환산</h2>
+<p>초기 10–40건/분을 전체 workload에 적용한 ETA는 6.4–25.6일이었고, 더 느린 단기 구간에서는 한 달을 넘기도 했습니다. 후반 관측치 6,500–6,700건/분을 368,093개 전체에 적용하면 55–57분에 해당하지만, 이는 여러 설정 변경과 재시작을 거친 캠페인의 단일 wall-clock 완료 시간이 아닙니다. 최종 residue 7건 역시 외부 검색이 영구적으로 완결됐다는 뜻은 아닙니다.</p>
+<details class="collection-evidence"><summary>HTTP 클라이언트의 별도 대조 실험</summary><div class="collection-evidence-body">
+<section class="collection-evidence-section" id="related">
+<h3>Search 계층의 보조 실험</h3>
+<div class="case-evidence-group"><h3 class="case-evidence-subheading"><span><b>동기 HTTP → shared AsyncClient</b><small>9.49 → 12.98 RPS · 50/50 success</small></span></h3><div class="detail-body"><p>Serper 경로는 외부 응답 대기가 지배적인 I/O-bound workload였습니다. 동기 HTTP를 async로 바꾸고 FastAPI lifespan 동안 <code>httpx.AsyncClient</code>를 공유해 TCP/TLS connection과 keep-alive를 재사용했습니다. bounded long-lived worker와 요청·실행 시간 예산도 함께 적용했습니다.</p><p>같은 검증에서 9.49 RPS가 12.98 RPS로 37% 올랐고 latency는 p50 2.04초, p95 3.27초였습니다. 다만 async 전환과 connection reuse의 효과를 분리 측정하지 않았고 connection-pool wait도 없어 concurrency 50을 saturation knee로 확정하지 않았습니다. Connection pool은 outbound socket 수를 제한할 뿐 여러 caller·coroutine의 합산 in-flight를 제한하는 admission control은 아닙니다.</p></div></div></section>
+</div></details>
+</section>
+</div>
+<a class="next-page" href="/levit/project-2/browser-runtime.html"><div><span>다음</span><strong>브라우저 수집</strong></div><b>→</b></a>
+</article>
 </main>
-
-<footer><span>Project 02 · 판매처 발굴</span><span><a href="/levit/project-2/">Back to overview</a></span></footer>
-<script src="/levit/app.js?v=17"></script></body></html>
+<footer><span>Project 01 · 판매처 발굴</span><span><a href="/levit/project-2/">프로젝트 개요</a></span></footer>
+<script src="/levit/app.js?v=levit-112"></script> <script src="/levit/case-prose.js?v=levit-112"></script>
+</body></html>

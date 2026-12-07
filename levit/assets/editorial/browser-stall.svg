@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="151" viewBox="0 0 340 151" role="img" aria-labelledby="title description">
+  <title id="title">정체된 Kafka 파티션 진행률</title>
+  <desc id="description">사용할 수 없는 브라우저를 기다리던 한 Kafka 파티션은 분당 4건이었고 즉시 재시도 대상으로 반환한 뒤 분당 87건이었습니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="151" rx="8" fill="#fff" stroke="none"/>
+    <text x="15" y="23" font-size="15" font-weight="650" fill="#202a3b" text-anchor="start">정체된 Kafka 파티션 진행률</text>
+    <rect x="10" y="36" width="144" height="70" rx="8" fill="#f3f5f7" stroke="#d3d9df"/>
+    <rect x="186" y="36" width="144" height="70" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="22" y="61" font-size="14" font-weight="500" fill="#202a3b" text-anchor="start">90초 대기 반복</text>
+    <text x="22" y="90" font-size="22" font-weight="730" fill="#202a3b" text-anchor="start">4건/분</text>
+    <text x="198" y="61" font-size="14" font-weight="500" fill="#244c83" text-anchor="start">즉시 재시도 반환</text>
+    <text x="198" y="90" font-size="22" font-weight="730" fill="#244c83" text-anchor="start">87건/분</text>
+    <path d="M160 73h19m-5-5 5 5-5 5" fill="none" stroke="#244c83" stroke-width="1.8"/>
+    <text x="15" y="127" font-size="13" font-weight="500" fill="#202a3b" text-anchor="start">대기가 발생했던 한 파티션의 운영 관측</text>
+  </g>
+</svg>

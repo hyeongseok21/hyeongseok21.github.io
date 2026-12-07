@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="159" viewBox="0 0 340 159" role="img" aria-labelledby="title description">
+  <title id="title">쇼포트 보유 조사</title>
+  <desc id="description">수요 규모와 검색어 출처별로 표집한 뒤 원본 상품, 구매 단위 SKU, 플랫폼 매핑이 이어지는지 확인했습니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="159" rx="8" fill="#fff" stroke="none"/>
+    <rect x="10" y="8" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="23" y="32" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">검색어 표집</text>
+    <text x="23" y="54" font-size="15" font-weight="500" fill="#202a3b" text-anchor="start">수요 규모와 검색어 출처로 층화</text>
+    <path d="M170 74v10m-4-4 4 4 4-4" fill="none" stroke="#244c83" stroke-width="1.6"/>
+    <rect x="10" y="88" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="23" y="112" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">보유 판정</text>
+    <text x="23" y="134" font-size="15" font-weight="500" fill="#202a3b" text-anchor="start">원본 상품 · 구매 옵션 · 판매처 매핑</text>
+  </g>
+</svg>

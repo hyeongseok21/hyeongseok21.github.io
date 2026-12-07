@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="151" viewBox="0 0 340 151" role="img" aria-labelledby="title description">
+  <title id="title">만료된 실행권 수락</title>
+  <desc id="description">키링 점검과 별개로 진행한 Chrome 대조 실험에서 만료된 실행권 수락은 기존 실행기 1회, 변경 실행기 0회였습니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="151" rx="8" fill="#fff" stroke="none"/>
+    <text x="15" y="23" font-size="15" font-weight="650" fill="#202a3b" text-anchor="start">만료된 실행권 수락</text>
+    <rect x="10" y="36" width="144" height="70" rx="8" fill="#f3f5f7" stroke="#d3d9df"/>
+    <rect x="186" y="36" width="144" height="70" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="22" y="61" font-size="14" font-weight="500" fill="#202a3b" text-anchor="start">기존 실행기</text>
+    <text x="22" y="90" font-size="22" font-weight="730" fill="#202a3b" text-anchor="start">1회</text>
+    <text x="198" y="61" font-size="14" font-weight="500" fill="#244c83" text-anchor="start">변경 실행기</text>
+    <text x="198" y="90" font-size="22" font-weight="730" fill="#244c83" text-anchor="start">0회</text>
+    <path d="M160 73h19m-5-5 5 5-5 5" fill="none" stroke="#244c83" stroke-width="1.8"/>
+    <text x="15" y="127" font-size="13" font-weight="500" fill="#202a3b" text-anchor="start">별도 실행기 · 동일 Chrome 대조 실험</text>
+  </g>
+</svg>

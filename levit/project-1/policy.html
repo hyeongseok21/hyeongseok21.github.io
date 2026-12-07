@@ -1,77 +1,20 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="관측 가능한 표본의 편향과 시간 효과를 분리한 재관측 정책 분석"><title>03 재관측 정책 · Project 01</title><link rel="stylesheet" href="/levit/styles.css?v=36"></head>
-<body><div class="progress"><span id="reading-progress"></span></div>
-<header class="site-header"><a class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · Backend / Data Systems</span></a>
-<nav class="global-nav"><a href="/levit/project-1/" aria-current="page">Project 01</a><a href="/levit/project-2/">Project 02</a><a href="/levit/#case-studies">추가 사례</a></nav>
-</header>
-
-
-<nav class="local-nav"><div class="local-nav-inner"><a href="/levit/project-1/">개요</a><a href="/levit/project-1/execution.html">01 분산 관측</a><a href="/levit/project-1/evidence.html">02 가격 비교 기준</a><a href="/levit/project-1/policy.html" aria-current="page">03 재관측 정책</a></div></nav>
-
-
-<main class="article-shell"><aside class="article-rail"><span>On this page</span><ol><li><a href="#cohort">Cohort definition</a></li><li><a href="#error">Error definition</a></li><li><a href="#bias">Bias &amp; time</a></li><li><a href="#decision">Policy decision</a></li><li><a href="#details">Analysis evidence</a></li></ol></aside>
-
-<article class="article">
-
-<header class="article-header"><div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/project-1/">Project 01</a><span>/</span><b>재관측 정책</b></div><span class="eyebrow">03 · 재관측 정책</span>
-<h1>관측 편향을 고려한 재관측 정책 분석</h1>
-<p class="dek">Catalog별 재관측 주기를 정하려면 직접 관측된 표본이 모집단을 대표해야 했습니다. 하지만 기존 수집 정책이 특정 catalog를 더 자주 보고 있었고, cache fallback까지 섞으면 coverage가 실제보다 좋아 보였습니다. 직접 관측 표본과 시간대별 변동을 다시 계산했습니다.</p><div class="headline-metrics"><div><strong>64,507</strong><span>비교 가능 판정</span></div><div><strong>2.3×</strong><span>00–02h mismatch hazard</span></div><div><strong>배포 보류</strong><span>절대 재관측 주기</span></div></div></header>
-
-
-
-<section class="article-section" id="cohort"><span class="kicker">분석 표본</span>
-<h2>직접 관측 표본과 fallback 판정</h2>
-<p>Fallback은 가격 판정을 복구할 수 있지만, 해당 시점에 scraper가 성공했다는 뜻은 아닙니다. 그래서 latency와 실시간 성공률, 정책 분석에는 직접 관측 표본을 사용했고, fallback으로 복구한 판정은 별도로 집계했습니다.</p><div class="comparison-pair">
-<article><span>직접 관측</span><strong>이번 회차에 수집 완료</strong><p>latency, 실시간 성공률, 정책 분석에 사용</p></article>
-
-<article><span>Fallback 사용</span><strong>이전 관측값으로 판정 복구</strong><p>운영 판정에는 사용하지만 직접 관측 성공으로 세지 않음</p></article>
-</div><div class="callout"><span>집계 원칙</span><strong>판정 가능 건수와 이번 회차의 직접 수집 건수를 따로 보고했습니다.</strong></div></section>
-
-
-
-<section class="article-section" id="error"><span class="kicker">오류 정의</span>
-<h2>1등 SKU × 고객 결제 총액</h2>
-<div class="winner-matrix" aria-label="1등 신원 유지 여부와 1등 가격 유지 여부를 교차한 판정표"><div class="matrix-corner"><b>2×2</b><small>winner × total price</small></div><div class="matrix-axis">가격 유지</div><div class="matrix-axis">가격 변동</div><div class="matrix-axis matrix-row">1등 유지</div>
-<article class="matrix-cell stable"><span>NORMAL</span><strong>1등 유지 · 가격 유지</strong><code>stable_winner</code><p>누가크와 실가크가 일치</p></article>
-
-<article class="matrix-cell mismatch"><span>MISMATCH</span><strong>1등 유지 · 가격 변동</strong><code>repriced_winner</code><p>같은 SKU의 결제 총액 변화</p></article>
-<div class="matrix-axis matrix-row">1등 변동</div>
-<article class="matrix-cell mismatch"><span>MISMATCH</span><strong>1등 변동 · 가격 유지</strong><code>tie_replacement</code><p>동가 교체 또는 신원 불일치</p></article>
-
-<article class="matrix-cell mismatch"><span>MISMATCH</span><strong>1등 변동 · 가격 변동</strong><code>full_transition</code><p>승자와 총액이 함께 변화</p></article>
-</div><div class="formula">1등 오류율 = 1 − stable_winner / comparable catalogs</div><p class="case-conclusion"><code>stable_winner</code>가 아닌 세 경우를 누가크–실가크 mismatch이자 재관측 후보로 셌습니다. 비교 조건을 통과하지 못한 catalog는 오류율 분모에서 뺐습니다.</p></section>
-
-
-
-<section class="article-section" id="bias"><span class="kicker">표본 편향과 시간 효과</span>
-<h2>Tier2 과대표집과 관측 간격</h2>
-<p>Tier2는 전체 catalog의 6.9%인데 측정 표본에서는 59.2%였습니다. 이 값을 그대로 사용하면 기존 정책이 자주 본 상품을 다시 위험한 상품으로 분류하게 됩니다.</p><div class="bias-loop"><div><span>01</span><b>기존 수집 정책</b><small>특정 catalog를 더 자주 관측</small></div><i>→</i><div><span>02</span><b>표본 분포 변화</b><small>tier2 8.6배 과대표집</small></div><i>→</i><div><span>03</span><b>겉보기 오류율</b><small>상품 위험과 관측 간격이 섞임</small></div><i>→</i><div><span>04</span><b>정책 재적용</b><small>같은 편향이 다음 주기에 남음</small></div></div>
-  <div class="formula hazard-formula"><b>Λ(t) = −ln(1 − p(t))</b><br>λ̂(t) = Λ(t) / t · hᵢ = ΔΛ / Δt<small>4시간군과 22시간군의 누적 오류율을 그대로 비교하지 않고 시간당 위험률로 환산했습니다. 시간창을 바꿔도 같은 결론이 남는지 다시 계산했습니다.</small></div>
-  <figure class="time-hazard-chart"><figcaption><div><b>2-hour mismatch hazard · %/h</b><span>catalog×2시간 중복 제거 · KST</span></div><p>00–02시 <b>6.6%/h</b>, 평시 대비 <b>2.3배</b></p></figcaption><div class="time-bars"><div style="--bar:66"><b>6.6</b><i></i><span>00</span></div><div style="--bar:38"><b>3.8</b><i></i><span>02</span></div><div style="--bar:29"><b>2.9</b><i></i><span>04</span></div><div style="--bar:28"><b>2.8</b><i></i><span>06</span></div><div style="--bar:36"><b>3.6</b><i></i><span>08</span></div><div style="--bar:38"><b>3.8</b><i></i><span>10</span></div><div style="--bar:35"><b>3.5</b><i></i><span>12</span></div><div style="--bar:28"><b>2.8</b><i></i><span>14</span></div><div style="--bar:29"><b>2.9</b><i></i><span>16</span></div><div style="--bar:34"><b>3.4</b><i></i><span>18</span></div><div style="--bar:29"><b>2.9</b><i></i><span>20</span></div><div style="--bar:31"><b>3.1</b><i></i><span>22</span></div></div></figure><p class="case-conclusion">00–02시의 mismatch hazard는 평시의 2.3배였습니다. 이를 가격 변동의 원인으로 단정하지 않고, 해당 시간대에 추가 표본을 수집할 근거로 사용했습니다.</p></section>
-
-
-
-<section class="article-section" id="decision"><span class="kicker">정책 결정</span>
-<h2>재관측으로 줄일 수 있는 오류</h2>
-<div class="comparison-pair">
-<article><span>주기로 줄일 수 있음</span><strong>기존 winner 재가격 · 연결 후보 역전</strong><p>같은 대상을 더 자주 확인하면 오류 노출 시간을 줄일 수 있습니다.</p></article>
-
-<article><span>주기로 줄일 수 없음</span><strong>원장 밖 신규 유입 · 품절 · 삭제</strong><p>matching, discovery, 판매 상태 처리에서 해결해야 합니다.</p></article>
-</div><table class="evidence-table compact-table"><thead><tr><th>변수</th><th>관측 차이</th><th>정책에서의 역할</th></tr></thead><tbody><tr><td>연결 판매처 수</td><td><strong>1 seller 0.61%/h → 4+ sellers 3.89%/h</strong></td><td>기본 위험축</td></tr><tr><td>11번가 포함 여부</td><td>혜택 경로 변동이 큰 구성</td><td>조건부 위험축</td></tr><tr><td>Review / exposure</td><td>오류보다 고객 영향 설명</td><td>중요도 가중치</td></tr><tr><td>Transition reason</td><td>repricing / undercut / unavailable</td><td>후속 처리 분기</td></tr></tbody></table>
-<h3>Naver direct 28 / 46,840</h3>
-<p>Coupang을 포함하면서 비교 가능 판정은 <b>32,140→64,507건</b>으로 늘었습니다. 그러나 Naver direct는 <b>28 / 46,840건</b>뿐이었습니다. 이 표본으로는 전체 catalog의 절대 재관측 주기를 정할 수 없었습니다.</p><div class="decision-summary"><div><span>분석에 사용</span><strong>연결 판매처 수 × 11번가 여부</strong><p>어떤 catalog를 먼저 다시 볼지 정하는 상대 우선순위</p></div><div><span>배포 보류</span><strong>2.2–69.7h absolute interval</strong><p>Naver 직접 관측과 holdout 표본을 확보한 뒤 다시 결정</p></div></div><div class="callout"><span>최종 결정</span><strong>상대 위험 순위만 남기고, 2.2–69.7시간의 절대 재관측 주기는 배포하지 않았습니다.</strong></div></section>
-
-
-
-<section class="article-section details-section" id="details"><span class="kicker">Analysis evidence</span>
-<h2>분석 가정과 재현 경로</h2>
-
-    <details class="deep-details"><summary><span><b>상수 hazard 가정을 버린 이유</b><small>시간창별 sensitivity와 외삽 경계</small></span><i>열기</i></summary><div class="detail-body"><p>창 끝의 상태만 비교하면 중간에 변했다 돌아온 변화는 사라지고, 여러 번 바뀌어도 한 건으로 셉니다. 구간별 누적 위험의 차분으로 바꾼 뒤에도 최장 제안 주기 69.7시간은 실제 최장 관측 창 평균 45.9시간 밖의 외삽이므로 배포하지 않았습니다.</p><div class="formula">Λ(t) = −ln(1 − p(t))<br>hᵢ = ΔΛ / Δt</div></div></details>
-    <details class="deep-details"><summary><span><b>원인 분류와 분석 산출물</b><small>코드·revisioned research 문서·dashboard로 남긴 evidence trail</small></span><i>열기</i></summary><div class="detail-body"><table class="evidence-table"><thead><tr><th>Artifact</th><th>Evidence</th></tr></thead><tbody><tr><td><code>_transition-reason.ts</code></td><td>cadence로 줄일 수 있는 변화와 discovery·availability 원인 분리</td></tr><tr><td><code>price-recrawl-tier-policy-evidence.md</code></td><td>64,507 판정, cohort definition, 6-cell 위험 구조</td></tr><tr><td><code>precision-hazard.ts</code></td><td>시간창 정규화와 sensitivity 재계산</td></tr><tr><td><code>price-precision-cron/dashboard.tsx</code></td><td>판정·원인·coverage를 읽는 운영 화면</td></tr></tbody></table></div></details>
-  </section>
-
-  <a class="next-page" href="/levit/project-1/"><div><span>Project overview</span><strong>실행 → 비교 계약 → 추론 경계 전체 흐름으로 돌아가기</strong></div><b>→</b></a>
-</article>
-</main>
-
-<footer><span>Project 01 · 재관측 정책</span><span><a href="/levit/project-1/">Back to overview</a></span></footer>
-<script src="/levit/app.js?v=16"></script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>판정 데이터와 재관측 정책 | 레브잇 포트폴리오</title>
+  <script>
+    const anchors = {"bias": "policy-sampling", "cohort": "policy-sampling", "decision": "boundary", "details": "policy-deep-dive", "error": "policy-estimation"};
+    const destination = new URL("/levit/project-1/", location.origin);
+    destination.search = location.search;
+    destination.hash = anchors[location.hash.slice(1)] || "policy";
+    location.replace(destination);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=/levit/project-1/#policy"></noscript>
+</head>
+<body>
+  <main><a href="/levit/project-1/#policy">판정 데이터와 재관측 정책 보기</a></main>
+</body>
+</html>

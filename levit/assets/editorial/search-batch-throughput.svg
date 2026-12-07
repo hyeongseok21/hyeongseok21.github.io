@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="151" viewBox="0 0 340 151" role="img" aria-labelledby="title description">
+  <title id="title">검색 묶음 크기 대조</title>
+  <desc id="description">같은 연결 경로에서 검색 묶음 크기를 200개에서 2,000개로 변경하자 분당 약 280건에서 1,170건으로 관측됐습니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="151" rx="8" fill="#fff" stroke="none"/>
+    <text x="15" y="23" font-size="15" font-weight="650" fill="#202a3b" text-anchor="start">검색 묶음 크기 대조</text>
+    <rect x="10" y="36" width="144" height="70" rx="8" fill="#f3f5f7" stroke="#d3d9df"/>
+    <rect x="186" y="36" width="144" height="70" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="22" y="61" font-size="14" font-weight="500" fill="#202a3b" text-anchor="start">200개 묶음</text>
+    <text x="22" y="90" font-size="22" font-weight="730" fill="#202a3b" text-anchor="start">약 280건/분</text>
+    <text x="198" y="61" font-size="14" font-weight="500" fill="#244c83" text-anchor="start">2,000개 묶음</text>
+    <text x="198" y="90" font-size="22" font-weight="730" fill="#244c83" text-anchor="start">약 1,170건/분</text>
+    <path d="M160 73h19m-5-5 5 5-5 5" fill="none" stroke="#244c83" stroke-width="1.8"/>
+    <text x="15" y="127" font-size="13" font-weight="500" fill="#202a3b" text-anchor="start">같은 연결 경로 · 묶음 크기만 변경</text>
+  </g>
+</svg>

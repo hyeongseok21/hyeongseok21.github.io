@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="239" viewBox="0 0 340 239" role="img" aria-labelledby="title description">
+  <title id="title">옵션 결함 재수집의 확인 범위</title>
+  <desc id="description">예상 변경 43,871건 중 재수집 대상 5,913건의 Kafka 발행을 확인하고 S3 파일과 표본을 확인했습니다. Bronze 반영은 해당 관측 시점에 확인 대기였습니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="239" rx="8" fill="#fff" stroke="none"/>
+    <rect x="10" y="8" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="23" y="32" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">변경 대상 선별</text>
+    <text x="23" y="54" font-size="15" font-weight="500" fill="#202a3b" text-anchor="start">예상 변경 43,871건 → 재수집 5,913건</text>
+    <path d="M170 74v10m-4-4 4 4 4-4" fill="none" stroke="#244c83" stroke-width="1.6"/>
+    <rect x="10" y="88" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="23" y="112" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">Kafka와 S3</text>
+    <text x="23" y="134" font-size="15" font-weight="500" fill="#202a3b" text-anchor="start">Kafka 발행 확인 · S3 파일·표본 확인</text>
+    <path d="M170 154v10m-4-4 4 4 4-4" fill="none" stroke="#244c83" stroke-width="1.6"/>
+    <rect x="10" y="168" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
+    <text x="23" y="192" font-size="16" font-weight="700" fill="#244c83" text-anchor="start">Bronze</text>
+    <text x="23" y="214" font-size="15" font-weight="500" fill="#202a3b" text-anchor="start">이 관측 시점에는 반영 확인 대기</text>
+  </g>
+</svg>
