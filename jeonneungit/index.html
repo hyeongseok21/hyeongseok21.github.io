@@ -75,13 +75,13 @@
           </a>
 
           <a class="case-card reveal" href="/jeonneungit/case-eks/">
-            <div class="case-no">04</div>
+            <div class="case-no">07</div>
             <div class="case-card-main">
               <span class="case-category">Kubernetes 운영</span>
-              <h3>Tempo 반복 장애 안정화 /<br>Stateful workload 이관과 EKS 업그레이드</h3>
-              <p>Tempo 재시작 뒤 같은 장애가 반복돼 compactor·storage·query 경로를 함께 확인했습니다. 별도 AL2023 전환에서는 RWO EBS와 AZ 제약으로 멈춘 Stateful workload를 순서대로 옮겼습니다.</p>
-              <p class="case-question"><span>기술 질문</span><strong>Pod Ready와 실제 data path 정상화를 어떤 신호로 구분할 것인가</strong></p>
-              <p class="case-result-line"><strong>같은 장애 패턴 3개월 이상 무재발</strong><span>AL2023 전환 · EKS 1.33 완료</span></p>
+              <h3>EKS 1.33 업그레이드와 Stateful 워크로드 이관</h3>
+              <p>Upgrade Insights의 AL2 호환성 오류를 확인했습니다. RWO EBS와 가용 영역 제약으로 막힌 노드 전환을 순차 이관으로 해결하고, Grafana로 상용 업그레이드 중과 이후의 상태를 확인했습니다.</p>
+              <p class="case-question"><span>기술 질문</span><strong>RWO EBS가 붙은 Stateful 워크로드를 어떤 순서로 옮기고 검증할 것인가</strong></p>
+              <p class="case-result-line"><strong>상용 EKS 1.32 → 1.33 정상 완료</strong><span>AL2023 순차 이관 · 개발 선검증</span></p>
             </div>
           </a>
         </div>

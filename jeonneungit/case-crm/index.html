@@ -149,7 +149,7 @@
             <article><b>최하단 정산 경계</b><p>Invoice를 만든 뒤에야 <code>invoiceId</code>를 참조하는 Payment를 적재할 수 있습니다. 재실행도 Invoice와 Payment checkpoint를 분리해야 합니다.</p></article>
           </div>
           <div class="boundary-note"><code>Memo.entityId</code>에는 Client·Schedule·Counsel·Invoice를 향한 물리 FK가 없습니다. MySQL이 보장하는 것은 Center와 MemoType 관계까지이므로, <code>entityType + entityId</code> 조합의 유효성 및 orphan 검사는 domain adapter와 post-load validation이 책임져야 합니다.</div>
-          <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>Tempo 장애 안정화와 EKS 1.33 업그레이드</strong></div><b>→</b></a>
+          <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>EKS 1.33 업그레이드와 Stateful 워크로드 이관</strong></div><b>→</b></a>
         </section>
 
         <details class="scope-note future-details" hidden>
@@ -227,7 +227,7 @@
           </div>
           <div class="scope-note"><strong>Connector가 추가되면 바뀌는 경계</strong><p>Extract 단계에서 source cursor, schema version, deleted row, 증분 기준을 함께 보장해야 합니다. 그러면 connector checkpoint부터 최종 batchId까지 전체 이력을 이어서 확인할 수 있어야 합니다.</p></div>
           <div class="boundary-note">3분은 승인된 매핑을 재사용하는 반복 이관의 Preview·Validation 기준입니다. 신규 컬럼 의미를 고객과 합의하는 시간과 최종 운영 DB 업로드 전체 시간은 포함하지 않습니다.</div>
-          <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>Tempo 장애 안정화와 EKS 1.33 업그레이드</strong></div><b>→</b></a>
+          <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>EKS 1.33 업그레이드와 Stateful 워크로드 이관</strong></div><b>→</b></a>
         </section>
 
           </div>
@@ -244,7 +244,7 @@
             <tr><td>6 suites / 18 tests</td><td><strong>테스트 확인</strong></td><td>병합 MVP conversion module 범위</td></tr>
           </tbody></table></div>
           <div class="boundary-note">3분은 승인된 mapping을 재사용하는 반복 이관의 Preview/Validation 기준입니다. 신규 컬럼 의미를 고객과 합의하는 시간, 예외 규칙 설계, 최종 운영 DB 업로드 전체 시간은 포함하지 않습니다. Mapping 이력 저장과 자동 후보 추천은 아직 운영에 넣지 않은 후속 설계입니다.</div>
-          <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>Tempo 장애 안정화와 EKS Stateful workload 이동</strong></div><b>→</b></a>
+          <a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>EKS 1.33 업그레이드와 Stateful 워크로드 이관</strong></div><b>→</b></a>
         </section>
       </article>
     </div>

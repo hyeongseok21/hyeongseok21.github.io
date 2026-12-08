@@ -1,0 +1,148 @@
+/* Shared portfolio typography, figures, and progressive disclosure. */
+:root {
+  --paper: #fff;
+  --bg: #fff;
+  --bg-2: #f6f7f8;
+  --ink: #181818;
+  --muted: #666b70;
+  --line: #d9dde1;
+  --article-title: clamp(2rem, 4.2vw, 2.5rem);
+  --article-heading: clamp(1.375rem, 2.5vw, 1.75rem);
+  --article-subheading: 1.25rem;
+  --article-body: 1rem;
+  --article-leading: 1.75;
+  --article-label: .875rem;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-size: var(--article-body);
+  line-height: var(--article-leading);
+}
+.site-header { background: #fff; border-color: var(--line); }
+.site-header .brand { font-size: .9375rem; }
+.site-header .global-nav a { color: #555b60; font-size: var(--article-label); }
+.hero { padding-block: 2.5rem 1.75rem; }
+.hero h1 { font-size: clamp(2rem, 4.35vw, 2.9375rem); line-height: 1.18; }
+.hero-lead, .case-hero .lead {
+  color: #34383c;
+  font-size: var(--article-body);
+  line-height: var(--article-leading);
+}
+.case-hero { padding-block: 3.25rem 2.25rem; }
+.case-hero h1 { font-size: var(--article-title); line-height: 1.17; letter-spacing: -.045em; }
+.case-hero h1, .article-section h2, .article-section h3 { text-wrap: balance; word-break: keep-all; }
+.case-facts span, .hero-ledger span { color: #555b60; font-size: .8125rem; }
+.case-facts strong, .hero-ledger strong { color: var(--ink); font-size: var(--article-label); }
+.metric-band {
+  color: var(--ink);
+  border-block: 1px solid var(--line);
+  background: #f6f7f8;
+}
+.metric-band .metric-grid > div { border-color: var(--line); }
+.metric-band .metric-grid > div > span { color: #484f55; font-size: var(--article-label); }
+.local-nav { background: #fff; }
+.local-nav a { color: #555b60; font-size: var(--article-label); }
+.local-nav a:is(:hover,.active) { color: #234f79; background: #f3f5f6; box-shadow: inset 0 -2px #557168; }
+.article-section {
+  margin-block-end: 2.75rem;
+  padding-block-end: 2.75rem;
+  border-color: var(--line);
+  scroll-margin-top: 8.25rem;
+}
+.article-section h2 { color: var(--ink); font-size: var(--article-heading); line-height: 1.3; }
+.article-section h3 { color: var(--ink); font-size: var(--article-subheading); line-height: 1.4; }
+.article-section > p { color: #34383c; font-size: var(--article-body); line-height: var(--article-leading); }
+.article-section :is(.boundary-note,.scope-note) { font-size: var(--article-label); }
+.article-section .evidence-table :is(th,td) { font-size: var(--article-label); }
+.article-section :is(.evidence-capture,.portfolio-figure) img { max-width: 100%; height: auto; }
+
+.editorial-diagram {
+  margin: 1.25rem 0;
+  padding: .75rem 0;
+  border-block: 1px solid #d8dce0;
+}
+.editorial-diagram picture { display: block; max-inline-size: 54rem; margin-inline: auto; }
+.editorial-diagram img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: var(--diagram-wide);
+  object-fit: contain;
+}
+.editorial-diagram figcaption {
+  margin: .75rem 0 0;
+  color: #484f55;
+  font-size: var(--article-label);
+  line-height: 1.55;
+}
+.editorial-evidence {
+  min-inline-size: 0;
+  margin: .75rem 0;
+  padding-block: .75rem;
+  border-block-start: 1px solid #d8dce0;
+}
+.editorial-evidence summary {
+  color: #234f79;
+  font-size: var(--article-label);
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.editorial-evidence[open] > summary { margin-bottom: 1rem; }
+.editorial-evidence :is(.architecture,.code-block,.capture-compare) { margin-block: .75rem; }
+.editorial-evidence :is(.source-line,pre) {
+  color: #252c32;
+  background: #f5f7f8;
+  border-color: #dce1e4;
+}
+.editorial-evidence pre { max-inline-size: 100%; overflow-x: auto; font-size: .8125rem; }
+.editorial-evidence pre code { color: inherit; }
+.editorial-evidence pre .kw { color: #234f79; }
+.editorial-evidence pre .cm { color: #536159; }
+
+.home-page {
+  --home-accent: #16604b;
+  --home-dark: #173f35;
+  --home-surface: #f0f7f3;
+  --home-divider: #bfd9ce;
+  background: radial-gradient(ellipse 72rem 31rem at 85% 0, #dcefe4, transparent), #fff;
+}
+.home-page .site-header { border-color: var(--home-divider); background: #f7fbf8; }
+.home-page .site-header .brand,
+.home-page .hero-grid .eyebrow { color: var(--home-accent); }
+.home-page .hero h1 { color: var(--home-dark); }
+.home-page .hero h1 em { color: var(--home-accent); }
+.home-page .button.primary,
+.home-page .capability-controls button.active {
+  color: #fff;
+  background: var(--home-accent);
+  border-color: var(--home-accent);
+}
+.home-page .button.primary:hover { background: var(--home-dark); }
+.home-page .featured-links { flex-flow: row wrap; gap: 0 1.125rem; }
+.home-page .featured-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--home-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.home-page .hero-ledger { padding: 0; gap: 0; background: var(--home-dark); border-radius: 8px; }
+.home-page .hero-ledger > div { padding: 15px 17px; background: transparent; }
+.home-page .hero-ledger > div + div { border-block-start: 1px solid #477465; }
+.home-page .hero-ledger span { color: #b9e8d3; }
+.home-page .hero-ledger strong { color: #fff; word-break: keep-all; overflow-wrap: anywhere; }
+.home-page .cases { background: var(--home-surface); border-block-start: 1px solid var(--home-divider); }
+.home-page .case-card-featured { background: linear-gradient(150deg, #e4f3eb, #fff 72%); }
+.home-page .case-card.is-matched { background: #f8fffb; }
+.home-page .case-result-line strong,
+.home-page .tier-heading > span { color: var(--home-accent); }
+.home-page :is(.button, .case-card, .capability-controls button):focus-visible {
+  outline: 2px solid var(--home-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1020px) {
+  .editorial-diagram picture { max-inline-size: 22.5rem; }
+  .editorial-diagram img { aspect-ratio: var(--diagram-compact); }
+}
+@media (max-width: 760px) {
+  .article-section { margin-block-end: 1.75rem; padding-block-end: 1.75rem; }
+  .hero { padding-block: 2rem 1.5rem; }
+  .case-hero { padding-block: 2.25rem 1.5rem; }
+  .local-nav a { padding-inline: .6rem; }
+}
