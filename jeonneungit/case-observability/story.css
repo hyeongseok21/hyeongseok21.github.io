@@ -4,7 +4,7 @@
 
 .observability-case .case-chapter-nav.obs-part-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(.25rem, 1vw, .55rem);
   padding: clamp(.25rem, 1vw, .5rem);
   border: 1px solid var(--reading-divider);
@@ -463,7 +463,24 @@
 .obs-table th { font-weight: 650; }
 .obs-table td { font-variant-numeric: tabular-nums; }
 .obs-table-result td { color: #15523e; font-weight: 740; }
-#right-sizing .obs-table :is(th, td):not(:first-child) { text-align: right; }
+#performance .obs-table :is(th, td):not(:first-child) { text-align: right; }
+
+.observability-case .obs-table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.obs-cost-summary {
+  display: grid;
+  gap: .22rem;
+  margin-block: 1rem 0;
+  padding-inline-start: .75rem;
+  border-inline-start: 3px solid var(--reading-accent);
+  color: var(--reading-title);
+  line-height: 1.5;
+}
+
+.obs-cost-summary span { font-size: .9rem; }
 
 .observability-code-grid {
   display: grid;
@@ -548,6 +565,10 @@
 }
 
 @media (max-width: 520px) {
+  .observability-case .case-chapter-nav.obs-part-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .observability-case .case-prose .obs-flow {
     grid-template-columns: minmax(0, 1fr);
   }

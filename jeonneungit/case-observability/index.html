@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-8">
   <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=3">
   <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=8">
-  <link rel="stylesheet" href="/jeonneungit/case-observability/story.css?v=5">
+  <link rel="stylesheet" href="/jeonneungit/case-observability/story.css?v=6">
 </head>
 <body class="case-reading case-reading-jeon observability-case">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -26,6 +26,7 @@
           <div class="case-hero-meta"><span class="case-project-period">프로젝트 01</span><span class="case-category">관측 인프라 · 상용 장애 복구</span></div>
           <h1>Mimir·Tempo 장애 복구와 Observability Right-Sizing</h1>
           <p class="lead">반복되던 Grafana 조회 장애를 복구하고, 상용 EKS의 중복 수집기와 응답 본문 로깅을 줄였습니다. 장애를 조사하는 데 필요한 신호를 기준으로 Mimir·Tempo를 단일형으로 전환할 수 있는지 로컬에서 검증했습니다.</p>
+          <p class="obs-cost-summary"><a href="#monthly-cost"><strong>EKS·관측 비용 48% 절감 추정</strong></a><span>로깅 축소와 Redpanda 제거를 반영한 공개 단가 모델 · Mimir 전용 워커 0대 조건</span></p>
         </div>
       </div>
     </section>
@@ -35,7 +36,8 @@
         <nav class="case-chapter-nav obs-part-tabs" aria-label="관측 사례 구성">
           <a id="recovery-tab" href="#recovery"><span class="obs-part-number">1부</span> <span>Mimir·Tempo 장애 복구</span></a>
           <a id="logging-tab" href="#logging"><span class="obs-part-number">2부</span> <span>로깅 축소</span></a>
-          <a id="right-sizing-tab" href="#right-sizing"><span class="obs-part-number">3부</span> <span>모니터링 축소 설계</span></a>
+          <a id="performance-tab" href="#performance"><span class="obs-part-number">3부</span> <span>API 성능 분석</span></a>
+          <a id="right-sizing-tab" href="#right-sizing"><span class="obs-part-number">4부</span> <span>모니터링 리사이징</span></a>
         </nav>
 
         <div class="case-prose article-flow">
@@ -202,31 +204,81 @@ if (!shouldSkipLogging(path, method)) {
             </figure>
           </section>
 
-          <section id="right-sizing">
-            <h2>메트릭 수집 부하와 모니터링 운영 비용을 줄여야 했습니다</h2>
-            <p>상담 CRM의 Prometheus 메트릭을 활성화하고 OTel Collector가 <code>/internal/metrics</code>를 <strong>10초마다 scrape</strong>하자 앱 성능이 크게 떨어졌습니다. 기존 Prometheus Summary는 <code>req.originalUrl</code>을 그대로 라벨에 넣어 경로의 ID나 쿼리 문자열이 달라질 때마다 라벨 조합을 늘렸습니다. 각 조합은 세 분위수와 합계·개수를 포함해 시계열 5개를 노출했습니다.</p>
-            <p>Mimir와 Tempo는 역할별 Pod로 나뉘어 있었고, 장애 복구 후 두 MinIO PVC의 할당량은 합계 <strong>150 GiB</strong>였습니다. 조회와 장애 조사에 필요한 신호를 유지하면서 분산 컴포넌트와 트레이스 보존량을 줄여 컴퓨팅·저장소 비용을 낮추는 것도 과제였습니다.</p>
+<section id="performance">
+<h2>메트릭 수집이 CRM API에 주는 부하를 분석했다</h2>
+<p>상위 10개 고객사 규모를 모델링한 격리 MySQL에서 일정 목록과 고객·상담·청구 검색을 실행했다. 앱의 자원 한도를 <strong>750m CPU·1,000 MiB</strong>, 부하를 <strong>Pod당 1.5 RPS</strong>로 맞춰 메트릭 수집 조건에 따라 API 응답 시간이 어떻게 달라지는지 비교했다.</p>
+<h3 id="원본-url-라벨과-스크레이프의-영향을-확인했다">원본 URL 라벨과 스크레이프의 영향을 확인했다</h3>
+<p>기존 Prometheus Summary는 <code>req.originalUrl</code>을 라벨로 사용했다. 날짜·검색어·커서가 달라질 때마다 시계열이 늘어나고, 앱 프로세스가 <code>/metrics</code> 요청을 받을 때 누적된 시계열을 응답으로 만들었다. 원본 URL 키 <strong>9만 개</strong>를 사전 적재하고 각 조건에 같은 API 요청 60건을 보냈다.</p>
+<div aria-label="비교 표" class="obs-table-scroll" role="region" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">수집 조건</th>
+<th scope="col" style="text-align: right;">API p50</th>
+<th scope="col" style="text-align: right;">API p95</th>
+<th scope="col" style="text-align: right;">API 타임아웃</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">원본 URL 누적 · 스크레이프 시작 전</th>
+<td style="text-align: right;">22.90 ms</td>
+<td style="text-align: right;">89.32 ms</td>
+<td style="text-align: right;">0/60</td>
+</tr>
+<tr>
+<th scope="row">원본 URL · 10초마다 수집</th>
+<td style="text-align: right;"><strong>7.42초</strong></td>
+<td style="text-align: right;"><strong>14.37초</strong></td>
+<td style="text-align: right;"><strong>10/60</strong></td>
+</tr>
+<tr>
+<th scope="row">같은 프로세스에서 스크레이프 중단</th>
+<td style="text-align: right;">27.22 ms</td>
+<td style="text-align: right;">96.26 ms</td>
+<td style="text-align: right;">0/60</td>
+</tr>
+<tr>
+<th scope="row">라우트 템플릿 · 10초마다 수집</th>
+<td style="text-align: right;"><strong>22.28 ms</strong></td>
+<td style="text-align: right;"><strong>132.41 ms</strong></td>
+<td style="text-align: right;">0/60</td>
+</tr>
+</tbody>
+</table></div>
+<p>원본 URL 수집 시 <code>/metrics</code> 응답은 <strong>59.3 MB·451,145개 시계열</strong>로 커졌고, 성공한 스크레이프에서 응답 생성에 <strong>6.3~7.2초</strong>가 걸렸다. 같은 프로세스에서 스크레이프를 멈추자 API 응답 시간이 회복됐다. 라우트 템플릿을 쓰면 10초 수집 주기에서도 <strong>0.26 MB·약 2,000개 시계열</strong>로 줄었다. p50·p95는 성공 응답 기준이다. URL 누적량은 합성 조건이고, 과거 운영에서 같은 스크레이프가 발생했는지는 당시 라벨 수와 실제 수집 대상 기록을 확인해야 한다.</p>
+<h3 id="사이드카-분리와-라우트-정규화를-비교했다">사이드카 분리와 라우트 정규화를 비교했다</h3>
+<p>메트릭 수집 경로를 사이드카로 분리하는 안도 검토했다. 사이드카가 기존 <code>/metrics</code>를 스크레이프하는 형태라면 전송은 분리할 수 있지만, 앱이 같은 라벨을 누적하고 큰 응답을 생성하는 비용은 그대로 든다. 집계와 응답 생성까지 분리하려면 앱의 계측 경로도 바꿔야 한다. 스크레이프를 멈췄을 때 지연이 회복된 결과를 근거로, 먼저 라우트 정규화로 앱이 만드는 시계열 수를 줄이기로 했다.</p>
+</section>
 
-            <h3>원본 URL 라벨이 메트릭 응답에 주는 부하를 재현했습니다</h3>
-            <table class="obs-table">
-              <caption>원본 URL과 센터 ID 라벨의 영향을 따로 측정</caption>
-              <thead><tr><th scope="col">라벨 조건</th><th scope="col">시계열</th><th scope="col">응답 크기</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">원본 URL + 센터 ID</th><td>150,000개</td><td>20.13 MB</td></tr>
-                <tr><th scope="row">센터 ID만 제거</th><td>150,000개</td><td>17.80 MB</td></tr>
-                <tr><th scope="row">경로만 정규화</th><td>15,000개</td><td>1.64 MB</td></tr>
-                <tr class="obs-table-result"><th scope="row">두 변경 모두 적용</th><td>600개</td><td>58.06 KB</td></tr>
-              </tbody>
-            </table>
-            <p>로컬에서 동일한 합성 요청 12만 건과 고유 URL 3만 개를 사용했습니다. 센터 ID만 빼면 시계열 수가 그대로여서, <strong>원본 URL 정규화를 먼저 적용</strong>하는 근거로 삼았습니다. 두 변경을 함께 적용했을 때 로컬 <code>/metrics</code> scrape 응답 p95는 <strong>434.2 → 5.9 ms</strong>로 줄었습니다.</p>
-
-            <h3>축소 후에도 유지할 장애 조사 신호를 정했습니다</h3>
-            <p>Dev·Prod의 CloudWatch에서 앱 응답의 상태 코드·응답 시간과 일부 trace ID를 확인했습니다. Ingress가 직접 낸 502·504는 upstream 상태와 소요 시간을 찾을 수 없어 실패 지점을 좁히기 어려웠습니다. 그래서 Ingress 로그에는 upstream 상태·시간과 request ID를 남기고, 기존 수집 경로로 검색과 보존 요구를 충족하는지 확인한 뒤 Loki 도입을 판단하기로 했습니다.</p>
-            <p><strong>Mimir</strong>는 Ingress RPS·5xx·p95를 유지하고, 기능 사용 추세에는 값의 범위를 제한한 <code>ProductFeature</code> 카운터를 쓰도록 설계했습니다. 정확한 센터별 사용률은 성공 업무 이벤트를 DB에서 집계하는 안입니다.</p>
-            <p><strong>Tempo</strong>는 전 요청의 허용된 트레이스 데이터를 72시간 조회하고, 동일 API에서 30분 내 5xx가 3건 이상이면 첫 오류부터 대표 트레이스를 선별해 S3에 30일 보관하는 정책을 설계했습니다. 합성 입력으로 반복 오류의 첫 사례가 보관 후보에 포함되는 것을 검증했습니다.</p>
-
-            <h3 id="resource-comparison">동일 부하에서 분산형과 단일형의 리소스 사용량을 비교했습니다</h3>
-            <p>같은 로컬 Docker VM에서 Mimir 2.14.0과 Tempo 2.6.0의 두 구성을 동시에 실행하고 동일한 합성 요청 360건을 1.5 RPS로 재생했습니다. 분산형은 제품별 역할 프로세스 5개와 복제 계수 1, 단일형은 제품별 프로세스 1개로 구성했습니다.</p>
+<section id="right-sizing">
+<h2>Mimir·Tempo 리사이징 조건을 검증했다</h2>
+<p>수집 부하를 낮출 방법을 로컬에서 확인한 뒤, CloudWatch를 기본 조사 경로로 두고 분산 Mimir·Tempo를 단일 바이너리로 줄이는 안을 검증했다. 단일화의 기준은 <strong>조회가 돌아온 뒤 공백 중 메트릭과 트레이스를 다시 조회하고, 그동안 발생한 오류의 경고를 받을 수 있느냐</strong>였다.</p>
+<div aria-label="비교 표" class="obs-table-scroll" role="region" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">환경</th>
+<th scope="col">재현 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row"><strong>로컬 Dev</strong></th>
+<td>배포 설정과 같은 Ingress NGINX 1.12.1과 OTel Collector 0.119.0으로 502·504를 재현하고, Mimir 재시작 시 전송 설정별 메트릭 누락을 비교했다.</td>
+</tr>
+<tr>
+<th scope="row"><strong>로컬 Prod Terraform·kind</strong></th>
+<td>서울 <strong>2a 워커 2대·2b 워커 1대</strong>와 합성 동거 파드를 배치했다. 공유 볼륨과 S3·CloudWatch 에뮬레이터를 사용해 <strong>메트릭 2,000샘플/초·8,000시계열, 트레이스 15 RPS</strong>가 동시에 들어오는 동안 워커를 교체했다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ingressloki와-기존-cloudwatch-조사-경로를-비교했다">Ingress→Loki와 기존 CloudWatch 조사 경로를 비교했다</h3>
+<p>Ingress access log를 Loki로 보내는 안은 <strong>앱의 요청별 관측을 Ingress에서 어느 정도 대신할 수 있는지</strong>로 평가했다. 로컬 NGINX의 요청 120건을 조회하자 Loki에서 요청 <strong>120건</strong>, 5xx <strong>12건</strong>, p95 <strong>56 ms</strong>가 원본과 일치했다. HTTP 요청을 검색하고 집계하는 데는 충분했다. 앱 내부 쿼리 실패와 호출 순서를 조사하려면 앱 로그와 트레이스가 필요했고, PVC·배포 상태·Collector 적체를 보는 기존 PromQL 패널도 유지해야 했다. 이미 상용 CloudWatch를 쓰고 있었고 Dev 재현에서 Ingress 로그로 502 연결 실패와 504 응답 대기를 구분할 수 있어, 신규 Loki 없이 기존 로그 경로를 우선 사용하는 설계를 택했다.</p>
+<p>조사는 CloudWatch의 오류 코드·요청 ID·trace ID에서 시작한다. Mimir로 요청량·오류율·지연과 영향 범위를 파악하고, 단일 Tempo에서는 의존성 호출을 재구성할 스팬을 <strong>7일</strong> 보존하도록 했다. 장기 조사에 필요한 대표 트레이스는 만료 전에 별도 S3 경로에 보관하도록 설계했다.</p>
+<h3 id="일반-경고와-단건-긴급-알림을-검증했다">일반 경고와 단건 긴급 알림을 검증했다</h3>
+<p><strong>일반 경고.</strong> 첫 5xx는 조사 후보로 남기고, 같은 API에서 <strong>30분 내 서로 다른 5xx가 2건</strong>이면 업무시간에 경고하도록 설계했다. 첫 실패가 앱과 Ingress에 함께 기록돼도 카운터에는 한 건만 반영됐고 경고는 없었다. 두 번째 실패를 Mimir가 내려간 동안 보냈다. <strong>42.87초</strong>의 조회 공백이 끝난 뒤 <strong>23.16초</strong> 만에 로컬 웹훅으로 경고가 도착했다. 이후 <strong>39.16초</strong> 동안 총 <strong>1회</strong>였고 두 요청의 트레이스를 모두 조회했다.</p>
+<p><strong>핵심 API 단건 긴급 알림.</strong> 사용자 요청을 실패시킨 5xx나 쿼리 타임아웃은 한 건부터 알리도록 했다. 초기 관측 창은 Ruler의 기본 평가 지연 1분보다 짧았다. 로컬에서 평가 지연을 0초로 맞추니 두 오류에서 긴급 규칙이 발화했지만 웹훅은 0회였다. Alertmanager 2.14.0은 복제 계수가 1일 때 첫 알림 이력 갱신에서 상태 복제 루프를 종료해 이후 알림 전달에 실패했다. 수정이 포함된 3.1.0에서는 오류 기록 후 HTTP 500은 <strong>2.46초</strong>, 쿼리 타임아웃으로 응답한 HTTP 504는 <strong>3.91초</strong> 만에 웹훅이 도착했다. 수신 후 각각 <strong>51.46초·38.62초</strong>를 더 관측해 <strong>각 1회 전달</strong>과 두 트레이스 조회를 확인했다. 운영 연락처와 업무시간 라우팅은 Dev 통합 검증 항목이다. <a href="https://github.com/grafana/mimir/pull/14922">업스트림 수정</a></p>
+<details id="resource-comparison"><summary>초기 로컬 실험의 분산형·단일형 리소스 사용량</summary>
+<p>같은 로컬 Docker VM에서 Mimir 2.14.0과 Tempo 2.6.0의 두 구성을 동시에 실행하고 동일한 합성 요청 360건을 1.5 RPS로 재생했습니다. 분산형은 제품별 역할 프로세스 5개와 복제 계수 1, 단일형은 제품별 프로세스 1개로 구성했습니다.</p>
             <table class="obs-table">
               <caption>로컬 실측 · 제품별 컨테이너 사용량을 합산한 23개 표본의 중앙값</caption>
               <thead><tr><th scope="col">측정 항목</th><th scope="col">분산형</th><th scope="col">단일형</th></tr></thead>
@@ -238,43 +290,62 @@ if (!shouldSkipLogging(path, method)) {
               </tbody>
             </table>
             <p>두 구성에서 Mimir의 센터·기능별 성공 건수가 SQLite 원장과 일치했고, Tempo trace ID 65개를 모두 조회했습니다. 운영 노드 수는 피크 부하에서 Pod 요청량과 배치 제약을 확인한 뒤 결정하도록 했습니다.</p>
-
-            <section id="rollout">
-              <h3>Pod 교체 후 복구를 확인하고 실제 Dev 전환 조건을 정했습니다</h3>
-              <figure class="obs-log-flow" aria-labelledby="pod-flow-title">
-                <figcaption id="pod-flow-title">로컬 Kubernetes에서 단일형을 검증한 순서</figcaption>
-                <ol class="obs-flow" role="list">
-                  <li><strong>Pod 정상 종료</strong><span>단일형 Pod 교체</span></li>
-                  <li><strong>같은 PVC 재부착</strong><span>기존 저장소로 기동</span></li>
-                  <li><strong>데이터 조회</strong><span>복구 결과와 신규 수집 확인</span></li>
-                </ol>
-              </figure>
-              <table class="obs-table">
-                <caption>삭제 요청부터 새 Pod가 Ready가 되기까지의 1회 측정</caption>
-                <thead><tr><th scope="col">구성</th><th scope="col">Ready</th><th scope="col">조회로 확인한 결과</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">Mimir</th><td>21.7초</td><td>기존 시계열과 교체 후 새 메트릭 조회</td></tr>
-                  <tr><th scope="row">Tempo</th><td>44.5초</td><td>정상 종료 시 플러시한 직전 트레이스를 저장 블록에서 재조회</td></tr>
-                </tbody>
-              </table>
-              <p>상용에 적용한 범위는 장애 복구와 로깅 개선입니다. 단일형과 선별 보존은 로컬 검증을 진행했고, 실제 Dev에서는 재시작 중 들어온 메트릭의 보존, Ingress 502·504의 upstream 추적, 선별 트레이스의 S3 재조회를 확인한 뒤 전환하기로 했습니다.</p>
-            </section>
-
-            <h3 id="monthly-cost">MinIO 볼륨 반납과 워커 감축에 따른 월 비용을 추정했습니다</h3>
-            <p>AWS 서울 리전에서 Mimir 50 GiB·Tempo 100 GiB의 MinIO PVC를 gp3로 가정했습니다. S3 전환 후 연결된 EBS 볼륨을 삭제하면 월 <strong>$13.68</strong>만큼 줄어듭니다. 신규 WAL·작업 공간용 gp3 60 GiB와 S3의 평균 저장량 118 GB 및 요청 비용에 월 <strong>$10.76</strong>을 잡았습니다. 워커 1대의 비용은 Linux 온디맨드 <code>m6i.large</code> 730시간으로 계산했습니다.</p>
-            <table class="obs-table">
-              <caption>운영 월 순절감 추정 · 기존 MinIO EBS 150 GiB 삭제, Loki 제외</caption>
-              <thead><tr><th scope="col">비용 항목</th><th scope="col">워커 유지</th><th scope="col">워커 1대 감축</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">기존 MinIO EBS 반납</th><td>+$13.68</td><td>+$13.68</td></tr>
-                <tr><th scope="row">전환 후 gp3·S3 비용</th><td>−$10.76</td><td>−$10.76</td></tr>
-                <tr><th scope="row">EC2 워커 감축</th><td>$0.00</td><td>+$86.14</td></tr>
-                <tr class="obs-table-result"><th scope="row">월 순절감 추정</th><td><strong>$2.92</strong></td><td><strong>$89.06</strong></td></tr>
-              </tbody>
-            </table>
-            <p>실제 청구 차이는 워커를 종료하고 기존 EBS 볼륨을 삭제한 뒤 S3 저장량·요청 수와 함께 확인하도록 했습니다.</p>
-            <p class="observability-references"><a href="https://instances.usage.ai/aws/ec2/m6i.large/">서울 EC2 m6i.large 단가</a><a href="https://aws-pricing.com/ap-northeast-2.html">서울 EBS gp3 단가</a><a href="https://cloudcostdb.com/aws/storage/object/standard/">서울 S3 Standard 단가</a></p>
-          </section>
+</details>
+<h3 id="rollout">같은 AZ의 공용 워커에서 WAL과 수집 데이터를 복구했다</h3>
+<div aria-label="비교 표" class="obs-table-scroll" role="region" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">단일 구성</th>
+<th scope="col">처음 드러난 한계와 통과 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row"><strong>Mimir</strong></th>
+<td>초기 Dev 시험에서는 Mimir가 Ready로 돌아와도 Collector의 전송 시간 초과로 메트릭이 빠졌다. 공용 워커 시험에서 Mimir 한도 <strong>1.5 vCPU·2 GiB</strong>, Collector 연속 실행, remote-write 요청 제한 <strong>90초</strong>와 재시도 최대 경과 <strong>180초</strong>를 적용하자 조회 공백 <strong>44.73초</strong>에 보낸 <strong>88,000/88,000샘플</strong>을 복구했다.</td>
+</tr>
+<tr>
+<th scope="row"><strong>Tempo</strong></th>
+<td>메모리 한도 <strong>1 GiB</strong>에서 <code>GOMEMLIMIT</code> 없이 동시 조회를 최대 5건까지 올린 초기 시험은 OOM으로 끝났다. <strong><code>GOMEMLIMIT=640MiB</code>·조회 동시성 1·7일 보존 설정</strong>에서는 15 RPS 피크 중 <strong>28/28건</strong>을 조회했다. 공용 워커 교체 뒤에는 공백 중 생성된 <strong>14건</strong>을 포함해 <strong>38/38건</strong>을 조회했다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>반대 AZ만 열어 두자 PV의 AZ 제약으로 두 파드가 배치되지 않았다. 같은 AZ의 대체 워커를 열자 기존 PVC를 재마운트하고 WAL을 복구했다. Tempo가 Ready가 된 직후에도 신규 trace ID 한 건은 404였고, Collector가 재시도한 뒤 조회됐다. 전환 완료 기준을 <strong>Collector 큐 해소와 공백 중 메트릭·trace ID 재조회</strong>까지로 잡았다. 운영 gp3의 실제 연결 시간, 피크 조회 동시성, S3에서 7일 경계의 트레이스 조회는 운영 전환 조건으로 남겼다.</p>
+<h3 id="monthly-cost">운영 배치 조건에서 월 절감액을 계산했다</h3>
+<p>12월 Prod 인벤토리는 <strong>공용 워커 6대, Mimir 전용 <code>m6i.large</code> 3대, Karpenter 컨트롤러용 EC2 2대</strong>였다. 공용 워커 한 대가 빠진 뒤에도 같은 AZ의 대체 워커에서 기존·재배치 파드와 시스템 예약분을 빼고 <strong>800m CPU·1,280 MiB·파드 슬롯 2개</strong>가 남아야 두 관측 파드를 함께 올릴 수 있다. 실제 gp3 연결과 피크 수용을 확인하고 대체 워커나 사양 증설 없이 수용하면, 워크로드 워커는 <strong>9→6대</strong>, 컨트롤러를 포함한 EC2는 <strong>11→8대</strong>가 된다.</p>
+<p>상용에서 측정한 CloudWatch 유입량은 일평균 <strong>9.39 → 0.49 GB</strong>였다. 서울 리전 공개 단가로 환산하면 앱 로그 수집비는 <strong>월 $214.09 → $11.17</strong>이고, 신규 Ingress 로그 비용을 더한 최종안은 <strong>월 $12.67</strong>이다. 전용 0대 모델은 로그 수집 순절감 <strong>$201.42</strong>와 EKS·확인된 EBS 절감 <strong>$277.48</strong>을 더하고 S3 증가분 <strong>$0.77</strong>을 차감한 <strong>월 $478.13</strong>이다. 전용 워커와 미부착 MinIO EBS 반납, 신규 Tempo WAL 비용을 반영한 값이다. 이 비용 범위에서 <strong>EKS 26.82%</strong>, <strong>EKS·로그 수집·S3 통합 38.29%</strong> 절감으로 환산했다.</p>
+<p>실시간 알림의 <strong>Redpanda→Redis Pub/Sub</strong> 전환은 앞선 운영 작업이다. 브로커 세 개를 서로 다른 호스트에 배치하는 anti-affinity가 있었고, 과거 기록에는 전환 후 <strong>12→9대</strong>가 남아 있다. 당시 SKU와 청구 내역이 확인되지 않아, 세 대를 서울 온디맨드 <code>t3a.large</code> 또는 <code>m6i.large</code>로 놓으면 <strong>월 $210.46~$263.89</strong>다. 이 워커들이 12월 인벤토리의 Mimir 감축 대상과 겹치지 않고 Redis의 증분 비용이 없다고 가정해 합산했다.</p>
+<div aria-label="비교 표" class="obs-table-scroll" role="region" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">Mimir 전용 워커</th>
+<th scope="col" style="text-align: right;">EKS·CloudWatch·S3 월 절감</th>
+<th scope="col" style="text-align: right;">Redpanda 감축 가정 포함 월 절감</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">3→2대</th>
+<td style="text-align: right;">$302.20</td>
+<td style="text-align: right;">$512.66~$566.09</td>
+</tr>
+<tr>
+<th scope="row">3→1대</th>
+<td style="text-align: right;">$390.17</td>
+<td style="text-align: right;">$600.63~$654.06</td>
+</tr>
+<tr>
+<th scope="row">3→0대</th>
+<td style="text-align: right;"><strong>$478.13</strong></td>
+<td style="text-align: right;"><strong>$688.59~$742.02</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>대표 성과 수치 · EKS·관측 비용 48% 절감 추정.</strong> Redpanda에서 줄인 워커를 <code>t3.large</code> 세 대로 가정했다. 전환 전 통합 기준액 <strong>$1,248.69</strong>에 해당 워커 비용 <strong>$233.23</strong>을 더하면 <strong>월 $1,481.92</strong>다. 모니터링 리사이징으로 Mimir 전용 워커를 0대로 줄이고 CloudWatch 로그 축소까지 적용한 비교 월액은 <strong>$770.56</strong>이다. <strong>월 $711.36(48.0%) 절감</strong>으로 환산했다. Redpanda 워커 사양을 <code>t3a.large</code>에서 <code>m6i.large</code>까지 바꾸면 통합 절감률은 <strong>47.19~49.06% 범위</strong>로 달라진다. 상용 로그 유입량과 과거 워커 감축 기록을 공개 단가로 환산하고, 모니터링의 운영 전환 조건을 충족한다고 가정했다.</p>
+<h3 id="다시-분산형으로-전환할-조건을-정했다">다시 분산형으로 전환할 조건을 정했다</h3>
+<p>피크에 Collector 적체가 누적되거나 조회 지연·OOM이 반복되는 경우, 또는 단일 AZ 장애 중에도 관측을 계속해야 하는 경우에는 분산형으로 전환하도록 설계했다. Collector 접속 주소와 Grafana 데이터소스 UID를 고정하고, GitOps에서 단일·분산 Helm values를 관리한다. 기존 쓰기 버퍼를 비운 뒤 같은 S3 블록과 테넌트를 새 구성에서 읽고 전환 중 데이터까지 대조한다. Mimir는 로컬에서 <strong>기존 508,000샘플</strong>과 <strong>WAL·전환 큐·신규 각 40건</strong>을 대조했고, Tempo의 블록·WAL 전환은 Dev 검증 조건으로 남겼다.</p>
+<p class="observability-references"><a href="/jeonneungit/case-alerts/">Redpanda에서 Redis Pub/Sub으로 전환한 사례</a><a href="https://aws.amazon.com/ec2/pricing/on-demand/">AWS EC2 온디맨드 요금</a><a href="https://aws.amazon.com/cloudwatch/pricing/">AWS CloudWatch 요금</a></p>
+</section>
         </div>
 
         <nav class="case-chapter-nav observability-references" aria-label="연관 사례">
