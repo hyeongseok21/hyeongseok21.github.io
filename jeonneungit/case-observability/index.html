@@ -276,16 +276,24 @@ if (!shouldSkipLogging(path, method)) {
 <p>조사는 CloudWatch의 오류 코드·요청 ID·trace ID에서 시작한다. Mimir로 요청량·오류율·지연과 영향 범위를 파악하고, 단일 Tempo에서는 의존성 호출을 재구성할 스팬을 <strong>7일</strong> 보존하도록 했다. 장기 조사에 필요한 대표 트레이스는 만료 전에 별도 S3 경로에 보관하도록 설계했다.</p>
 <h3 id="trace-code-review">트레이스 축소 전에 요청 컨텍스트와 저장 경로를 확인했다</h3>
 <p>Nest의 <code>AlsMiddleware</code>는 현재 OpenTelemetry 스팬과 <code>reqInfo</code>를 <code>AsyncLocalStorage</code>에 넣는다. 예외 필터는 같은 요청의 <code>reqInfo</code>에서 trace ID와 request ID를 읽어 오류 로그에 남긴다. 스팬이 종료되면 앱의 <code>BatchSpanProcessor</code>가 완료 스팬을 프로세스 메모리에 모아 OTLP로 Collector에 보낸다. Collector는 이를 Tempo에 전달하고, Tempo는 WAL과 S3 블록에 기록한다. 앱의 <code>AsyncLocalStorage</code>는 비동기 실행 경로에서 요청 컨텍스트를 이어준다. <a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry 컨텍스트 전파</a></p>
-<details id="trace-code"><summary>코드 발췌 · ALS 요청 컨텍스트와 trace ID 읽기</summary><pre class="typescript" tabindex="0"><code>// AlsMiddleware의 요청 컨텍스트 저장
+<details id="trace-code"><summary>코드 발췌 · ALS 요청 컨텍스트</summary><pre class="typescript" tabindex="0"><code>// AlsMiddleware의 요청 컨텍스트 저장
 const store = {
   activeSpan: req.activeSpan || api.trace.getSpan(api.context.active()) || null,
   reqInfo: req.reqInfo,
 };
-this.als.run(store, () =&gt; next());</code></pre><pre class="typescript" tabindex="0"><code>// 로컬 대조에서 사용한 getTraceId의 동작
-return activeSpan.spanContext().traceId;</code></pre></details>
+this.als.run(store, () =&gt; next());</code></pre></details>
 <p><strong>단일화와 7일 보존만 적용할 때는 앱의 ALS와 OTLP 전송을 유지한다.</strong> Collector의 Tempo 수신 주소, Grafana 조회 주소, Tempo의 WAL·S3·보존 설정이 전환 대상이다. 기존 <code>local-blocks</code>에 의존하는 TraceQL 메트릭이 있다면 단일 차트에서 generator 설정까지 확인한다.</p>
 <p><strong>저장 바이트를 줄일 때는 앱의 로거와 계측 코드를 확인한다.</strong> 기존 <code>ApiLoggerMiddleware</code>는 요청 본문·원본 경로·IP를 스팬 속성에 넣고, 요청·응답 로그 메시지도 스팬 이벤트로 추가한다. 이 필드를 줄이고 정규화한 경로, 상태·오류 코드, 소요 시간, 부모·자식 관계를 유지하는 방안을 검토했다. 상담 저장 합성 요청 <strong>500건</strong>에서 최소 필드만 남긴 변형은 요청당 완료 블록 크기가 <strong>1,864 B → 500 B</strong>였다. 스팬 수를 줄이는 경우에는 <code>tracer.ts</code>의 계측 범위를 본다. 기존 코드에서도 메트릭 엔드포인트와 일부 Express 계층의 자동 계측을 제외하고 있었다.</p>
-<p><strong>스팬을 줄이기 전에 trace ID 연결을 확인했다.</strong> 기존 로거의 <code>getTraceId</code>는 클라이언트 식별자나 새 값으로 <code>activeSpan.spanContext().traceId</code>를 덮어썼다. 유효한 <code>traceparent</code>가 도착한 두 서비스의 로컬 대조에서 기존 코드는 <strong>24/24건</strong>의 trace가 갈라졌다. 덮어쓰기만 제거하자 <strong>24/24건</strong>이 같은 trace ID로 연결됐다. SDK의 trace ID는 읽어서 로그에 쓰고, 앱 상관관계 ID는 별도 필드로 유지하는 변경 후보다. 검증 범위는 로컬 대조이며, 상용 전환 시에는 로그의 trace ID로 의존성 스팬까지 조회되는지 확인한다.</p>
+<p><strong>스팬을 줄이기 전에 trace ID 연결을 확인했다.</strong> 호출 대상 서비스의 SDK는 <code>traceparent</code>에서 받은 trace ID <code>T1</code>로 스팬을 만든다. 그 뒤 <code>api-logger.middleware.ts</code>의 <code>getTraceId()</code> <strong>159행</strong>에서 그 서비스의 활성 스팬에 다른 ID <code>T2</code>를 썼다. 호출을 보낸 서비스의 스팬은 <code>T1</code>에 남고, 호출을 받은 서비스의 스팬은 <code>T2</code>로 저장됐다. <code>parentSpanId</code>는 남아 있었고, Tempo에서 trace ID 하나로 조회하면 호출 경로가 갈라져 보였다. <a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry 컨텍스트 전파</a></p>
+<pre class="typescript" id="trace-id-rewrite-code" tabindex="0"><code>// 기존 api-logger.middleware.ts:155–161
+getTraceId(req: Request, activeSpan: api.Span) {
+  const id = req.headers['x-mac-id'];
+  const traceId = Array.isArray(id) ? id[0] : id ?? hexNanoid(32);
+
+  activeSpan.spanContext().traceId = traceId; // 159행
+  return traceId;
+}</code></pre>
+<p>앞선 두 서비스 실험에서 기존 코드는 <strong>24/24건</strong>의 trace가 갈라졌다. 로컬 대조에서 <code>getTraceId()</code>가 <code>return activeSpan.spanContext().traceId</code>로 SDK의 값을 읽기만 하게 바꾸자 <strong>24/24건</strong>이 같은 trace ID로 이어졌다. 앱 상관관계 ID는 별도 필드로 유지하는 변경 후보다. 운영 전환 전에는 로그의 trace ID로 의존성 스팬까지 조회되는지 확인한다.</p>
 <h4 id="trace-id-storage-comparison">같은 요청에서 trace ID 덮어쓰기의 저장 비용을 비교했다</h4>
 <p>같은 HTTP 요청 <strong>500건</strong>을 두 서비스에 보내는 실험을 <strong>3쌍</strong> 반복했다. 요청 경로·헤더·본문의 해시를 대조했고, 한쪽 로거에서 trace ID를 읽기만 하도록 바꿨다. 앱 초기화 스팬을 제외하고, 각 요청에 연결된 스팬의 필드를 그대로 Tempo 2.6.0의 분리된 테넌트에 적재했다.</p>
 <div aria-label="트레이스 분리 전후 비교" class="obs-table-scroll" role="region" tabindex="0"><table class="obs-table">
@@ -298,9 +306,9 @@ return activeSpan.spanContext().traceId;</code></pre></details>
 </thead>
 <tbody>
 <tr>
-<th scope="row">고유 trace ID</th>
-<td style="text-align: right;">3,000개</td>
-<td style="text-align: right;">1,500개</td>
+<th scope="row">고유 trace ID · Parquet 행</th>
+<td style="text-align: right;"><strong>3,000개</strong></td>
+<td style="text-align: right;"><strong>1,500개</strong></td>
 </tr>
 <tr>
 <th scope="row">전체 스팬</th>
@@ -314,7 +322,44 @@ return activeSpan.spanContext().traceId;</code></pre></details>
 </tr>
 </tbody>
 </table></div>
-<p>요청당 스팬은 양쪽 모두 <strong>7개</strong>였고, 고유 trace ID는 요청당 <strong>2개에서 1개</strong>로 줄었다. 완료 블록의 Parquet·bloom filter·인덱스·메타데이터를 합하면 <strong>202,165 B 절감</strong>, <strong>7.62% 감소</strong>였다. 반복별 감소율은 <strong>7.50~7.79% 범위</strong>였고, 완료 블록에서 뽑은 trace ID <strong>36/36건</strong>을 재조회했다. 이 수치는 로컬 파일 백엔드의 완료 블록 크기다.</p>
+<p>Tempo vParquet4는 trace 하나를 행 하나로 쓰고 스팬을 그 행 안에 저장한다. 요청당 스팬 <strong>7개</strong>는 그대로였다. 이전에는 <strong>4개와 3개</strong>가 서로 다른 trace 행에 들어갔고, SDK ID를 유지하자 <strong>7개가 한 행</strong>에 들어갔다. 행 수가 줄면서 <code>TraceID</code>·<code>TraceIDText</code> 컬럼의 저장 크기도 합계 <strong>68,837 B</strong> 줄었다. <a href="https://grafana.com/docs/tempo/latest/operations/schema/">Tempo Parquet 스키마</a></p>
+<div aria-label="Tempo 완료 블록 파일별 저장량" class="obs-table-scroll" role="region" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">완료 블록 파일 · 3쌍 합계</th>
+<th scope="col" style="text-align: right;">기존 덮어쓰기</th>
+<th scope="col" style="text-align: right;">SDK trace ID 유지</th>
+<th scope="col" style="text-align: right;">감소</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row"><code>data.parquet</code></th>
+<td style="text-align: right;">2,345,786 B</td>
+<td style="text-align: right;">2,143,630 B</td>
+<td style="text-align: right;"><strong>202,156 B</strong></td>
+</tr>
+<tr>
+<th scope="row">인덱스 <code>index</code></th>
+<td style="text-align: right;">126 B</td>
+<td style="text-align: right;">126 B</td>
+<td style="text-align: right;">0 B</td>
+</tr>
+<tr>
+<th scope="row">Bloom filter <code>bloom-0</code></th>
+<td style="text-align: right;">307,272 B</td>
+<td style="text-align: right;">307,272 B</td>
+<td style="text-align: right;">0 B</td>
+</tr>
+<tr>
+<th scope="row"><code>meta.json</code></th>
+<td style="text-align: right;">993 B</td>
+<td style="text-align: right;">984 B</td>
+<td style="text-align: right;">9 B</td>
+</tr>
+</tbody>
+</table></div>
+<p>완료 블록 전체는 <strong>202,165 B, 7.62% 감소</strong>했다. 이 중 <strong>202,156 B</strong>가 <code>data.parquet</code>에서 줄었고, Parquet 파일만 비교하면 <strong>8.62% 감소</strong>다. 완료 블록 감소율은 반복별 <strong>7.50~7.79% 범위</strong>였고, 블록에서 뽑은 trace ID <strong>36/36건</strong>을 재조회했다. 측정 범위는 로컬 Tempo의 완료 블록이며, 운영에서 줄일 수 있는 전체 저장 용량은 운영 요청 분포와 블록 구성을 확인한 뒤 산정한다.</p>
 <p><strong>과거 <code>83G</code>는 7일로 보존 기간을 줄인 뒤 관측한 Tempo MinIO 물리 사용량이다.</strong> 2026년 4월 10일 앱 Git 스냅샷에 덮어쓰기 코드가 있었다. 당시 운영에서 실제로 갈라진 trace 비율과 버킷의 구성별 사용량은 확인되지 않았다. 보관된 설정에는 병합 후 기존 블록의 삭제 유예와 metrics-generator의 <code>local-blocks</code> 저장도 있었고, 당시 적용 상태와 차지한 용량은 확인되지 않았다. <code>83G</code>는 운영 용량 검증 기준으로 사용하고, 이번 <strong>7.62% 감소</strong>는 같은 요청으로 재현한 로컬 결과로 기록했다.</p>
 <h3 id="일반-경고와-단건-긴급-알림을-검증했다">일반 경고와 단건 긴급 알림을 검증했다</h3>
 <p><strong>일반 경고.</strong> 첫 5xx는 조사 후보로 남기고, 같은 API에서 <strong>30분 내 서로 다른 5xx가 2건</strong>이면 업무시간에 경고하도록 설계했다. 첫 실패가 앱과 Ingress에 함께 기록돼도 카운터에는 한 건만 반영됐고 경고는 없었다. 두 번째 실패를 Mimir가 내려간 동안 보냈다. <strong>42.87초</strong>의 조회 공백이 끝난 뒤 <strong>23.16초</strong> 만에 로컬 웹훅으로 경고가 도착했다. 이후 <strong>39.16초</strong> 동안 총 <strong>1회</strong>였고 두 요청의 트레이스를 모두 조회했다.</p>
