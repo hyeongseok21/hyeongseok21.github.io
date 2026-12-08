@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 277" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">UTC 날짜와 id로 발신·수신 목록 이어 읽기</title>
+  <desc id="desc">수신 keyset과 발신 offset을 같은 date·id 경계로 필터링하고 마지막 항목으로 커서를 생성합니다.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#68786f" />
+    </marker>
+  </defs>
+  <rect width="864" height="277" fill="white" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="16" y="16" width="397" height="86" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="30" y="43" font-size="17" font-weight="700" fill="#263932" text-anchor="start">수신 · 내부 DB</text>
+    <text x="30" y="66" font-size="15" font-weight="400" fill="#465550" text-anchor="start">(receivedAt, id)로 keyset 조회</text>
+    <text x="30" y="88" font-size="15" font-weight="400" fill="#465550" text-anchor="start">이전 시각 또는 같은 시각의 더 작은 id</text>
+    <rect x="451" y="16" width="397" height="86" rx="8" fill="#f4f6f3" stroke="#9eafa5" />
+    <text x="465" y="43" font-size="17" font-weight="700" fill="#263932" text-anchor="start">발신 · 외부 API</text>
+    <text x="465" y="66" font-size="15" font-weight="400" fill="#465550" text-anchor="start">offset page · 날짜를 UTC로 정규화</text>
+    <text x="465" y="88" font-size="15" font-weight="400" fill="#465550" text-anchor="start">동률 키는 clientKey, 없으면 발신 id</text>
+    <line x1="215" y1="104" x2="215" y2="120" stroke="#465550" marker-end="url(#arr)" />
+    <line x1="650" y1="104" x2="650" y2="120" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="16" y="126" width="832" height="112" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="31" y="152" font-size="17" font-weight="700" fill="#263932" text-anchor="start">date DESC · id DESC로 병합한 뒤 limit만 응답</text>
+    <text x="31" y="177" font-size="15" font-weight="600" fill="#263932" text-anchor="start">동일 UTC 시각의 예 · M-03 → M-02  |  다음 페이지에 M-01</text>
+    <text x="31" y="203" font-size="15" font-weight="600" fill="#263932" text-anchor="start">마지막 응답의 커서 · UTC ISO 시각 | encodeURIComponent(id)</text>
+    <text x="16" y="261" font-size="15" font-weight="400" fill="#465550" text-anchor="start">같은 시각에는 더 작은 id부터 이어 읽습니다. 소스 구분자와 snapshot은 후속 설계입니다.</text>
+  </g>
+  <view id="compact" viewBox="0 305 340 309" />
+  <g transform="translate(0 305)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="309" rx="0" fill="#fff" />
+    <rect x="10" y="12" width="320" height="64" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="23" y="37" font-size="17" font-weight="700" fill="#263932" text-anchor="start">수신 · 내부 DB keyset</text>
+    <text x="23" y="61" font-size="15" font-weight="400" fill="#465550" text-anchor="start">receivedAt, id를 전역 경계와 비교</text>
+    <rect x="10" y="98" width="320" height="64" rx="8" fill="#f4f6f3" stroke="#9eafa5" />
+    <text x="23" y="123" font-size="17" font-weight="700" fill="#263932" text-anchor="start">발신 · 외부 API offset</text>
+    <text x="23" y="147" font-size="15" font-weight="400" fill="#465550" text-anchor="start">UTC 정규화 · clientKey, 없으면 발신 id</text>
+    <rect x="10" y="184" width="320" height="86" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="23" y="209" font-size="17" font-weight="700" fill="#263932" text-anchor="start">병합 · date DESC, id DESC</text>
+    <text x="23" y="233" font-size="15" font-weight="400" fill="#465550" text-anchor="start">동일 시각 M-03 → M-02 | 다음 M-01</text>
+    <text x="23" y="255" font-size="15" font-weight="400" fill="#465550" text-anchor="start">커서: UTC ISO | encodeURIComponent(id)</text>
+    <text x="13" y="292" font-size="15" font-weight="400" fill="#465550" text-anchor="start">같은 시각에는 더 작은 id부터 이어 읽기</text>
+  </g>
+</svg>

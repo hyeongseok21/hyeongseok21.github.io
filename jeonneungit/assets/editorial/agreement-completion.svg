@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 238" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">접수와 이미지 완료를 분리</title>
+  <desc id="desc">상담사 Lambda Event 경로와 최종 실패 Redis 임시 저장 및 동기 복구를 구분합니다.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#68786f" />
+    </marker>
+  </defs>
+  <rect width="864" height="238" fill="white" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <text x="14" y="22" font-size="15" font-weight="650" fill="#263932" text-anchor="start">상담사 요청 · 정상 경로</text>
+    <rect x="14" y="34" width="262" height="72" rx="7" fill="#edf3f9" stroke="#46668b" />
+    <text x="28" y="58" font-size="16" font-weight="650" fill="#263932" text-anchor="start">API</text>
+    <text x="28" y="80" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Lambda Event 호출</text>
+    <rect x="300" y="34" width="262" height="72" rx="7" fill="#edf5ed" stroke="#387453" />
+    <text x="314" y="58" font-size="16" font-weight="650" fill="#263932" text-anchor="start">Lambda 202</text>
+    <text x="314" y="80" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">예정 key 반환 · 객체 미확정</text>
+    <path d="M276 70.0 L298 70.0" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <rect x="586" y="34" width="262" height="72" rx="7" fill="#f4f6f3" stroke="#aab8af" />
+    <text x="600" y="58" font-size="16" font-weight="650" fill="#263932" text-anchor="start">Lambda → S3</text>
+    <text x="600" y="80" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">이미지 생성 및 저장</text>
+    <path d="M562 70.0 L584 70.0" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <text x="14" y="132" font-size="15" font-weight="650" fill="#263932" text-anchor="start">최종 실패 · 동기 복구 경로</text>
+    <rect x="14" y="144" width="262" height="72" rx="7" fill="#f4f6f3" stroke="#aab8af" />
+    <text x="28" y="168" font-size="16" font-weight="650" fill="#263932" text-anchor="start">실패 callback</text>
+    <text x="28" y="190" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Redis에 입력 임시 저장</text>
+    <rect x="300" y="144" width="262" height="72" rx="7" fill="#fcf4e8" stroke="#a46c32" />
+    <text x="314" y="168" font-size="16" font-weight="650" fill="#263932" text-anchor="start">동기 재생성</text>
+    <text x="314" y="190" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">최종 실패 건만 처리</text>
+    <path d="M276 180.0 L298 180.0" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <rect x="586" y="144" width="262" height="72" rx="7" fill="#edf5ed" stroke="#387453" />
+    <text x="600" y="168" font-size="16" font-weight="650" fill="#263932" text-anchor="start">결과 확인</text>
+    <text x="600" y="190" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">재처리 후 Redis 입력 삭제</text>
+    <path d="M562 180.0 L584 180.0" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <text x="14" y="233" font-size="15" font-weight="400" fill="#263932" text-anchor="start">Lambda 자동 재시도 후에도 실패한 건만 동기 복구 · 고객 직접 제출은 동기 유지</text>
+  </g>
+  <view id="compact" viewBox="0 266 340 267" />
+  <g transform="translate(0 266)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="267" rx="0" fill="#fff" />
+    <rect x="10" y="12" width="320" height="86" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="23" y="37" font-size="17" font-weight="700" fill="#263932" text-anchor="start">정상 경로 · 상담사 요청</text>
+    <text x="23" y="61" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Lambda Event 202는 접수 확인</text>
+    <text x="23" y="83" font-size="15" font-weight="400" fill="#465550" text-anchor="start">이미지 생성 후 S3 저장</text>
+    <rect x="10" y="120" width="320" height="108" rx="8" fill="#fbf4e8" stroke="#93602b" />
+    <text x="23" y="145" font-size="17" font-weight="700" fill="#263932" text-anchor="start">최종 실패 · 동기 복구</text>
+    <text x="23" y="169" font-size="15" font-weight="400" fill="#465550" text-anchor="start">자동 재시도 후 callback</text>
+    <text x="23" y="191" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Redis에 입력 임시 저장 → 동기 재생성</text>
+    <text x="23" y="213" font-size="15" font-weight="400" fill="#465550" text-anchor="start">객체 확인 · 재처리 뒤 Redis 정리</text>
+    <text x="13" y="250" font-size="15" font-weight="400" fill="#465550" text-anchor="start">고객 직접 제출 경로는 동기로 유지</text>
+  </g>
+</svg>

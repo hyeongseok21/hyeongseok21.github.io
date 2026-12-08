@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow">
-  <meta name="description" content="B2B CRM 오늘상담의 백엔드 개발과 EKS 운영을 맡아 수작업 운영, 레거시 서버와 서비스 규모 대비 과한 인프라 구성을 재정리한 사례입니다.">
-  <meta name="theme-color" content="#f5f6f2">
-  <title>오늘상담 백엔드 개발 및 운영 | 서형석</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261202-11">
+  <meta name="description" content="오늘상담의 고객 이관, 영업 데모 센터 개설, 비동기 실패 복구와 장애 대응을 개선한 서형석의 운영 사례입니다.">
+  <meta name="theme-color" content="#e7f2eb">
+  <title>오늘상담 고객 이관과 장애 대응 개선 | 서형석</title>
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-5">
+  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=3">
 </head>
-<body>
+<body class="home-page">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
     <a class="brand" href="/jeonneungit/" aria-label="포트폴리오 홈"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
-    <nav class="global-nav" aria-label="주요 탐색"><a href="#cases">프로젝트</a><a href="/levit/">레브잇 경력</a></nav>
+    <nav class="global-nav" aria-label="주요 탐색"><a href="#cases">프로젝트</a><a href="#talk">더 이야기할 것</a></nav>
   </header>
 
   <main>
@@ -21,76 +22,145 @@
       <div class="hero-grid">
         <div>
           <div class="eyebrow">전능아이티 · Backend Engineer</div>
-          <h1>B2B CRM 백엔드<br><em>개발 및 EKS 운영</em></h1>
-          <p class="hero-lead">오늘상담은 상담센터가 고객, 일정, 상담, 메시지와 알림을 관리하는 B2B CRM입니다. 정식 출시 뒤 약 1년 동안 상용 API와 EKS 운영을 맡았고, 수작업 고객 이관과 Kafka 기반 알림 구조를 개선했습니다.</p>
-          <div class="hero-actions"><a class="button primary" href="#cases">주요 작업 보기 <span>↓</span></a></div>
+          <h1>오늘상담의 수작업을 줄이고<br><em>장애 대응을 정비했습니다</em></h1>
+          <p class="hero-lead">4인 제품팀의 단독 백엔드 담당으로 상담·고객관리 SaaS 오늘상담을 개발·운영했습니다. 정식 출시 뒤 약 1년 동안 고객 이관에서 오류를 더 일찍 찾고, 최종 실패한 비동기 작업을 복구할 수 있게 했습니다. 군 복무 기간 중 전능아이티에 재직했습니다.</p>
+          <nav class="hero-actions featured-links" aria-label="대표 사례"><a href="/jeonneungit/case-observability/">Observability Right-Sizing</a><a href="/jeonneungit/case-alerts/">실시간 알림 Right-Sizing</a><a href="/jeonneungit/case-crm/">AI 보조 CRM 데이터 이관</a></nav>
         </div>
         <aside class="hero-ledger" aria-label="오늘상담 운영 결과">
-          <div><span>담당</span><strong>백엔드 개발 · 데이터 이관 · EKS 운영</strong></div>
-          <div><span>기간</span><strong>정식 출시 후 약 1년</strong></div>
-          <div><span>대표 결과</span><strong>이관 3시간 → 3분 · node 12 → 9 · 월 비용 약 20% 절감</strong></div>
+          <div><span>고객 이관</span><strong>기존 승인 매핑을 재사용하고 오류가 난 행만 다시 검증</strong></div>
+          <div><span>영업 데모</span><strong>준비된 센터가 있을 때 개설 응답 약 1초</strong></div>
+          <div><span>서비스 운영</span><strong>비동기 최종 실패 재처리 · 상용 EKS 워크로드 순차 이관</strong></div>
         </aside>
       </div>
     </section>
 
     <section class="light-section cases" id="cases">
       <div class="shell">
-        <header class="section-heading">
+        <header class="section-heading section-heading-single">
           <div><span class="eyebrow">전능아이티 · 주요 작업</span><h2>오늘상담 운영 개선 사례</h2></div>
-          <p>운영에 반영한 네 가지 사례입니다.</p>
         </header>
 
-        <div class="case-list">
-          <a class="case-card reveal" href="/jeonneungit/case-agreement/">
-            <div class="case-no">01</div>
-            <div class="case-card-main">
-              <span class="case-category">동의서 이미지 · 병목 분석과 API 비동기화</span>
-              <h3>동의서 이미지 생성 병목 분석 및<br>API 비동기화</h3>
-              <p>상담사 동의서 API를 S3 GET·render·encode·S3 PUT 단계로 측정했습니다. PNG 인코딩을 줄인 뒤 S3 I/O가 임계 경로에 남는 것을 확인하고, 상담사 요청의 접수와 이미지 완료를 분리했습니다.</p>
-              <p class="case-question"><span>기술 질문</span><strong>CPU 병목이 줄어든 뒤 S3 I/O를 사용자 응답 경로에서 어떻게 분리할 것인가</strong></p>
-              <p class="case-result-line"><strong>2.5초 → 0.6초</strong><span>이미지 완료 시간이 아니라 API 접수 응답 기록</span></p>
-            </div>
-          </a>
+        <div class="capability-lens" aria-labelledby="capability-lens-title">
+          <div><strong id="capability-lens-title">역량 축으로 보기</strong><span id="capability-lens-status" aria-live="polite">전체 사례를 보고 있습니다.</span></div>
+          <div class="capability-controls" role="group" aria-label="사례 강조 기준">
+            <button type="button" class="active" data-capability-filter="all" aria-pressed="true">전체</button>
+            <button type="button" data-capability-filter="realtime" aria-pressed="false">실시간 시스템</button>
+            <button type="button" data-capability-filter="async" aria-pressed="false">비동기 프로세싱</button>
+            <button type="button" data-capability-filter="distributed" aria-pressed="false">분산 시스템</button>
+            <button type="button" data-capability-filter="data" aria-pressed="false">데이터 시스템</button>
+            <button type="button" data-capability-filter="api" aria-pressed="false">API Design</button>
+          </div>
+        </div>
 
-          <a class="case-card reveal" href="/jeonneungit/case-alerts/">
-            <div class="case-no">02</div>
-            <div class="case-card-main">
-              <span class="case-category">알림 구조 단순화 · 비용 절감</span>
-              <h3>알림 구조 단순화:<br>Kafka/Redpanda에서 Redis Pub/Sub으로</h3>
-              <p>알림 이력의 source of truth는 MySQL이었고 broker replay는 사용하지 않았습니다. Redis Pub/Sub에는 화면 갱신 신호만 남기고, DB commit 이후 publish하도록 실행 순서를 정리했습니다.</p>
-              <p class="case-question"><span>기술 질문</span><strong>durable history가 DB에 있을 때 별도 log broker가 어떤 보장을 실제로 더하는가</strong></p>
-              <p class="case-result-line"><strong>node 12 → 9</strong><span>월 EKS 비용 약 20% 절감</span></p>
-            </div>
-          </a>
+        <div class="case-hierarchy" data-capability-cards>
+          <section class="case-tier" id="workload-right-sizing" aria-labelledby="flagship-cases-title">
+            <div class="tier-heading"><span>대표 프로젝트</span><h3 id="flagship-cases-title">EKS 워크로드 Right-Sizing</h3></div>
+            <div class="case-grid featured-grid">
+              <a class="case-card case-card-featured reveal" href="/jeonneungit/case-observability/" data-capabilities="distributed">
+                <div class="case-no">01</div>
+                <div class="case-card-main">
+                  <div class="case-meta-row"><span class="case-category">관측 인프라 · Mimir·Tempo</span></div>
+                  <h3>Mimir·Tempo 장애 복구와 Observability Right-Sizing</h3>
+                  <p>Grafana 조회를 복구한 뒤 중복 로그 수집기와 응답 본문 로깅을 줄였습니다. 장애 조사에 필요한 신호를 기준으로 단일형과 선별 보존 정책을 로컬에서 검증했습니다.</p>
+                  <p class="case-result-line"><strong>상용 CloudWatch 일평균 9.39 → 0.49 GB</strong><span>동일 요일 전후 비교 · 로그 유입량 94.8% 감소</span></p>
+                </div>
+              </a>
 
-          <a class="case-card reveal" href="/jeonneungit/case-crm/">
-            <div class="case-no">03</div>
-            <div class="case-card-main">
-              <span class="case-category">CRM 데이터 이관 · 작업 시간 단축</span>
-              <h3>복제 스크립트에서<br>승인 가능한 CRM 이관으로</h3>
-              <p>고객사마다 다른 Excel을 mapping 해석, preview·검증, 승인 후 실행 단계로 나눴습니다. Client와 종속 테이블은 FK 순서에 맞춰 처리하고 승인된 매핑은 다음 이관에서 재사용했습니다.</p>
-              <p class="case-question"><span>기술 질문</span><strong>사람이 승인할 schema mapping과 실제 DB write를 어디에서 분리할 것인가</strong></p>
-              <p class="case-result-line"><strong>비숙련자 약 3시간 → 3분</strong><span>승인된 매핑을 재사용한 Preview·Validation 기준</span></p>
+              <a class="case-card case-card-featured reveal" href="/jeonneungit/case-alerts/" data-capabilities="realtime async distributed">
+                <div class="case-no">02</div>
+                <div class="case-card-main">
+                  <div class="case-meta-row"><span class="case-category">실시간 시스템 · 인프라 운영</span><time class="case-period" datetime="2026-04">2026.04</time></div>
+                  <h3>실시간 알림 워크로드 right-sizing</h3>
+                  <p>평시 약 1.5 RPS인 알림에 사용한 Redpanda는 Helm 설정 기준으로 브로커 3개를 띄우려면 서로 다른 워커 노드 3대가 필요했습니다. 알림 이력은 MySQL에 두고 실시간 신호를 Redis Pub/Sub으로 옮겼습니다.</p>
+                  <p class="case-result-line"><strong>EKS 노드 12 → 9대</strong><span>Mimir·Tempo 유지 · 전환 후 월 EKS 비용 약 20% 절감</span></p>
+                </div>
+              </a>
             </div>
-          </a>
+          </section>
 
-          <a class="case-card reveal" href="/jeonneungit/case-eks/">
-            <div class="case-no">07</div>
-            <div class="case-card-main">
-              <span class="case-category">Kubernetes 운영</span>
-              <h3>EKS 1.33 업그레이드와 Stateful 워크로드 이관</h3>
-              <p>Upgrade Insights의 AL2 호환성 오류를 확인했습니다. RWO EBS와 가용 영역 제약으로 막힌 노드 전환을 순차 이관으로 해결하고, Grafana로 상용 업그레이드 중과 이후의 상태를 확인했습니다.</p>
-              <p class="case-question"><span>기술 질문</span><strong>RWO EBS가 붙은 Stateful 워크로드를 어떤 순서로 옮기고 검증할 것인가</strong></p>
-              <p class="case-result-line"><strong>상용 EKS 1.32 → 1.33 정상 완료</strong><span>AL2023 순차 이관 · 개발 선검증</span></p>
+          <section class="case-tier" id="customer-onboarding" aria-labelledby="customer-onboarding-title">
+            <div class="tier-heading"><span>대표 프로젝트</span><h3 id="customer-onboarding-title">고객 온보딩</h3></div>
+            <a class="case-card case-card-compact reveal" href="/jeonneungit/case-crm/" data-capabilities="data">
+              <div class="case-no">03</div>
+              <div class="case-card-main">
+                <div class="case-meta-row"><span class="case-category">데이터 시스템 · AI 보조 이관</span><time class="case-period">2026.03–06</time></div>
+                <h3>LLM Assist CRM 데이터 이관 셀프 시스템 설계</h3>
+                <p>원본 행 식별·참조값 매핑·원본 보존을 순서대로 확정하도록 이관을 재설계했습니다. Client 운영 경로에서는 오류 행만 고쳐 재검증할 수 있었습니다.</p>
+                <p class="case-result-line"><strong>비숙련자 3시간+ → 약 2–3분</strong><span>승인 매핑이 있는 동일 CRM의 Client 반복 이관 · 파일 업로드부터 미리보기·검증 결과 확인까지</span></p>
+              </div>
+            </a>
+          </section>
+
+          <section class="case-tier" aria-labelledby="core-cases-title">
+            <div class="tier-heading"><span>핵심 구현</span><h3 id="core-cases-title">처리 경계와 동시성을 코드로 다룬 사례</h3></div>
+            <div class="case-grid core-grid">
+              <a class="case-card reveal" href="/jeonneungit/case-agreement/" data-capabilities="async distributed">
+                <div class="case-no">04</div>
+                <div class="case-card-main">
+                  <div class="case-meta-row"><span class="case-category">비동기 프로세싱 · 실패 복구</span><time class="case-period" datetime="2026-06">2026.06</time></div>
+                  <h3>동의서 이미지 생성 병목과<br>낮은 빈도의 최종 실패 복구</h3>
+                  <p>Lambda Event와 자동 재시도 2회 뒤의 최종 실패만 callback으로 수집했습니다. Redis에 직렬화한 서명 payload로 동기 재처리하고 성공 뒤 삭제하는 좁은 fallback을 선택했습니다.</p>
+                  <p class="case-result-line"><strong>약 2.5초 → 0.6초</strong><span>상담사 API 첫 응답 시간 · 전환 후 접수까지</span></p>
+                </div>
+              </a>
+
+              <a class="case-card reveal" href="/jeonneungit/case-demo/" data-capabilities="async distributed data">
+                <div class="case-no">05</div>
+                <div class="case-card-main">
+                  <div class="case-meta-row"><span class="case-category">분산 작업 · 데모 데이터 프로비저닝</span><time class="case-period" datetime="2025-10">2025.10</time></div>
+                  <h3>영업용 데모 센터 개설 대기 단축</h3>
+                  <p>데모 센터 전체를 미리 생성하고 개설 요청에 준비된 센터를 배정해, 영업팀이 시연에 필요한 환경을 더 빨리 열 수 있게 했습니다.</p>
+                  <p class="case-result-line"><strong>개설 응답 약 1초</strong><span>사전 생성 Pool에서 준비된 센터를 할당한 요청 기준</span></p>
+                </div>
+              </a>
+
+              <a class="case-card reveal" href="/jeonneungit/case-api-design/" data-capabilities="api">
+                <div class="case-no">06</div>
+                <div class="case-card-main">
+                  <div class="case-meta-row"><span class="case-category">API Design · 다중 데이터소스 페이지네이션</span><time class="case-period" datetime="2026-03">2026.03</time></div>
+                  <h3>수신·발신 메시지를 한 목록에서 조회</h3>
+                  <p>수신·발신을 합칠 때 두 번 적용한 offset이 메시지를 건너뛰었습니다. 같은 시각과 메시지 키를 기준으로 정렬해 다음 페이지의 경계를 통일했습니다.</p>
+                  <p class="case-result-line"><strong>수신·발신 이력을 하나의 커서로 조회</strong><span>최근 구간부터 필요한 만큼 검색 기간 확장</span></p>
+                </div>
+              </a>
             </div>
-          </a>
+          </section>
+
+          <section class="case-tier operations-tier" aria-labelledby="operations-case-title">
+            <div class="tier-heading"><span>운영 기반</span><h3 id="operations-case-title">Kubernetes 운영</h3></div>
+            <a class="case-card case-card-compact reveal" href="/jeonneungit/case-eks/" data-capabilities="distributed">
+              <div class="case-no">07</div>
+              <div class="case-card-main">
+                <div class="case-meta-row"><span class="case-category">Kubernetes · 버전 업그레이드</span><time class="case-period" datetime="2026-04">2026.04</time></div>
+                <h3>EKS 1.33 업그레이드와 Stateful 워크로드 이관</h3>
+                <p>기존 EBS 볼륨의 AZ와 연결 상태를 확인하며 Stateful 워크로드를 AL2023으로 순차 이관했습니다.</p>
+                <p class="case-result-line"><strong>상용 EKS 1.32 → 1.33</strong><span>개발 선검증 · 상용 control plane 업그레이드 완료</span></p>
+              </div>
+            </a>
+          </section>
         </div>
       </div>
     </section>
 
+    <section class="talk-index" id="talk" aria-labelledby="talk-index-title">
+      <div class="shell">
+        <header class="section-heading compact-heading">
+          <div><h2 id="talk-index-title">조건이 달라지면 다시 볼 설계</h2></div>
+        </header>
+        <div class="talk-list">
+          <a href="/jeonneungit/case-observability/#rollout"><span>Observability</span><strong>단일형을 실제 Dev로 전환하기 전에 확인할 조건</strong></a>
+          <a href="/jeonneungit/case-alerts/#talk"><span>실시간 알림</span><strong>Kafka나 Streams가 다시 필요한 조건</strong></a>
+          <a href="/jeonneungit/case-crm/#result"><span>LLM Assist CRM 데이터 이관 셀프 시스템 설계</span><strong>Client 이관에서 검증 오류를 행 단위로 고친 결과</strong></a>
+          <a href="/jeonneungit/case-agreement/#talk"><span>동의서 이미지</span><strong>최종 실패 콜백에 작업 상태 저장을 추가할 시점</strong></a>
+          <a href="/jeonneungit/case-demo/#talk"><span>데모 센터</span><strong>센터 사전 생성의 보충 속도와 운영 비용</strong></a>
+          <a href="/jeonneungit/case-api-design/#talk"><span>다중 소스 API</span><strong>이진 탐색보다 검색 기간을 점진적으로 넓힌 이유</strong></a>
+          <a href="/jeonneungit/case-eks/#talk"><span>Kubernetes 운영</span><strong>관측 장애 중 노드 이관을 멈추는 기준</strong></a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer><span>서형석 · Backend Engineer</span><span>오늘상담 정식 출시 이후 1년의 운영 기록</span></footer>
-  <script src="/jeonneungit/app.js"></script>
+  <script src="/jeonneungit/app.js?v=20261204-4"></script>
 </body>
 </html>

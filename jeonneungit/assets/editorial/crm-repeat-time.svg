@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="151" viewBox="0 0 340 151" role="img" aria-labelledby="title description">
+  <title id="title">Client 반복 이관의 검증 시간</title>
+  <desc id="description">기존 승인 매핑을 재사용한 같은 CRM의 Client 반복 이관에서 비숙련자가 파일을 올리고 미리보기·검증 결과를 확인하기까지 3시간 이상에서 약 2–3분으로 단축됐습니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="151" rx="8" fill="#fff" stroke="none"/>
+    <text x="15" y="23" font-size="15" font-weight="650" fill="#24342d" text-anchor="start">Client 반복 이관의 검증 시간</text>
+    <rect x="10" y="36" width="144" height="70" rx="8" fill="#f3f5f7" stroke="#d3d9df"/>
+    <rect x="186" y="36" width="144" height="70" rx="8" fill="#eaf4ee" stroke="#a7c9b8"/>
+    <text x="22" y="61" font-size="14" font-weight="500" fill="#24342d" text-anchor="start">기존 과정</text>
+    <text x="22" y="90" font-size="22" font-weight="730" fill="#24342d" text-anchor="start">3시간 이상</text>
+    <text x="198" y="61" font-size="14" font-weight="500" fill="#205b46" text-anchor="start">승인 매핑 재사용</text>
+    <text x="198" y="90" font-size="22" font-weight="730" fill="#205b46" text-anchor="start">약 2–3분</text>
+    <path d="M160 73h19m-5-5 5 5-5 5" fill="none" stroke="#205b46" stroke-width="1.8"/>
+    <text x="15" y="127" font-size="13" font-weight="500" fill="#24342d" text-anchor="start">같은 CRM · 파일 업로드부터 검증 결과 확인</text>
+    <text x="15" y="144" font-size="12.5" font-weight="500" fill="#24342d" text-anchor="start">신규 예외 검토와 최종 DB 적재는 측정 범위 밖</text>
+  </g>
+</svg>

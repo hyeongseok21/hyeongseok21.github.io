@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 478 220" role="img" aria-labelledby="chart-title chart-desc">
+  <title id="chart-title">상용 CloudWatch 일별 로그 유입량</title>
+  <desc id="chart-desc">2026년 6월 2일부터 7월 13일까지 42일간 일별 유입량을 표시했다. 비교 구간은 6월 8일부터 14일, 6월 22일부터 28일이며, 6월 16일부터 17일 사이에 유입량 급감이 관측됐다.</desc>
+  <rect width="478" height="220" rx="10" fill="#f8fbf9"/>
+  <rect class="comparison-before" x="106.87" y="34" width="69.83" height="147" rx="3" fill="#dcebe3"/>
+  <rect class="comparison-after" x="246.52" y="34" width="69.83" height="147" rx="3" fill="#cde7db"/>
+  <rect class="observed-change" x="186.67" y="34" width="19.95" height="147" rx="3" fill="#f6e3bf"/>
+  <g fill="#3a564b" font-family="system-ui, sans-serif" font-size="15" font-weight="550">
+    <text x="14" y="20">GB</text>
+  <path d="M52 181.00H461" stroke="#aebfb7"/>
+  <text x="42" y="185.50" text-anchor="end">0</text>
+  <path d="M52 132.00H461" stroke="#dce8e1"/>
+  <text x="42" y="136.50" text-anchor="end">4</text>
+  <path d="M52 83.00H461" stroke="#dce8e1"/>
+  <text x="42" y="87.50" text-anchor="end">8</text>
+  <path d="M52 34.00H461" stroke="#dce8e1"/>
+  <text x="42" y="38.50" text-anchor="end">12</text>
+  <text x="52.00" y="206" text-anchor="start">6/2</text>
+  <text x="111.85" y="206" text-anchor="middle">6/8</text>
+  <text x="181.68" y="206" text-anchor="middle">6/15</text>
+  <text x="251.51" y="206" text-anchor="middle">6/22</text>
+  <text x="321.34" y="206" text-anchor="middle">6/29</text>
+  <text x="391.17" y="206" text-anchor="middle">7/6</text>
+  <text x="461.00" y="206" text-anchor="end">7/13</text>
+  </g>
+  <polyline points="52.00,46.10 61.98,106.88 71.95,50.63 81.93,41.69 91.90,87.53 101.88,141.62 111.85,67.35 121.83,52.17 131.80,50.85 141.78,56.56 151.76,50.48 161.73,39.83 171.71,144.43 181.68,59.23 191.66,148.12 201.63,174.18 211.61,174.37 221.59,173.79 231.56,174.89 241.54,179.62 251.51,175.98 261.49,174.22 271.46,174.66 281.44,173.75 291.41,173.28 301.39,174.17 311.37,179.20 321.34,175.48 331.32,174.12 341.29,173.43 351.27,173.60 361.24,173.11 371.22,174.48 381.20,179.00 391.17,175.97 401.15,174.64 411.12,173.94 421.10,174.37 431.07,173.01 441.05,174.94 451.02,179.71 461.00,175.83" fill="none" stroke="#14543f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <g fill="#14543f">
+    <circle cx="52.00" cy="46.10" r="1.55"/>
+    <circle cx="61.98" cy="106.88" r="1.55"/>
+    <circle cx="71.95" cy="50.63" r="1.55"/>
+    <circle cx="81.93" cy="41.69" r="1.55"/>
+    <circle cx="91.90" cy="87.53" r="1.55"/>
+    <circle cx="101.88" cy="141.62" r="1.55"/>
+    <circle cx="111.85" cy="67.35" r="1.55"/>
+    <circle cx="121.83" cy="52.17" r="1.55"/>
+    <circle cx="131.80" cy="50.85" r="1.55"/>
+    <circle cx="141.78" cy="56.56" r="1.55"/>
+    <circle cx="151.76" cy="50.48" r="1.55"/>
+    <circle cx="161.73" cy="39.83" r="1.55"/>
+    <circle cx="171.71" cy="144.43" r="1.55"/>
+    <circle cx="181.68" cy="59.23" r="1.55"/>
+    <circle cx="191.66" cy="148.12" r="1.55"/>
+    <circle cx="201.63" cy="174.18" r="1.55"/>
+    <circle cx="211.61" cy="174.37" r="1.55"/>
+    <circle cx="221.59" cy="173.79" r="1.55"/>
+    <circle cx="231.56" cy="174.89" r="1.55"/>
+    <circle cx="241.54" cy="179.62" r="1.55"/>
+    <circle cx="251.51" cy="175.98" r="1.55"/>
+    <circle cx="261.49" cy="174.22" r="1.55"/>
+    <circle cx="271.46" cy="174.66" r="1.55"/>
+    <circle cx="281.44" cy="173.75" r="1.55"/>
+    <circle cx="291.41" cy="173.28" r="1.55"/>
+    <circle cx="301.39" cy="174.17" r="1.55"/>
+    <circle cx="311.37" cy="179.20" r="1.55"/>
+    <circle cx="321.34" cy="175.48" r="1.55"/>
+    <circle cx="331.32" cy="174.12" r="1.55"/>
+    <circle cx="341.29" cy="173.43" r="1.55"/>
+    <circle cx="351.27" cy="173.60" r="1.55"/>
+    <circle cx="361.24" cy="173.11" r="1.55"/>
+    <circle cx="371.22" cy="174.48" r="1.55"/>
+    <circle cx="381.20" cy="179.00" r="1.55"/>
+    <circle cx="391.17" cy="175.97" r="1.55"/>
+    <circle cx="401.15" cy="174.64" r="1.55"/>
+    <circle cx="411.12" cy="173.94" r="1.55"/>
+    <circle cx="421.10" cy="174.37" r="1.55"/>
+    <circle cx="431.07" cy="173.01" r="1.55"/>
+    <circle cx="441.05" cy="174.94" r="1.55"/>
+    <circle cx="451.02" cy="179.71" r="1.55"/>
+    <circle cx="461.00" cy="175.83" r="1.55"/>
+  </g>
+</svg>

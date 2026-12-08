@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 256" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">알림의 영속 상태와 실시간 전달 분리</title>
+  <desc id="desc">MySQL 커밋 이후 전송 계층을 Redis Pub/Sub으로 교체했습니다. 발행에 실패해도 다음 목록 API 조회에서 알림을 읽을 수 있습니다.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#68786f" />
+    </marker>
+  </defs>
+  <rect width="864" height="256" fill="white" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <text x="14" y="22" font-size="15" font-weight="650" fill="#a46c32" text-anchor="start">BEFORE</text>
+    <rect x="14" y="34" width="262" height="70" rx="7" fill="#f4f6f3" stroke="#aab8af" />
+    <text x="28" y="58" font-size="16" font-weight="650" fill="#263932" text-anchor="start">MySQL commit</text>
+    <text x="28" y="80" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">알림 row 저장</text>
+    <rect x="300" y="34" width="262" height="70" rx="7" fill="#fcf4e8" stroke="#a46c32" />
+    <text x="314" y="58" font-size="16" font-weight="650" fill="#263932" text-anchor="start">Kafka / Redpanda</text>
+    <text x="314" y="80" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Producer · Consumer</text>
+    <path d="M276 69.0 L298 69.0" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <rect x="586" y="34" width="262" height="70" rx="7" fill="#f4f6f3" stroke="#aab8af" />
+    <text x="600" y="58" font-size="16" font-weight="650" fill="#263932" text-anchor="start">WebSocket</text>
+    <text x="600" y="80" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">local socket 전달</text>
+    <path d="M562 69.0 L584 69.0" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <text x="14" y="130" font-size="15" font-weight="650" fill="#387453" text-anchor="start">AFTER</text>
+    <rect x="14" y="142" width="262" height="70" rx="7" fill="#f4f6f3" stroke="#aab8af" />
+    <text x="28" y="166" font-size="16" font-weight="650" fill="#263932" text-anchor="start">MySQL commit</text>
+    <text x="28" y="188" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">알림 row 저장</text>
+    <rect x="300" y="142" width="262" height="70" rx="7" fill="#edf5ed" stroke="#387453" />
+    <text x="314" y="166" font-size="16" font-weight="650" fill="#263932" text-anchor="start">Redis Pub/Sub</text>
+    <text x="314" y="188" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">best-effort 갱신 신호</text>
+    <path d="M276 177.0 L298 177.0" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <rect x="586" y="142" width="262" height="70" rx="7" fill="#f4f6f3" stroke="#aab8af" />
+    <text x="600" y="166" font-size="16" font-weight="650" fill="#263932" text-anchor="start">WebSocket</text>
+    <text x="600" y="188" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">local socket만 전달</text>
+    <path d="M562 177.0 L584 177.0" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <text x="14" y="238" font-size="15" font-weight="400" fill="#263932" text-anchor="start">발행 실패 시 DB 행 유지 · 다음 목록 조회에서 읽을 수 있음 · 발행 예외는 호출자에게 전파될 수 있음</text>
+  </g>
+  <view id="compact" viewBox="0 284 340 223" />
+  <g transform="translate(0 284)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="223" rx="0" fill="#fff" />
+    <rect x="10" y="12" width="320" height="64" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="23" y="37" font-size="17" font-weight="700" fill="#263932" text-anchor="start">변경 전 · Kafka / Redpanda</text>
+    <text x="23" y="61" font-size="15" font-weight="400" fill="#465550" text-anchor="start">MySQL commit → Broker → WebSocket</text>
+    <rect x="10" y="98" width="320" height="86" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="23" y="123" font-size="17" font-weight="700" fill="#263932" text-anchor="start">변경 후 · Redis Pub/Sub</text>
+    <text x="23" y="147" font-size="15" font-weight="400" fill="#465550" text-anchor="start">MySQL commit → Redis → WebSocket</text>
+    <text x="23" y="169" font-size="15" font-weight="400" fill="#465550" text-anchor="start">다음 목록 조회에서 DB의 알림을 읽음</text>
+    <text x="13" y="206" font-size="15" font-weight="400" fill="#465550" text-anchor="start">commit 후 발행 예외가 전파될 수 있음</text>
+  </g>
+</svg>

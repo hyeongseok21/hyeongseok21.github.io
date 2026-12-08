@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 234" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">인코딩 최적화 후 S3 I/O가 임계 경로에 남았다</title>
+  <desc id="desc">동일 이미지 5개를 각 5회 warm 상태에서 측정한 Lambda 평균. API 접수 응답과 별개.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#68786f" />
+    </marker>
+  </defs>
+  <rect width="864" height="234" fill="white" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <text x="14" y="50" font-size="15" font-weight="650" fill="#263932" text-anchor="start">PNG</text>
+    <rect x="110" y="34" width="73.7392" height="32" fill="#8ca2b7" />
+    <rect x="183.73919999999998" y="34" width="34.408" height="32" fill="#bfccd4" />
+    <rect x="218.1472" y="34" width="20.5088" height="32" fill="#d1d8d3" />
+    <rect x="238.656" y="34" width="262.6976" height="32" fill="#b0783e" />
+    <rect x="501.35360000000003" y="34" width="272.9792" height="32" fill="#688a73" />
+    <rect x="774.3328" y="34" width="12.131200000000002" height="32" fill="#e5e8e5" />
+    <text x="852" y="25" font-size="15" font-weight="650" fill="#263932" text-anchor="end">994.80 ms</text>
+    <text x="14" y="117" font-size="15" font-weight="650" fill="#263932" text-anchor="start">JPEG 0.95</text>
+    <rect x="110" y="101" width="76.8944" height="32" fill="#8ca2b7" />
+    <rect x="186.89440000000002" y="101" width="35.7952" height="32" fill="#bfccd4" />
+    <rect x="222.6896" y="101" width="20.944000000000003" height="32" fill="#d1d8d3" />
+    <rect x="243.6336" y="101" width="16.265600000000003" height="32" fill="#b0783e" />
+    <rect x="259.8992" y="101" width="277.68480000000005" height="32" fill="#688a73" />
+    <rect x="537.5840000000001" y="101" width="12.9472" height="32" fill="#e5e8e5" />
+    <text x="852" y="92" font-size="15" font-weight="650" fill="#263932" text-anchor="end">647.84 ms</text>
+    <rect x="14" y="166" width="12" height="12" fill="#8ca2b7" />
+    <text x="32" y="177" font-size="15" font-weight="400" fill="#263932" text-anchor="start">S3 GET</text>
+    <rect x="153" y="166" width="12" height="12" fill="#bfccd4" />
+    <text x="171" y="177" font-size="15" font-weight="400" fill="#263932" text-anchor="start">loadImage</text>
+    <rect x="292" y="166" width="12" height="12" fill="#d1d8d3" />
+    <text x="310" y="177" font-size="15" font-weight="400" fill="#263932" text-anchor="start">canvas+text</text>
+    <rect x="431" y="166" width="12" height="12" fill="#b0783e" />
+    <text x="449" y="177" font-size="15" font-weight="400" fill="#263932" text-anchor="start">toBuffer</text>
+    <rect x="570" y="166" width="12" height="12" fill="#688a73" />
+    <text x="588" y="177" font-size="15" font-weight="400" fill="#263932" text-anchor="start">S3 PUT</text>
+    <rect x="709" y="166" width="12" height="12" fill="#e5e8e5" />
+    <text x="727" y="177" font-size="15" font-weight="400" fill="#263932" text-anchor="start">기타</text>
+    <text x="14" y="208" font-size="15" font-weight="650" fill="#263932" text-anchor="start">toBuffer 386.32 → 23.92 ms  ·  S3 I/O 비중 51.3% → 80.5%</text>
+    <text x="14" y="229" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Warm Lambda 내부 실험 · 기타 = 총합 − 표시 단계 · API 응답과 별개</text>
+  </g>
+  <view id="compact" viewBox="0 262 340 254" />
+  <g transform="translate(0 262)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="254" rx="0" fill="#fff" />
+    <text x="12" y="28" font-size="16" font-weight="700" fill="#263932" text-anchor="start">PNG</text>
+    <text x="328" y="28" font-size="16" font-weight="700" fill="#263932" text-anchor="end">994.80 ms</text>
+    <rect x="12" y="39" width="34.4" height="18" rx="0" fill="#8ca2b7" />
+    <rect x="46.4" y="39" width="16.1" height="18" rx="0" fill="#bfccd4" />
+    <rect x="62.5" y="39" width="9.6" height="18" rx="0" fill="#d1d8d3" />
+    <rect x="72.1" y="39" width="122.7" height="18" rx="0" fill="#b0783e" />
+    <rect x="194.8" y="39" width="127.5" height="18" rx="0" fill="#688a73" />
+    <rect x="322.3" y="39" width="5.7" height="18" rx="0" fill="#e5e8e5" />
+    <text x="12" y="85" font-size="16" font-weight="700" fill="#263932" text-anchor="start">JPEG 0.95</text>
+    <text x="328" y="85" font-size="16" font-weight="700" fill="#263932" text-anchor="end">647.84 ms</text>
+    <rect x="12" y="96" width="35.9" height="18" rx="0" fill="#8ca2b7" />
+    <rect x="47.9" y="96" width="16.7" height="18" rx="0" fill="#bfccd4" />
+    <rect x="64.6" y="96" width="9.8" height="18" rx="0" fill="#d1d8d3" />
+    <rect x="74.4" y="96" width="7.6" height="18" rx="0" fill="#b0783e" />
+    <rect x="82.0" y="96" width="129.7" height="18" rx="0" fill="#688a73" />
+    <rect x="211.7" y="96" width="6.0" height="18" rx="0" fill="#e5e8e5" />
+    <rect x="12" y="124" width="10" height="10" rx="0" fill="#8ca2b7" />
+    <text x="27" y="135" font-size="15" font-weight="400" fill="#465550" text-anchor="start">S3 GET</text>
+    <rect x="120" y="124" width="10" height="10" rx="0" fill="#bfccd4" />
+    <text x="135" y="135" font-size="15" font-weight="400" fill="#465550" text-anchor="start">loadImage</text>
+    <rect x="228" y="124" width="10" height="10" rx="0" fill="#d1d8d3" />
+    <text x="243" y="135" font-size="15" font-weight="400" fill="#465550" text-anchor="start">canvas+text</text>
+    <rect x="12" y="149" width="10" height="10" rx="0" fill="#b0783e" />
+    <text x="27" y="160" font-size="15" font-weight="400" fill="#465550" text-anchor="start">toBuffer</text>
+    <rect x="120" y="149" width="10" height="10" rx="0" fill="#688a73" />
+    <text x="135" y="160" font-size="15" font-weight="400" fill="#465550" text-anchor="start">S3 PUT</text>
+    <rect x="228" y="149" width="10" height="10" rx="0" fill="#e5e8e5" />
+    <text x="243" y="160" font-size="15" font-weight="400" fill="#465550" text-anchor="start">기타</text>
+    <text x="12" y="192" font-size="16" font-weight="650" fill="#263932" text-anchor="start">toBuffer 386.32 → 23.92 ms</text>
+    <text x="12" y="215" font-size="16" font-weight="650" fill="#263932" text-anchor="start">S3 I/O 비중 51.3% → 80.5%</text>
+    <text x="12" y="240" font-size="14" font-weight="400" fill="#465550" text-anchor="start">warm Lambda 내부 평균 · 동일 이미지 5개 × 5회</text>
+  </g>
+</svg>

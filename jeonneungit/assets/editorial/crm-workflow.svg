@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 355" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">CRM 데이터 이관의 기능별 구현 상태</title>
+  <desc id="desc">Client의 미리보기, 검증과 적재는 운영에 사용했습니다. Excel 해석, LLM 후보 제안과 작업자 승인 API를 구현했습니다. 매핑 이력과 실행 산출물의 일부를 구현했고, 장기 보존과 재시작 복원은 후속 설계입니다.</desc>
+  <defs>
+    <marker id="arr" markerWidth="5" markerHeight="6" refX="4.5" refY="3" orient="auto">
+      <path d="M0 0 L4.5 3 L0 6" fill="#465550" />
+    </marker>
+  </defs>
+  <rect width="864" height="355" fill="#fff" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <text x="12" y="29" font-size="16" font-weight="700" fill="#46668b" text-anchor="start">기능 구현 · 확장 이관 흐름</text>
+    <rect x="12" y="41" width="272" height="61" rx="7" fill="#edf3f9" stroke="#46668b" />
+    <text x="24" y="66" font-size="17" font-weight="700" fill="#263932" text-anchor="start">원본 Excel 해석</text>
+    <text x="24" y="88" font-size="15" font-weight="400" fill="#465550" text-anchor="start">헤더·샘플·값 분포</text>
+    <line x1="285" y1="71" x2="294" y2="71" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="296" y="41" width="272" height="61" rx="7" fill="#edf3f9" stroke="#46668b" />
+    <text x="308" y="66" font-size="17" font-weight="700" fill="#263932" text-anchor="start">LLM 매핑 후보</text>
+    <text x="308" y="88" font-size="15" font-weight="400" fill="#465550" text-anchor="start">구조화된 컬럼 매핑 제안</text>
+    <line x1="569" y1="71" x2="578" y2="71" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="580" y="41" width="272" height="61" rx="7" fill="#edf3f9" stroke="#46668b" />
+    <text x="592" y="66" font-size="17" font-weight="700" fill="#263932" text-anchor="start">작업자 승인</text>
+    <text x="592" y="88" font-size="15" font-weight="400" fill="#465550" text-anchor="start">식별·참조·데이터 보존 결정</text>
+    <text x="12" y="133" font-size="16" font-weight="700" fill="#387453" text-anchor="start">운영 적용 · 고객 이관</text>
+    <rect x="12" y="145" width="272" height="61" rx="7" fill="#edf5ed" stroke="#387453" />
+    <text x="24" y="170" font-size="17" font-weight="700" fill="#263932" text-anchor="start">미리보기·검증</text>
+    <text x="24" y="192" font-size="15" font-weight="400" fill="#465550" text-anchor="start">관계·참조 확인과 오류 행 수정</text>
+    <line x1="285" y1="175" x2="294" y2="175" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="296" y="145" width="272" height="61" rx="7" fill="#edf5ed" stroke="#387453" />
+    <text x="308" y="170" font-size="17" font-weight="700" fill="#263932" text-anchor="start">검증된 고객 요청 데이터</text>
+    <text x="308" y="192" font-size="15" font-weight="400" fill="#465550" text-anchor="start">검증을 통과한 정규화 요청</text>
+    <line x1="569" y1="175" x2="578" y2="175" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="580" y="145" width="272" height="61" rx="7" fill="#edf5ed" stroke="#387453" />
+    <text x="592" y="170" font-size="17" font-weight="700" fill="#263932" text-anchor="start">일괄 적재</text>
+    <text x="592" y="192" font-size="15" font-weight="400" fill="#465550" text-anchor="start">검증과 같은 요청으로 DB 적재</text>
+    <text x="12" y="243" font-size="16" font-weight="700" fill="#93602b" text-anchor="start">Partially implemented · 일부 구현</text>
+    <rect x="12" y="254" width="414" height="58" rx="7" fill="#fbf4e8" stroke="#93602b" />
+    <text x="24" y="276" font-size="16" font-weight="700" fill="#263932" text-anchor="start">매핑 이력</text>
+    <text x="24" y="297" font-size="15" font-weight="400" fill="#465550" text-anchor="start">참조 JSON 조회·재사용과 제안 출처</text>
+    <rect x="438" y="254" width="414" height="58" rx="7" fill="#fbf4e8" stroke="#93602b" />
+    <text x="450" y="276" font-size="16" font-weight="700" fill="#263932" text-anchor="start">산출물·실행 상태</text>
+    <text x="450" y="297" font-size="15" font-weight="400" fill="#465550" text-anchor="start">분석·검증 리포트, 메모리 기반 run</text>
+    <text x="12" y="338" font-size="15" font-weight="650" fill="#263932" text-anchor="start">후속 설계 · 승인 매핑 저장, 재시작 후 복구, 이관 대상 확대</text>
+  </g>
+  <view id="compact" viewBox="0 383 340 493" />
+  <g transform="translate(0 383)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="493" rx="0" fill="#fff" />
+    <rect x="9" y="12" width="322" height="131" rx="7" fill="#edf3f9" stroke="#46668b" />
+    <text x="21" y="37" font-size="16" font-weight="700" fill="#46668b" text-anchor="start">기능 구현</text>
+    <text x="21" y="65" font-size="16" font-weight="650" fill="#263932" text-anchor="start">원본 Excel 해석</text>
+    <line x1="305" y1="60" x2="305" y2="79" stroke="#465550" marker-end="url(#arr)" />
+    <text x="21" y="93" font-size="16" font-weight="650" fill="#263932" text-anchor="start">LLM 매핑 후보</text>
+    <line x1="305" y1="88" x2="305" y2="107" stroke="#465550" marker-end="url(#arr)" />
+    <text x="21" y="121" font-size="16" font-weight="650" fill="#263932" text-anchor="start">작업자 승인</text>
+    <rect x="9" y="154" width="322" height="131" rx="7" fill="#edf5ed" stroke="#387453" />
+    <text x="21" y="179" font-size="16" font-weight="700" fill="#387453" text-anchor="start">운영 적용 · 고객 이관</text>
+    <text x="21" y="207" font-size="16" font-weight="650" fill="#263932" text-anchor="start">미리보기·검증</text>
+    <line x1="305" y1="202" x2="305" y2="221" stroke="#465550" marker-end="url(#arr)" />
+    <text x="21" y="235" font-size="16" font-weight="650" fill="#263932" text-anchor="start">검증된 고객 요청 데이터</text>
+    <line x1="305" y1="230" x2="305" y2="249" stroke="#465550" marker-end="url(#arr)" />
+    <text x="21" y="263" font-size="16" font-weight="650" fill="#263932" text-anchor="start">일괄 적재</text>
+    <rect x="9" y="296" width="322" height="99" rx="7" fill="#fbf4e8" stroke="#93602b" />
+    <text x="21" y="321" font-size="16" font-weight="700" fill="#93602b" text-anchor="start">Partially implemented · 일부 구현</text>
+    <text x="21" y="349" font-size="16" font-weight="650" fill="#263932" text-anchor="start">매핑 이력</text>
+    <text x="21" y="377" font-size="16" font-weight="650" fill="#263932" text-anchor="start">산출물·실행 상태</text>
+    <rect x="9" y="418" width="322" height="61" rx="7" fill="#f4f6f3" stroke="#9eafa5" />
+    <text x="21" y="442" font-size="16" font-weight="700" fill="#263932" text-anchor="start">후속 설계</text>
+    <text x="21" y="465" font-size="15" font-weight="400" fill="#465550" text-anchor="start">영속 저장·재시작 복원·이후 도메인 확장</text>
+  </g>
+</svg>

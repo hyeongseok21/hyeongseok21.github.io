@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="159" viewBox="0 0 340 159" role="img" aria-labelledby="title description">
+  <title id="title">메시지 누락이 생긴 페이지 처리</title>
+  <desc id="description">기존에는 개별 소스 조회에서 offset을 적용하고 합친 목록을 다시 잘라 일부 메시지가 누락됐습니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="159" rx="8" fill="#fff" stroke="none"/>
+    <rect x="10" y="8" width="320" height="62" rx="8" fill="#eaf4ee" stroke="#a7c9b8"/>
+    <text x="23" y="32" font-size="16" font-weight="700" fill="#205b46" text-anchor="start">소스별 조회</text>
+    <text x="23" y="54" font-size="15" font-weight="500" fill="#24342d" text-anchor="start">수신과 발신 결과에 각각 offset 적용</text>
+    <path d="M170 74v10m-4-4 4 4 4-4" fill="none" stroke="#205b46" stroke-width="1.6"/>
+    <rect x="10" y="88" width="320" height="62" rx="8" fill="#eaf4ee" stroke="#a7c9b8"/>
+    <text x="23" y="112" font-size="16" font-weight="700" fill="#205b46" text-anchor="start">병합 목록 자르기</text>
+    <text x="23" y="134" font-size="15" font-weight="500" fill="#24342d" text-anchor="start">같은 offset을 다시 적용해 일부 누락</text>
+  </g>
+</svg>

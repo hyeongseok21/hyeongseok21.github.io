@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 280" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">고객 적재 의존관계</title>
+  <desc id="desc">Client 종속 테이블까지 완료, Schedule/Counsel 및 Invoice/Payment는 후속 확장. Memo는 유형과 대상 ID를 함께 쓰는 다형적 관계.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#68786f" />
+    </marker>
+  </defs>
+  <rect width="864" height="280" fill="white" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="14" y="12" width="836" height="57" rx="7" fill="#f4f6f3" stroke="#aab8af" />
+    <text x="28" y="36" font-size="16" font-weight="650" fill="#263932" text-anchor="start">0단계 · 센터 기준 정보</text>
+    <text x="28" y="58" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">UserToCenter · ClientLevel/Type/Source · PhoneType · MemoType · Tag</text>
+    <path d="M432 69 L432 85" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <rect x="14" y="87" width="836" height="57" rx="7" fill="#edf5ed" stroke="#387453" />
+    <text x="28" y="111" font-size="16" font-weight="650" fill="#263932" text-anchor="start">1–2단계 · 고객과 종속 데이터 (완료)</text>
+    <text x="28" y="133" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">Client → Phone · ClientToCounselor · ClientToTag · ClientConnection · Memo[CLIENT]</text>
+    <path d="M432 144 L432 160" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <rect x="14" y="162" width="400" height="69" rx="7" fill="#f4f6f3" stroke="#aab8af" stroke-dasharray="5 4" />
+    <text x="28" y="186" font-size="16" font-weight="650" fill="#263932" text-anchor="start">후속 · Schedule / Counsel</text>
+    <text x="28" y="208" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">연결 데이터와 메모</text>
+    <rect x="450" y="162" width="400" height="69" rx="7" fill="#f4f6f3" stroke="#aab8af" stroke-dasharray="5 4" />
+    <text x="464" y="186" font-size="16" font-weight="650" fill="#263932" text-anchor="start">후속 · Invoice / Payment</text>
+    <text x="464" y="208" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">청구 ID 확정 후 결제 연결</text>
+    <path d="M414 196 L448 196" stroke="#68786f" stroke-width="1.6" fill="none" marker-end="url(#arr)" />
+    <text x="14" y="255" font-size="15" font-weight="400" fill="#263932" text-anchor="start">Memo.entityId는 어댑터에서 대상 ID와 실제 레코드가 일치하는지 확인</text>
+  </g>
+  <view id="compact" viewBox="0 308 340 395" />
+  <g transform="translate(0 308)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="395" rx="0" fill="#fff" />
+    <rect x="10" y="12" width="320" height="64" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="23" y="37" font-size="17" font-weight="700" fill="#263932" text-anchor="start">센터 기준 정보</text>
+    <text x="23" y="61" font-size="15" font-weight="400" fill="#465550" text-anchor="start">담당자·고객 분류·전화/메모 유형·태그</text>
+    <line x1="170" y1="79" x2="170" y2="93" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="98" width="320" height="86" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="23" y="123" font-size="17" font-weight="700" fill="#263932" text-anchor="start">Client와 종속 데이터 · 적용</text>
+    <text x="23" y="147" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Client → Phone·담당자·태그</text>
+    <text x="23" y="169" font-size="15" font-weight="400" fill="#465550" text-anchor="start">연결 정보와 Memo[CLIENT]</text>
+    <line x1="170" y1="187" x2="170" y2="201" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="206" width="320" height="64" rx="8" fill="#fbf4e8" stroke="#93602b" />
+    <text x="23" y="231" font-size="17" font-weight="700" fill="#263932" text-anchor="start">Schedule·Counsel · 후속</text>
+    <text x="23" y="255" font-size="15" font-weight="400" fill="#465550" text-anchor="start">일정·상담과 연결 엔티티</text>
+    <line x1="170" y1="273" x2="170" y2="287" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="10" y="292" width="320" height="64" rx="8" fill="#fbf4e8" stroke="#93602b" />
+    <text x="23" y="317" font-size="17" font-weight="700" fill="#263932" text-anchor="start">Invoice·Payment · 후속</text>
+    <text x="23" y="341" font-size="15" font-weight="400" fill="#465550" text-anchor="start">Invoice 식별 이후 Payment 연결</text>
+    <text x="13" y="378" font-size="15" font-weight="400" fill="#465550" text-anchor="start">메모는 대상 유형과 ID로 연결</text>
+  </g>
+</svg>

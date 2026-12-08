@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 260" role="img" aria-labelledby="title desc" overflow="hidden">
+  <title id="title">동시 요청 할당과 Pool 보충의 락 범위</title>
+  <desc id="desc">MySQL 행 락은 할당을, Redis 락은 보충 수량 계산과 enqueue를 보호합니다.</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#68786f" />
+    </marker>
+  </defs>
+  <rect width="864" height="260" fill="white" />
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <text x="16" y="24" font-size="17" font-weight="700" fill="#263932" text-anchor="start">요청 경로 · MySQL 행 락으로 할당</text>
+    <rect x="16" y="37" width="236" height="64" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="30" y="64" font-size="17" font-weight="700" fill="#263932" text-anchor="start">동시 요청 A·B</text>
+    <text x="30" y="87" font-size="15" font-weight="400" fill="#465550" text-anchor="start">같은 준비 Pool에서 조회</text>
+    <line x1="255" y1="69" x2="275" y2="69" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="281" y="37" width="292" height="64" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="295" y="64" font-size="17" font-weight="700" fill="#263932" text-anchor="start">사용 가능한 가장 오래된 행</text>
+    <text x="295" y="87" font-size="15" font-weight="400" fill="#465550" text-anchor="start">A가 잠근 행은 B가 건너뜀</text>
+    <line x1="576" y1="69" x2="594" y2="69" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="600" y="37" width="248" height="64" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="614" y="64" font-size="17" font-weight="700" fill="#263932" text-anchor="start">선택한 행을 센터로 전환</text>
+    <text x="614" y="87" font-size="15" font-weight="400" fill="#465550" text-anchor="start">행 선택과 갱신은 같은 트랜잭션</text>
+    <text x="16" y="139" font-size="17" font-weight="700" fill="#263932" text-anchor="start">보충 경로 · Redis 락으로 수량 산정과 enqueue</text>
+    <rect x="16" y="152" width="236" height="64" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="30" y="179" font-size="17" font-weight="700" fill="#263932" text-anchor="start">파드별 보충 호출</text>
+    <text x="30" y="202" font-size="15" font-weight="400" fill="#465550" text-anchor="start">락을 얻은 파드만 보충 계산</text>
+    <line x1="255" y1="184" x2="275" y2="184" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="281" y="152" width="292" height="64" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="295" y="179" font-size="17" font-weight="700" fill="#263932" text-anchor="start">환경별 보충 락 · 30초 TTL</text>
+    <text x="295" y="202" font-size="15" font-weight="400" fill="#465550" text-anchor="start">준비 + 대기 + 실행 수 → enqueue</text>
+    <line x1="576" y1="184" x2="594" y2="184" stroke="#465550" marker-end="url(#arr)" />
+    <rect x="600" y="152" width="248" height="64" rx="8" fill="#f4f6f3" stroke="#9eafa5" />
+    <text x="614" y="179" font-size="17" font-weight="700" fill="#263932" text-anchor="start">BullMQ Worker</text>
+    <text x="614" y="202" font-size="15" font-weight="400" fill="#465550" text-anchor="start">실행 동시성은 worker당 1</text>
+    <text x="16" y="243" font-size="15" font-weight="400" fill="#465550" text-anchor="start">준비 행이 없으면 큐 상태에 따라 재시도를 안내하거나 동기 생성으로 전환합니다.</text>
+  </g>
+  <view id="compact" viewBox="0 288 340 289" />
+  <g transform="translate(0 288)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="289" rx="0" fill="#fff" />
+    <rect x="10" y="12" width="320" height="108" rx="8" fill="#edf5ed" stroke="#387453" />
+    <text x="23" y="37" font-size="17" font-weight="700" fill="#263932" text-anchor="start">동시 요청 · MySQL 행 락</text>
+    <text x="23" y="61" font-size="15" font-weight="400" fill="#465550" text-anchor="start">FIFO로 잠기지 않은 준비 행 조회</text>
+    <text x="23" y="83" font-size="15" font-weight="400" fill="#465550" text-anchor="start">A가 잠근 행은 B가 건너뜀</text>
+    <text x="23" y="105" font-size="15" font-weight="400" fill="#465550" text-anchor="start">선택·센터 갱신은 같은 트랜잭션</text>
+    <rect x="10" y="142" width="320" height="108" rx="8" fill="#edf3f9" stroke="#46668b" />
+    <text x="23" y="167" font-size="17" font-weight="700" fill="#263932" text-anchor="start">Pool 보충 · Redis 락</text>
+    <text x="23" y="191" font-size="15" font-weight="400" fill="#465550" text-anchor="start">환경별 보충 락 · TTL 30초</text>
+    <text x="23" y="213" font-size="15" font-weight="400" fill="#465550" text-anchor="start">준비·대기·실행 수를 계산해 enqueue</text>
+    <text x="23" y="235" font-size="15" font-weight="400" fill="#465550" text-anchor="start">BullMQ 실행은 worker당 동시성 1</text>
+    <text x="13" y="272" font-size="15" font-weight="400" fill="#465550" text-anchor="start">준비 행 부재 시 큐 상태로 재시도·동기 생성 분기</text>
+  </g>
+</svg>

@@ -59,4 +59,34 @@
     });
     source.appendChild(button);
   });
+
+  const filterButtons = [...document.querySelectorAll('[data-capability-filter]')];
+  const capabilityCards = [...document.querySelectorAll('[data-capabilities]')];
+  const capabilityStatus = document.querySelector('#capability-lens-status');
+  if (filterButtons.length && capabilityCards.length) {
+    const labels = {
+      all: '전체 사례를 보고 있습니다.',
+      realtime: '실시간 시스템 관련 사례를 강조했습니다.',
+      async: '비동기 프로세싱 관련 사례를 강조했습니다.',
+      distributed: '분산 시스템 관련 사례를 강조했습니다.',
+      data: '데이터 시스템 관련 사례를 강조했습니다.',
+      api: 'API Design 관련 사례를 강조했습니다.',
+    };
+    const applyCapability = (filter) => {
+      filterButtons.forEach((button) => {
+        const active = button.dataset.capabilityFilter === filter;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      capabilityCards.forEach((card) => {
+        const capabilities = (card.dataset.capabilities || '').split(' ');
+        card.classList.toggle('is-dimmed', filter !== 'all' && !capabilities.includes(filter));
+        card.classList.toggle('is-matched', filter !== 'all' && capabilities.includes(filter));
+      });
+      if (capabilityStatus) capabilityStatus.textContent = labels[filter] || labels.all;
+    };
+    filterButtons.forEach((button) => button.addEventListener('click', () => {
+      applyCapability(button.dataset.capabilityFilter || 'all');
+    }));
+  }
 })();

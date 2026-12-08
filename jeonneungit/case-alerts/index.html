@@ -3,11 +3,15 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
-  <meta name="description" content="Kafka/Redpanda를 Redis Pub/Sub으로 전환하고 broker anti-affinity를 해소해 EKS node를 12대에서 9대로, 월 비용을 약 20% 줄인 사례입니다.">
-  <title>알림 구조 단순화: Kafka/Redpanda에서 Redis Pub/Sub으로 | 서형석 포트폴리오</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261202-11">
+  <meta name="description" content="평시 약 1.5 RPS인 알림의 Redpanda 브로커 배치 제약을 검토하고, 화면 갱신 신호를 Redis Pub/Sub으로 전환한 사례입니다.">
+  <title>실시간 알림 워크로드 right-sizing | 서형석</title>
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-8">
+  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
+  <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=7">
+  <link rel="stylesheet" href="/jeonneungit/case-alerts/article.css?v=6">
+  <link rel="stylesheet" href="/jeonneungit/case-detail.css?v=1">
 </head>
-<body>
+<body class="case-reading case-reading-jeon case-alerts case-detail">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
     <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
@@ -15,89 +19,119 @@
   </header>
 
   <main>
-    <section class="case-hero shell">
-      <div class="breadcrumbs"><a href="/jeonneungit/">홈</a><span>/</span><span>프로젝트 02</span></div>
-      <div class="case-hero-grid">
-        <div>
-          <span class="case-category">인프라 교체와 비용 절감</span>
-          <span class="eyebrow">02 · 알림 구조 단순화</span>
-          <h1>알림 구조 단순화:<br>Kafka/Redpanda에서 Redis Pub/Sub으로</h1>
-          <p class="lead">알림 기록은 이미 MySQL에 남고, 놓친 화면 갱신은 목록 API가 복구하고 있었습니다. 평시 1.5–3 RPS, burst 약 26 TPS인 서비스에서 Kafka/Redpanda가 꼭 필요한지 다시 확인했습니다. 실시간 전달만 Redis Pub/Sub으로 바꾸면서 EKS node를 12대에서 9대로 줄였습니다.</p>
-        </div>
-        <aside class="case-facts">
-          <div><span>기존 구조</span><strong>Kafka / Redpanda consumer</strong></div>
-          <div><span>변경 구조</span><strong>MySQL + Redis Pub/Sub</strong></div>
-          <div><span>운영 결과</span><strong>node 12 → 9 · 월 비용 약 20% 절감</strong></div>
-        </aside>
-      </div>
-    </section>
-    <section class="metric-band"><div class="metric-grid shell">
-      <div><strong>12 → 9 nodes</strong><span>Redpanda 제거 · broker anti-affinity 해소 · 25% 축소</span></div>
-      <div><strong>월 비용 약 20% 절감</strong><span>정식 출시 이후 EKS 운영 기록</span></div>
-      <div><strong>평시 1.5–3 RPS · burst 26 TPS</strong><span>durable broker보다 DB 복구와 가벼운 fan-out이 맞았던 부하</span></div>
-    </div></section>
+    <header class="case-hero shell">
+      <div class="case-hero-meta"><span class="case-project-number">프로젝트 02</span><span class="case-category">실시간 시스템 · 인프라 운영</span><time class="case-project-period" datetime="2026-04">수행 기간 · 2026.04</time></div>
+      <h1>실시간 알림 워크로드 right-sizing</h1>
+    </header>
 
-    <nav class="local-nav"><div class="local-nav-inner"><a href="#reframe">문제 재정의</a><a href="#alternatives">선택</a><a href="#boundary">실제 반영</a><a href="#operations">운영 결과</a><a href="#talk">선택 조건</a></div></nav>
     <div class="case-layout">
       <article class="article">
-        <section class="article-section reveal" id="reframe">
-          <span class="evidence-label production">실제 코드와 운영 구성</span><span class="eyebrow">01 · 기존 구조 확인</span>
-          <h2>알림 이력은 MySQL에 있었고,<br>broker replay는 복구 경로로 쓰지 않았습니다</h2>
-          <p>기존 구조는 알림 row를 MySQL에 저장하면서도 실시간 UI 신호는 Kafka/Redpanda producer–consumer를 통과했습니다. 서비스 API는 평균 1.5–3 RPS, 알림 경로는 관측 burst 약 26 TPS였습니다. 놓친 UI 신호는 이미 목록 API의 DB 조회가 복구했습니다.</p>
-          <div class="evidence-table-wrap context-ledger"><table class="evidence-table">
-            <thead><tr><th>영역</th><th>기존 상태</th><th>재평가한 질문</th></tr></thead>
-            <tbody>
-              <tr><td>상태 저장</td><td>알림 row는 MySQL transaction에서 생성</td><td>영속 상태의 원장은 이미 DB가 아닌가?</td></tr>
-              <tr><td>실시간 전달</td><td>Kafka/Redpanda consumer 뒤 WebSocket dispatch</td><td>놓친 신호를 broker에서 반드시 재생해야 하는가?</td></tr>
-              <tr><td>재연결 복구</td><td>목록·미읽음 API가 MySQL에서 다시 조회</td><td>UI 신호 유실을 DB replay로 복구할 수 있는가?</td></tr>
-              <tr><td>운영 부하</td><td>평시보다 반복 일정 burst가 dispatch error를 유발</td><td>broker보다 producer·socket·DB 조회 경로가 병목 아닌가?</td></tr>
-            </tbody>
-          </table></div>
-          <div class="problem-grid">
-            <article><b>알림 데이터</b><p>유실되면 안 됩니다. 이미 MySQL row로 저장되고 있었습니다.</p></article>
-            <article><b>실시간 신호</b><p>사용자 화면을 즉시 갱신하지만 놓쳐도 목록 API로 복구할 수 있습니다.</p></article>
-            <article><b>다중 인스턴스</b><p>사용자의 socket이 연결된 API 인스턴스만 실제 dispatch하면 됩니다.</p></article>
-            <article><b>불필요한 책임</b><p>consumer offset, partition ordering, broker retention은 핵심 복구 경로가 아니었습니다.</p></article>
-          </div>
-          <div class="callout"><span>책임 분리</span><strong>알림 기록의 내구성은 MySQL이, 화면 갱신 신호는 Redis Pub/Sub이 담당합니다.</strong></div>
-        </section>
+<nav class="case-chapter-nav case-detail-nav" aria-label="실시간 알림의 설계와 운영">
+  <a href="#problem">전환 배경</a>
+  <a href="#decision">전달 보장</a>
+  <a href="#transport">전달과 복구</a>
+  <a href="#fan-out">전환 후 오류 추적</a>
+  <a href="#outcome">후속 설계</a>
+  <a href="#alert-evidence">코드와 운영 근거</a>
+</nav>
+<div class="case-prose article-flow" id="case-story">
+  <section id="problem">
+    <h2>평시 1.5 RPS의 알림에 비해 EKS 구성이 컸습니다</h2>
+    <p>오늘상담 알림은 평시 약 1.5 RPS였습니다. 당시 EKS 클러스터는 워커 노드 12대로 운영했고, 알림 부하에 비해 고정 인프라 부담이 컸습니다. Kafka를 운영하고 유지보수하는 비용에 팀의 학습 비용까지 들어 대안을 검토했습니다.</p>
+    <h3 class="alert-story-subheading">CodeCommit에서 브로커의 노드 배치 조건을 확인했습니다</h3>
+    <p>CodeCommit에 기록된 Redpanda Helm 설정을 렌더링하니 브로커 복제본이 3개였고, 호스트명 기준 필수 <code>podAntiAffinity</code>가 적용돼 있었습니다. 이 설정으로 브로커 3개를 모두 띄우려면 스케줄링 가능한 워커 노드가 최소 3대 필요했습니다.</p>
+    <a class="case-proof" href="#reframe">배포 설정과 확인 범위</a>
+  </section>
 
-        <section class="article-section reveal" id="alternatives">
-          <span class="eyebrow">02 · 대안 비교</span><h2>필요했던 것은 durable log가 아니라<br>가벼운 실시간 신호였습니다.</h2>
-          <div class="evidence-table-wrap"><table class="evidence-table">
-            <thead><tr><th>선택지</th><th>강점</th><th>운영 부담</th><th>판단</th></tr></thead>
-            <tbody>
-              <tr><td>Kafka / Redpanda</td><td>durable log, replay, ordering</td><td>broker와 consumer lifecycle 운영</td><td>실제 replay 경로가 DB라 과한 구조</td></tr>
-              <tr><td>Redis Streams</td><td>pending, consumer group, reclaim</td><td>ack·offset·pending 관리가 다시 필요</td><td>내구성 신호가 필요해지면 후보</td></tr>
-              <tr><td>Pub/Sub 단독</td><td>단순하고 빠른 fan-out</td><td>subscriber 부재 시 유실</td><td>원장으로는 부적합</td></tr>
-              <tr><td><strong>MySQL + Pub/Sub</strong></td><td>DB 복구 + 단순 fan-out</td><td>publish 순서 계약 필요</td><td>현재 요구에 적합</td></tr>
-            </tbody>
-          </table></div>
-        </section>
+  <section id="decision">
+    <h2>알림 이력과 화면 갱신에 필요한 전달 보장을 나눴습니다</h2>
+    <p>배치 제약을 줄일 대안을 고르기 위해 전달 보장(delivery semantics)을 분석했습니다. 목록 API는 이미 MySQL에서 알림 이력과 미읽음 수를 읽고 있었습니다. 접속한 사용자에게는 즉시 갱신 신호를 보내고, 신호를 놓친 사용자는 다음 목록 조회에서 알림을 확인할 수 있었습니다. 이 조건에서 이벤트 재생과 소비자 상태 관리가 필요한지 대안별로 비교했습니다.</p>
+    <dl class="alert-choices">
+      <div><dt>Kafka / Redpanda</dt><dd>이벤트 로그와 장기 재생을 유지합니다. 팀은 브로커 배치·업그레이드, 보존 기간과 소비자 오프셋을 관리합니다.</dd></div>
+      <div><dt>Redis Streams</dt><dd>소비자별 확인과 재처리를 지원합니다. 소비자 그룹, 미처리 메시지와 재할당 정책을 운영해야 합니다.</dd></div>
+      <div class="alert-choice-selected"><dt>Redis Pub/Sub · 운영 적용</dt><dd>기존 Redis를 재사용해 실시간 신호를 보냅니다. 구독자의 확인 상태와 재처리 대기열을 따로 운영할 필요가 없습니다.</dd></div>
+    </dl>
+  </section>
 
-        <section class="article-section reveal" id="boundary">
-          <span class="evidence-label production">실제 코드</span><span class="eyebrow">03 · 트랜잭션 경계</span>
-          <h2>DB commit 이후에만<br>실시간 신호를 발행했습니다</h2>
-          <div class="architecture"><div class="flow">
-            <div class="node"><b>Domain command</b><small>write request</small></div>
-            <div class="node"><b>MySQL transaction</b><small>domain + alarm row</small></div>
-            <div class="node accent"><b>Commit</b><small>durable boundary</small></div>
-            <div class="node"><b>Redis publish</b><small>best-effort signal</small></div>
-            <div class="node cyan"><b>WebSocket</b><small>local client only</small></div>
-          </div></div>
-          <div class="capture-compare" aria-label="알림 전송 구조 전후 실제 자료">
-            <figure class="portfolio-figure evidence-capture">
-              <img src="/jeonneungit/assets/alert-redpanda-transport.png" alt="Prisma transaction commit 이후 Producer Client, Redpanda Broker와 Consumer Client를 거쳐 WebSocket으로 전달하던 기존 알림 구조" loading="lazy">
-              <figcaption><strong>변경 전 · Kafka/Redpanda</strong><span>Producer · Broker/Topic · Consumer 운영</span></figcaption>
-            </figure>
-            <figure class="portfolio-figure evidence-capture">
-              <img src="/jeonneungit/assets/alert-redis-transport.png" alt="Prisma transaction commit 이후 Redis Publisher, Pub/Sub channel과 Subscriber를 거쳐 WebSocket으로 전달하는 변경 후 알림 구조" loading="lazy">
-              <figcaption><strong>변경 후 · Redis Pub/Sub</strong><span>기존 transaction 경계를 유지하고 transport만 교체</span></figcaption>
-            </figure>
-          </div>
+  <section id="transport">
+    <h2>이력을 MySQL에 남기고 전달을 Redis Pub/Sub으로 옮겼습니다</h2>
+    <figure class="alert-transport-compare" aria-labelledby="alert-transport-caption">
+      <figcaption id="alert-transport-caption">MySQL 커밋 이후 화면 갱신 경로의 변경</figcaption>
+      <picture>
+        <source media="(max-width: 690px)" srcset="/jeonneungit/assets/editorial/alerts-transport.svg?v=2&amp;layout=compact#compact" width="340" height="223">
+        <img src="/jeonneungit/assets/editorial/alerts-transport.svg?v=2" width="864" height="256" decoding="async" alt="전환 전후 모두 MySQL 커밋 뒤 WebSocket으로 화면을 갱신합니다. 중간 전달 계층을 Kafka에서 Redis Pub/Sub으로 바꿨습니다.">
+      </picture>
+    </figure>
+    <p>롤백한 요청은 발행을 건너뜁니다. 전환 후에는 관측용 Mimir·Tempo를 유지한 채 Kafka 브로커의 배치 제약을 제거했습니다.</p>
+      <dl class="alert-outcomes" aria-label="운영 전환 결과">
+        <div><dt>EKS 노드 12 → 9대</dt><dd>전환 후 · Mimir·Tempo 유지</dd></div>
+        <div><dt>월 비용 약 20% 절감</dt><dd>정식 출시 이후 EKS 운영 기록</dd></div>
+      </dl>
+    <a class="case-proof" href="#boundary">커밋·롤백 테스트와 발행 코드</a>
+  </section>
+
+  <section id="fan-out">
+    <h2>전환 뒤 반복 일정 알림이 몰리자 전송 오류가 관측됐습니다</h2>
+    <p>ElastiCache 기본 지표로는 알림이 어느 단계에서 멈췄는지 찾기 어려웠습니다. 애플리케이션에 발행·수신·파싱·WebSocket 전송 지표를 따로 남겨 오류가 찍힌 구독 경로를 추적했습니다.</p>
+    <figure class="alert-observation" aria-labelledby="alert-observation-caption">
+      <figcaption id="alert-observation-caption">운영 기록에서 확인한 수신·전송 오류 · 30일 조회</figcaption>
+      <a class="alert-chart-focus" href="/jeonneungit/assets/alert-metrics-before-30d.png" aria-label="30일 알림 대시보드 원본 전체 보기">
+        <img src="/jeonneungit/assets/alert-metrics-before-30d.png" width="1579" height="836" loading="lazy" decoding="async" alt="대시보드의 수신 영역. 수신 오류 비율 패널에 2.94%가 표시되고, 수신 결과 그래프에 dispatch_error 계열이 보입니다.">
+      </a>
+      <p class="alert-chart-note">수신 결과에 <code>dispatch_error</code>가 기록됐습니다. 30일 수신 오류율 2.94%와 반복 일정 집중 구간에서 관측한 전송 오류 약 0.8%는 집계 기준이 다릅니다.</p>
+    </figure>
+    <h3 class="alert-story-subheading">로컬 소켓을 먼저 확인해 불필요한 조회를 없앴습니다</h3>
+    <p>Redis 신호를 받아도 대상 소켓이 없는 Pod는 사용자에게 전달할 일이 없습니다. 기존 구독 경로는 그런 Pod도 미읽음 수를 먼저 조회했습니다. DB 조회 전에 <code>hasLocalClient()</code>로 확인하고, 대상 소켓이 없으면 일찍 반환하도록 바꿨습니다.</p>
+    <figure class="alert-diagram" aria-labelledby="alert-fanout-caption">
+      <figcaption id="alert-fanout-caption">신호는 세 Pod 모두에 도착하고, 대상 소켓은 Pod B에만 있는 예시</figcaption>
+      <div class="alert-fanout-map" aria-hidden="true">
+        <span class="alert-fanout-source">Redis Pub/Sub 신호 한 건</span>
+        <div class="alert-fanout-nodes">
+          <span>Pod A</span><strong>Pod B · 대상 소켓</strong><span>Pod C</span>
+        </div>
+      </div>
+      <table class="alert-pod-table">
+        <thead><tr><th scope="col">구독 Pod</th><th scope="col">변경 전<br>DB부터 조회</th><th scope="col">변경 후<br>로컬 소켓부터 확인</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pod A <small>소켓 없음</small></th><td>미읽음 수 조회</td><td class="alert-pod-skip">조회 없이 종료</td></tr>
+          <tr class="alert-pod-target"><th scope="row">Pod B <small>대상 소켓</small></th><td>미읽음 수 조회<br>→ WebSocket 전송</td><td>미읽음 수 조회<br>→ WebSocket 전송</td></tr>
+          <tr><th scope="row">Pod C <small>소켓 없음</small></th><td>미읽음 수 조회</td><td class="alert-pod-skip">조회 없이 종료</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">예시 조회 수</th><td>3회</td><td>1회</td></tr></tfoot>
+      </table>
+    </figure>
+    <p>적용 후 7일 관측에서는 같은 <code>dispatch_error</code> 패턴이 나타나지 않았습니다. 조회 전에 종료한 건이 <code>receive</code> 집계에서 빠져 적용 전후 분모가 달라졌습니다.</p>
+    <a class="case-proof" href="#delivery">소켓 확인 코드와 적용 후 운영 화면</a>
+  </section>
+
+  <section id="outcome">
+    <h2>전달 보장이 달라지면 적용 방식도 달라집니다</h2>
+    <p>커밋 뒤 발행 누락까지 복구해야 하는 기능에는 <strong>후속 설계로 Transactional Outbox</strong>를 검토했습니다. 알림 행과 발행할 이벤트를 한 트랜잭션에 기록해 재발행을 가능하게 하고, 중복 처리도 제어해야 합니다.</p>
+    <a class="case-proof" href="#talk">추가 전달 보장의 적용 조건</a>
+  </section>
+</div>
+<section class="case-prose case-detail-evidence" id="alert-evidence" aria-labelledby="alert-evidence-title">
+  <h2 id="alert-evidence-title">구현과 운영 근거</h2>
+    <details class="case-sources case-inline-evidence" open>
+      <summary>전환 당시 부하와 브로커 배치</summary>
+      <div class="case-evidence-content case-source-list" id="case-evidence">
+        <section class="article-section" id="reframe">
+          <h3 id="alternatives">전환 판단에 사용한 운영 조건</h3>
+          <p>평시 부하는 약 1.5 RPS, 짧게 몰린 구간은 약 26 TPS로 기록했습니다. 전달 방식을 비교할 때는 이벤트 보존과 재생, 브로커 배치·업그레이드·장애 대응에 드는 운영 부담을 함께 봤습니다.</p>
+          <p>배포 저장소에 기록된 값으로 Redpanda Helm 차트 5.9.1을 렌더링하니 브로커 복제본 3개와 호스트명(<code>kubernetes.io/hostname</code>) 기준의 필수 <code>podAntiAffinity</code>가 나왔습니다. 같은 노드에 이 브로커를 두 개 배치할 수 없어, 스케줄링 가능한 워커 노드가 둘뿐이면 세 번째 브로커는 대기 상태로 남습니다. 확인 범위는 차트 렌더링이며 전환 직전 운영 StatefulSet의 적용값은 확인하지 못했습니다. <a href="https://github.com/redpanda-data/helm-charts/blob/redpanda-5.9.1/charts/redpanda/values.yaml#L632-L705">Redpanda 5.9.1 기본 설정</a></p>
+        </section>
+      </div>
+    </details>
+    <details class="case-sources case-inline-evidence" open>
+      <summary>발행 코드와 전환 전후 아키텍처 캡처</summary>
+      <div class="case-evidence-content case-source-list" id="case-sources">
+        <span class="case-anchor-alias" id="case-source-content" aria-hidden="true"></span>
+        <section class="article-section" id="boundary">
+          <h3>Prisma 트랜잭션과 발행 경계</h3>
+          <p>테스트에서 커밋 후 발행과 롤백 시 미발행을 확인했습니다. 커밋 뒤 발행 예외로 호출자가 재시도하면 이미 반영한 요청이 다시 들어올 수 있습니다.</p>
           <div class="code-block"><div class="source-line"><span>alarm.extension.ts · simplified</span></div><pre><code><span class="kw">const</span> alarmMessages = [];
 
-<span class="kw">const</span> result = <span class="kw">await</span> client.$transaction(<span class="kw">async</span> (tx) => {
+<span class="kw">const</span> result = <span class="kw">await</span> client.$transaction(<span class="kw">async</span> (tx) =&gt; {
   <span class="kw">const</span> wrapped = withAlarmCollector(tx, alarmMessages);
   <span class="kw">return</span> fn(wrapped);
 });
@@ -107,17 +141,24 @@
   <span class="kw">await</span> sendBatchAlarm(alarmMessages);
 }
 <span class="kw">return</span> result;</code></pre></div>
-          <p>Publish가 transaction보다 먼저 일어나면 사용자는 결국 rollback될 알림을 보게 됩니다. 테스트는 <code>tx-start → create → tx-end → publish</code> 순서와 rollback 때 미발행되는 조건을 회귀 계약으로 고정했습니다. Commit 뒤 publish가 실패해도 알림 row는 남습니다. 다만 현재 코드는 publish 예외를 다시 던지므로 command 응답까지 성공으로 만드는 구조는 아닙니다.</p>
-          <div class="failure-list">
-            <article><strong>현재 구현</strong><p>DB commit 뒤 publish하며, publish 실패 시 row는 남지만 호출은 예외로 끝납니다.</p></article>
-            <article><strong>남은 위험</strong><p>Caller가 5xx를 보고 이미 반영된 업무 command를 다시 보내면 중복 업무가 생길 수 있습니다.</p></article>
-            <article><strong>다음 선택지</strong><p>신호 유실을 허용한다면 publish 오류를 응답과 분리하고, 재발행 보장이 필요하다면 command idempotency key와 transactional outbox를 함께 둡니다.</p></article>
-          </div>
+          <div aria-label="알림 전송 구조 전후 실제 자료" class="capture-compare">
+<figure class="portfolio-figure evidence-capture">
+<img alt="Prisma transaction commit 이후 Producer Client, Redpanda Broker와 Consumer Client를 거쳐 WebSocket으로 전달하던 기존 알림 구조" loading="lazy" src="/jeonneungit/assets/alert-redpanda-transport.png"/>
+<figcaption><strong>변경 전 · Kafka/Redpanda</strong><span>Producer · Broker/Topic · Consumer 운영</span></figcaption>
+</figure>
+<figure class="portfolio-figure evidence-capture">
+<img alt="Prisma transaction commit 이후 Redis Publisher, Pub/Sub channel과 Subscriber를 거쳐 WebSocket으로 전달하는 변경 후 알림 구조" loading="lazy" src="/jeonneungit/assets/alert-redis-transport.png"/>
+<figcaption><strong>변경 후 · Redis Pub/Sub</strong><span>기존 transaction 경계를 유지하고 transport만 교체</span></figcaption>
+</figure>
+</div>
         </section>
-
-        <section class="article-section reveal" id="delivery">
-          <span class="evidence-label production">실제 코드</span><span class="eyebrow">04 · 전달과 복구</span>
-          <h2>모든 인스턴스가 수신하되<br>socket을 가진 인스턴스만 전달합니다.</h2>
+      </div>
+    </details>
+    <details class="case-sources case-inline-evidence" open>
+      <summary>소켓 확인 코드와 적용 후 운영 기록</summary>
+      <div class="case-evidence-content case-source-list">
+        <section class="article-section" id="delivery">
+          <h3>로컬 소켓 확인 뒤 전달</h3>
           <div class="code-block"><div class="source-line"><span>alarm-redis-subscriber.service.ts · simplified</span></div><pre><code><span class="kw">const</span> alarm = JSON.parse(message);
 
 <span class="kw">if</span> (!alarm.userId || !gateway.hasLocalClient(alarm.userId)) {
@@ -129,58 +170,40 @@
   message: alarm,
   deleteOldAlarm: <span class="kw">false</span>,
 });</code></pre></div>
-          <div class="decision-grid">
-            <article><b>Local client early return</b><p>해당 인스턴스에 socket이 없는 정상 상황을 dispatch error로 세지 않습니다.</p></article>
-            <article><b>Permission-aware replay</b><p>사용자가 볼 수 있는 센터와 알림 종류를 먼저 계산해 DB에서 조회합니다.</p></article>
-            <article><b>Deterministic ordering</b><p>`alarmTime DESC, id DESC`로 같은 시각의 알림도 순서를 고정합니다.</p></article>
-            <article><b>Cursor recovery</b><p>cursor 다음 항목부터 조회하고 unread를 같은 transaction에서 read 처리합니다.</p></article>
+          <div id="monitoring">
+            <h3>최근 7일 운영 화면과 집계 범위</h3>
+            <figure class="portfolio-figure alert-after-chart">
+              <a href="/jeonneungit/assets/alert-metrics-after-7d.png" aria-label="최근 7일 운영 대시보드 원본 전체 보기"><img alt="최근 7일 알림 운영 대시보드에서 수신 오류 비율 패널에 No data가 표시됨" src="/jeonneungit/assets/alert-metrics-after-7d.png" width="1579" height="836" loading="lazy" decoding="async"></a>
+              <figcaption>최근 7일 조회 · 수신 오류 비율 패널에 <code>No data</code> 표시</figcaption>
+            </figure>
+            <p>30일 화면과 최근 7일 화면은 조회 기간이 일부 겹칩니다. 최근 7일 오류율은 <code>No data</code>로 표시돼 수치 비교에서 제외했습니다. 애플리케이션은 발행·수신·파싱·서버 전송 결과를 Redis에 기록했습니다. 집계 범위는 브라우저 수신 확인 전까지입니다.</p>
           </div>
         </section>
-
-        <section class="article-section reveal" id="operations">
-          <span class="evidence-label production">실제 코드와 운영 지표</span><span class="eyebrow">05 · 운영 피드백</span>
-          <h2>전환 뒤 지표를 보니 정상적인 routing miss가<br>오류에 섞여 있었습니다.</h2>
-          <div class="evidence-table-wrap"><table class="evidence-table"><thead><tr><th>계층</th><th>지표</th><th>의미</th></tr></thead><tbody>
-            <tr><td>Database</td><td>alarm row creation</td><td>영속 알림 생성 여부</td></tr>
-            <tr><td>Publisher</td><td>publish success / error</td><td>Redis 신호 발행 여부</td></tr>
-            <tr><td>Subscriber</td><td>parse_error</td><td>payload 계약 오류</td></tr>
-            <tr><td>Socket</td><td>dispatch_error</td><td>local client 전달 시도 실패</td></tr>
-            <tr><td>Connection</td><td>ready / reconnecting / end</td><td>subscriber lifecycle</td></tr>
-          </tbody></table></div>
-          <div class="capture-compare operations-evidence" aria-label="Redis Pub/Sub 전환 전후 실제 운영 지표">
-            <figure class="portfolio-figure">
-              <img src="/jeonneungit/assets/alert-metrics-before-30d.png" alt="Redis Pub/Sub 전환 후 초기 30일의 publish, receive, dispatch error 운영 지표와 receive error ratio 2.94퍼센트" loading="lazy">
-              <figcaption><strong>초기 30일</strong><span>receive error ratio 2.94%와 dispatch_error 확인</span></figcaption>
-            </figure>
-            <figure class="portfolio-figure">
-              <img src="/jeonneungit/assets/alert-metrics-after-7d.png" alt="active socket이 없는 pod의 early return 적용 후 최근 7일 publish와 receive 운영 지표" loading="lazy">
-              <figcaption><strong>early return 적용 후 7일</strong><span>동일한 dispatch_error pattern 미관측</span></figcaption>
-            </figure>
-          </div>
-          <div class="callout cost-outcome"><span>인프라 운영 결과</span><strong>Redpanda 제거 → broker anti-affinity와 예약 자원 해소 → EKS node 12대에서 9대로 축소 → 월 인프라 비용 약 20% 절감</strong><p>알림 이력은 MySQL에서 복구하고 Redis에는 실시간 화면 갱신만 맡겼기 때문에 가능한 축소였습니다. 12→9대와 비용 수치는 정식 출시 이후 운영 기록이며, 현재 레포에 당시 비용 명세 원본은 남아 있지 않습니다.</p></div>
-          <h3>구조 전환 뒤에도 도메인 중복 발행은 별도 문제로 남았습니다.</h3>
-          <div class="failure-list">
-            <article><strong>반복 일정 burst · 운영 기록</strong><p>특정 일정 이벤트가 짧은 시간에 반복 발행되며 WebSocket/DB 전달 경로의 dispatch_error를 만들었습니다. broker 교체만으로 해결되는 문제가 아니었습니다.</p></article>
-            <article><strong>중복 경로 조기 반환 · 실제 반영</strong><p>불필요한 중복 발행 경로와 local client가 없는 정상 routing miss를 오류에서 분리해 지표의 분모를 정리했습니다.</p></article>
-            <article><strong>단일 이벤트 계약 · 다음 개선</strong><p>생산 단계에서 하나의 일정 변경이 하나의 알림 이벤트만 만들도록 고정하면 소비 단계의 early return도 줄일 수 있습니다.</p></article>
-          </div>
-          <div class="boundary-note">현재 receive success/error 카운터는 local WebSocket dispatch를 실제로 시도한 메시지에 가깝습니다. Pub/Sub 전체 수신 성공률이나 client receipt 비율로 부르면 분모가 달라집니다.</div>
+      </div>
+    </details>
+    <details class="case-sources case-inline-evidence" open>
+      <summary>비용 집계 기준과 추가 전달 보장 검토</summary>
+      <div class="case-evidence-content case-source-list">
+        <section class="article-section" id="operations">
+          <h3>비용 집계 범위</h3>
+          <p>노드 수와 월 비용은 정식 출시 이후 EKS 운영 기록을 기준으로 집계했습니다. Mimir와 Tempo의 분산 구성은 유지했습니다.</p>
         </section>
-
-        <section class="article-section reveal" id="talk">
-          <h2>Redis Pub/Sub을 선택할 수 있었던 운영 조건</h2>
+        <section class="article-section" id="talk">
+          <h3>후속 설계의 적용 조건</h3>
           <ul class="plain-question-list">
-            <li><strong>소비자별 ack와 짧은 replay가 필요하다면</strong><span>Redis Streams를 쓰되 pending, reclaim과 consumer ownership을 운영해야 합니다.</span></li>
-            <li><strong>여러 서비스가 장기간 같은 이벤트를 재생해야 한다면</strong><span>Kafka/Redpanda의 partition, retention과 consumer lag가 다시 실제 요구사항이 됩니다.</span></li>
-            <li><strong>DB commit 뒤 publish 누락도 허용할 수 없다면</strong><span>alarm row와 outbox를 같은 transaction에 기록하고 relay와 consumer의 중복 처리를 추가합니다.</span></li>
+            <li><strong>커밋 이후 발행 누락까지 복구</strong><span>Transactional Outbox와 릴레이를 두고, 재시도할 업무 요청과 이벤트의 중복 처리를 방지합니다.</span></li>
+            <li><strong>소비자별 확인과 보존 기간 내 재처리</strong><span>Redis Streams를 검토하고 미처리 메시지 회수 기준을 둡니다.</span></li>
+            <li><strong>여러 서비스의 장기 이벤트 재생</strong><span>Kafka 계열 로그를 검토하고 파티션·보존 기간·소비 지연을 관리합니다.</span></li>
           </ul>
-          <div class="boundary-note">현재 구조는 알림 데이터가 MySQL에 남고, 실시간 신호를 놓쳐도 목록 API로 복구할 수 있다는 조건에서 선택했습니다. 이 조건이 깨지면 Pub/Sub을 그대로 유지하지 않습니다.</div>
-          <a class="next-case" href="/jeonneungit/case-crm/"><div><span>다음 프로젝트</span><strong>검토 절차를 포함한 CRM 데이터 이관</strong></div><b>→</b></a>
         </section>
-
-      </article>
+      </div>
+    </details>
+</section>
+<a class="next-case" href="/jeonneungit/case-crm/"><div><span>다음 프로젝트</span><strong>CRM 데이터 이관</strong></div><b>→</b></a>
+</article>
     </div>
   </main>
   <footer><span>02 · 실시간 알림 구조 개선</span><span>MySQL에 기록 · Redis로 실시간 전달</span></footer>
-  <script src="/jeonneungit/app.js"></script>
+  <script src="/jeonneungit/app.js?v=20261204-7"></script>
+  <script src="/jeonneungit/case-prose.js?v=2"></script>
 </body></html>

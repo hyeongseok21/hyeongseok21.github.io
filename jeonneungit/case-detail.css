@@ -1,0 +1,105 @@
+.case-reading.case-detail .case-hero {
+  padding-block: clamp(1.65rem, 4.8vw, 3.3rem) 1.25rem;
+}
+
+.case-reading.case-detail .case-hero h1 {
+  max-width: var(--reading-width);
+  margin-block: .58rem 0;
+}
+
+.case-detail .case-project-number {
+  color: var(--reading-accent);
+  font-size: .8rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-reading.case-detail .case-detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .5rem;
+  margin: 0;
+  padding: .35rem .5rem;
+  border: 1px solid var(--reading-divider);
+  border-radius: .55rem;
+  background: var(--reading-surface);
+}
+
+.case-reading.case-detail .case-detail-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .3rem .55rem;
+  border: 1px solid transparent;
+  border-radius: .35rem;
+  color: var(--reading-accent);
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.case-reading.case-detail .case-detail-nav a:focus-visible {
+  outline: 2px solid var(--reading-accent);
+  outline-offset: 1px;
+}
+
+.case-reading.case-detail .crm-case-tabs a {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+  text-decoration: none;
+}
+
+.case-reading.case-detail .crm-case-tabs a:not([aria-selected="true"]):hover,
+.case-reading.case-detail .case-chapter-nav a:hover {
+  border-color: var(--reading-divider);
+  background: #fff;
+}
+
+.case-reading.case-detail .crm-case-tabs a[aria-selected="true"] {
+  border-color: var(--reading-accent);
+  background: var(--reading-accent);
+  color: #fff;
+}
+
+.case-reading.case-detail .case-prose figure:not(.crm-worksheet) > figcaption:not(.crm-comparison-heading) {
+  max-width: var(--reading-line);
+  color: var(--reading-title);
+  font-size: .875rem;
+  line-height: 1.55;
+  text-align: start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.case-reading.case-detail .case-prose figure:not(.crm-worksheet) > figcaption:only-child {
+  margin-block: 0;
+}
+
+.case-reading.case-detail .case-prose figure:not(.crm-worksheet) > figcaption:last-child:not(.crm-comparison-heading) {
+  margin-block-start: .55rem;
+}
+
+.case-reading.case-detail .case-detail-evidence {
+  margin-block: clamp(2rem, 5vw, 3rem);
+  padding-block-start: 1.15rem;
+  border-block-start: 1px solid var(--reading-divider);
+}
+
+.case-reading.case-detail .case-detail-evidence > h2 {
+  margin-block-end: .75rem;
+}
+
+.case-reading.case-detail .case-detail-evidence > .case-sources {
+  margin-block: .55rem 0;
+  border: 1px solid var(--reading-divider);
+  border-radius: .45rem;
+}
+
+.case-reading.case-detail .case-detail-evidence > .case-sources > summary {
+  padding: .8rem .85rem;
+  border-radius: .4rem;
+}

@@ -5,17 +5,17 @@
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="AL2 호환성 진단과 Stateful 워크로드 순차 이관을 거쳐 상용 EKS 1.33을 문제 없이 완료한 사례입니다. Grafana 감시와 단계별 확인 항목을 담았습니다.">
   <title>EKS 1.33 업그레이드와 Stateful 워크로드 이관 | 서형석</title>
-  <link rel="stylesheet" href="./assets/styles.css?v=20261204-8">
-  <link rel="stylesheet" href="./assets/jeonneungit-editorial.css?v=1">
-  <link rel="stylesheet" href="./assets/case-prose.css?v=7">
-  <link rel="stylesheet" href="./assets/case-detail.css?v=1">
-  <link rel="stylesheet" href="./panels.css?v=4">
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-8">
+  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
+  <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=7">
+  <link rel="stylesheet" href="/jeonneungit/case-detail.css?v=1">
+  <link rel="stylesheet" href="/jeonneungit/case-eks/panels.css?v=4">
 </head>
 <body class="case-reading case-reading-jeon case-detail">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
     <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
-    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-crm/">이전 · CRM</a></nav>
+    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-api-design/">이전 · API Design</a></nav>
   </header>
   <main>
     <header class="case-hero shell">
@@ -34,7 +34,7 @@
         </nav>
 
         <div class="case-prose article-flow" id="case-story">
-          <figure id="overview" class="eks-upgrade-flow" aria-label="EKS 1.33 업그레이드 수행 흐름">
+          <figure class="eks-upgrade-flow" id="overview" aria-label="EKS 1.33 업그레이드 수행 흐름">
             <ol>
               <li>
                 <span class="eks-flow-stage">사전 진단</span>
@@ -70,7 +70,7 @@
             <h2>Stateless부터 옮기고 Stateful은 워크로드별로 볼륨을 재연결했습니다</h2>
             <p>신규 노드 그룹의 라벨·테인트·IAM을 점검한 뒤 Stateless 워크로드부터 옮겼습니다. Stateful은 기존 연결 해제 → 볼륨과 동일 AZ에 재배치 → PVC 마운트와 데이터 경로 확인을 워크로드 단위로 반복했습니다. 그 뒤 기존 AL2 노드를 <code>cordon</code>/<code>drain</code>하고 노드 그룹을 축소·정리했습니다.</p>
             <figure class="section-visual">
-              <picture><source media="(max-width: 690px)" srcset="./assets/eks-migration.svg?v=2&amp;layout=compact#compact" width="340" height="332"><img src="./assets/eks-migration.svg?v=2" width="864" height="230" alt="기존 노드에 EBS가 연결돼 새 Pod가 대기한 상황과, Stateless 우선 이동 후 Stateful 볼륨을 같은 AZ에 순차 재연결한 흐름." decoding="async"></picture>
+              <picture><source media="(max-width: 690px)" srcset="/jeonneungit/assets/editorial/eks-migration.svg?v=2&amp;layout=compact#compact" width="340" height="332"><img src="/jeonneungit/assets/editorial/eks-migration.svg?v=2" width="864" height="230" alt="기존 노드에 EBS가 연결돼 새 Pod가 대기한 상황과, Stateless 우선 이동 후 Stateful 볼륨을 같은 AZ에 순차 재연결한 흐름." decoding="async"></picture>
               <figcaption>AL2023 선행 이관에서는 기존 EBS 연결을 해제하고 같은 AZ에서 마운트와 데이터 경로를 확인한 뒤 다음 워크로드로 넘어갔습니다.</figcaption>
             </figure>
             <a class="case-proof" href="#recovery">노드 전환 실행 이력</a>
@@ -106,12 +106,12 @@
             <figure class="section-visual eks-grafana-replay" aria-labelledby="eks-panel-caption">
               <figcaption id="eks-panel-caption"><strong>가상 시계열</strong> · 그래프의 날짜·시각·수치는 레포 PromQL로 만든 예시입니다.</figcaption>
               <picture>
-                <source media="(max-width: 600px)" srcset="./grafana-stateful.jpg?v=2" width="1280" height="720">
-                <img src="./grafana-dashboard.jpg?v=2" width="1280" height="720" alt="정상 업그레이드의 모의 Grafana 화면. 연결·마운트 실패, Ready 복제본 부족, Pending Pod가 없는 상태가 유지되며 녹색 표식으로 작업 시점을 표시했습니다." decoding="async">
+                <source media="(max-width: 600px)" srcset="/jeonneungit/case-eks/grafana-stateful.jpg?v=2" width="1280" height="720">
+                <img src="/jeonneungit/case-eks/grafana-dashboard.jpg?v=2" width="1280" height="720" alt="정상 업그레이드의 모의 Grafana 화면. 연결·마운트 실패, Ready 복제본 부족, Pending Pod가 없는 상태가 유지되며 녹색 표식으로 작업 시점을 표시했습니다." decoding="async">
               </picture>
               <div class="eks-replay-links">
-                <a href="./grafana-dashboard.jpg?v=2">전체 8개 패널 확대</a>
-                <a href="./grafana-stateful.jpg?v=2">Stateful Safety 확대</a>
+                <a href="/jeonneungit/case-eks/grafana-dashboard.jpg?v=2">전체 8개 패널 확대</a>
+                <a href="/jeonneungit/case-eks/grafana-stateful.jpg?v=2">Stateful Safety 확대</a>
               </div>
             </figure>
             <dl class="eks-replay-decisions" aria-label="Grafana 재현 화면의 단계별 검증">
@@ -200,7 +200,7 @@ kubectl get events -A --sort-by=.lastTimestamp | egrep "FailedAttachVolume|Faile
     </div>
   </main>
   <footer><span>07 · Kubernetes 운영</span><span>AL2023 순차 이관 · 상용 EKS 1.33 완료</span></footer>
-  <script src="./assets/app.js?v=20261203-3"></script>
-  <script src="./assets/case-prose.js?v=2"></script>
+  <script src="/jeonneungit/app.js?v=20261203-3"></script>
+  <script src="/jeonneungit/case-prose.js?v=2"></script>
 </body>
 </html>

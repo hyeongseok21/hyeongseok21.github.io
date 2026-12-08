@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="151" viewBox="0 0 340 151" role="img" aria-labelledby="title description">
+  <title id="title">데모 센터 생성 시간</title>
+  <desc id="description">업무 스키마가 확장된 데모 센터 생성은 10초를 넘겼고 Prisma batch와 S3 후속 작업을 분리한 뒤 약 5초로 줄었습니다. 사전 생성 도입 전 생성 작업 시간입니다.</desc>
+  <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+    <rect x="0" y="0" width="340" height="151" rx="8" fill="#fff" stroke="none"/>
+    <text x="15" y="23" font-size="15" font-weight="650" fill="#24342d" text-anchor="start">데모 센터 생성 시간</text>
+    <rect x="10" y="36" width="144" height="70" rx="8" fill="#f3f5f7" stroke="#d3d9df"/>
+    <rect x="186" y="36" width="144" height="70" rx="8" fill="#eaf4ee" stroke="#a7c9b8"/>
+    <text x="22" y="61" font-size="14" font-weight="500" fill="#24342d" text-anchor="start">업무 스키마 확장 후</text>
+    <text x="22" y="90" font-size="22" font-weight="730" fill="#24342d" text-anchor="start">10초 초과</text>
+    <text x="198" y="61" font-size="14" font-weight="500" fill="#205b46" text-anchor="start">배치 처리 적용 후</text>
+    <text x="198" y="90" font-size="22" font-weight="730" fill="#205b46" text-anchor="start">약 5초</text>
+    <path d="M160 73h19m-5-5 5 5-5 5" fill="none" stroke="#205b46" stroke-width="1.8"/>
+    <text x="15" y="127" font-size="13" font-weight="500" fill="#24342d" text-anchor="start">Prisma batch와 S3 후속 작업 분리 적용</text>
+  </g>
+</svg>
