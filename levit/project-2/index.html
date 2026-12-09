@@ -5,30 +5,34 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="36.8만 수요 키워드를 판매처 개발 순서로 변환하고, 카탈로그 학습·서빙 입력을 반복 실행 가능한 PLP·PDP 수집과 Kafka·S3·Databricks 적재 경로로 연결한 프로젝트" name="description"/>
-<title>Project 01 · 키워드에서 판매처·상품까지, 엔드투엔드 수집 파이프라인</title>
+<title>Project 01 · 수요 기반 상품 수집 파이프라인 구축 및 분산 실행·복구 설계</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-layout.css?v=1" rel="stylesheet">
 </head>
-<body class="project-two p1-paper p2-paper case-reading case-reading-light collection-blog">
+<body class="project-two p1-paper p2-paper case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
 <header class="site-header">
 <a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
 <nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/#case-studies">추가 사례</a></nav>
 </header>
-<nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a aria-current="page" href="/levit/project-2/" id="tab-overview">개요</a>
-<a href="/levit/project-2/discovery.html" id="tab-discovery">판매처 발굴</a>
-<a href="/levit/project-2/browser-runtime.html" id="tab-browser">브라우저 수집</a>
-<a href="/levit/project-2/backfill.html" id="tab-pipeline">결과 발행과 복구</a>
-</nav>
+
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header">
 <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 01</b></div>
-<h1>키워드에서 판매처·상품까지, 엔드투엔드 수집 파이프라인</h1>
+<h1>수요 기반 상품 수집 파이프라인 구축 및 분산 실행·복구 설계</h1>
 <p class="dek">쇼포트의 검색 수요를 판매처 발굴과 상품 목록·상세 수집으로 연결했습니다. 주기적으로 다시 돌리려면 외부 요청에 지연과 부분 실패가 생겨도 처리량을 유지하고, 이미 끝낸 작업을 잃지 않는 재시작 경계가 필요했습니다.</p>
+<p class="case-summary"><a href="/levit/project-2/backfill.html#publish-and-commit"><strong>배포 후 PDP 작업 약 78 → 212건/초</strong></a><span>동일 10개 Pod · timeout·parser를 포함한 복합 변경 후 560초</span></p>
 </header>
+<nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a aria-current="page" href="/levit/project-2/" id="tab-overview">개요</a>
+<a href="/levit/project-2/discovery.html" id="tab-discovery">판매처 발굴</a>
+<a href="/levit/project-2/browser-runtime.html" id="tab-browser">브라우저 수집</a>
+<a href="/levit/project-2/backfill.html" id="tab-pipeline">결과 발행과 복구</a>
+<a href="/levit/project-2/contracts.html">옵션 보정</a>
+</nav>
 <div class="case-prose article-flow">
 <section id="overview">
 <div class="section-visual-copy">
@@ -40,6 +44,7 @@
 <figure class="section-visual">
 <picture><source height="332" media="(max-width: 690px)" srcset="/levit/assets/editorial/collection-workflow.svg?v=1#compact" width="340"/><img alt="검색 수요로 판매처 우선순위를 정하고 PLP·PDP를 수집합니다. Kafka에 발행한 결과는 S3와 Databricks로 이어집니다." decoding="async" height="148" src="/levit/assets/editorial/collection-workflow.svg?v=1" width="864"/></picture>
 </figure>
+<p class="body-copy">키워드에서 판매처를 찾고, 상품 목록(PLP)과 상세(PDP)를 수집한 뒤 Kafka 결과를 S3와 Databricks로 보냈습니다. 판매처 발굴의 작업 공급, 브라우저 장애 진단, Kafka 발행·복구, 옵션 보정 검증을 각각 담당했습니다.</p>
 <details class="collection-evidence"><summary>수집 구조와 담당 범위</summary><div class="collection-evidence-body">
 <span aria-hidden="true" class="collection-anchor" id="case-sources"></span>
 <span aria-hidden="true" class="collection-anchor" id="case-source-content"></span>
@@ -80,7 +85,7 @@
 <p class="architecture-note"><b>반복 실행 가능한 이유:</b> 최초 수집과 이후 갱신은 대상 선정만 다르고, 작업을 보내고 결과를 저장하는 경로는 같다. 각 단계의 완료 상태를 따로 기록해 일부가 실패해도 전체가 아니라 안전한 재시작 위치부터 이어간다.</p>
 </figure><div aria-label="업무 범위와 수치 해석" class="overview-scope p2-workload-scope">
 <p><span>수요 기준</span><strong>368,093개 정규화 검색어</strong></p>
-<p><span>판매처 탐색</span><strong>105,570개 문서 → 65,754개 판매처</strong></p>
+<p><span>판매처 탐색</span><strong>Mall 문서 105,570개 · Seller 65,754개</strong></p>
 <p><span>목록 수집</span><strong>1,744만 행 · 상품 수집 작업 연결</strong></p>
 <p><span>완료 추적</span><strong>결과 전송 · 재개 위치 · S3 · Bronze를 따로 기록</strong></p>
 </div>
@@ -151,7 +156,7 @@
 <section id="pipeline">
 <div class="section-visual-copy">
 <span aria-hidden="true" class="case-anchor-alias" id="panel-pipeline"></span>
-<h2>Poll-batch HOL blocking을 해소하고 연속 오프셋만 커밋했습니다</h2>
+<h2>느린 작업을 기다리지 않고 결과를 보내면서 재시작 위치를 지켰습니다</h2>
 <p>판매처별 동시 요청 상한 4에 걸리던 작업을 교차 발행하자, 다음 병목은 poll batch의 35–45초 straggler였습니다. 동시성을 512까지 올린 실험에서 OOMKilled가 발생해 증설을 보류했습니다. 대신 <strong>완료 순서대로 publish하고 파티션별 연속 발행 구간까지만 commit</strong>하도록 바꿨습니다.</p>
 <p>발행 후 commit 전에 중단되면 재실행될 수 있습니다. 상품과 실행 회차로 동일한 결과 ID를 만들고 downstream upsert로 중복을 흡수했습니다.</p>
 </div>

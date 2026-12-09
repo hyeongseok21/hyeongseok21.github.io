@@ -5,34 +5,37 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="기존 가격 원장의 freshness를 실시간 재관측으로 측정하고, 비교 가능한 가격 변동을 상대 재관측 우선순위로 전환한 데이터 시스템" name="description"/>
-<title>Project 02 · 쇼포트 최저가 검증과 재관측</title>
+<title>Project 02 · 분산 카탈로그 가격 재검증 시스템 구축 및 정책 설계</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/assets/editorial/shopport-execution.css?v=1" rel="stylesheet"/>
 
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-layout.css?v=1" rel="stylesheet">
 </head>
-<body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog">
+<body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
 <header class="site-header">
 <a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
 <nav aria-label="주요 탐색" class="global-nav"><a href="/levit/project-2/">Project 01 · 상품 수집</a><a aria-current="page" href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/#case-studies">추가 사례</a></nav>
 </header>
-<nav aria-label="가격 Freshness 단계" class="case-chapter-nav collection-nav">
-<a href="#execution" id="tab-system">01 관측 실행</a>
-<a href="#contract" id="tab-contract">02 비교 계약과 지표 설계</a>
-<a href="#policy" id="tab-policy">03 재관측 정책 분석</a>
 
-</nav>
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header">
 <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 02</b></div>
 
-<h1>쇼포트 최저가 검증과 재관측</h1>
+<h1>분산 카탈로그 가격 재검증 시스템 구축 및 정책 설계</h1>
 <p class="dek">쇼포트가 보여주는 저장 최저가가 얼마나 빨리 실제 가격과 어긋나는지 측정했습니다. 판매처 가격을 다시 수집하고 같은 구매 조건끼리 비교해, 운영에서 판정할 수 있는 범위와 다시 수집할 우선순위를 따로 판단했습니다.</p>
+<p class="case-summary"><a href="#contract"><strong>카탈로그 비교 가능률 50%대 → 약 70%</strong></a><span>동일 오퍼·구매 조건과 배송비 기준을 적용한 운영 비교</span></p>
 </header>
+<nav data-case-tabs aria-label="가격 Freshness 단계" class="case-chapter-nav collection-nav">
+<a href="#execution" id="tab-system">01 관측 실행</a>
+<a href="#contract" id="tab-contract">02 비교 계약과 지표 설계</a>
+<a href="#policy" id="tab-policy">03 재관측 정책 분석</a>
+
+</nav>
 
 <div class="case-prose article-flow">
 <section id="execution">
@@ -97,7 +100,7 @@
 
 <section class="collection-evidence-section">
 <h3>SKU 관측 용량과 외부 요청 재시도 제어</h3>
-<p class="stage-lead">초기 5천 카탈로그 shard가 4,875초 걸려 1시간 목표를 넘겼습니다. 대기 작업의 실행 슬롯 선점과 차단된 요청의 재시도를 따로 조정했습니다.</p>
+<p class="stage-lead">카탈로그를 SKU로 펼치고, SKU를 adapter별 가격 경로로 나눠 요청했습니다. 같은 adapter의 mutable state는 잠금으로 보호해야 했지만, 잠금 대기 작업이 공용 슬롯을 먼저 잡으면 다른 대상도 I/O를 시작할 수 없었습니다.</p>
 <p class="body-copy">1만 카탈로그는 평균 SKU 110,081개와 재시도를 포함한 외부 요청 시도 347,467회로 늘어났습니다.</p>
 <h3>관측 완료 기준</h3>
 <p class="body-copy">fan-out 전에 target 목록과 <code>snapshot_hash</code>를 고정하고, 카탈로그마다 <code>measurementStartedAt</code>과 <code>measurementDeadlineAt</code>을 발급했다. 모든 SKU task는 이 창 안에서 시작한다. hard deadline에 완료된 task는 원래 index로 합치고, 남은 task는 취소한 뒤 <code>deadline_exceeded</code> evidence로 채웠다. 늦은 SKU를 조용히 제외해 최저가를 계산하지 않았다.</p>
@@ -107,7 +110,7 @@
 <div><span>Accuracy</span><strong><code>metricValid</code></strong><p>실패 SKU를 24시간 이내 fallback 가격으로 보완할 수 있으면 참. 가격 근거로는 사용할 수 있지만 현재 측정 시계의 실시간 완료로 세지 않음.</p></div>
 <div><span>Failure</span><strong><code>NOT_APPLICABLE · deadline_exceeded</code></strong><p>lane이 차단한 요청은 attempt 0건으로, deadline을 넘긴 SKU는 timeout으로 기록. 누락시키지 않고 catalog response에 남김.</p></div>
 </div>
-<p class="body-copy">가격 수집 워커의 모의 I/O 실험에서 잠금 획득 순서만 바꿨을 때 공용 슬롯 점유량은 33.4% 줄었고 전체 완료 시간은 거의 같았습니다. 여러 스케줄링 변경이 함께 적용된 운영 구간에서 큐 대기는 평균 20.6분에서 약 2분으로 줄었습니다.</p>
+<p class="body-copy">잠금 → 공용 슬롯 순서만 바꾼 모의 I/O에서는 슬롯 점유량이 33.4% 줄고 전체 완료 시간은 비슷했습니다. 운영에서는 독립 실행 범위와 플랫폼별 lane을 분리하고, 순차 retry ladder의 전송 슬롯을 실제 요청마다 잡도록 고쳤습니다. 복합 스케줄링 변경 뒤 평균 queue wait는 20.6분 → 약 2분, 프록시·재시도 조정 뒤 차단률은 94% → 2.6%였습니다. 이 변경들을 포함한 5천 카탈로그 shard의 실행은 4,875초 → 491~529초였습니다.</p>
 </section>
 
 <div class="exec-architecture" id="price-system-architecture">
@@ -487,6 +490,7 @@ await asyncio.gather(*pending, return_exceptions=True)
 
 
 
+<p>비교를 위해 같은 판매 오퍼인지, 같은 구매 조건인지, 미관측 후보가 최저가를 바꿀 수 있는지, 관측된 변동이 최저가 오퍼 교체인지 동일 오퍼 재가격인지 따로 판정했습니다.</p>
 <div class="collection-decision"><h3>같은 오퍼와 가격 경로를 맞췄습니다</h3>
 <p>원장과 재관측 결과의 키가 달라 첫 대조에서 <strong>63,274행</strong>을 연결하지 못했습니다. 키를 맞춘 뒤에도 가격 경로가 다른 동일 SKU 2,779건에서는 평균 8.9% 차이가 났습니다. 판매처·상품·옵션을 연결하고 직접 판매가와 제휴가를 같은 경로끼리 비교했습니다.</p>
 <figure class="section-visual"><img alt="기준 원장과 재관측 결과에서 판매처·상품·옵션 식별자를 같은 형식으로 맞췄습니다." decoding="async" height="159" src="/levit/assets/editorial/offer-identity.svg" width="340"/></figure>
@@ -794,7 +798,7 @@ analysisWeight = candidateCountInStratum / selectedCount;</code></pre>
 </div></details>
 </div>
 <div class="collection-decision"><h3>판매처 구성으로 재관측 우선순위를 나눴습니다</h3>
-<p>4일간 완료 회차에서 양쪽 직접 관측이 성립한 비교 판정은 <strong>64,507건</strong>이었습니다. 관측 간격별로 확인하고 최저가 교체와 동일 오퍼 재가격을 분리해, <strong>연결 판매처 수 × 실시간 혜택가 변동 판매처 포함 여부</strong>로 상대 우선순위를 설계했습니다.</p>
+<p>4일 동안 양쪽이 직접 관측이고 비교 계약을 통과한 64,507건을 분석했습니다. 반복 판정을 포함하므로 고유 카탈로그 수와 구별했습니다. 결정적으로 층화 추출하고 층별 선택 확률의 역수로 가중한 뒤, 실제 관측 간격을 고려한 조건부 시간당 위험을 비교했습니다. 연결 판매처가 늘 때 위험 증가분의 상당 부분은 동일 오퍼의 재가격보다 경쟁 판매처의 최저가 역전에서 나왔습니다. 관측 실패에 따른 선택 편향과 반복 관측 간 의존성은 남았습니다.</p>
 <figure class="section-visual" id="policy-evidence">
 <picture><source height="379" media="(max-width: 690px)" srcset="/levit/assets/editorial/policy-state-matrix.svg?v=1#compact" width="340"/><img alt="최저가 경쟁 판매처 수와 혜택가 변동 판매처 연결 여부를 조합한 여섯 상태의 모집단 비중과 추정 가능 여부입니다. 1개·포함 셀은 0.9%이며 관측점이 부족합니다." decoding="async" height="281" src="/levit/assets/editorial/policy-state-matrix.svg?v=1" width="864"/></picture>
 
@@ -904,6 +908,6 @@ if (cell !== 'stable_winner') weightedMismatch += analysisWeight;</code></pre>
 </main>
 <footer><span>Project 02 · 가격 freshness 측정과 재관측 정책</span><span><a href="/levit/">포트폴리오 홈</a></span></footer>
 <script src="/levit/app.js?v=levit-112"></script>
-<script src="/levit/case-prose.js?v=levit-112"></script>
+<script src="/levit/case-prose.js?v=levit-113"></script>
 </body>
 </html>

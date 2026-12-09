@@ -12,7 +12,7 @@ window.addEventListener('resize', updateReadingProgress);
 updateReadingProgress();
 
 const capabilityButtons = Array.from(document.querySelectorAll('[data-capability-filter]'));
-const experienceGroups = Array.from(document.querySelectorAll('#experience .experience-group'));
+const experienceGroups = Array.from(document.querySelectorAll('#experience [data-capability-group]'));
 const filterableCases = Array.from(document.querySelectorAll('#experience [data-capabilities]'));
 const capabilityResult = document.querySelector('#capability-filter-result');
 
@@ -30,13 +30,7 @@ function activateCapabilityFilter(key, label) {
   });
 
   experienceGroups.forEach((group) => {
-    const hasSelected = Boolean(group.querySelector('.work-entry[data-capabilities]:not([hidden])'));
-    const coreCases = group.querySelector('.compact-case-index');
-    const hasCore = Boolean(coreCases.querySelector('[data-capabilities]:not([hidden])'));
-    group.querySelector('.work-tier:not(.core-tier)').hidden = !hasSelected;
-    group.querySelector('.core-tier').hidden = !hasCore;
-    coreCases.hidden = !hasCore;
-    group.hidden = !hasSelected && !hasCore;
+    group.hidden = !group.querySelector('[data-capabilities]:not([hidden])');
   });
 
   if (capabilityResult) {
@@ -54,6 +48,14 @@ capabilityButtons.forEach((button) => {
 
 if (capabilityButtons.length > 0 && filterableCases.length > 0) {
   activateCapabilityFilter('all', '전체');
+  document.querySelector('[data-capability-controls]')?.removeAttribute('hidden');
+  document.querySelectorAll('[data-capability-reset]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (document.getElementById(link.hash.slice(1))?.closest('[hidden]')) {
+        activateCapabilityFilter('all', '전체');
+      }
+    });
+  });
 }
 
 const noteButtons = document.querySelectorAll('[data-note-target]');

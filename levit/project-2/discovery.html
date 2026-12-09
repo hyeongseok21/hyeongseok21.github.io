@@ -2,28 +2,32 @@
 
 <html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="36.8만 query의 검색 ingestion에서 실제 in-flight와 chunk barrier를 진단한 과정" name="description"/><title>판매처 발굴 | 서형석</title><link href="/levit/styles.css?v=levit-112" rel="stylesheet"/><link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/> <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-layout.css?v=1" rel="stylesheet">
 </head>
-<body class="project-two case-reading case-reading-light collection-blog"><div class="progress"><span id="reading-progress"></span></div>
+<body class="project-two case-reading case-reading-light collection-blog case-layout-levit"><div class="progress"><span id="reading-progress"></span></div>
 <header class="site-header">
 <a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
 <nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/#case-studies">추가 사례</a></nav>
 </header>
-<nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
-<a aria-current="page" href="/levit/project-2/discovery.html">판매처 발굴</a>
-<a href="/levit/project-2/browser-runtime.html">브라우저 수집</a>
-<a href="/levit/project-2/backfill.html">결과 발행과 복구</a>
-</nav>
+
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>판매처 발굴</b></div>
 <h1>판매처 발굴</h1>
 <p class="dek">검색 요청에 쓸 수 있는 슬롯이 비어 있는 이유를 좁혔습니다. 작업 공급을 바꾼 뒤, 성공 처리량을 보며 동시 요청 상한을 조절했습니다.</p>
+<p class="case-summary"><a href="#discovery-diagnosis"><strong>같은 연결 경로에서 약 280 → 1,170건/분</strong></a><span>chunk 크기만 200 → 2,000으로 바꾼 대조</span></p>
 </header>
+<nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
+<a aria-current="page" href="/levit/project-2/discovery.html">판매처 발굴</a>
+<a href="/levit/project-2/browser-runtime.html">브라우저 수집</a>
+<a href="/levit/project-2/backfill.html">결과 발행과 복구</a>
+<a href="/levit/project-2/contracts.html">옵션 보정</a>
+</nav>
 <div class="case-prose article-flow" id="case-story">
 <section id="discovery-diagnosis">
 <div class="section-visual-copy">
-<h2>실효 동시성으로 chunk completion barrier를 진단했습니다</h2>
-<p>설정 동시성 256인데 처리량은 약 280건/분이었습니다. Little’s Law로 <code>(280/60) × 6.2초 ≈ 29</code>의 in-flight를 추정했습니다. 같은 연결 경로에서 chunk 크기만 200 → 2,000개로 바꾸자 약 1,170건/분까지 올라, 느린 요청이 chunk 경계에서 신규 작업 공급을 막는다는 가설을 뒷받침했습니다.</p>
+<h2>동시성을 높여도 실행 슬롯이 비는 원인을 찾았습니다</h2>
+<p>프록시를 교체하고 설정 동시성을 256까지 높여도 처리량은 약 280건/분이었습니다. 완료율과 평균 체류시간 6.2초를 곱하면 Little’s Law로 평균 in-flight 약 29건이 추정됩니다. 원본 집계에서 재시도와 내부 대기의 포함 범위는 확인하지 못해 병목 탐색에 사용했습니다. 같은 연결 경로에서 chunk 크기만 200 → 2,000으로 바꾸자 약 1,170건/분까지 올라, 마지막 작업을 기다리는 동안 다음 묶음이 공급되지 않는다는 가설을 뒷받침했습니다.</p>
 </div>
 <figure class="section-visual">
 <img alt="같은 연결 경로에서 검색 묶음 크기를 200개에서 2,000개로 변경하자 분당 약 280건에서 1,170건으로 관측됐습니다." decoding="async" height="151" src="/levit/assets/editorial/search-batch-throughput.svg" width="340"/>
@@ -66,7 +70,7 @@
 <span class="case-anchor-alias" id="slot-gate" aria-hidden="true"></span>
 <div class="section-visual-copy">
 <h2>Admission은 공유하고 checkpoint는 chunk 단위로 유지했습니다</h2>
-<p>여러 chunk가 공용 슬롯을 사용하도록 하여 빈 슬롯에 다음 요청을 즉시 넣었습니다. 특정 관측 구간에서는 최종 실패율이 낮아도 전송 시도의 약 42%가 실패했고, 재시도가 슬롯을 점유했습니다. 이 <strong>retry amplification</strong>은 최종 실패 건수와 분리해 판단했습니다.</p>
+<p>실행 슬롯은 여러 chunk가 공유하고 저장·재시작은 제한된 chunk 단위로 닫았습니다. 완료 결과를 먼저 저장하고, 실패한 검색어는 별도 원장으로 남겼습니다. 공유 슬롯 적용 후 중앙값은 1,634건/분이었고, 공급 경로·checkpoint·운영 설정까지 조정한 후반 구간은 6,500~6,700건/분이었습니다.</p>
 </div>
 <figure class="section-visual">
 <picture><source height="357" media="(max-width: 690px)" srcset="/levit/assets/editorial/discovery-scheduling.svg?v=1#compact" width="340"/><img alt="가상의 네 실행 슬롯 시간축입니다. 기존에는 가장 늦은 요청이 끝날 때까지 다음 묶음이 대기했고, 변경 후에는 다른 묶음이 빈 슬롯을 바로 사용합니다." decoding="async" height="331" src="/levit/assets/editorial/discovery-scheduling.svg?v=1" width="864"/></picture>
@@ -102,7 +106,7 @@ checkpoint.close_when(failure_rate &lt;= .02 or failures &lt;= 2)</code></pre>
 <p>판매처 발굴의 판단에는 통상 6분의 관측 창을 사용했습니다. 실행기는 결정된 상한을 5초마다 읽어 신규 작업에 적용했습니다.</p>
 </section>
 <section class="" id="result">
-<h2>후반 실측과 전체 작업 환산</h2>
+<h2>후반 처리율과 전체 작업 환산을 구분했습니다</h2>
 <p>초기 10–40건/분을 전체 workload에 적용한 ETA는 6.4–25.6일이었고, 더 느린 단기 구간에서는 한 달을 넘기도 했습니다. 후반 관측치 6,500–6,700건/분을 368,093개 전체에 적용하면 55–57분에 해당하지만, 이는 여러 설정 변경과 재시작을 거친 캠페인의 단일 wall-clock 완료 시간이 아닙니다. 최종 residue 7건 역시 외부 검색이 영구적으로 완결됐다는 뜻은 아닙니다.</p>
 <details class="collection-evidence"><summary>HTTP 클라이언트의 별도 대조 실험</summary><div class="collection-evidence-body">
 <section class="collection-evidence-section" id="related">

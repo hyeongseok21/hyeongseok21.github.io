@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 278" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">Chrome 프로세스 트리 RSS와 renderer 정리</title>
+  <desc id="desc">파드 3·7의 Chrome 프로세스 트리 RSS 28개씩을 경과 시간에 따라 표시한다. 파드 3에서 renderer가 18개에서 14개로 줄 때 RSS는 6,185에서 4,673 MB로 내려갔다. 파드 7은 renderer가 14개에서 10개로 감소한 시점이 표시된다.</desc>
+  <view id="compact" viewBox="0 294 360 234"/>
+  <g font-family="system-ui, Apple SD Gothic Neo, sans-serif">
+    <text x="65" y="16" font-size="13" fill="#4d5764">RSS (MB)</text>
+    <line x1="65" x2="842" y1="232.0" y2="232.0" stroke="#dde1e8"/>
+    <text x="58" y="236.0" text-anchor="end" font-size="12" fill="#4d5764">0</text>
+    <line x1="65" x2="842" y1="191.6" y2="191.6" stroke="#dde1e8"/>
+    <text x="58" y="195.6" text-anchor="end" font-size="12" fill="#4d5764">1,300</text>
+    <line x1="65" x2="842" y1="151.2" y2="151.2" stroke="#dde1e8"/>
+    <text x="58" y="155.2" text-anchor="end" font-size="12" fill="#4d5764">2,600</text>
+    <line x1="65" x2="842" y1="110.8" y2="110.8" stroke="#dde1e8"/>
+    <text x="58" y="114.8" text-anchor="end" font-size="12" fill="#4d5764">3,900</text>
+    <line x1="65" x2="842" y1="70.4" y2="70.4" stroke="#dde1e8"/>
+    <text x="58" y="74.4" text-anchor="end" font-size="12" fill="#4d5764">5,200</text>
+    <line x1="65" x2="842" y1="30.0" y2="30.0" stroke="#dde1e8"/>
+    <text x="58" y="34.0" text-anchor="end" font-size="12" fill="#4d5764">6,500</text>
+    <text x="65.0" y="250" text-anchor="middle" font-size="12" fill="#4d5764">0:00</text>
+    <text x="237.1" y="250" text-anchor="middle" font-size="12" fill="#4d5764">1:43</text>
+    <text x="410.9" y="250" text-anchor="middle" font-size="12" fill="#4d5764">3:27</text>
+    <text x="583.0" y="250" text-anchor="middle" font-size="12" fill="#4d5764">5:10</text>
+    <text x="756.8" y="250" text-anchor="middle" font-size="12" fill="#4d5764">6:54</text>
+    <text x="842.0" y="250" text-anchor="middle" font-size="12" fill="#4d5764">7:45</text>
+    <text x="453.5" y="274" text-anchor="middle" font-size="12" fill="#4d5764">관측 시작 후 경과 시간 (분:초)</text>
+    <path d="M65.00 48.18 L93.41 46.44 L121.81 45.17 L151.89 45.04 L180.30 45.04 L208.70 44.17 L237.11 43.55 L267.19 42.40 L295.59 43.21 L325.67 42.09 L354.08 41.75 L382.48 40.81 L410.89 52.10 L439.30 40.41 L467.70 39.79 L497.78 86.78 L526.19 80.69 L554.59 77.83 L583.00 87.37 L611.41 94.86 L641.48 86.28 L669.89 81.34 L698.30 92.84 L728.37 89.26 L756.78 89.29 L785.19 91.25 L813.59 90.26 L842.00 88.89" fill="none" stroke="#1f7a8c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="497.8" x2="497.8" y1="30" y2="232" stroke="#ac493d" stroke-dasharray="4 4" opacity=".72"/>
+    <circle cx="497.8" cy="86.8" r="3.8" fill="#ac493d"/>
+    <text x="503.8" y="76.8" font-size="12" fill="#1f7a8c" font-weight="650">18→14 renderer</text>
+    <path d="M65.00 80.10 L93.41 79.88 L121.81 79.26 L151.89 136.94 L180.30 95.17 L208.70 90.01 L237.11 84.54 L267.19 77.67 L295.59 76.06 L325.67 70.80 L354.08 69.09 L382.48 97.53 L410.89 92.50 L439.30 97.72 L467.70 94.39 L497.78 90.82 L526.19 87.71 L554.59 91.72 L583.00 89.11 L611.41 87.49 L641.48 94.61 L669.89 93.68 L698.30 93.80 L728.37 93.30 L756.78 92.65 L785.19 91.72 L813.59 90.44 L842.00 90.01" fill="none" stroke="#8a5bd6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="151.9" x2="151.9" y1="30" y2="232" stroke="#ac493d" stroke-dasharray="4 4" opacity=".72"/>
+    <circle cx="151.9" cy="136.9" r="3.8" fill="#ac493d"/>
+    <text x="157.9" y="153.9" font-size="12" fill="#8a5bd6" font-weight="650">14→10 renderer</text>
+  </g>
+  <g transform="translate(0 294)" font-family="system-ui, Apple SD Gothic Neo, sans-serif">
+    <text x="46" y="16" font-size="13" fill="#4d5764">RSS (MB)</text>
+    <line x1="46" x2="336" y1="201.0" y2="201.0" stroke="#dde1e8"/>
+    <text x="39" y="205.0" text-anchor="end" font-size="12" fill="#4d5764">0</text>
+    <line x1="46" x2="336" y1="166.8" y2="166.8" stroke="#dde1e8"/>
+    <text x="39" y="170.8" text-anchor="end" font-size="12" fill="#4d5764">1,300</text>
+    <line x1="46" x2="336" y1="132.6" y2="132.6" stroke="#dde1e8"/>
+    <text x="39" y="136.6" text-anchor="end" font-size="12" fill="#4d5764">2,600</text>
+    <line x1="46" x2="336" y1="98.4" y2="98.4" stroke="#dde1e8"/>
+    <text x="39" y="102.4" text-anchor="end" font-size="12" fill="#4d5764">3,900</text>
+    <line x1="46" x2="336" y1="64.2" y2="64.2" stroke="#dde1e8"/>
+    <text x="39" y="68.2" text-anchor="end" font-size="12" fill="#4d5764">5,200</text>
+    <line x1="46" x2="336" y1="30.0" y2="30.0" stroke="#dde1e8"/>
+    <text x="39" y="34.0" text-anchor="end" font-size="12" fill="#4d5764">6,500</text>
+    <text x="46.0" y="219" text-anchor="middle" font-size="12" fill="#4d5764">0:00</text>
+    <text x="153.9" y="219" text-anchor="middle" font-size="12" fill="#4d5764">2:53</text>
+    <text x="261.2" y="219" text-anchor="middle" font-size="12" fill="#4d5764">5:45</text>
+    <text x="336.0" y="219" text-anchor="middle" font-size="12" fill="#4d5764">7:45</text>
+    <text x="191.0" y="230" text-anchor="middle" font-size="12" fill="#4d5764">관측 시작 후 경과 시간 (분:초)</text>
+    <path d="M46.00 45.39 L56.60 43.92 L67.20 42.84 L78.43 42.73 L89.03 42.73 L99.63 42.00 L110.24 41.47 L121.46 40.50 L132.06 41.18 L143.29 40.23 L153.89 39.94 L164.49 39.16 L175.10 48.70 L185.70 38.81 L196.30 38.29 L207.53 78.06 L218.13 72.91 L228.73 70.49 L239.33 78.56 L249.94 84.90 L261.16 77.64 L271.76 73.46 L282.37 83.19 L293.59 80.17 L304.19 80.20 L314.80 81.85 L325.40 81.01 L336.00 79.85" fill="none" stroke="#1f7a8c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="207.5" x2="207.5" y1="30" y2="201" stroke="#ac493d" stroke-dasharray="4 4" opacity=".72"/>
+    <circle cx="207.5" cy="78.1" r="3.8" fill="#ac493d"/>
+    <text x="213.5" y="68.1" font-size="12" fill="#1f7a8c" font-weight="650">18→14 renderer</text>
+    <path d="M46.00 72.41 L56.60 72.22 L67.20 71.70 L78.43 120.52 L89.03 85.17 L99.63 80.80 L110.24 76.17 L121.46 70.36 L132.06 68.99 L143.29 64.54 L153.89 63.10 L164.49 87.17 L175.10 82.90 L185.70 87.32 L196.30 84.51 L207.53 81.48 L218.13 78.85 L228.73 82.25 L239.33 80.04 L249.94 78.67 L261.16 84.69 L271.76 83.90 L282.37 84.01 L293.59 83.59 L304.19 83.04 L314.80 82.25 L325.40 81.17 L336.00 80.80" fill="none" stroke="#8a5bd6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="78.4" x2="78.4" y1="30" y2="201" stroke="#ac493d" stroke-dasharray="4 4" opacity=".72"/>
+    <circle cx="78.4" cy="120.5" r="3.8" fill="#ac493d"/>
+    <text x="84.4" y="137.5" font-size="12" fill="#8a5bd6" font-weight="650">14→10 renderer</text>
+  </g>
+</svg>

@@ -2,27 +2,31 @@
 
 <html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="수백만 외부 PDP 작업에서 seller skew, batch straggler와 복구 위치를 분리한 과정" name="description"/><title>결과 발행과 복구 | 서형석</title><link href="/levit/styles.css?v=levit-112" rel="stylesheet"/><link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/> <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-layout.css?v=1" rel="stylesheet">
 </head>
-<body class="project-two case-reading case-reading-light collection-blog"><div class="progress"><span id="reading-progress"></span></div>
+<body class="project-two case-reading case-reading-light collection-blog case-layout-levit"><div class="progress"><span id="reading-progress"></span></div>
 <header class="site-header">
 <a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
 <nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/#case-studies">추가 사례</a></nav>
+</header>
+
+<main class="collection-main">
+<article class="article collection-article">
+<header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>결과 발행과 복구</b></div>
+<h1>결과 발행과 복구</h1>
+<p class="dek">완료한 결과는 먼저 발행했습니다. Kafka의 재시작 위치는 파티션 내에서 빠짐없이 발행한 구간까지 옮겼습니다.</p>
+<p class="case-summary"><a href="#publish-and-commit"><strong>PDP 작업 약 78 → 212건/초</strong></a><span>동일 10개 Pod · 복합 변경 배포 후 560초</span></p>
 </header>
 <nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
 <a href="/levit/project-2/discovery.html">판매처 발굴</a>
 <a href="/levit/project-2/browser-runtime.html">브라우저 수집</a>
 <a aria-current="page" href="/levit/project-2/backfill.html">결과 발행과 복구</a>
+<a href="/levit/project-2/contracts.html">옵션 보정</a>
 </nav>
-<main class="collection-main">
-<article class="article collection-article">
-<header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>결과 발행과 복구</b></div>
-<h1>결과 발행과 복구</h1>
-<p class="dek">판매처 쏠림을 완화한 뒤에 드러난 poll-batch head-of-line blocking을 줄이고, 안전한 재시작 오프셋을 유지했습니다.</p>
-</header>
 <div class="case-prose article-flow" id="case-story">
 <section id="seller-skew">
 <div class="section-visual-copy">
-<h2>Seller skew를 줄이자 poll-batch HOL blocking이 드러났습니다</h2>
+<h2>판매처를 섞어 발행하자 가장 느린 작업이 병목으로 드러났습니다</h2>
 <p>Cafe24 PDP 약 784만 작업 규모에서 1,000건 canary는 성공했지만, 세 판매처에 작업이 몰려 판매처별 동시 요청 상한 4에 걸렸습니다. 판매처를 교차 발행하자 10개 Pod에서 약 61건/초가 나왔고, 그다음 병목은 poll batch를 35–45초 막던 straggler였습니다.</p>
 <p>동시성 512에서는 한때 144건/초까지 올랐지만 3GiB 한도에서 OOMKilled가 발생했습니다. Pod·파티션 증설을 보류하고 약 78건/초 안정 운영점으로 돌아가 batch의 완료 경계를 바꿨습니다.</p>
 </div>
@@ -60,13 +64,17 @@
 </section>
 <section id="publish-and-commit">
 <div class="section-visual-copy">
-<h2>Completion-order publish와 contiguous offset commit을 분리했습니다</h2>
-<p>완료된 결과부터 발행하되, 파티션의 첫 미발행 오프셋은 넘겨 커밋하지 않습니다. 발행과 commit 사이에 종료돼 재실행되면 동일한 결과 ID로 upsert합니다.</p>
+<h2>결과는 완료 순서로 보내고 재시작 위치는 연속 구간까지만 옮겼습니다</h2>
+<p>판매처별 한도 4는 외부 요청을 제어하고, 오프셋은 Kafka 파티션별 재시작 위치를 정합니다. 예를 들어 100번이 미발행이면 101·102번 결과를 발행해도 커밋 위치는 100에 남습니다. 발행과 커밋 사이에 종료되면 중복 발행이 가능해 deterministic event ID와 downstream upsert로 처리했습니다.</p>
 </div>
 <figure class="section-visual">
 <img alt="설명용 오프셋 예시. 100번이 실행 중이어도 101번과 102번의 결과는 발행된다. 100번까지 발행되면 다음 시작 위치는 103이다." decoding="async" height="164" src="/levit/assets/editorial/kafka-offset-example.svg" width="340"/>
 </figure>
 <details class="collection-evidence"><summary>연속 커밋 예시와 watermark 구현</summary><div class="collection-evidence-body">
+<section class="collection-evidence-section">
+<h3>실패 위치별 재시작 범위</h3>
+<p>발행 전 종료는 미발행 작업 재실행으로, 발행 후 커밋 전 종료는 같은 ID의 재발행으로 이어질 수 있습니다. 낮은 오프셋이 장기 미완료 상태면 후속 발행과 커밋의 간격이 커집니다. 코드에서 revoke 시 연속 발행 구간의 커밋을 시도한 뒤 파티션 상태를 제거하는 것을 확인했습니다. 이전 generation의 종료 작업은 새 상태의 오프셋을 갱신하지 못합니다. 이 검사는 결과 발행 뒤에 실행되므로, 결과 저장의 최신성 보장과는 구별합니다. 장기 미완료 시 상태 상한, 출력 저장 순서, S3·Bronze 반영은 별도 검증 범위입니다.</p>
+</section>
 <section class="collection-evidence-section" id="commit">
 <span class="case-anchor-alias" id="commit-invariants" aria-hidden="true"></span>
 <h3>작업 완료·결과 발행·재시작 offset</h3>

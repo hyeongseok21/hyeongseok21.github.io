@@ -579,3 +579,167 @@ body:not(.editorial-home) .article-rail li a { font-size: 12px; line-height: 1.4
   .levit-only .editorial-header { align-items: flex-start; flex-direction: column; gap: .5rem; padding-block: .85rem; }
   .levit-only .editorial-header nav { flex-wrap: wrap; }
 }
+
+.levit-only .levit-home-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, .42fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 3.25rem);
+  max-width: none;
+}
+
+.levit-home-copy .intro-levit {
+  margin: 1.15rem 0 0;
+  color: #34383c;
+  line-height: 1.72;
+}
+
+.levit-home-impact {
+  display: grid;
+  justify-items: start;
+  gap: .2rem;
+  margin: 1rem 0 0;
+  padding-inline-start: .75rem;
+  border-inline-start: 3px solid var(--levit-accent);
+}
+
+.levit-home-impact a {
+  color: #163471;
+  font-size: clamp(1.06rem, 2.5vw, 1.24rem);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.levit-home-impact > span {
+  color: #4b5668;
+  font-size: .88rem;
+}
+
+.levit-home-shortcuts {
+  display: grid;
+  align-self: center;
+  padding: .9rem 1rem;
+  border-radius: .45rem;
+  color: #fff;
+  background: #163471;
+}
+
+.levit-only .levit-home-shortcuts strong {
+  margin-block-end: .35rem;
+  color: #d7e5ff;
+  font-size: .8rem;
+}
+
+.levit-home-shortcuts a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  gap: .5rem;
+  color: #fff;
+  font-size: .96rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.levit-home-shortcuts a + a { border-block-start: 1px solid rgb(255 255 255 / .22); }
+.levit-home-shortcuts a:hover { text-decoration: underline; }
+.levit-home-shortcuts a:focus-visible { outline: 2px solid #fff; }
+
+.levit-home-filter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 1.5rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--levit-divider);
+  border-radius: .45rem;
+  background: var(--levit-surface);
+}
+
+.levit-home-filter strong { font-size: .875rem; }
+.levit-home-filter .filter-result { margin: .12rem 0 0; color: #4b5668; }
+.levit-home-filter .capability-filters button {
+  min-height: 36px;
+  border-radius: 999px;
+  padding: .4rem .7rem;
+}
+
+.levit-home-work .levit-work-group { padding-block-start: 1.7rem; }
+.levit-home-work .journal-section-title { border: 0; }
+.levit-work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem;
+}
+
+.levit-work-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .48rem;
+  padding: clamp(.95rem, 2.5vw, 1.35rem);
+  border: 1px solid var(--levit-divider);
+  border-block-start: 3px solid var(--levit-accent);
+  border-radius: .45rem;
+  background: #fff;
+}
+
+.levit-work-card p { margin: 0; }
+.levit-work-card > p { color: #414852; font-size: .92rem; line-height: 1.65; }
+.levit-work-card h3 { margin: 0; color: #163471; font-size: clamp(1.13rem, 2.3vw, 1.36rem); line-height: 1.35; }
+.levit-work-card h3 a { color: inherit; }
+.levit-work-card h3 a:hover { text-decoration: underline; }
+
+.levit-work-card .levit-work-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .45rem;
+  align-items: center;
+  color: #4b5668;
+  font-size: .79rem;
+  font-weight: 620;
+}
+
+.levit-work-label > span:not(.levit-editing-status) { color: #505e72; }
+.levit-editing-status {
+  border-radius: .22rem;
+  padding: .04rem .38rem;
+  color: #294775;
+  background: #eaf0fc;
+}
+
+.levit-work-group-preview .levit-work-card {
+  border-block-start-color: #b5bec9;
+  background: #f5f6f8;
+}
+
+.levit-work-group-preview .journal-section-title h2,
+.levit-work-group-preview .levit-work-card :is(h3, p) {
+  color: #626d7a;
+}
+
+.levit-work-group-preview .levit-editing-status {
+  color: #536071;
+  background: #e6e9ef;
+}
+
+.levit-work-card .levit-card-result {
+  width: 100%;
+  margin-block-start: auto;
+  padding-top: .65rem;
+  border-block-start: 1px solid var(--levit-divider);
+}
+
+.levit-card-result strong { display: block; color: var(--levit-accent); font-size: 1.12rem; }
+.levit-card-result span { display: block; font-size: .82rem; }
+.levit-work-card .read-link { padding-block: .15rem; }
+.levit-home-work #research { scroll-margin-block-start: 1rem; }
+
+@media (max-width: 700px) {
+  .levit-only .levit-home-intro, .levit-work-grid { grid-template-columns: 1fr; }
+  .levit-only .levit-home-intro { gap: 1.25rem; padding-block: 2rem; }
+  .levit-home-filter { flex-direction: column; align-items: flex-start; }
+}

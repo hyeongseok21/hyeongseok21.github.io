@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="기존 네이버 상품 A와 후보 B의 공존 사례로 자동 연결의 한계를 확인하고, 후보 검색·동일 구매 단위 판정·종료 후 가격 확인을 분리한 사례">
+  <meta name="description" content="접근이 끊긴 네이버 상품의 복구 병목을 진단하고, 후보 탐색·동일 구매 단위 평가·승계 검증을 분리한 사례">
   <title>네이버 접근 불가 상품 복구 | 서형석</title>
   <link rel="stylesheet" href="/levit/styles.css?v=levit-112">
   <link rel="stylesheet" href="/levit/editorial.css?v=levit-112">
   <link rel="stylesheet" href="/levit/case-prose.css?v=levit-112">
+<link href="/levit/case-layout.css?v=2" rel="stylesheet">
 </head>
-<body class="selected-case evaluation-case case-reading case-reading-light">
+<body class="selected-case evaluation-case case-reading case-reading-light case-layout-levit">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
     <a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>서형석 · 레브잇 포트폴리오</span></a>
@@ -24,31 +25,56 @@
         <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#case-studies">추가 사례</a></div>
         <div class="case-header-meta"><span class="case-keyword">Catalog Matching</span><span>LLM Offline Evaluation</span></div>
         <h1>네이버 접근 불가 상품 복구 기준 재설계</h1>
-        <p class="dek">네이버 상품 A가 종료된 뒤 후보 B에서 가격을 이어서 수집할 수 있는지 검증했습니다. B의 가격을 확인한 순간 A도 살아 있었습니다. <strong>판매처 일치는 후보를 찾는 데 쓰고, 운영 연결은 보류했습니다.</strong></p>
-        <figure class="case-diagram remap-pair">
-          <figcaption>실제 A/B 한 쌍의 관측과 판단</figcaption>
-          <ol class="case-diagram-flow">
-            <li><strong>후보 B의 가격 관측</strong><small>기존 A를 대신할 수 있는지 확인하는 중이었습니다.</small></li>
-            <li><strong>같은 시점에 A도 운영 중</strong><small>A가 끝난 뒤 B로 이어졌다는 증거가 없었습니다.</small></li>
-            <li><strong>승계 판정 보류</strong><small>A 종료 이후 B에서 유효 가격을 확인해야 했습니다.</small></li>
-          </ol>
-        </figure>
-    </header>
+        <p class="dek">방법마다 달랐던 복구 지표를 공통 표본으로 다시 쟀습니다. 후보 생성과 동일 구매 단위 판정을 분리해, 검색 경로를 추가해도 같은 기준으로 검증할 수 있는 매칭 구조를 만들었습니다.</p>
+    <p class="case-summary"><a href="#candidate-coverage"><strong>두 판정 경로의 후보 커버리지 5.48%</strong></a><span>공통 표본 23,259건 기준 추정 · 운영 반영 0건</span></p>
+</header>
+
 <nav class="case-chapter-nav" aria-label="네이버 상품 복구의 판단">
-  <a href="#counterexample">A/B 반례</a>
-  <a href="#pipeline">후보 검색과 동일성</a>
-  <a href="#judge">사람 정답 검증</a>
-  <a href="#boundary">운영 보류</a>
+  <a href="#diagnosis">분모 재정의</a>
+  <a href="#counterexample">승계 검증</a>
+  <a href="#common-criteria">공통 판정 기준</a>
+  <a href="#pipeline">매칭 구조</a>
+  <a href="#judge">Gold·LLM 평가</a>
+  <a href="#boundary">인계 결과</a>
 </nav>
 <div class="case-prose article-flow" id="case-story">
+  <section id="diagnosis">
+    <h2>기존 방법의 분모부터 맞췄습니다</h2>
+    <p>판매처 카탈로그 ID, 검색 SKU, 이미지 서명, 상위 카탈로그 관계는 각각 해당 단서가 있는 상품에 쓸 수 있었습니다. <strong>후보 통과율</strong>은 상품명을 구해 처리한 건, <strong>사후 가격 관측률</strong>은 이미 교체한 연결에서 집계했습니다.</p>
+    <dl class="remap-facts">
+      <div><dt>가격 복구 대상</dt><dd><strong>643,438건</strong><br>과거 가격이 있고, 네이버 좌표는 종료됐으며, 다른 유효 가격도 없는 상품</dd></div>
+      <div><dt>방법 비교 표본</dt><dd><strong>23,259건</strong><br>더 넓은 종료 집합에서 동결한 공통 표본</dd></div>
+    </dl>
+    <p>공통 표본에서 과거 적용분을 다시 세고 사람 검수 정밀도를 반영하니 기존 규칙의 <strong>유효 커버리지는 0.57%</strong>였습니다.</p>
+    <details class="case-sources case-inline-evidence">
+      <summary>이전 매칭 규칙과 적용 수치의 집계 근거</summary>
+      <div class="case-evidence-content case-source-list" id="legacy-measurement">
+        <p>판매처의 현재 소속은 <code>matchNvMid</code>, 검색 결과의 판매처 SKU는 <code>search_sku_match</code>, 이미지 서명은 <code>T1_imgSgnt</code>, 상위·표준 상품군 관계는 <code>T2_parentCat</code>·<code>T2_stdGroup</code>가 사용했습니다.</p>
+        <p>과거 배치 코드는 처리 결과 중 규칙에 통과한 비율을 출력했습니다. 상품명이 없는 건은 빠졌고 재시도한 상품은 다시 들어갈 수 있었습니다. 원장 감사는 실제 적용된 441,570개 연결을 대상으로 했습니다.</p>
+        <p>동결 표본에 속한 과거 규칙 적용분 212건을 다시 확인해 A가 종료된 158건을 골랐습니다. 표본 대비 0.68%에 사람 검수 정밀도 범위 81.9~85.5%를 적용해 유효 커버리지를 약 0.57%로 추정했습니다. 후보 커버리지는 표본에서 검증 후보가 나온 비율로, 가격 회복률은 복구 대상 중 교체 후 유효 가격이 고객에게 반영된 비율로 정의했습니다.</p>
+      </div>
+    </details>
+  </section>
   <section id="counterexample">
     <span class="case-anchor-alias" id="case-evidence" aria-hidden="true"></span>
     <span class="case-anchor-alias" id="task" aria-hidden="true"></span>
-    <h2>B에서 가격이 보여도 A가 끝난 뒤 이어졌다고 판단할 수 없었습니다</h2>
-    <p>기존 규칙은 여러 판매처가 같은 B를 가리키면 A의 후속 페이지일 수 있다고 봤습니다. 위 A/B 사례에서는 두 페이지가 공존하는 동안에도 B에서 가격이 나왔습니다. 별도로 A의 종료가 확인된 <strong>349건</strong>을 추적했을 때 사전 후보 B가 있던 경우는 <strong>24건</strong>, 종료 이후 가격이 회복된 경우는 <strong>0건</strong>이었습니다. 그래서 판매처 일치 신호는 후보를 찾는 단계에 남겼습니다.</p>
+    <h2>B에 가격이 있어도 승계 근거가 필요했습니다</h2>
+    <figure class="case-diagram remap-pair">
+      <figcaption>실제 사례 · 기존 상품 A와 교체 후보 B</figcaption>
+      <ol class="case-diagram-flow">
+        <li><strong>판매처가 B를 가리킴</strong><small>후보 B에서 가격을 확인</small></li>
+        <li><strong>기존 A도 살아 있음</strong><small>같은 시점에 A에서도 수집 가능</small></li>
+        <li><strong>승계 판정 보류</strong><small>같은 판매처 상품의 A→B 이동 근거 필요</small></li>
+      </ol>
+    </figure>
+    <p>앱·웹 응답과 과거 판매처 이력을 대조했지만 <strong>종료된 A에서 B로 승계가 입증된 사례는 0건</strong>이었습니다. 오프라인 실험에서는 A의 종료, B의 판매 상태, 구매 단위 동일성을 검증했습니다.</p>
     <details class="case-sources case-inline-evidence">
-      <summary>기존 승계 규칙의 검증 범위</summary>
+      <summary>앱·웹 탐색 범위와 기존 승계 규칙</summary>
       <div class="case-evidence-content case-source-list" id="case-sources">
+        <h3 id="successor-search">앱·웹에서 확인한 승계 단서</h3>
+        <p>네이버플러스 스토어 APK를 정적 분석해 상품 조회 경로를 추렸습니다. 플러스 스토어와 스마트스토어 URL은 프록시를 설정한 브라우저 MCP에서 열어 API 요청·응답을 대조했습니다. BFS로 페이지·API 유형을 훑고, 새 상품 ID나 리다이렉트가 나온 분기를 DFS로 추적했습니다.</p>
+        <p>리다이렉트 목적지가 살아 있는 옵션의 상위 상품군인 사례를 확인했습니다. 공식 Commerce API 파일럿의 판매처 상품 조회 범위는 본인 또는 연동을 승인한 스토어였습니다. 다른 판매처 상품을 필요한 규모로 조회할 권한과 유료 계약을 확보하지 못해 이 경로는 보류했습니다.</p>
+        <p>당시 앱·웹·저장 기록을 합친 탐색 원장에는 접근 표면 67개, 식별·옵션 필드 50개, 검증 방법 22개를 기록했습니다. 이 범위에서 명시적인 승계 응답은 0건이었습니다.</p>
 
         <div class="evidence-table-wrap"><table class="evidence-table">
           <thead><tr><th scope="col">검증 항목</th><th scope="col">결과</th></tr></thead>
@@ -63,16 +89,39 @@
       </div>
     </details>
   </section>
+  <section id="common-criteria">
+    <h2>왜 공통 판정 기준이 필요했나</h2>
+    <p>분모를 맞춰도 각 경로의 통과를 정답으로 세면 오매칭이 섞였습니다. 실제로 이미지 서명으로 <strong>750mL 10개를 500mL에 연결</strong>한 사례가 있었습니다.</p>
+    <p>후보의 출처와 무관하게 <strong>모델·용량·수량·구성이 같은 구매 단위인지</strong> 판정했습니다. <strong>같은 사람 Gold로 정밀도를, 같은 표본으로 커버리지를</strong> 재면 후보 경로를 바꿔도 효과를 비교할 수 있었습니다.</p>
+  </section>
   <section id="pipeline">
-    <h2>찾아낸 B가 A와 같은 구매 단위인지 따로 판정했습니다</h2>
-    <p>검색·리뷰·판매처·이미지에서 찾은 후보를 공통 판정기에 넣었습니다. 상품명이나 사진이 비슷해도 <strong>수량·용량·구성이 다르면</strong> 자동 승인에서 제외했습니다. 옵션 충돌 규칙, 이미지 유사도와 LLM 판정을 조합하고, 근거가 부족하면 사람 검토로 남겼습니다.</p>
-    <p>같은 194만 후보군에서 탐색용 참조 24쌍을 찾았습니다. <strong>키워드 검색은 상위 20개 안에 21쌍</strong>, 텍스트 임베딩은 15쌍을 회수해 저비용 키워드 검색을 후보 회수에 활용했습니다.</p>
+    <h2>여러 후보 경로를 하나의 판정기에 연결했습니다</h2>
+    <p><strong>후보 생성.</strong> 상품명 검색을 기본으로 공유 리뷰와 모델코드가 찾은 A/B 쌍을 합쳤습니다. 판매처 이력이 없는 A도 검색에서 시작할 수 있었고, 새 경로가 찾은 후보에도 판정기를 재사용했습니다.</p>
+    <p><strong>공통 판정.</strong> 상품명·이미지·판매 옵션으로 구매 단위를 확인하는 기준을 두 단계로 구현했습니다.</p>
+    <ol>
+      <li><strong>일치 근거로 통과(R*).</strong> 이름 유사도·이미지 해시·숫자 표기나 판매처 상품 겹침으로 근거가 충분한 쌍을 LLM 없이 통과시켰습니다.</li>
+      <li><strong>남은 쌍에서 불일치 제거(B‴).</strong> 가격비·수량·사이즈·판매 상태와 <strong>로컬 DINOv2 유사도 ≥ 0.90</strong>으로 후보를 좁힌 뒤, LLM judge로 실제 구매 옵션 충돌을 걸렀습니다.</li>
+    </ol>
+    <p>일치 규칙은 사진·판매처가 다른 쌍을 놓쳤고, 불일치 검사는 가격비·수량 조건에서 같은 상품도 걸러냈습니다. 두 방식이 찾은 후보를 합쳤습니다.</p>
+    <p id="candidate-coverage">공통 표본 23,259건에서 두 방식의 <strong>3.97%와 4.23%</strong>를 합치고 중복 <strong>2.72%p</strong>를 빼니 층별 가중 후보 커버리지는 <strong>5.48%</strong>였습니다.</p>
     <details class="case-sources case-inline-evidence">
-      <summary>후보군 조건과 검색·재순위 실험</summary>
+      <summary>기존 조회 병목과 후보 검색·재순위 실험</summary>
       <div class="case-evidence-content case-source-list">
+<p>기존 복구 시도 4,622건 중 4,600건에서 판매처 페이지를 읽지 못했습니다.</p>
+<p>종료·품절·정상 판정은 네이버 응답 표본 36/36건과 일치했습니다. 삭제 상품 1,000건에 원본 판매처를 더했을 때 판매처 번호 보유는 19.8%→52.7%, B 생존과 기존 판매처 존재를 확인한 후보는 20→54건이었습니다.</p>
+<p>기존 Kafka 워커는 종료 감지와 복구를 분리했습니다. 새 경로는 같은 플랫폼 안에서 비교해 상품 ID와 옵션 형식을 맞추는 작업을 줄였습니다.</p>
+    <figure class="remap-retrieval">
+      <figcaption><strong>상위 20개 안에 찾은 참조 쌍</strong><span>같은 194만 후보군 · 참조 24쌍</span></figcaption>
+      <ul role="list">
+        <li><span>텍스트 임베딩</span><meter min="0" max="24" value="15" aria-hidden="true"></meter><strong>15/24</strong></li>
+        <li><span>문자열 검색</span><meter min="0" max="24" value="21" aria-hidden="true"></meter><strong>21/24</strong></li>
+      </ul>
+      <p class="remap-note">판매처 겹침과 모델 판정으로 모은 탐색용 참조입니다. 후보군에는 참조 상품의 카테고리가 포함됐습니다.</p>
+    </figure>
 <div class="case-evidence-group" id="multimodal"><h3 class="case-evidence-subheading">Deep Dive · 후보 경로, corpus 규모와 reranking 실험</h3>
 <p>검색·리뷰·판매처·임베딩은 후보를 찾는 데 사용하고 규칙·이미지·LLM은 공통 검증기로 구성했습니다.</p>
 <p>탐색 실험의 참조 24쌍은 판매처 겹침과 모델 판정으로 구성했고, 후보군에는 참조 B의 카테고리가 포함됐습니다.</p>
+<p>194만 건의 후보군에서 같은 사진을 더해 22/24쌍을 회수했습니다. 텍스트와 이미지로 다시 순위를 매겼을 때 top-1 회수는 12/24에서 9/24로 줄었습니다.</p>
 <div aria-label="네이버 스테일 리맵 검증 파이프라인" class="remap-pipeline">
 <div class="pipeline-row">
 <span class="pipeline-label">Eligible frame</span>
@@ -127,8 +176,22 @@
     </details>
   </section>
   <section id="judge">
-    <h2>같은 구매 단위인지는 사람 정답으로 검증했습니다</h2>
-    <p>초기 정답으로 분류한 319쌍의 최초 라벨은 모두 모델에서 왔습니다. 판정기를 독립적으로 평가하기 위해 사람 판정을 병합하고, 사람 판정이 없는 173쌍을 제외했습니다. 사람 정답 v2의 테스트 분할에서는 <strong>DINOv2와 두 판정기의 거부 규칙을 통과한 160쌍 중 159쌍</strong>이 동일 구매 단위였습니다. 이 결과가 검증한 범위는 통과 후보의 동일성입니다.</p>
+    <h2>사람이 만든 Gold로 LLM 조합을 비교했습니다</h2>
+    <p><strong>통과·탈락 후보를 경로·유사도별로 층화 추출</strong>했습니다. 같은 사진의 용량 차이, 세트와 단품 같은 hard negative는 실제 판매 옵션으로 검수했습니다.</p>
+    <p>사람이 확정한 <strong>Gold v2 이진 평가 626쌍</strong>은 원본 상품 단위로 나눴습니다. 같은 상품의 후보를 한 분할에 묶고 calibration에서 임계값을 정해 test에서 평가했습니다.</p>
+    <h3 id="judge-comparison" class="subsection-title">Sonnet 이중 판정과 Haiku 단독 판정</h3>
+    <p>두 Sonnet 버전이 서로 다른 오류를 잡아, 어느 쪽이든 옵션이나 상품이 다르다고 판정하면 탈락시키는 조합을 비교했습니다.</p>
+    <table class="remap-handoff">
+      <caption>Gold v2 · DINOv2 유사도 0.90 이상에서의 판정 정책 비교</caption>
+      <thead><tr><th scope="col">판정 구성</th><th scope="col">Test 통과 정밀도</th><th scope="col">같은 상품 보존율</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sonnet v2.1</th><td>161/164</td><td>97.3%</td></tr>
+        <tr><th scope="row">Sonnet v3 · 판매처 목록 추가</th><td>159/161</td><td>95.9%</td></tr>
+        <tr><th scope="row">Sonnet 두 버전 · 둘 다 통과</th><td><strong>159/160</strong> (99.4%)</td><td>95.1%</td></tr>
+        <tr><th scope="row">Haiku v3 · 판매처 목록 사용</th><td><strong>99.4%</strong></td><td>95.6%</td></tr>
+      </tbody>
+    </table>
+    <p>Haiku v3 한 번 호출로 이중 판정과 같은 반올림 정밀도 99.4%를 얻어 B‴ 오프라인 검증에 썼습니다.</p>
     <details class="case-sources case-inline-evidence">
       <summary>라벨 버전별 출처·평가 결과·LLM 출력 계약</summary>
       <div class="case-evidence-content case-source-list">
@@ -147,10 +210,11 @@
 </div>
 </div>
 <p>초기 v1.1의 319쌍은 모두 모델이 붙인 라벨이었습니다. v1.2에서 라벨러를 모델로 정정하고 사람 판정을 병합했습니다. v1.2와 v2에서 사람 판정 없이 <code>model_only</code>로 남은 173쌍은 사람 gold 평가에서 제외했습니다.</p>
+<p>판매처 목록과 판정 지침을 추가한 Sonnet v3는 <code>unsure</code>를 줄였고, 다른 상품을 <code>same</code>으로 보는 오류도 냈습니다.</p>
 <div class="measurement-strip judge-metrics">
 <div><span>DINO ≥ .90 + 두 판정기 veto</span><strong>187/188</strong><small>gold v2 · calib 통과 쌍의 동일성 정밀도</small></div>
 <div><span>같은 규칙의 test 분할</span><strong>159/160</strong><small>gold v2 · test 통과 쌍의 동일성 정밀도</small></div>
-<div><span>Gold v2 전체</span><strong>346/348</strong><small>99.4% · 동일성 판정만 평가</small></div>
+<div><span>Gold v2 · calib + test 통과 쌍</span><strong>346/348</strong><small>99.4% · 동일성 선택 정밀도</small></div>
 </div>
 <div class="case-evidence-group">
 <h3 class="case-evidence-subheading">LLM 출력 계약 보기</h3>
@@ -179,20 +243,28 @@
     </details>
   </section>
   <section id="boundary">
-    <h2>A 종료 뒤 B의 가격을 확인할 때까지 운영 연결을 보류했습니다</h2>
-    <p>동일 구매 단위 판정을 통과한 B에도 두 가지 증거를 요구했습니다. <strong>같은 판매처 상품의 연결이 A에서 B로 옮겨갔는지</strong>, <strong>A 종료 뒤 B에서 유효 가격을 다시 수집할 수 있는지</strong>입니다. 첫머리의 A/B는 B의 가격을 관측했을 때 A가 살아 있어 승계를 입증하지 못했습니다. 후보 생성과 동일성 판정은 오프라인에서 구현·검증했고, 승계와 가격 회복은 검증 과제로 남겼습니다. <strong>운영 데이터 변경은 0건</strong>이었습니다.</p>
+    <h2>운영 적용 전 승계·가격 회복 검증이 남았습니다</h2>
+    <p>규칙만 통과한 106쌍의 검수와 운영 LLM 사용 결정이 남았습니다. 실제 교체에는 A→B 승계 근거가 필요하고, 교체 뒤 유효 가격을 다시 수집해 회복을 확인해야 했습니다.</p>
     <details class="case-sources case-inline-evidence">
       <summary>후보 비율 산정·승인 조건·dry-run과 되돌리기 설계</summary>
       <div class="case-evidence-content case-source-list">
+    <table class="remap-handoff">
+      <caption>공통 표본 틀 23,259건 기준</caption>
+      <thead><tr><th scope="col">방식</th><th scope="col">비율</th><th scope="col">집계 조건</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">기존 방식</th><td><strong>0.57%</strong></td><td>과거 적용분의 유효 커버리지<br>정밀도 보정 후</td></tr>
+        <tr><th scope="row">신규 2단계</th><td><strong>5.48%</strong></td><td>인계 시점의 후보 커버리지 추정<br>정밀도 보정 전</td></tr>
+      </tbody>
+    </table>
 <div class="case-evidence-group" id="decision"><h3 class="case-evidence-subheading">Deep Dive · 후보 적용 제한, Dry-run과 되돌리기 설계</h3><div class="policy-cascade">
 <article><span>Stage 1 · R*</span><strong>동일성 흔적이 있어야 승인</strong><p>이름·이미지·판매처·숫자 일치가 있는 후보만 남깁니다.</p><b>3.97%</b></article>
 <i>불통과만</i>
-<article><span>Stage 2 · B‴</span><strong>Gate · DINO · live · LLM veto</strong><p>막을 이유가 없는 후보를 추가 검증합니다.</p><b>4.23%</b></article>
+<article><span>Stage 2 · B‴</span><strong>Gate · DINO · live · LLM veto</strong><p>옵션 충돌과 라이브 상태를 확인하고 LLM의 거부 판정을 적용합니다.</p><b>단독 4.23%</b></article>
 <i>합집합</i>
 <article class="policy-result"><span>Candidate estimate</span><strong>5.48% · 약 32.6만</strong><p>공통 23,259 표본의 current-time 후보입니다.</p><b>gold 보정 5.43%</b></article>
 </div><div class="boundary-note">
-<strong>0.57%와 5.48%는 같은 사업 지표가 아닙니다.</strong>
-<p>0.57%는 과거 방식의 precision-adjusted realized coverage이고, 5.48%는 현재 시점 candidate coverage입니다. 현재 gold point estimate 99.1%를 적용하면 5.43%이지만 production recovery로 부르지 않았습니다.</p>
+<strong>인계 수치의 보정 조건과 관측 시점</strong>
+<p>기존 방식의 0.57%는 과거 적용 건의 정밀도 보정값입니다. 신규 5.48%는 현재 시점의 층별 후보 통과율을 표본 틀에 가중한 값입니다. 당시 Gold 정밀도 추정치 99.1%를 적용하면 5.43%이며, 후보 검수가 남은 상태의 추정입니다. A 종료 후 가격 회복과 장기 생존은 별도 확인 항목입니다.</p>
 </div>
 <div class="proof-obligations">
 <article><span>G1</span><strong>A가 실제로 죽었는가</strong><p>일시 장애나 부분 snapshot을 terminal 상태로 오인하지 않습니다.</p></article>

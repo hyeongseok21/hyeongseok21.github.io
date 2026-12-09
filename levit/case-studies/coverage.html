@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="쇼포트의 검색어 표본과 상품 보유 기준을 설계한 사례입니다. 같은 기간 팀의 수집 확대로 쿠팡 원본 상품 레코드가 약 24배 늘었습니다.">
-  <title>쇼포트 상품 보유 조사 | 서형석</title>
+  <meta name="description" content="쇼포트의 수집 키워드 프레임을 설계한 사례입니다. 팀이 자동완성·연관검색 기반 확장 전략을 운영 크롤러에 적용한 뒤 쿠팡 원본 상품 레코드가 약 24배 늘었습니다.">
+  <title>검색 커버리지와 쿠팡 수집 확대 | 서형석</title>
   <link rel="stylesheet" href="/levit/styles.css?v=levit-112">
   <link rel="stylesheet" href="/levit/editorial.css?v=levit-112">
   <link rel="stylesheet" href="/levit/case-prose.css?v=levit-112">
+<link href="/levit/case-layout.css?v=1" rel="stylesheet">
 </head>
-<body class="selected-case impact-case case-reading case-reading-light">
+<body class="selected-case impact-case case-reading case-reading-light case-layout-levit">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
     <a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>서형석 · 레브잇 포트폴리오</span></a>
@@ -23,30 +24,31 @@
 <header class="article-header case-article-header">
         <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#case-studies">추가 사례</a></div>
         <div class="case-header-meta"><span class="case-keyword">Measurement System</span><span>Production</span><span>Commerce Discovery</span></div>
-        <h1>쇼포트 상품 보유 조사</h1>
-      <p class="dek">검색어 표본과 구매 옵션별 보유 판정을 설계해 가격 비교에서 빠진 상품을 반복 확인할 수 있게 했습니다. 같은 기간 팀의 수집 확대로 쿠팡 원본 상품 레코드가 약 24배 늘었습니다.</p>
-    </header>
+        <h1>검색 커버리지와 쿠팡 수집 확대</h1>
+        <p class="dek">상위 검색어에 치우친 시드를 층화하고, 몰이 제안하는 검색어로 수집용 키워드 프레임을 설계했습니다.</p>
+        <p class="case-summary"><a href="#crawl-impact"><strong>쿠팡 원본 상품 레코드 약 24배</strong></a><span>약 660만 → 1억 5,800만 건 · 키워드 확장 전략 운영 적용 후</span></p>
+</header>
+
 <div class="case-prose article-flow" id="case-story">
   <section>
-<span class="case-anchor-alias" id="task" aria-hidden="true"></span>
+    <span class="case-anchor-alias" id="task" aria-hidden="true"></span>
+    <h2>상위 키워드 밖에서도 수집할 상품을 찾았습니다</h2>
+    <ol>
+      <li><strong>시드 층화.</strong> <code>docCount</code> 상위에서만 뽑던 시드를 순위 기준 <strong>Head·Mid·Tail 3:4:3</strong> 구간으로 나눠 추출했습니다.</li>
+      <li><strong>키워드 확장.</strong> 쿠팡 자동완성·연관검색 API로 시드를 확장하고 <strong>1:2:7</strong> 배분을 적용해 수집용 키워드 프레임을 구성했습니다.</li>
+      <li><strong>검색 실행.</strong> 대표 카테고리 7개에서 1,000개씩 골라 관련도·낮은 가격·높은 가격으로 조회했습니다. <strong>7 × 1,000 × 3 = 21,000건</strong>의 검색 요청을 실행했습니다.</li>
+    </ol>
+    <a class="case-proof" href="#frame">표본과 요청 집계 근거</a>
+  </section>
+  <section id="crawl-impact">
   <div class="section-visual-copy">
-<h2>인기 검색어 표본만으로는 어떤 수요를 놓쳤는지 알기 어려웠습니다</h2>
-    <p>기존 측정은 손으로 고른 검색어 약 100개에 의존했습니다. 검색량이 큰 키워드 위주로 측정하면 어느 수요 구간에서 상품을 놓치는지 비교하기 어려웠습니다. 수요 규모와 검색어 발견 경로를 함께 나눠 뽑고, 추출 기준과 층별 포함 확률을 저장해 같은 표본으로 다시 측정할 수 있게 했습니다.</p>
-    <p>상품 family나 SKU 중 하나만 연결돼도 보유로 세면 다른 옵션이 들어왔습니다. 원본 상품, 카탈로그의 구매 단위인 SKU, 플랫폼 매핑이 모두 이어진 경우로 인정 범위를 좁혔습니다.</p>
-    <a class="case-proof" href="#identity">구매 옵션을 포함한 보유 판정 기준</a>
+    <h2>키워드 확장 전략이 운영 수집으로 이어졌습니다</h2>
+    <p>제가 설계한 자동완성·연관검색 기반 확장 전략을 동료가 쿠팡 크롤링 로직에 적용했습니다. 적용 후 쿠팡 원본 상품 레코드는 <strong>약 660만 건에서 1억 5,800만 건으로 약 24배</strong> 늘었습니다.</p>
+    <p>보유율 측정에서는 검색 결과의 원본 상품·구매 단위 SKU·플랫폼 매핑을 대조해 누락된 구매 옵션을 구분했습니다.</p>
+    <a class="case-proof" href="#result">수집 결과와 측정 분모</a>
   </div>
   <figure class="section-visual">
-    <img src="/levit/assets/editorial/coverage-sampling.svg" width="340" height="159" alt="수요 규모와 검색어 출처별로 표집한 뒤 원본 상품, 구매 단위 SKU, 플랫폼 매핑이 이어지는지 확인했습니다." decoding="async">
-  </figure>
-</section>
-  <section>
-  <div class="section-visual-copy">
-<h2>수집 규모와 구매 옵션 보유율을 따로 읽었습니다</h2>
-    <p>같은 기간 팀의 수집 확대로 쿠팡 원본 상품 테이블이 약 660만에서 1억 5,800만 레코드로 늘었습니다. 제 작업은 검색어 표본과 구매 옵션 단위의 보유 판정을 정의하는 일이었습니다. 상품 보유율을 전후 비교할 때는 같은 표본의 수요 범위와 판정 기준을 함께 봐야 합니다.</p>
-    <a class="case-proof" href="#result">원본 상품 레코드와 측정 분모</a>
-  </div>
-  <figure class="section-visual">
-    <img src="/levit/assets/editorial/coverage-growth.svg" width="340" height="153" alt="팀 수집 확대 기간의 쿠팡 원본 테이블 레코드 수. 약 660만 건에서 약 1억 5,800만 건으로 증가." decoding="async">
+    <img src="/levit/assets/editorial/coverage-growth.svg" width="340" height="153" alt="키워드 확장 전략 적용 후 쿠팡 원본 상품 레코드가 약 660만 건에서 약 1억 5,800만 건으로 늘었습니다." decoding="async">
   </figure>
 </section>
 </div>
@@ -72,20 +74,20 @@
           <div><strong>7,000 queries</strong><span>쿠팡 1회 측정 규모</span></div>
           <div><strong>6.6M → 158M</strong><span>관측된 Coupang 상품 데이터</span></div>
         </div>
-        <div class="case-status-line"><b>직접 기여</b><span>query frame·보유 판정·run lineage를 설계했습니다.</span><b>팀 결과</b><span>같은 Phase에서 원천 상품 데이터 표면이 6.6M→158M으로 확대됐습니다.</span></div>
+        <div class="case-status-line"><b>직접 기여</b><span>키워드 확장 전략·보유 판정·실행 이력을 설계했습니다.</span><b>팀 결과</b><span>동료가 키워드 확장 전략을 쿠팡 크롤러에 적용한 뒤 원본 상품 레코드가 6.6M→158M으로 늘었습니다.</span></div>
 
 
       <section class="article-section" id="frame"><h2>표본 추출 · Taxonomy에서 플랫폼별 측정까지</h2>
 <div class="coverage-flow" aria-label="검색 커버리지 측정 흐름">
           <div class="flow-stage source-stage"><span>01 · Discover</span><strong>Taxonomy roots</strong><small>Naver 193 labels → 211 roots</small><b>Autocomplete 1,152 · Related 73</b></div>
           <i aria-hidden="true">→</i>
-          <div class="flow-stage"><span>02 · Classify</span><strong>Head · Mid · Tail</strong><small>root demand / supplied count rank</small><b>출처 taxonomy · autocomplete · related</b></div>
+          <div class="flow-stage"><span>02 · Classify</span><strong>Head · Mid · Tail</strong><small>시드 순위 구간 30% · 40% · 30%</small><b>출처 taxonomy · autocomplete · related</b></div>
           <i aria-hidden="true">→</i>
-          <div class="flow-stage gate-stage"><span>03 · Sample</span><strong>tier × origin quota</strong><small>40% · 40% · 20%</small><b>fixed seed + inclusion probability</b></div>
+          <div class="flow-stage gate-stage"><span>03 · Sample</span><strong>tier × origin quota</strong><small>쿠팡 최종 층별 표본 40% · 40% · 20%</small><b>fixed seed + inclusion probability</b></div>
           <i aria-hidden="true">→</i>
           <div class="flow-stage"><span>04 · Observe</span><strong>Platform runs</strong><small>Coupang · Naver 독립 실행</small><b>partial failure 보존</b></div>
         </div>
-<p>Naver에서는 1,447개 query pool에서 Phase별 600개를 뽑았고, 쿠팡은 같은 7개 Phase 계약 아래 Phase별 1,000개까지 확장했습니다. 두 운영값은 한 수치로 합치지 않고 각 플랫폼의 프레임과 요청 예산으로 따로 기록했습니다.</p><div class="case-evidence-group"><h3 class="case-evidence-subheading">층별 선택 확률과 표본 추출 코드</h3>
+<p>이전 조사에서는 손으로 고른 검색어 약 100개를 사용했습니다. Naver의 초기 프레임은 1,447개에서 Phase별 600개를 뽑았고, 쿠팡의 7개 Phase는 각각 1,000개까지 확장했습니다. 쿠팡 본 실행은 정렬 3종을 적용해 논리 요청 21,000건, 재시도는 228건이었습니다.</p><div class="case-evidence-group"><h3 class="case-evidence-subheading">층별 선택 확률과 표본 추출 코드</h3>
 <div class="decision-ledger">
           <article><span>표본 단위</span><strong>tier × origin cell</strong><p>Head query에만 요청이 몰리지 않도록 수요 층과 발견 경로를 함께 층화했습니다.</p></article>
           <article><span>재현성</span><strong>Fixed seed</strong><p>같은 pool과 seed로 같은 표본을 다시 만들 수 있게 했습니다.</p></article>
@@ -111,6 +113,9 @@ return {
       <section class="article-section" id="identity">
         <span class="kicker">Decision 02 · Ownership contract</span>
         <h2>보유 판정 · 상품과 SKU를 복합키로 확인</h2>
+        <figure class="section-visual">
+          <img src="/levit/assets/editorial/coverage-sampling.svg" width="340" height="159" alt="검색어를 수요 규모와 출처별로 나눠 뽑고, 원본 상품·구매 옵션·판매처 매핑을 대조해 보유를 판정했습니다." decoding="async">
+        </figure>
         <div class="identity-compare">
           <article class="rejected-rule"><span>기존 판정</span><strong>Product OR SKU</strong><p>상품 family만 같거나 다른 옵션 하나가 연결돼도 보유 상품으로 집계될 수 있었습니다.</p><b>False positive</b></article>
           <i aria-hidden="true">→</i>

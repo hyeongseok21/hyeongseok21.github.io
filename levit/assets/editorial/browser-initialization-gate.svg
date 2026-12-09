@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 249" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">8개 lane에서 동시에 두 개만 초기화하는 구조</title>
+  <desc id="desc">회색은 permit 대기, 주황색은 초기화, 청록색은 초기화 뒤 상품 수집이다. 두 lane씩 초기화를 진행하고 앞선 lane은 상품 수집을 계속한다. 개념도다.</desc>
+  <view id="compact" viewBox="0 265 360 205"/>
+  <g font-family="system-ui, Apple SD Gothic Neo, sans-serif">
+    <text x="66" y="25" text-anchor="end" font-size="12" fill="#4d5764">Lane 1</text>
+    <rect x="74.0" y="12" width="77.2" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="78.0" y="24" font-size="11" fill="#fff" font-weight="650">Warm</text>
+    <rect x="152.6" y="12" width="57.55" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="156.6" y="24" font-size="11" fill="#fff" font-weight="650">Anchor</text>
+    <rect x="211.55" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="256.75" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="301.94" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="347.14" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="392.33" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="437.53" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="482.72" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="527.92" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="573.11" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="618.31" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="663.5" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="708.7" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="753.89" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="799.08" y="12" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="844.28" y="12" width="14.32" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="66" y="55" text-anchor="end" font-size="12" fill="#4d5764">Lane 2</text>
+    <rect x="74.0" y="42" width="77.2" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="78.0" y="54" font-size="11" fill="#fff" font-weight="650">Warm</text>
+    <rect x="152.6" y="42" width="57.55" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="156.6" y="54" font-size="11" fill="#fff" font-weight="650">Anchor</text>
+    <rect x="211.55" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="256.75" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="301.94" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="347.14" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="392.33" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="437.53" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="482.72" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="527.92" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="573.11" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="618.31" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="663.5" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="708.7" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="753.89" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="799.08" y="42" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="844.28" y="42" width="14.32" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="66" y="85" text-anchor="end" font-size="12" fill="#4d5764">Lane 3</text>
+    <rect x="74.0" y="72" width="136.15" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="211.55" y="72" width="77.2" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="215.5" y="84" font-size="11" fill="#fff" font-weight="650">Warm</text>
+    <rect x="290.15" y="72" width="57.55" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="294.1" y="84" font-size="11" fill="#fff" font-weight="650">Anchor</text>
+    <rect x="349.1" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="394.3" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="439.49" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="484.69" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="529.88" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="575.08" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="620.27" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="665.47" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="710.66" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="755.86" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="801.05" y="72" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="846.24" y="72" width="12.36" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="66" y="115" text-anchor="end" font-size="12" fill="#4d5764">Lane 4</text>
+    <rect x="74.0" y="102" width="136.15" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="211.55" y="102" width="77.2" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="215.5" y="114" font-size="11" fill="#fff" font-weight="650">Warm</text>
+    <rect x="290.15" y="102" width="57.55" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="294.1" y="114" font-size="11" fill="#fff" font-weight="650">Anchor</text>
+    <rect x="349.1" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="394.3" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="439.49" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="484.69" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="529.88" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="575.08" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="620.27" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="665.47" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="710.66" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="755.86" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="801.05" y="102" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="846.24" y="102" width="12.36" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="66" y="145" text-anchor="end" font-size="12" fill="#4d5764">Lane 5</text>
+    <rect x="74.0" y="132" width="273.7" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="349.1" y="132" width="77.2" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="353.1" y="144" font-size="11" fill="#fff" font-weight="650">Warm</text>
+    <rect x="427.7" y="132" width="57.55" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="431.7" y="144" font-size="11" fill="#fff" font-weight="650">Anchor</text>
+    <rect x="486.65" y="132" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="531.85" y="132" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="577.04" y="132" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="622.24" y="132" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="667.43" y="132" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="712.62" y="132" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="757.82" y="132" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="803.01" y="132" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="848.21" y="132" width="10.39" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="66" y="175" text-anchor="end" font-size="12" fill="#4d5764">Lane 6</text>
+    <rect x="74.0" y="162" width="273.7" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="349.1" y="162" width="77.2" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="353.1" y="174" font-size="11" fill="#fff" font-weight="650">Warm</text>
+    <rect x="427.7" y="162" width="57.55" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="431.7" y="174" font-size="11" fill="#fff" font-weight="650">Anchor</text>
+    <rect x="486.65" y="162" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="531.85" y="162" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="577.04" y="162" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="622.24" y="162" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="667.43" y="162" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="712.62" y="162" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="757.82" y="162" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="803.01" y="162" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="848.21" y="162" width="10.39" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="66" y="205" text-anchor="end" font-size="12" fill="#4d5764">Lane 7</text>
+    <rect x="74.0" y="192" width="411.25" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="486.65" y="192" width="77.2" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="490.6" y="204" font-size="11" fill="#fff" font-weight="650">Warm</text>
+    <rect x="565.25" y="192" width="57.55" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="569.2" y="204" font-size="11" fill="#fff" font-weight="650">Anchor</text>
+    <rect x="624.2" y="192" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="669.39" y="192" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="714.59" y="192" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="759.78" y="192" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="804.98" y="192" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="850.17" y="192" width="8.43" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="66" y="235" text-anchor="end" font-size="12" fill="#4d5764">Lane 8</text>
+    <rect x="74.0" y="222" width="411.25" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="486.65" y="222" width="77.2" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="490.6" y="234" font-size="11" fill="#fff" font-weight="650">Warm</text>
+    <rect x="565.25" y="222" width="57.55" height="17" rx="2.5" fill="#bd7308"/>
+    <text x="569.2" y="234" font-size="11" fill="#fff" font-weight="650">Anchor</text>
+    <rect x="624.2" y="222" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="669.39" y="222" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="714.59" y="222" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="759.78" y="222" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="804.98" y="222" width="37.9" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="850.17" y="222" width="8.43" height="17" rx="2.5" fill="#1f7a8c"/>
+  </g>
+  <g transform="translate(0 265)" font-family="system-ui, Apple SD Gothic Neo, sans-serif">
+    <text x="46" y="21" text-anchor="end" font-size="12" fill="#4d5764">Lane 1</text>
+    <rect x="54.0" y="8" width="28.4" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="83.8" y="8" width="20.95" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="106.15" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="123.29" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="140.42" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="157.56" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="174.69" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="191.83" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="208.96" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="226.1" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="243.23" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="260.37" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="277.5" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="294.64" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="311.77" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="328.9" y="8" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="346.04" y="8" width="4.56" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="46" y="46" text-anchor="end" font-size="12" fill="#4d5764">Lane 2</text>
+    <rect x="54.0" y="33" width="28.4" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="83.8" y="33" width="20.95" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="106.15" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="123.29" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="140.42" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="157.56" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="174.69" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="191.83" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="208.96" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="226.1" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="243.23" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="260.37" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="277.5" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="294.64" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="311.77" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="328.9" y="33" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="346.04" y="33" width="4.56" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="46" y="71" text-anchor="end" font-size="12" fill="#4d5764">Lane 3</text>
+    <rect x="54.0" y="58" width="50.75" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="106.15" y="58" width="28.4" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="135.95" y="58" width="20.95" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="158.3" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="175.44" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="192.57" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="209.71" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="226.84" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="243.98" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="261.11" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="278.25" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="295.38" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="312.52" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="329.65" y="58" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="346.78" y="58" width="3.82" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="46" y="96" text-anchor="end" font-size="12" fill="#4d5764">Lane 4</text>
+    <rect x="54.0" y="83" width="50.75" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="106.15" y="83" width="28.4" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="135.95" y="83" width="20.95" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="158.3" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="175.44" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="192.57" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="209.71" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="226.84" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="243.98" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="261.11" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="278.25" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="295.38" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="312.52" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="329.65" y="83" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="346.78" y="83" width="3.82" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="46" y="121" text-anchor="end" font-size="12" fill="#4d5764">Lane 5</text>
+    <rect x="54.0" y="108" width="102.9" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="158.3" y="108" width="28.4" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="188.1" y="108" width="20.95" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="210.45" y="108" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="227.59" y="108" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="244.72" y="108" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="261.86" y="108" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="278.99" y="108" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="296.12" y="108" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="313.26" y="108" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="330.39" y="108" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="347.53" y="108" width="3.07" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="46" y="146" text-anchor="end" font-size="12" fill="#4d5764">Lane 6</text>
+    <rect x="54.0" y="133" width="102.9" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="158.3" y="133" width="28.4" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="188.1" y="133" width="20.95" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="210.45" y="133" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="227.59" y="133" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="244.72" y="133" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="261.86" y="133" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="278.99" y="133" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="296.12" y="133" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="313.26" y="133" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="330.39" y="133" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="347.53" y="133" width="3.07" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="46" y="171" text-anchor="end" font-size="12" fill="#4d5764">Lane 7</text>
+    <rect x="54.0" y="158" width="155.05" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="210.45" y="158" width="28.4" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="240.25" y="158" width="20.95" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="262.6" y="158" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="279.74" y="158" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="296.87" y="158" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="314.0" y="158" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="331.14" y="158" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="348.27" y="158" width="2.33" height="17" rx="2.5" fill="#1f7a8c"/>
+    <text x="46" y="196" text-anchor="end" font-size="12" fill="#4d5764">Lane 8</text>
+    <rect x="54.0" y="183" width="155.05" height="17" rx="2.5" fill="#cbd1dc"/>
+    <rect x="210.45" y="183" width="28.4" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="240.25" y="183" width="20.95" height="17" rx="2.5" fill="#bd7308"/>
+    <rect x="262.6" y="183" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="279.74" y="183" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="296.87" y="183" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="314.0" y="183" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="331.14" y="183" width="13.5" height="17" rx="2.5" fill="#1f7a8c"/>
+    <rect x="348.27" y="183" width="2.33" height="17" rx="2.5" fill="#1f7a8c"/>
+  </g>
+</svg>
