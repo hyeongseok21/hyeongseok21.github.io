@@ -7,7 +7,7 @@
   <title>레브잇 포트폴리오 | 서형석</title>
   <link rel="canonical" href="https://hyeongseok21.github.io/levit/">
   <link rel="stylesheet" href="/levit/styles.css?v=levit-112">
-  <link rel="stylesheet" href="/levit/editorial.css?v=levit-115">
+  <link rel="stylesheet" href="/levit/editorial.css?v=levit-117">
 </head>
 <body class="editorial-home levit-only">
   <header class="editorial-header">
@@ -41,7 +41,7 @@
       <div class="capability-browser levit-home-filter" hidden data-capability-controls>
         <div>
           <strong id="capability-filter-label">역량별 보기</strong>
-          <p id="capability-filter-result" class="filter-result" aria-live="polite"></p>
+          <p id="capability-filter-result" class="filter-result" aria-live="polite" data-capability-status></p>
         </div>
         <div class="capability-filters" role="group" aria-labelledby="capability-filter-label">
           <button type="button" data-capability-filter="all" aria-pressed="true">전체</button>
@@ -50,6 +50,7 @@
           <button type="button" data-capability-filter="validation" aria-pressed="false">데이터 검증</button>
           <button type="button" data-capability-filter="evaluation" aria-pressed="false">ML 평가</button>
           <button type="button" data-capability-filter="agent" aria-pressed="false">에이전트 실행</button>
+          <button type="button" data-capability-filter="security" aria-pressed="false">보안</button>
         </div>
       </div>
 
@@ -57,14 +58,14 @@
         <header class="journal-section-title"><h2 id="projects">Projects</h2></header>
         <div class="levit-work-grid">
           <article class="levit-work-card" data-capabilities="distributed browser">
-            <p class="levit-work-label">Project 01 <span>분산 실행 · 브라우저 런타임</span></p>
+            <p class="levit-work-label">Project 01 <span>분산 실행 · 브라우저 런타임</span> <time datetime="2026-10">2026.10</time></p>
             <h3><a href="/levit/project-2/">수요 기반 상품 수집 파이프라인 구축 및 분산 실행·복구 설계</a></h3>
             <p>외부 응답이 느려도 빈 슬롯에 새 작업을 공급하고, 상세 수집 결과는 완료한 순서로 발행했습니다. Kafka의 재시작 위치는 빠짐없이 발행한 구간까지만 옮겼습니다.</p>
             <p class="levit-card-result"><strong>약 78 → 212건/초</strong><span>동일 10개 Pod · 복합 변경 배포 후 560초</span></p>
             <a class="read-link" href="/levit/project-2/">수집 구조와 복구 근거 <span aria-hidden="true">→</span></a>
           </article>
           <article class="levit-work-card" data-capabilities="distributed validation">
-            <p class="levit-work-label">Project 02 <span>분산 실행 · 데이터 검증</span></p>
+            <p class="levit-work-label">Project 02 <span>분산 실행 · 데이터 검증</span> <time datetime="2026-09">2026.09</time></p>
             <h3><a href="/levit/project-1/">분산 카탈로그 가격 재검증 시스템 구축 및 정책 설계</a></h3>
             <p>가격 관측의 공용 실행 슬롯을 정비하고 같은 오퍼·구매 조건만 비교하도록 측정 계약을 정의했습니다. 직접 관측으로 재관측 우선순위를 분석했습니다.</p>
             <p class="levit-card-result"><strong>50%대 → 약 70%</strong><span>비교 규칙 개선 전후 카탈로그 비교 가능률</span></p>
@@ -77,12 +78,12 @@
         <header class="journal-section-title"><h2 id="case-studies">Core Work</h2></header>
         <div class="levit-work-grid">
           <article class="levit-work-card" data-capabilities="validation evaluation">
-            <p class="levit-work-label">데이터 검증 · ML 평가</p>
+            <p class="levit-work-label">데이터 검증 · ML 평가 <time datetime="2026-09">2026.09</time></p>
             <h3><a href="/levit/case-studies/stale-remap.html">접근 불가 상품의 Remapping 평가</a></h3>
             <p>기존 복구 경로의 병목을 진단하고, 후보 탐색과 같은 구매 단위 판정을 검증했습니다. 승계와 종료 후 가격 회복은 확인 과제로 남겼습니다.</p>
           </article>
           <article class="levit-work-card" id="coverage-work" data-capabilities="validation">
-            <p class="levit-work-label">데이터 검증</p>
+            <p class="levit-work-label">데이터 검증 <time datetime="2026-08">2026.08</time></p>
             <h3><a href="/levit/case-studies/coverage.html">검색 커버리지와 쿠팡 수집 확대</a></h3>
             <p>자동완성·연관검색으로 수집용 키워드 프레임을 설계했습니다. 동료가 이 전략을 크롤러에 적용한 뒤 쿠팡 원본 상품 레코드가 약 24배로 늘었습니다.</p>
           </article>
@@ -93,14 +94,19 @@
         <header class="journal-section-title"><h2 id="research">Research &amp; Engineering</h2></header>
         <div class="levit-work-grid">
           <article class="levit-work-card" data-capabilities="browser agent">
-            <p class="levit-work-label">브라우저 런타임 · 에이전트 실행 <span class="levit-editing-status">편집 중</span></p>
+            <p class="levit-work-label">브라우저 런타임 · 에이전트 실행 <time datetime="2026-11">2026.11</time> <span class="levit-editing-status">편집 중</span></p>
             <h3>Agentic Browser Runtime</h3>
             <p>브라우저 실험의 관측·가설·실행 예산을 기록하고, 중단된 실행을 체크포인트부터 재개하는 조건을 검증했습니다.</p>
           </article>
-          <article class="levit-work-card" data-capabilities="agent">
-            <p class="levit-work-label">에이전트 실행 <span class="levit-editing-status">편집 중</span></p>
+          <article class="levit-work-card" data-capabilities="agent security">
+            <p class="levit-work-label">에이전트 실행 · 보안 <time datetime="2026-11">2026.11</time> <span class="levit-editing-status">편집 중</span></p>
             <h3>Agent Execution Authority</h3>
             <p>실행 권한이 철회된 작업자의 요청을 차단하고, 외부 작업 결과가 불명확할 때 자동 재제출을 보류하는 실행기 초안을 검증했습니다.</p>
+          </article>
+          <article class="levit-work-card" data-capabilities="security">
+            <p class="levit-work-label">보안 <time datetime="2026-11">2026.11</time> <span class="levit-editing-status">편집 중</span></p>
+            <h3>Keyring Red Team</h3>
+            <p>본인 계정에서 앱과 서버의 메모리 접근 정책을 대조해 불일치를 확인하고, 보관·열람·감사 기준을 검토했습니다.</p>
           </article>
         </div>
       </section>
@@ -108,6 +114,7 @@
   </main>
 
   <footer class="editorial-footer"><span>서형석 · 레브잇 포트폴리오</span><span>2026</span></footer>
-  <script src="/levit/app.js?v=levit-113"></script>
+  <script src="/levit/app.js?v=levit-117"></script>
+  <script src="/case-filters.js?v=1"></script>
 </body>
 </html>

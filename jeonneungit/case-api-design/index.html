@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
-  <meta name="description" content="내부 DB 수신 이력과 외부 API 발신 이력의 서로 다른 pagination을 하나의 stable cursor API로 통합한 설계와 구현 사례입니다.">
-  <title>수신·발신 메시지 조회 API | 서형석</title>
+  <meta name="description" content="수신 DB의 keyset 조회와 외부 발신 API의 offset 조회를 UTC 시각과 메시지 키 기반 합성 커서로 통합한 사례입니다.">
+  <title>수신·발신 메시지 조회 API의 합성 커서 설계 | 서형석</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-5">
   <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
   <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=6">
@@ -13,7 +13,7 @@
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
     <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
-    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-eks/">다음 · Kubernetes</a></nav>
+    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/#message-server-design">다음 · 메시지 서버</a></nav>
   </header>
 
   <main>
@@ -22,7 +22,7 @@
       <div class="case-hero-grid">
         <div>
           <div class="case-hero-meta"><span class="case-category">API Design · 다중 데이터소스 페이지네이션</span><time class="case-project-period" datetime="2026-03">수행 기간 · 2026.03</time></div>
-          <h1>수신·발신 메시지 조회 API</h1>
+          <h1>수신·발신 메시지 조회 API의 합성 커서 설계</h1>
           <p class="lead">상담사가 한 화면에서 수신·발신 이력을 이어 보려면, 두 곳에서 읽어온 메시지에 같은 페이지 경계가 적용돼야 합니다. 실제로 메시지가 빠진 페이지를 재현한 뒤, 외부 API의 제약을 유지하면서 클라이언트에 하나의 커서를 제공했습니다.</p>
 
         </div>
@@ -49,7 +49,7 @@
   <div class="section-visual-copy">
 <h2>가져오는 방법은 소스에 맞추고, 다음 페이지 기준은 통일했습니다</h2>
     <p>내부는 keyset, 외부는 offset으로 읽은 후 UTC 시각과 메시지 키를 차례로 내림차순 비교합니다. 마지막으로 반환한 두 값을 하나의 커서로 내보내고, 각 조회 구간에서도 같은 경계를 사용합니다. 예를 들어 같은 밀리초의 메시지가 페이지를 사이에 두고 있으면 시각만으로는 어느 메시지부터 보여줄지 알 수 없어 메시지 키까지 비교합니다.</p>
-    <p>시간대, 같은 밀리초의 동률, 검색 기간 확장과 offset 상한을 회귀 테스트에 남겼습니다. 외부 호출량이 늘어나는 상황에서는 조회 기간을 더 늘리기 전에 외부 이력을 별도로 보관할 수 있는지와 그 운영 비용을 검토할 수 있습니다.</p>
+    <p>예를 들어 같은 밀리초의 키 B와 A 중 B가 첫 페이지 마지막이면, 다음 페이지는 같은 시각의 A부터 이어집니다. UTC <code>eventAt</code>만 저장하면 이 경계를 표현할 수 없습니다. 외부 offset scan과 조회 기간·건수 상한으로 인해 오래된 결과는 찾지 못할 수 있습니다.</p>
 
     <a class="case-proof" href="#verification">커서의 경계 조건과 회귀 검증</a>
   </div>
@@ -59,7 +59,7 @@
   </figure>
 </section>
 </div>
-<details class="case-sources" id="case-sources" open>
+<details class="case-sources" id="case-sources">
   <summary>부록 · 누락 재현·커서 구현·회귀 검증</summary>
   <div class="case-evidence-content case-source-list" id="case-source-content">
 <div class="case-chapters" id="case-evidence">
@@ -247,7 +247,7 @@ nextCursor = encode(last.eventAt, last.itemKey)</code></pre>
 </div>
   </div>
 </details>
-<a class="next-case" href="/jeonneungit/case-eks/"><div><span>다음 프로젝트</span><strong>Tempo 장애 대응과 EKS 업그레이드</strong></div><b>→</b></a>
+<a class="next-case" href="/jeonneungit/#message-server-design"><div><span>다음 프로젝트</span><strong>레거시 메시지 서버 리팩토링 및 서버 통합안 설계</strong></div><b>→</b></a>
 </article>
     </div>
   </main>

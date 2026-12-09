@@ -7,8 +7,8 @@
   <meta name="description" content="오늘상담의 고객 이관, 영업 데모 센터 개설, 비동기 실패 복구와 장애 대응을 개선한 서형석의 운영 사례입니다.">
   <meta name="theme-color" content="#e7f2eb">
   <title>오늘상담 고객 이관과 장애 대응 개선 | 서형석</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-5">
-  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=3">
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261209-2">
+  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=6">
 </head>
 <body class="home-page">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -21,9 +21,9 @@
     <section class="hero shell">
       <div class="hero-grid">
         <div>
-          <div class="eyebrow">전능아이티 · Backend Engineer</div>
-          <h1>오늘상담의 수작업을 줄이고<br><em>장애 대응을 정비했습니다</em></h1>
-          <p class="hero-lead">4인 제품팀의 단독 백엔드 담당으로 상담·고객관리 SaaS 오늘상담을 개발·운영했습니다. 정식 출시 뒤 약 1년 동안 고객 이관에서 오류를 더 일찍 찾고, 최종 실패한 비동기 작업을 복구할 수 있게 했습니다. 군 복무 기간 중 전능아이티에 재직했습니다.</p>
+          <div class="eyebrow">전능아이티 · Backend Engineer · <time datetime="2024-06">2024.06</time> ~ <time datetime="2026-06">2026.06</time></div>
+          <h1>오늘상담의 백엔드를 개발하고<br><em>운영 구조를 개선했습니다</em></h1>
+          <p class="hero-lead">4인 B2B CRM 제품팀의 단독 백엔드 엔지니어로 데이터 처리, 비동기 실행, 상용 인프라를 개발·운영했습니다. 고객사마다 반복하던 이관 판단을 재사용하고, 실시간 전달과 관측에 필요한 보장을 정의해 운영 구조를 단순화했습니다.</p>
           <nav class="hero-actions featured-links" aria-label="대표 사례"><a href="/jeonneungit/case-observability/">Observability Right-Sizing</a><a href="/jeonneungit/case-alerts/">실시간 알림 Right-Sizing</a><a href="/jeonneungit/case-crm/">AI 보조 CRM 데이터 이관</a></nav>
         </div>
         <aside class="hero-ledger" aria-label="오늘상담 운영 결과">
@@ -41,7 +41,7 @@
         </header>
 
         <div class="capability-lens" aria-labelledby="capability-lens-title">
-          <div><strong id="capability-lens-title">역량 축으로 보기</strong><span id="capability-lens-status" aria-live="polite">전체 사례를 보고 있습니다.</span></div>
+          <div><strong id="capability-lens-title">역량 축으로 보기</strong><span id="capability-lens-status" aria-live="polite" data-capability-status>전체 사례 8개</span></div>
           <div class="capability-controls" role="group" aria-label="사례 강조 기준">
             <button type="button" class="active" data-capability-filter="all" aria-pressed="true">전체</button>
             <button type="button" data-capability-filter="realtime" aria-pressed="false">실시간 시스템</button>
@@ -49,20 +49,33 @@
             <button type="button" data-capability-filter="distributed" aria-pressed="false">분산 시스템</button>
             <button type="button" data-capability-filter="data" aria-pressed="false">데이터 시스템</button>
             <button type="button" data-capability-filter="api" aria-pressed="false">API Design</button>
+            <button type="button" data-capability-filter="server-design" aria-pressed="false">서버 설계</button>
           </div>
         </div>
 
         <div class="case-hierarchy" data-capability-cards>
           <section class="case-tier" id="workload-right-sizing" aria-labelledby="flagship-cases-title">
             <div class="tier-heading"><span>대표 프로젝트</span><h3 id="flagship-cases-title">EKS 워크로드 Right-Sizing</h3></div>
+            <dl class="right-sizing-outcomes" aria-label="상용 운영 성과와 통합 비용 추정">
+              <div>
+                <dt>상용 운영 성과</dt>
+                <dd>월 EKS 비용 <strong>약 20% 절감</strong> · 워커 12→9대</dd>
+                <dd>CloudWatch 로그 유입량 <strong>94.8% 감소</strong></dd>
+              </div>
+              <div class="right-sizing-estimate">
+                <dt>조건부 통합 비용 추정</dt>
+                <dd><strong>EKS·관측 비용 48% 절감 추정</strong> · 월 $711.36</dd>
+                <dd class="right-sizing-condition">알림 구조 전환과 후속 관측 설계를 합산했습니다. 공용 워커가 관측 부하를 수용해 Mimir 전용 워커 3대를 모두 없애는 조건입니다. <a href="/jeonneungit/case-observability/#monthly-cost">산정 근거</a></dd>
+              </div>
+            </dl>
             <div class="case-grid featured-grid">
               <a class="case-card case-card-featured reveal" href="/jeonneungit/case-observability/" data-capabilities="distributed">
                 <div class="case-no">01</div>
                 <div class="case-card-main">
-                  <div class="case-meta-row"><span class="case-category">관측 인프라 · Mimir·Tempo</span></div>
+                  <div class="case-meta-row"><span class="case-category">관측 인프라 · Mimir·Tempo</span><span class="case-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
                   <h3>Mimir·Tempo 장애 복구와 Observability Right-Sizing</h3>
-                  <p>Grafana 조회 장애를 복구하고 상용 로그량을 줄였습니다. Mimir·Tempo 단일화와 공용 워커 복구를 로컬에서 검증하고, 앞선 Redpanda 제거까지 포함해 운영 비용을 산정했습니다.</p>
-                  <p class="case-result-line"><strong>EKS·관측 비용 48% 절감 추정</strong><span>월 $711.36 · 전용 워커 0대 및 Redpanda 노드 단가 가정</span></p>
+                  <p>MinIO 용량과 볼륨 재연결 문제를 해결해 Grafana 조회를 복구했습니다. 후속 로컬 실험에서 과도한 계측이 API에 주는 영향과 같은 AZ에서의 데이터 복구를 검증했습니다.</p>
+                  <p class="case-result-line"><strong>CloudWatch 로그 유입량 94.8% 감소</strong><span>상용 일평균 9.39 → 0.49 GB</span></p>
                 </div>
               </a>
 
@@ -70,8 +83,8 @@
                 <div class="case-no">02</div>
                 <div class="case-card-main">
                   <div class="case-meta-row"><span class="case-category">실시간 시스템 · 인프라 운영</span><time class="case-period" datetime="2026-04">2026.04</time></div>
-                  <h3>실시간 알림 워크로드 right-sizing</h3>
-                  <p>평시 약 1.5 RPS인 알림에 사용한 Redpanda는 Helm 설정 기준으로 브로커 3개를 띄우려면 서로 다른 워커 노드 3대가 필요했습니다. 알림 이력은 MySQL에 두고 실시간 신호를 Redis Pub/Sub으로 옮겼습니다.</p>
+                  <h3>실시간 알림 전달과 복구 구조 전환</h3>
+                  <p>알림 이력은 MySQL에 보존하고, 화면 갱신 신호는 Redis Pub/Sub으로 전달했습니다. 구독 Pod는 로컬 소켓을 확인한 뒤 필요한 경우에만 DB를 조회합니다.</p>
                   <p class="case-result-line"><strong>EKS 노드 12 → 9대</strong><span>Mimir·Tempo 유지 · 전환 후 월 EKS 비용 약 20% 절감</span></p>
                 </div>
               </a>
@@ -83,7 +96,7 @@
             <a class="case-card case-card-compact reveal" href="/jeonneungit/case-crm/" data-capabilities="data">
               <div class="case-no">03</div>
               <div class="case-card-main">
-                <div class="case-meta-row"><span class="case-category">데이터 시스템 · AI 보조 이관</span><time class="case-period">2026.03–06</time></div>
+                <div class="case-meta-row"><span class="case-category">데이터 시스템 · AI 보조 이관</span><span class="case-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
                 <h3>LLM Assist CRM 데이터 이관 셀프 시스템 설계</h3>
                 <p>원본 행 식별·참조값 매핑·원본 보존을 순서대로 확정하도록 이관을 재설계했습니다. Client 운영 경로에서는 오류 행만 고쳐 재검증할 수 있었습니다.</p>
                 <p class="case-result-line"><strong>비숙련자 3시간+ → 약 2–3분</strong><span>승인 매핑이 있는 동일 CRM의 Client 반복 이관 · 파일 업로드부터 미리보기·검증 결과 확인까지</span></p>
@@ -118,18 +131,27 @@
                 <div class="case-no">06</div>
                 <div class="case-card-main">
                   <div class="case-meta-row"><span class="case-category">API Design · 다중 데이터소스 페이지네이션</span><time class="case-period" datetime="2026-03">2026.03</time></div>
-                  <h3>수신·발신 메시지를 한 목록에서 조회</h3>
-                  <p>수신·발신을 합칠 때 두 번 적용한 offset이 메시지를 건너뛰었습니다. 같은 시각과 메시지 키를 기준으로 정렬해 다음 페이지의 경계를 통일했습니다.</p>
-                  <p class="case-result-line"><strong>수신·발신 이력을 하나의 커서로 조회</strong><span>최근 구간부터 필요한 만큼 검색 기간 확장</span></p>
+                  <h3>수신·발신 메시지 조회 API의 합성 커서 설계</h3>
+                  <p>수신 DB는 keyset, 외부 발신 API는 offset으로 읽고 <code>(eventAt, itemKey)</code> 내림차순으로 병합했습니다. UTC 시각과 메시지 키를 커서에 함께 담아 같은 밀리초의 메시지도 이어 읽도록 했습니다.</p>
+                  <p class="case-result-line"><strong>외부 조회 범위 30 → 120 → 365 → 730일</strong><span>페이지 수량을 채우면 중단 · 전화번호는 구간별 배치 조회</span></p>
                 </div>
               </a>
             </div>
+            <a class="case-card case-card-compact reveal" id="message-server-design" href="https://docs.google.com/document/d/1vW9U0O3ljKL7PmKL0gWG9JpedodlhzflSPjRNIpZHAk/edit?usp=sharing" target="_blank" rel="noopener noreferrer" data-capabilities="server-design">
+              <div class="case-no">07</div>
+              <div class="case-card-main">
+                <div class="case-meta-row"><span class="case-category">서버 설계 · 발송 파이프라인</span><span class="case-period"><time datetime="2025-06">2025.06</time> ~ <time datetime="2026-02">2026.02</time></span></div>
+                <h3>레거시 메시지 서버 리팩토링 및 서버 통합안 설계</h3>
+                <p>문자·친구톡·알림톡 발송 흐름을 Template Method로 공통화하고, 채널별 요청 구성·결과 판정·외부 API 호출을 분리했습니다. 후속으로 Cron·Worker 기반의 서버 통합안을 설계했습니다.</p>
+                <p class="case-result-line"><strong>DB 등록 기반 발송을 Unite API 호출로 전환</strong><span>센터별 수신자 배치 등록 · 회귀 테스트 실패 시 CI 배포 차단</span></p>
+              </div>
+            </a>
           </section>
 
           <section class="case-tier operations-tier" aria-labelledby="operations-case-title">
             <div class="tier-heading"><span>운영 기반</span><h3 id="operations-case-title">Kubernetes 운영</h3></div>
             <a class="case-card case-card-compact reveal" href="/jeonneungit/case-eks/" data-capabilities="distributed">
-              <div class="case-no">07</div>
+              <div class="case-no">08</div>
               <div class="case-card-main">
                 <div class="case-meta-row"><span class="case-category">Kubernetes · 버전 업그레이드</span><time class="case-period" datetime="2026-04">2026.04</time></div>
                 <h3>EKS 1.33 업그레이드와 Stateful 워크로드 이관</h3>
@@ -161,6 +183,7 @@
   </main>
 
   <footer><span>서형석 · Backend Engineer</span><span>오늘상담 정식 출시 이후 1년의 운영 기록</span></footer>
-  <script src="/jeonneungit/app.js?v=20261204-4"></script>
+  <script src="/jeonneungit/app.js?v=20261209-2"></script>
+  <script src="/case-filters.js?v=1"></script>
 </body>
 </html>

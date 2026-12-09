@@ -1,3 +1,5 @@
+.crm-lead-result { white-space: nowrap; }
+
 #crm-data-dependencies .crm-schema-figure {
   max-width: var(--reading-line);
 }

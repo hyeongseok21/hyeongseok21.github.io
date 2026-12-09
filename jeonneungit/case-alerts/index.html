@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="평시 약 1.5 RPS인 알림의 Redpanda 브로커 배치 제약을 검토하고, 화면 갱신 신호를 Redis Pub/Sub으로 전환한 사례입니다.">
-  <title>실시간 알림 워크로드 right-sizing | 서형석</title>
+  <title>실시간 알림 전달과 복구 구조 전환 | 서형석</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-8">
   <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
   <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=7">
@@ -21,7 +21,7 @@
   <main>
     <header class="case-hero shell">
       <div class="case-hero-meta"><span class="case-project-number">프로젝트 02</span><span class="case-category">실시간 시스템 · 인프라 운영</span><time class="case-project-period" datetime="2026-04">수행 기간 · 2026.04</time></div>
-      <h1>실시간 알림 워크로드 right-sizing</h1>
+      <h1>실시간 알림 전달과 복구 구조 전환</h1>
     </header>
 
     <div class="case-layout">
@@ -37,9 +37,8 @@
 <div class="case-prose article-flow" id="case-story">
   <section id="problem">
     <h2>평시 1.5 RPS의 알림에 비해 EKS 구성이 컸습니다</h2>
-    <p>오늘상담 알림은 평시 약 1.5 RPS였습니다. 당시 EKS 클러스터는 워커 노드 12대로 운영했고, 알림 부하에 비해 고정 인프라 부담이 컸습니다. Kafka를 운영하고 유지보수하는 비용에 팀의 학습 비용까지 들어 대안을 검토했습니다.</p>
-    <h3 class="alert-story-subheading">CodeCommit에서 브로커의 노드 배치 조건을 확인했습니다</h3>
-    <p>CodeCommit에 기록된 Redpanda Helm 설정을 렌더링하니 브로커 복제본이 3개였고, 호스트명 기준 필수 <code>podAntiAffinity</code>가 적용돼 있었습니다. 이 설정으로 브로커 3개를 모두 띄우려면 스케줄링 가능한 워커 노드가 최소 3대 필요했습니다.</p>
+    <p>평시 약 1.5 RPS의 알림을 위해 Redpanda 브로커를 운영했습니다. 보관과 재생이 실제로 필요한지 따져 고정 인프라 비용을 줄일 대안을 찾았습니다.</p>
+    <p>확인한 Helm 렌더링에서 브로커 3개의 필수 anti-affinity가 워커를 최소 3대 요구했습니다. 당시 운영 StatefulSet의 배치 기록은 미확인입니다.</p>
     <a class="case-proof" href="#reframe">배포 설정과 확인 범위</a>
   </section>
 
@@ -62,7 +61,7 @@
         <img src="/jeonneungit/assets/editorial/alerts-transport.svg?v=2" width="864" height="256" decoding="async" alt="전환 전후 모두 MySQL 커밋 뒤 WebSocket으로 화면을 갱신합니다. 중간 전달 계층을 Kafka에서 Redis Pub/Sub으로 바꿨습니다.">
       </picture>
     </figure>
-    <p>롤백한 요청은 발행을 건너뜁니다. 전환 후에는 관측용 Mimir·Tempo를 유지한 채 Kafka 브로커의 배치 제약을 제거했습니다.</p>
+    <p>MySQL 커밋 후에만 발행합니다. 커밋 이후 publish가 실패하면 실시간 갱신 신호는 빠질 수 있습니다. 화면은 다음 목록 조회에서 MySQL의 알림 이력과 미읽음 수를 읽어 복구합니다.</p>
       <dl class="alert-outcomes" aria-label="운영 전환 결과">
         <div><dt>EKS 노드 12 → 9대</dt><dd>전환 후 · Mimir·Tempo 유지</dd></div>
         <div><dt>월 비용 약 20% 절감</dt><dd>정식 출시 이후 EKS 운영 기록</dd></div>
@@ -73,13 +72,16 @@
   <section id="fan-out">
     <h2>전환 뒤 반복 일정 알림이 몰리자 전송 오류가 관측됐습니다</h2>
     <p>ElastiCache 기본 지표로는 알림이 어느 단계에서 멈췄는지 찾기 어려웠습니다. 애플리케이션에 발행·수신·파싱·WebSocket 전송 지표를 따로 남겨 오류가 찍힌 구독 경로를 추적했습니다.</p>
-    <figure class="alert-observation" aria-labelledby="alert-observation-caption">
+<details class="case-sources">
+  <summary>전환 전 30일 대시보드와 오류 집계 단위</summary>
+<figure class="alert-observation" aria-labelledby="alert-observation-caption">
       <figcaption id="alert-observation-caption">운영 기록에서 확인한 수신·전송 오류 · 30일 조회</figcaption>
       <a class="alert-chart-focus" href="/jeonneungit/assets/alert-metrics-before-30d.png" aria-label="30일 알림 대시보드 원본 전체 보기">
         <img src="/jeonneungit/assets/alert-metrics-before-30d.png" width="1579" height="836" loading="lazy" decoding="async" alt="대시보드의 수신 영역. 수신 오류 비율 패널에 2.94%가 표시되고, 수신 결과 그래프에 dispatch_error 계열이 보입니다.">
       </a>
       <p class="alert-chart-note">수신 결과에 <code>dispatch_error</code>가 기록됐습니다. 30일 수신 오류율 2.94%와 반복 일정 집중 구간에서 관측한 전송 오류 약 0.8%는 집계 기준이 다릅니다.</p>
     </figure>
+</details>
     <h3 class="alert-story-subheading">로컬 소켓을 먼저 확인해 불필요한 조회를 없앴습니다</h3>
     <p>Redis 신호를 받아도 대상 소켓이 없는 Pod는 사용자에게 전달할 일이 없습니다. 기존 구독 경로는 그런 Pod도 미읽음 수를 먼저 조회했습니다. DB 조회 전에 <code>hasLocalClient()</code>로 확인하고, 대상 소켓이 없으면 일찍 반환하도록 바꿨습니다.</p>
     <figure class="alert-diagram" aria-labelledby="alert-fanout-caption">
@@ -107,12 +109,13 @@
   <section id="outcome">
     <h2>전달 보장이 달라지면 적용 방식도 달라집니다</h2>
     <p>커밋 뒤 발행 누락까지 복구해야 하는 기능에는 <strong>후속 설계로 Transactional Outbox</strong>를 검토했습니다. 알림 행과 발행할 이벤트를 한 트랜잭션에 기록해 재발행을 가능하게 하고, 중복 처리도 제어해야 합니다.</p>
+    <p><a href="/jeonneungit/#workload-right-sizing">알림 전환과 후속 관측 설계의 통합 비용 모델</a></p>
     <a class="case-proof" href="#talk">추가 전달 보장의 적용 조건</a>
   </section>
 </div>
 <section class="case-prose case-detail-evidence" id="alert-evidence" aria-labelledby="alert-evidence-title">
   <h2 id="alert-evidence-title">구현과 운영 근거</h2>
-    <details class="case-sources case-inline-evidence" open>
+    <details class="case-sources case-inline-evidence">
       <summary>전환 당시 부하와 브로커 배치</summary>
       <div class="case-evidence-content case-source-list" id="case-evidence">
         <section class="article-section" id="reframe">
@@ -122,7 +125,7 @@
         </section>
       </div>
     </details>
-    <details class="case-sources case-inline-evidence" open>
+    <details class="case-sources case-inline-evidence">
       <summary>발행 코드와 전환 전후 아키텍처 캡처</summary>
       <div class="case-evidence-content case-source-list" id="case-sources">
         <span class="case-anchor-alias" id="case-source-content" aria-hidden="true"></span>
@@ -154,7 +157,7 @@
         </section>
       </div>
     </details>
-    <details class="case-sources case-inline-evidence" open>
+    <details class="case-sources case-inline-evidence">
       <summary>소켓 확인 코드와 적용 후 운영 기록</summary>
       <div class="case-evidence-content case-source-list">
         <section class="article-section" id="delivery">
@@ -181,7 +184,7 @@
         </section>
       </div>
     </details>
-    <details class="case-sources case-inline-evidence" open>
+    <details class="case-sources case-inline-evidence">
       <summary>비용 집계 기준과 추가 전달 보장 검토</summary>
       <div class="case-evidence-content case-source-list">
         <section class="article-section" id="operations">

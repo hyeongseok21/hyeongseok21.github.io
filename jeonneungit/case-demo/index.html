@@ -59,7 +59,10 @@
   </section>
   <section id="generation">
     <h2>일정 한 건에 필요한 부모 ID를 먼저 만들었습니다</h2>
-    <figure class="demo-generation" aria-labelledby="demo-generation-caption">
+<p>워커가 부모 ID를 먼저 만들고 자식 레코드를 일괄 저장합니다. 요청에서는 준비된 센터만 할당합니다.</p>
+<details class="case-sources">
+  <summary>생성 의존관계·공통 builder 구현</summary>
+<figure class="demo-generation" aria-labelledby="demo-generation-caption">
       <figcaption id="demo-generation-caption">고객에서 일정까지 전달하는 생성 결과</figcaption>
       <ol class="demo-stages" role="list">
         <li><strong>Client</strong><span>고객과 ID 생성</span></li>
@@ -73,7 +76,8 @@
     <p><code>createDemoDataCore</code>에 업무별 생성 순서와 부모 ID 전달을 명시했습니다. 새 스키마의 입력과 참조 규칙은 해당 단계가 맡고, 행에 ID를 붙이고 일괄 저장하는 반복 작업은 제네릭 빌더와 공통 저장 함수로 처리합니다.</p>
     <a class="case-proof" href="#pipeline">전체 생성 순서와 코드</a>
     <a class="case-proof" href="#refactor">제네릭 빌더 변경 전후</a>
-  </section>
+</details>
+</section>
   <section id="pool">
     <h2>하나의 MySQL 풀에서 배정하고 워커가 보충했습니다</h2>
     <figure class="demo-pool" aria-labelledby="demo-flow-title">
@@ -115,10 +119,14 @@
   </section>
   <section id="talk">
     <h2>후속 설계 · 짧은 수요에는 풀 증량, 지속 수요에는 워커 증설</h2>
-    <p>짧은 시간에 시연이 몰려 고갈된다면 시간대별 개설량과 센터 1개를 채우는 시간을 보고 보충 목표부터 높입니다. 개설 속도가 보충 속도를 계속 앞서면 대기 작업 수와 가장 오래 기다린 작업의 시간을 보고 워커 증설을 판단합니다. 운영 적용 시 워커는 Pod당 동시 작업 1개이며, 증설 전후에는 DB 쓰기와 S3 복사 시간을 함께 확인합니다.</p>
-  </section>
+<p>일시적 수요는 준비 물량을, 공급이 지속적으로 부족하면 워커 처리량을 검토합니다.</p>
+<details class="case-sources">
+  <summary>풀 규모와 worker 확장 기준</summary>
+<p>짧은 시간에 시연이 몰려 고갈된다면 시간대별 개설량과 센터 1개를 채우는 시간을 보고 보충 목표부터 높입니다. 개설 속도가 보충 속도를 계속 앞서면 대기 작업 수와 가장 오래 기다린 작업의 시간을 보고 워커 증설을 판단합니다. 운영 적용 시 워커는 Pod당 동시 작업 1개이며, 증설 전후에는 DB 쓰기와 S3 복사 시간을 함께 확인합니다.</p>
+</details>
+</section>
 </div>
-<details class="case-sources" id="case-sources" open>
+<details class="case-sources" id="case-sources">
   <summary>생성 코드·설계 비교·운영 기록</summary>
   <div class="case-evidence-content case-source-list" id="case-source-content">
     <div class="case-chapters" id="case-evidence">
@@ -364,7 +372,7 @@
   </div>
 </details>
 
-<a class="next-case" href="/jeonneungit/case-api-design/"><div><span>다음 프로젝트</span><strong>수신·발신 메시지 조회 API</strong></div><b>→</b></a>
+<a class="next-case" href="/jeonneungit/case-api-design/"><div><span>다음 프로젝트</span><strong>수신·발신 메시지 조회 API의 합성 커서 설계</strong></div><b>→</b></a>
 </article>
     </div>
   </main>

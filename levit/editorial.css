@@ -726,6 +726,27 @@ body:not(.editorial-home) .article-rail li a { font-size: 12px; line-height: 1.4
   background: #e6e9ef;
 }
 
+.levit-work-card.is-dimmed {
+  filter: grayscale(1);
+  border-color: #cbd0d4;
+  background: #f0f1f3;
+}
+
+.levit-work-card.is-dimmed :is(h3, p, a, strong) {
+  color: #5a626b;
+}
+
+.levit-work-card.is-dimmed a,
+.levit-work-card.is-dimmed a:hover {
+  text-decoration: none;
+  cursor: default;
+}
+
+.levit-work-card.is-matched {
+  border-color: var(--levit-accent);
+  box-shadow: inset 0 0 0 1px var(--levit-accent);
+}
+
 .levit-work-card .levit-card-result {
   width: 100%;
   margin-block-start: auto;

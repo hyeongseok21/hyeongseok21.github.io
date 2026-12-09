@@ -146,3 +146,52 @@ body {
   .case-hero { padding-block: 2.25rem 1.5rem; }
   .local-nav a { padding-inline: .6rem; }
 }
+
+.right-sizing-outcomes {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: .65rem;
+  margin-block: .85rem 1.15rem;
+  word-break: keep-all;
+}
+
+.right-sizing-outcomes > div {
+  padding: .75rem .9rem;
+  border: 1px solid var(--home-divider);
+  border-inline-start: 3px solid var(--home-accent);
+  border-radius: .3rem;
+  background: #fff;
+}
+
+.right-sizing-outcomes .right-sizing-estimate {
+  border-inline-start-color: #626b66;
+  background: #f4f6f5;
+}
+
+.right-sizing-outcomes dt {
+  margin-block-end: .25rem;
+  color: var(--home-dark);
+  font-size: .85rem;
+  font-weight: 750;
+}
+
+.right-sizing-outcomes dd {
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.55;
+}
+
+.right-sizing-outcomes .right-sizing-condition {
+  margin-block-start: .3rem;
+  font-size: .875rem;
+}
+
+.right-sizing-outcomes a {
+  color: var(--home-dark);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+@media (max-width: 640px) {
+  .right-sizing-outcomes { grid-template-columns: 1fr; }
+}

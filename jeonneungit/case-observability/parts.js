@@ -62,16 +62,28 @@
   });
 
   function followFragment() {
-    const fragment = location.hash.slice(1);
+    let fragment;
+    try {
+      fragment = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
     const id = fragment || new URLSearchParams(location.search).get("note");
     const target = id && document.getElementById(id);
     const index = target ? panels.findIndex(panel => panel.contains(target)) : -1;
-    const wasHidden = index >= 0 && panels[index].hidden;
+    const wasHidden = index >= 0 && Boolean(target.closest("[hidden]"));
     selectTab(Math.max(index, 0));
 
     if (index < 0) return;
     const destination = target === panels[index] ? tabList : target;
-    if (wasHidden || !fragment || destination === tabList) {
+    let opened = false;
+    for (let parent = target.closest("details"); parent; parent = parent.parentElement.closest("details")) {
+      if (!parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+    }
+    if (opened || wasHidden || !fragment || destination === tabList) {
       requestAnimationFrame(() => destination.scrollIntoView());
     }
   }

@@ -11,53 +11,6 @@ window.addEventListener('scroll', updateReadingProgress, { passive: true });
 window.addEventListener('resize', updateReadingProgress);
 updateReadingProgress();
 
-const capabilityButtons = Array.from(document.querySelectorAll('[data-capability-filter]'));
-const experienceGroups = Array.from(document.querySelectorAll('#experience [data-capability-group]'));
-const filterableCases = Array.from(document.querySelectorAll('#experience [data-capabilities]'));
-const capabilityResult = document.querySelector('#capability-filter-result');
-
-function activateCapabilityFilter(key, label) {
-  capabilityButtons.forEach((button) => {
-    button.setAttribute('aria-pressed', String(button.dataset.capabilityFilter === key));
-  });
-
-  let matchCount = 0;
-  filterableCases.forEach((item) => {
-    const capabilities = (item.dataset.capabilities || '').split(/\s+/);
-    const matches = key === 'all' || capabilities.includes(key);
-    item.hidden = !matches;
-    if (matches) matchCount += 1;
-  });
-
-  experienceGroups.forEach((group) => {
-    group.hidden = !group.querySelector('[data-capabilities]:not([hidden])');
-  });
-
-  if (capabilityResult) {
-    capabilityResult.textContent = key === 'all'
-      ? `전체 ${filterableCases.length}개 사례를 표시합니다.`
-      : `${label} 관련 사례 ${matchCount}개를 표시합니다.`;
-  }
-}
-
-capabilityButtons.forEach((button) => {
-  button.addEventListener('click', () => {
-    activateCapabilityFilter(button.dataset.capabilityFilter, button.textContent.trim());
-  });
-});
-
-if (capabilityButtons.length > 0 && filterableCases.length > 0) {
-  activateCapabilityFilter('all', '전체');
-  document.querySelector('[data-capability-controls]')?.removeAttribute('hidden');
-  document.querySelectorAll('[data-capability-reset]').forEach(link => {
-    link.addEventListener('click', () => {
-      if (document.getElementById(link.hash.slice(1))?.closest('[hidden]')) {
-        activateCapabilityFilter('all', '전체');
-      }
-    });
-  });
-}
-
 const noteButtons = document.querySelectorAll('[data-note-target]');
 const noteDialogs = document.querySelectorAll('.technical-drawer');
 let noteTrigger = null;

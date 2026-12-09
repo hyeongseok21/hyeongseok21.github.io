@@ -85,7 +85,10 @@
 
         <section id="provisioned-concurrency">
           <h2>Provisioned Concurrency의 커버리지와 상시 비용</h2>
-          <p>Provisioned Concurrency는 Lambda 실행 환경을 미리 초기화해 동기 응답을 유지하면서 첫 호출 대기를 줄이는 대안이었습니다. 변경 직전 30일(2026.04.28~05.27 UTC)의 운영 Lambda <code>REPORT</code> 로그 775건에서 종료 시각, 실행 시간, 초기화 시간으로 호출이 겹친 구간을 재구성했습니다. 실행 시간이 같다고 두고 빈 환경을 먼저 도착한 호출에 배정하면, <strong>1개는 357건(46.1%), 2개는 503건(64.9%)</strong>을 감당하는 것으로 추정됐습니다. 2개가 감당한 호출 중 원래 초기화가 발생한 270건의 <code>Init Duration</code> 중앙값은 약 <strong>0.54초</strong>였습니다. <a href="https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html">AWS Provisioned Concurrency</a></p>
+<p>Provisioned Concurrency로 초기화 대기를 줄일 수 있었지만 렌더링과 S3 읽기·쓰기는 여전히 동기 경로에 남았습니다. 접수만으로 다음 업무를 진행할 수 있는 상담사 경로에 한해 비동기화를 택했습니다.</p>
+<details class="case-sources">
+  <summary>운영 REPORT 775건으로 계산한 커버리지·비용</summary>
+<p>Provisioned Concurrency는 Lambda 실행 환경을 미리 초기화해 동기 응답을 유지하면서 첫 호출 대기를 줄이는 대안이었습니다. 변경 직전 30일(2026.04.28~05.27 UTC)의 운영 Lambda <code>REPORT</code> 로그 775건에서 종료 시각, 실행 시간, 초기화 시간으로 호출이 겹친 구간을 재구성했습니다. 실행 시간이 같다고 두고 빈 환경을 먼저 도착한 호출에 배정하면, <strong>1개는 357건(46.1%), 2개는 503건(64.9%)</strong>을 감당하는 것으로 추정됐습니다. 2개가 감당한 호출 중 원래 초기화가 발생한 270건의 <code>Init Duration</code> 중앙값은 약 <strong>0.54초</strong>였습니다. <a href="https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html">AWS Provisioned Concurrency</a></p>
           <p>당시 함수 메모리 1,600MB와 서울 리전 x86 요율로 계산하면, 환경 2개를 한 달 730시간 준비하는 데 <strong>약 42달러</strong>가 들었습니다. 실행료와 요청료는 별도입니다. 이 비용으로 줄일 수 있는 구간은 준비된 환경에 배정된 호출의 초기화였습니다. 동기 API에는 페이지별 S3 읽기·렌더링·쓰기가 남습니다. 비동기 호출은 API 응답에서 이미지 완성 대기를 분리할 수 있는 대신, 접수 이후 실패를 복구하는 설계가 필요했습니다. <a href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20260521184754/ap-northeast-2/index.json">2026년 5월 AWS 서울 리전 단가표</a></p>
           <figure class="agreement-chart" aria-labelledby="agreement-coverage-caption">
             <figcaption id="agreement-coverage-caption">미리 준비한 Lambda 환경으로 처리할 수 있는 호출 비중</figcaption>
@@ -99,7 +102,8 @@
             </div>
             <p class="agreement-chart-note">운영 로그 775건으로 추정 · 환경 2개를 유지하면 월 약 42달러</p>
           </figure>
-        </section>
+</details>
+</section>
 
         <section id="async">
           <h2>고객 제출 성공과 상담사 저장 성공의 보장 범위</h2>
@@ -181,14 +185,22 @@
         <section id="decision">
           <h2>오류 빈도와 개발 비용에 따른 동기 복구 선택</h2>
           <p>비동기 전환 뒤에는 접수 이후의 실패를 어디까지 추적할지 결정해야 했습니다. 페이지별 작업 상태를 저장하면 진행 상황과 재처리 대상을 조회할 수 있습니다. 그만큼 상태 전이, 중복 실행 제어, 고착 작업 점검을 구현하고 운영해야 합니다.</p>
-          <p id="decision-evidence">운영 함수의 1년 기록(2025.05.28~2026.05.28)에서 <strong>6,797회 실행 중 오류 13건</strong>을 확인했습니다. 30초 타임아웃이 12건, <code>ECONNRESET</code>이 1건이었습니다. 이 집계의 단위는 Lambda 실행입니다. 관측한 오류 빈도와 개발 비용을 따져, Lambda의 함수 오류 자동 재시도(최대 2회) 뒤에도 실패한 건에만 동기 복구를 적용했습니다.</p>
+          <p>운영 함수의 1년 기록에서 실행 6,797회 중 오류 13건을 확인해, 자동 재시도 뒤 최종 실패에만 복구를 적용했습니다.</p>
+<details class="case-sources">
+  <summary>1년 관측 창과 Lambda 실행 오류 집계</summary>
+<p id="decision-evidence">운영 함수의 1년 기록(2025.05.28~2026.05.28)에서 <strong>6,797회 실행 중 오류 13건</strong>을 확인했습니다. 30초 타임아웃이 12건, <code>ECONNRESET</code>이 1건이었습니다. 이 집계의 단위는 Lambda 실행입니다. 관측한 오류 빈도와 개발 비용을 따져, Lambda의 함수 오류 자동 재시도(최대 2회) 뒤에도 실패한 건에만 동기 복구를 적용했습니다.</p>
+</details>
+
           <span class="case-anchor-alias" id="consistency" aria-hidden="true"></span>
           <p id="recovery-code">최종 실패 콜백에서 서명 이미지 입력을 직렬화해 Redis에 임시 보관합니다. 입력을 복원해 Lambda를 동기 호출하고 예정된 키에 이미지가 저장될 때까지 기다립니다. <strong>S3 저장에 성공하면 Redis 입력을 지우고, 실패하면 다음 재처리를 위해 남깁니다.</strong> <a href="https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html">AWS 비동기 호출의 오류와 재시도</a></p>
         </section>
 
         <section id="talk">
           <h2>완료 SLO와 영속 상태 머신의 도입 조건</h2>
-          <figure class="agreement-transition" id="recovery-transition" aria-labelledby="agreement-transition-caption">
+<p>완료율을 추적하거나 복구 적체를 관리해야 하면 영속 상태를 도입하는 후속 설계를 검토합니다.</p>
+<details class="case-sources">
+  <summary>페이지별 상태 머신·Outbox·reconciliation과 완료 SLO</summary>
+<figure class="agreement-transition" id="recovery-transition" aria-labelledby="agreement-transition-caption">
             <figcaption id="agreement-transition-caption">Redis 동기 복구에서 페이지별 상태 관리로 넘어가는 기준</figcaption>
 
             <div class="agreement-transition-current">
@@ -224,7 +236,8 @@
           <p id="consistency-evidence">MySQL 트랜잭션 하나에 페이지 작업과 outbox 이벤트를 기록합니다. 렌더링 워커가 <code>PENDING</code>을 <code>RUNNING</code>으로 바꾸고 실행 세대별 S3 키에 결과를 씁니다. 현재 세대의 결과 저장을 확인하면 <code>READY</code>로 바꿉니다. 일시 오류는 남은 횟수와 시간 안에서 <code>RETRY_WAIT</code>로 보내 다시 실행합니다.</p>
           <p><strong>DLQ 전환 조건.</strong> 이 설계에서는 접수 후 120초를 자동 재시도 기한으로도 사용합니다. 복구할 수 없는 입력 오류가 나거나 재시도 횟수·기한을 소진하면 <code>FAILED</code>를 기록하고, 같은 트랜잭션의 outbox에 고장 난 페이지 작업 ID를 남겨 DLQ로 보냅니다. 해당 작업을 고립시킨 뒤 오류 원인을 확인하고 재처리할 수 있습니다.</p>
           <p><strong>Reconciliation Worker.</strong> 워커가 S3에 결과를 쓰고 완료 상태를 갱신하기 전에 종료될 수 있습니다. 점검 워커는 실행권이 만료된 작업의 현재 세대에 해당하는 S3 키를 조회합니다. 결과가 있으면 실행 세대를 비교해 <code>READY</code>로 바꿉니다. 결과가 없으면 남은 재시도 횟수와 기한을 확인해 다시 실행하거나 DLQ로 보냅니다.</p>
-        </section>
+</details>
+</section>
 
         <nav class="agreement-next" aria-label="다음 프로젝트"><a href="/jeonneungit/case-demo/">다음 프로젝트 · 영업 데모 센터 생성</a></nav>
       </article>

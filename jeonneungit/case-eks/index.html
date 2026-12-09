@@ -15,11 +15,11 @@
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
     <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
-    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-api-design/">이전 · API Design</a></nav>
+    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/#message-server-design">이전 · 메시지 서버</a></nav>
   </header>
   <main>
     <header class="case-hero shell">
-      <div class="case-hero-meta"><span class="case-project-number">프로젝트 07</span><span class="case-category">Kubernetes 운영</span><time class="case-project-period" datetime="2026-04">수행 기간 · 2026.04</time></div>
+      <div class="case-hero-meta"><span class="case-project-number">프로젝트 08</span><span class="case-category">Kubernetes 운영</span><time class="case-project-period" datetime="2026-04">수행 기간 · 2026.04</time></div>
       <h1>EKS 1.33 업그레이드와 Stateful 워크로드 이관</h1>
     </header>
 
@@ -102,7 +102,11 @@
 
           <section id="grafana-panels">
             <h2>Grafana 8개 패널에서 업그레이드 중과 이후의 정상 상태를 확인했습니다</h2>
-            <p>Ingress 5xx·p95를 기준선과 비교하고, 클러스터·webhook·EBS·관측 파이프라인을 함께 확인하도록 패널을 구성했습니다. 개발·상용 공통 6개에 상용의 Mimir·Tempo 패널 2개를 더했습니다.</p>
+<p>Ingress 5xx·p95를 기준선과 비교하고 PVC 연결·마운트 실패, Ready 복제본 부족이 있으면 후속 작업을 보류하도록 했습니다. 상용 업그레이드 완료는 작업 기록으로 확인했습니다. 당시 AWS 원본 출력과 운영 Grafana 캡처는 미확인입니다.</p>
+    <a class="case-proof" href="#observability">패널 정의·PromQL·수집 설정 근거</a>
+<details class="case-sources">
+  <summary>Grafana 가상 시계열과 단계별 운영 신호</summary>
+<p>Ingress 5xx·p95를 기준선과 비교하고, 클러스터·webhook·EBS·관측 파이프라인을 함께 확인하도록 패널을 구성했습니다. 개발·상용 공통 6개에 상용의 Mimir·Tempo 패널 2개를 더했습니다.</p>
             <figure class="section-visual eks-grafana-replay" aria-labelledby="eks-panel-caption">
               <figcaption id="eks-panel-caption"><strong>가상 시계열</strong> · 그래프의 날짜·시각·수치는 레포 PromQL로 만든 예시입니다.</figcaption>
               <picture>
@@ -133,8 +137,9 @@
               </div>
             </dl>
             <p><strong>런북의 진행 보류 기준</strong> · PVC 연결·마운트 실패나 Ready 복제본 부족이 있으면 후속 작업을 보류합니다. Ingress 오류율·지연 급등이 지속되면 서비스 영향을 먼저 확인합니다.</p>
-            <a class="case-proof" href="#observability">패널 정의·PromQL·수집 설정 근거</a>
-          </section>
+
+</details>
+</section>
         </div>
 
         <section class="case-prose case-detail-evidence" id="eks-evidence" aria-labelledby="eks-evidence-title">
@@ -199,7 +204,7 @@ kubectl get events -A --sort-by=.lastTimestamp | egrep "FailedAttachVolume|Faile
       </article>
     </div>
   </main>
-  <footer><span>07 · Kubernetes 운영</span><span>AL2023 순차 이관 · 상용 EKS 1.33 완료</span></footer>
+  <footer><span>08 · Kubernetes 운영</span><span>AL2023 순차 이관 · 상용 EKS 1.33 완료</span></footer>
   <script src="/jeonneungit/app.js?v=20261203-3"></script>
   <script src="/jeonneungit/case-prose.js?v=2"></script>
 </body>
