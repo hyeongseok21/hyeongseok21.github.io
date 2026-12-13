@@ -538,9 +538,13 @@ getTraceId(req: Request, activeSpan: api.Span) {
 
 <h3 id="다시-분산형으로-전환할-조건을-정했다">다시 분산형이 필요한 조건</h3>
 <p>피크에 수집 큐가 지속적으로 쌓이거나 조회 지연·OOM이 반복될 때, 단일 AZ 장애 중에도 관측해야 할 때, 수집과 조회를 따로 확장해야 할 때 분산형을 검토합니다.</p>
+<h4 id="mimir-reexpansion">같은 S3를 붙여도 WAL의 최근 샘플은 보이지 않았습니다</h4>
+<p>로컬에서 단일 Mimir와 분산 후보에 같은 S3 버킷을 연결했습니다. 단일 Pod를 재시작해 같은 PVC의 WAL을 재생하자 최근 샘플 <strong>40건</strong>이 조회됐습니다. 이 시간대의 S3 블록이 아직 없어서 분산 경로에서는 <strong>0건</strong>이 조회됐습니다.</p>
+<p>처음에는 Kubernetes Service의 엔드포인트를 비웠지만 Collector가 기존 연결로 단일 Mimir에 계속 썼습니다. 그래서 <strong>같은 Service 주소에서 게이트웨이가 수집 요청에 HTTP 503을 반환</strong>하도록 바꿨습니다. 이 구간에 들어온 새 샘플 40건은 Collector 큐에 쌓였습니다.</p>
+<p>쓰기를 막은 상태에서 기존 ingester를 flush해 S3에 새 블록이 생긴 것을 확인했습니다. 분산 Store Gateway 경로에서 <strong>기존 WAL 샘플 40/40건</strong>이 조회됐습니다. 그다음 게이트웨이의 쓰기 대상을 분산 distributor로 바꾸자 Collector가 큐의 <strong>40/40건</strong>을 재전송했고, 전환 후 새로 보낸 40건도 조회됐습니다.</p>
 <details class="case-sources obs-runtime">
   <summary>GitOps 전환 설계와 기존 508,000샘플·전환 데이터 대조</summary>
-<p>피크에 Collector 적체가 누적되거나 조회 지연·OOM이 반복되는 경우, 또는 단일 AZ 장애 중에도 관측을 계속해야 하는 경우에는 분산형으로 전환하도록 설계했다. Collector 접속 주소와 Grafana 데이터소스 UID를 고정하고, GitOps에서 단일·분산 Helm values를 관리한다. 기존 쓰기 버퍼를 비운 뒤 같은 S3 블록과 테넌트를 새 구성에서 읽고 전환 중 데이터까지 대조한다. Mimir는 로컬에서 <strong>기존 508,000샘플</strong>과 <strong>WAL·전환 큐·신규 각 40건</strong>을 대조했고, Tempo의 블록·WAL 전환은 Dev 검증 조건으로 남겼다.</p>
+<p>Collector 접속 주소와 Grafana 데이터소스 UID를 고정하고, GitOps에서 단일·분산 Helm values를 관리하는 전환을 설계했습니다. 로컬 Mimir 2.14.0 시험에서는 HTTP 503을 확인한 시점부터 큐의 샘플 40건을 전부 조회하기까지 약 <strong>60.5초</strong>가 걸렸습니다. 기존 단일 Pod를 종료한 뒤에도 같은 테넌트에서 기존 S3 블록의 <strong>508,000샘플</strong>과 WAL·전환 큐·신규 <strong>각 40건</strong>을 시각·시계열·값 기준으로 대조했습니다. Tempo의 블록·WAL 전환은 Dev 검증 조건으로 남겼습니다.</p>
 </details>
 </section>
         </div>
