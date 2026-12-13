@@ -315,8 +315,20 @@ if (!shouldSkipLogging(path, method)) {
   </tbody>
 </table>
 <p>Ingress access log를 Loki로 보내는 안은 <strong>앱의 요청별 관측을 Ingress에서 어느 정도 대신할 수 있는지</strong>로 평가했다. 로컬 NGINX의 요청 120건을 조회하자 Loki에서 요청 <strong>120건</strong>, 5xx <strong>12건</strong>, p95 <strong>56 ms</strong>가 원본과 일치했다. HTTP 요청을 검색하고 집계하는 데는 충분했다. 앱 내부 쿼리 실패와 호출 순서를 조사하려면 앱 로그와 트레이스가 필요했고, PVC·배포 상태·Collector 적체를 보는 기존 PromQL 패널도 유지해야 했다. 이미 상용 CloudWatch를 쓰고 있었고 Dev 재현에서 Ingress 로그로 502 연결 실패와 504 응답 대기를 구분할 수 있어, 신규 Loki 없이 기존 로그 경로를 우선 사용하는 설계를 택했다.</p>
-<p>조사는 CloudWatch의 오류 코드·요청 ID·trace ID에서 시작한다. Mimir로 요청량·오류율·지연과 영향 범위를 파악하고, 단일 Tempo에서는 의존성 호출을 재구성할 스팬을 <strong>7일</strong> 보존하도록 했다. 장기 조사에 필요한 대표 트레이스는 만료 전에 별도 S3 경로에 보관하도록 설계했다.</p>
+<p>단일 Tempo에서는 의존성 호출을 재구성할 스팬을 <strong>7일</strong> 보존하도록 했다. 장기 조사에 필요한 대표 트레이스는 만료 전에 별도 S3 경로에 보관하도록 설계했다.</p>
 </details>
+
+<h3 id="trace-id-correlation">Trace ID 덮어쓰기로 서비스 간 호출 경로가 갈라졌습니다</h3>
+<p>호출을 받은 서비스의 OpenTelemetry SDK는 <code>traceparent</code>에서 전달받은 trace ID로 스팬을 만들었습니다. 그 뒤 앱 로거의 <code>getTraceId()</code>가 활성 스팬의 ID를 덮어썼습니다. 부모 스팬 ID는 남아 있었지만, Tempo에서 trace ID 하나로 조회하면 호출한 서비스와 호출받은 서비스의 스팬이 따로 나왔습니다.</p>
+<p>앱의 NestJS 계측과 로거를 가져온 두 테스트 서비스에서 기존 동작은 <strong>24/24건</strong>의 호출 경로를 갈랐습니다. 로거가 SDK의 trace ID를 읽기만 하도록 바꾸자 <strong>24/24건</strong>이 같은 트레이스로 이어졌습니다. 앱의 상관관계 ID는 별도 필드로 유지하는 방안을 검토했습니다.</p>
+
+<h3 id="trace-investigation-example">상담 API의 504 한 건을 DB 호출까지 추적했습니다</h3>
+<p>별도의 로컬 알림 실험에서는 SQLite 쿼리를 50 ms 기한에 중단시키고, 이 실패 한 건을 합성 요청 <code>POST /consultations</code>의 HTTP 504로 계측했습니다.</p>
+<ol>
+  <li><strong>로그에서 개별 요청을 식별합니다.</strong> CloudWatch 에뮬레이터에 남긴 <code>504</code>·<code>QUERY_TIMEOUT</code> 로그에 <code>request_id</code>와 <code>trace_id</code>를 함께 기록했습니다.</li>
+  <li><strong>메트릭에서 영향 범위를 확인했습니다.</strong> Mimir에서 같은 환경·서비스·경로의 실패 카운터가 <strong>0 → 1건</strong>으로 증가한 것을 확인했습니다. 집계 기준은 API 경로였고, 개별 요청은 로그의 ID로 찾았습니다.</li>
+  <li><strong>트레이스에서 실패한 호출을 확인했습니다.</strong> 로그의 trace ID를 Tempo에서 조회하자 <code>crm-api</code>의 <code>POST /consultations</code> 아래 <code>crm-database</code>의 <code>SELECT</code> 자식 스팬이 실패로 기록돼 있었습니다.</li>
+</ol>
 
 <details class="case-sources obs-runtime">
   <summary>Trace ID 연결과 Parquet 저장량 대조</summary>
@@ -330,7 +342,7 @@ const store = {
 this.als.run(store, () =&gt; next());</code></pre></details>
 <p><strong>단일화와 7일 보존만 적용할 때는 앱의 ALS와 OTLP 전송을 유지한다.</strong> Collector의 Tempo 수신 주소, Grafana 조회 주소, Tempo의 WAL·S3·보존 설정이 전환 대상이다. 기존 <code>local-blocks</code>에 의존하는 TraceQL 메트릭이 있다면 단일 차트에서 generator 설정까지 확인한다.</p>
 <p><strong>저장 바이트를 줄일 때는 앱의 로거와 계측 코드를 확인한다.</strong> 기존 <code>ApiLoggerMiddleware</code>는 요청 본문·원본 경로·IP를 스팬 속성에 넣고, 요청·응답 로그 메시지도 스팬 이벤트로 추가한다. 이 필드를 줄이고 정규화한 경로, 상태·오류 코드, 소요 시간, 부모·자식 관계를 유지하는 방안을 검토했다. 상담 저장 합성 요청 <strong>500건</strong>에서 최소 필드만 남긴 변형은 요청당 완료 블록 크기가 <strong>1,864 B → 500 B</strong>였다. 스팬 수를 줄이는 경우에는 <code>tracer.ts</code>의 계측 범위를 본다. 기존 코드에서도 메트릭 엔드포인트와 일부 Express 계층의 자동 계측을 제외하고 있었다.</p>
-<p><strong>스팬을 줄이기 전에 trace ID 연결을 확인했다.</strong> 호출 대상 서비스의 SDK는 <code>traceparent</code>에서 받은 trace ID <code>T1</code>로 스팬을 만든다. 그 뒤 <code>api-logger.middleware.ts</code>의 <code>getTraceId()</code> <strong>159행</strong>에서 그 서비스의 활성 스팬에 다른 ID <code>T2</code>를 썼다. 호출을 보낸 서비스의 스팬은 <code>T1</code>에 남고, 호출을 받은 서비스의 스팬은 <code>T2</code>로 저장됐다. <code>parentSpanId</code>는 남아 있었고, Tempo에서 trace ID 하나로 조회하면 호출 경로가 갈라져 보였다. <a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry 컨텍스트 전파</a></p>
+<p>기존 <code>api-logger.middleware.ts</code>의 <code>getTraceId()</code> <strong>159행</strong>은 <code>x-mac-id</code>나 새로 생성한 값으로 활성 스팬의 trace ID를 덮어썼다. 로컬 대조에서는 <code>parentSpanId</code>를 따라 같은 요청의 스팬을 묶고 각 스팬의 trace ID를 대조했다. <a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry 컨텍스트 전파</a></p>
 <pre class="typescript" id="trace-id-rewrite-code" tabindex="0"><code>// 기존 api-logger.middleware.ts:155–161
 getTraceId(req: Request, activeSpan: api.Span) {
   const id = req.headers['x-mac-id'];
@@ -339,7 +351,7 @@ getTraceId(req: Request, activeSpan: api.Span) {
   activeSpan.spanContext().traceId = traceId; // 159행
   return traceId;
 }</code></pre>
-<p>앞선 두 서비스 실험에서 기존 코드는 <strong>24/24건</strong>의 trace가 갈라졌다. 로컬 대조에서 <code>getTraceId()</code>가 <code>return activeSpan.spanContext().traceId</code>로 SDK의 값을 읽기만 하게 바꾸자 <strong>24/24건</strong>이 같은 trace ID로 이어졌다. 앱 상관관계 ID는 별도 필드로 유지하는 변경 후보다. 운영 전환 전에는 로그의 trace ID로 의존성 스팬까지 조회되는지 확인한다.</p>
+<p>로컬 수정군의 <code>getTraceId()</code>는 <code>return activeSpan.spanContext().traceId</code>로 SDK의 값을 읽기만 했다. 운영 전환 전에는 로그의 trace ID로 의존성 스팬까지 조회되는지 확인한다.</p>
 <h4 id="trace-id-storage-comparison">같은 요청에서 trace ID 덮어쓰기의 저장 비용을 비교했다</h4>
 <p>같은 HTTP 요청 <strong>500건</strong>을 두 서비스에 보내는 실험을 <strong>3쌍</strong> 반복했다. 요청 경로·헤더·본문의 해시를 대조했고, 한쪽 로거에서 trace ID를 읽기만 하도록 바꿨다. 앱 초기화 스팬을 제외하고, 각 요청에 연결된 스팬의 필드를 그대로 Tempo 2.6.0의 분리된 테넌트에 적재했다.</p>
 <div aria-label="트레이스 분리 전후 비교" class="obs-table-scroll" role="region" tabindex="0"><table class="obs-table">
