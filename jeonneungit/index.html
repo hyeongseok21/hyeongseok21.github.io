@@ -24,7 +24,7 @@
           <div class="eyebrow">전능아이티 · Backend Engineer · <time datetime="2024-06">2024.06</time> ~ <time datetime="2026-06">2026.06</time></div>
           <h1>오늘상담의 백엔드를 개발하고<br><em>운영 구조를 개선했습니다</em></h1>
           <p class="hero-lead">4인 B2B CRM 제품팀의 단독 백엔드 엔지니어로 데이터 처리, 비동기 실행, 상용 인프라를 개발·운영했습니다. 고객사마다 반복하던 이관 판단을 재사용하고, 실시간 전달과 관측에 필요한 보장을 정의해 운영 구조를 단순화했습니다.</p>
-          <nav class="hero-actions featured-links" aria-label="대표 사례"><a href="/jeonneungit/case-observability/">Observability Right-Sizing</a><a href="/jeonneungit/case-alerts/">실시간 알림 Right-Sizing</a><a href="/jeonneungit/case-crm/">AI 보조 CRM 데이터 이관</a></nav>
+          <nav class="hero-actions featured-links" aria-label="대표 사례"><a href="/jeonneungit/case-observability/">Observability Right-Sizing</a><a href="/jeonneungit/case-alerts/">실시간 알림과 분산 처리</a><a href="/jeonneungit/case-crm/">AI 보조 CRM 데이터 이관</a></nav>
         </div>
         <aside class="hero-ledger" aria-label="오늘상담 운영 결과">
           <div><span>고객 이관</span><strong>기존 승인 매핑을 재사용하고 오류가 난 행만 다시 검증</strong></div>
@@ -82,10 +82,10 @@
               <a class="case-card case-card-featured reveal" href="/jeonneungit/case-alerts/" data-capabilities="realtime async distributed">
                 <div class="case-no">02</div>
                 <div class="case-card-main">
-                  <div class="case-meta-row"><span class="case-category">실시간 시스템 · 인프라 운영</span><time class="case-period" datetime="2026-04">2026.04</time></div>
-                  <h3>실시간 알림 전달과 복구 구조 전환</h3>
-                  <p>알림 이력은 MySQL에 보존하고, 화면 갱신 신호는 Redis Pub/Sub으로 전달했습니다. 구독 Pod는 로컬 소켓을 확인한 뒤 필요한 경우에만 DB를 조회합니다.</p>
-                  <p class="case-result-line"><strong>EKS 노드 12 → 9대</strong><span>Mimir·Tempo 유지 · 전환 후 월 EKS 비용 약 20% 절감</span></p>
+                  <div class="case-meta-row"><span class="case-category">실시간 시스템 · 인프라 운영</span><span class="case-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
+                  <h3>오늘상담의 실시간 알림에 Kafka가 계속 필요할까</h3>
+                  <p>Redis Pub/Sub으로 전환한 뒤 OpenTelemetry로 알림 전송을 계측했습니다. 반복 일정에서 발생한 오류를 추적해, 수신자가 접속한 Pod만 미읽음 수를 조회하도록 바꿨습니다.</p>
+                  <p class="case-result-line"><strong>EKS 워커 12 → 9대</strong><span>Mimir·Tempo 유지 · 전환 후 월 EKS 비용 약 20% 절감</span></p>
                 </div>
               </a>
             </div>

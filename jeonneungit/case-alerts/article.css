@@ -264,3 +264,56 @@
     font-size: .8rem;
   }
 }
+/* Layout for the real-time notification case only. */
+.case-alerts .case-hero h1 { text-wrap: balance; }
+.case-alerts .case-hero .lead { color: #40594e; }
+.case-alerts .case-prose :is(p, td) code { white-space: normal; overflow-wrap: anywhere; font-size: .91em; }
+.case-alerts .case-prose p a { color: var(--reading-accent); text-underline-offset: .16em; text-decoration: underline; }
+.case-alerts .case-prose .alert-story-subheading { margin-top: 1.8rem; font-size: 1.19rem; }
+.case-alerts .case-prose figure + p { margin-top: 1.1rem; }
+.case-alerts .case-prose .signal-more { padding: .75rem .6rem 1rem; }
+.case-alerts .case-prose .signal-more p { font-size: .94rem; }
+.case-alerts .case-prose .signal-table { border-collapse: collapse; width: 100%; max-width: var(--reading-line); font-size: .94rem; margin: 1rem 0; }
+.case-alerts .signal-table :is(td,th) { text-align: left; border-block-end: 1px solid var(--reading-divider); padding: .59rem .65rem; word-break: keep-all; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.case-alerts .signal-table th { color: var(--reading-title); }
+.case-alerts .signal-table thead { background: var(--reading-surface); }
+.case-alerts .signal-table th:first-child { width: 28%; }
+.case-alerts #transfer-estimate .signal-table th:first-child { width: 44%; }
+.case-alerts .signal-route { text-align: center; }
+.case-alerts .signal-route .alert-chart-note { text-align: start; }
+.route-users { display: grid; grid-template-columns: repeat(3,1fr); gap: .5rem; }
+.route-users > span, .route-edge { padding: .55rem .1rem; border: 1px solid var(--reading-divider); background: white; font-weight: 700; line-height: 1.5; border-radius: .35rem; position: relative; }
+.route-users small { display: block; font-weight: 500; word-break: keep-all; }
+.route-edge { margin-block: 1.1rem; background: var(--reading-surface); border-color: #89b399; }
+.route-edge span { font-weight: 500; }
+.route-redis { margin-bottom: 0; background: #fcf4e8; border-color: #d8b784; color: #714314; }
+.route-users > span::after, .route-pods > span::before { position: absolute; height: 1.1rem; width: 1px; left: 50%; top: 100%; background: var(--reading-accent); content: ''; }
+.route-pods > span::before { top: auto; bottom: 100%; }
+.alert-example { background: var(--reading-surface); border-radius: .65rem; margin: 1.2rem 0; padding: 1rem; color: var(--reading-title); }
+.alert-example fieldset { min-width: 0; margin: 0; padding: 0; border: none; }
+.alert-example legend { font-size: 1.03rem; padding: 0; font-weight: 700; }
+.alert-example legend small { font-weight: 500; color: #48654e; }
+.example-settings { display: grid; grid-template-columns: 1fr 1fr 1.33fr; gap: .8rem; margin: .8rem 0 1rem; }
+.example-settings label { font-size: .9rem; font-weight: 600; }
+.example-settings select { display: block; min-height: 44px; width: 100%; font: inherit; font-size: 1rem; color: var(--reading-title); background-color: #fff; border: 1px solid #739888; border-radius: .3rem; margin-top: .35rem; padding: 0 .4rem; }
+.example-result > div { display: grid; grid-template-columns: 4em 1fr 5em; align-items: center; gap: .4rem; margin: .45rem 0; font-size: .93rem; }
+.example-result i, .example-result b { display: block; height: .65rem; border-radius: .15rem; background: #d5e5db; }
+.example-result b { background: #758981; }
+.example-result div:nth-child(2) b { background: var(--reading-accent); }
+.example-result output { text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; }
+.example-result small { display: block; margin-top: .8rem; line-height: 1.55; word-break: keep-all; }
+.case-alerts .case-prose .alert-observation .alert-chart-focus { max-width: 34rem; }
+@media (max-width: 600px) {
+  .case-alerts .case-prose .signal-table { font-size: .84rem; }
+  .case-alerts .signal-table :is(td,th) { padding-inline: .27rem; }
+  .case-alerts .case-prose .signal-more { padding-inline: 0; }
+  .case-alerts .case-prose .alert-diagram { padding: .65rem; }
+  .route-users { gap: .2rem; }
+  .route-users > span, .route-edge { font-size: .85rem; }
+  .route-users small { font-size: .75rem; }
+  .alert-example { padding: .75rem; }
+  .example-settings { gap: .3rem; grid-template-columns: .8fr 1fr 1.42fr; }
+  .example-settings label { font-size: .78rem; }
+  .case-alerts .case-detail-nav a { padding-inline: .25rem; font-size: .81rem; }
+  .case-alerts .case-prose .case-proof { word-break: keep-all; }
+}
