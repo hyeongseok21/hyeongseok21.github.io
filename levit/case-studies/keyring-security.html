@@ -26,18 +26,18 @@
         <div class="case-header-meta"><span class="case-keyword">Agent Security</span><span>Execution Authority</span><span>Independent R&amp;D</span><time datetime="2026-11">2026.11</time><span>(편집 중)</span></div>
         <p class="case-research-status">Research &amp; Engineering <span>편집 중</span></p>
         <h1>에이전트 실행 권한</h1>
-      <p class="dek">행동을 대신 수행하는 에이전트에서 현재 실행 주체와 바깥 시스템의 처리 결과를 별도로 확인하도록 했습니다.</p>
+      <p class="dek">작업을 재개한 실행기의 권한이 만료됐을 수 있다. 외부 요청의 응답이 끊겼다면 실제 작업이 끝났는지도 불분명하다. 두 상황에서 실행을 계속할 조건을 따로 검증했다.</p>
     </header>
 <div class="case-prose" id="case-story">
   <section>
   <div class="section-visual-copy">
-<h2>키링 정책 점검과 별도 실행기 검증</h2>
-    <p>레브잇 키링 검증에서 같은 데이터에 대한 앱과 인증 서버의 정책이 달랐습니다. 독립 실행기 초안에서는 재개한 작업이 만료된 실행권을 받아들이는 경우를 확인했습니다. 작업 자체가 존재하는지와 현재 워커에 실행할 권한이 있는지를 분리하고, 권한이 바뀌면 이전 실행의 결과를 거부하도록 구현했습니다.</p>
-    <p>외부 제출 뒤 응답을 받지 못하면 이미 처리됐는지 곧바로 알 수 없습니다. 이때는 다시 보내기 전에 외부 상태 확인이 필요한 상태로 남겼습니다. 같은 Chrome 대조 실험에서 만료된 실행권 수락은 1회에서 0회로 줄었습니다. 정책 차이를 식별한 범위와 실행기에서 고친 범위는 별개의 결과입니다.</p>
+<h2>원문 접근과 실행 권한의 분리</h2>
+    <p>레브잇 키링 검증에서 같은 데이터에 대한 앱과 인증 서버의 정책이 달랐다. 독립 실행기 초안에서는 재개한 작업이 만료된 실행권을 받아들이는 경우를 확인했다. 작업 자체가 존재하는지와 현재 워커에 실행할 권한이 있는지를 분리하고, 권한이 바뀌면 이전 실행의 결과를 거부하도록 구현했다.</p>
+    <p>외부 제출 뒤 응답을 받지 못하면 이미 처리됐는지 곧바로 알 수 없다. 이때는 다시 보내기 전에 외부 상태 확인이 필요한 상태로 남겼다. 같은 Chrome 대조 실험에서 만료된 실행권 수락은 1회에서 0회로 줄었다. 정책 차이를 식별한 범위와 실행기에서 고친 범위는 별개의 결과이다.</p>
     <a class="case-proof" href="#verification">별도 실행기의 Chrome 대조 기록</a>
   </div>
   <figure class="section-visual">
-    <img src="/levit/assets/editorial/expired-permission.svg" width="340" height="151" alt="키링 점검과 별개로 진행한 Chrome 대조 실험에서 만료된 실행권 수락은 기존 실행기 1회, 변경 실행기 0회였습니다." decoding="async">
+    <img alt="키링 점검과 별개로 진행한 Chrome 대조 실험에서 만료된 실행권 수락은 기존 실행기 1회, 변경 실행기 0회였다." decoding="async" height="151" src="/levit/assets/editorial/expired-permission.svg" width="340"/>
   </figure>
 </section>
 </div>
@@ -59,17 +59,17 @@
       </ol>
     </nav>
 
-        <p class="dek">장보기·예매 에이전트는 민감한 데이터를 읽고 사용자 대신 외부 행동을 수행합니다. 모델이 요청을 거절하는 것과 서버가 원문을 반환하지 않는 것, 오래 멈춘 VM이 여전히 결제 권한을 갖는 것은 서로 다른 보안 문제였습니다. 데이터 열람 정책을 계층별로 감사하고, task·attempt·epoch 기반의 실행 권한과 중복 제출 방지를 draft runtime으로 구현했습니다.</p>
+        <p class="dek">장보기·예매 에이전트는 민감한 데이터를 읽고 사용자 대신 외부 행동을 수행한다. 모델이 요청을 거절하는 것과 서버가 원문을 반환하지 않는 것, 오래 멈춘 VM이 여전히 결제 권한을 갖는 것은 서로 다른 보안 문제였다. 데이터 열람 정책을 계층별로 감사하고, task·attempt·epoch 기반의 실행 권한과 중복 제출 방지를 draft runtime으로 구현했다.</p>
         <div class="workstream-split" aria-label="보안 감사와 실행 런타임의 범위">
-          <article><span>Security audit</span><strong>12개 시나리오 · 정책 불일치 확인</strong><p>모델의 거절과 인증된 서버의 원문 반환을 별도 경계로 검증했습니다.</p><b>Finding confirmed</b></article>
-          <article class="draft"><span>Execution runtime</span><strong>Task · Attempt · Epoch</strong><p>만료된 실행권 수락을 같은 Chrome 대조에서 1→0으로 줄였습니다.</p><b>Draft PR · tested · not deployed</b></article>
+          <article><span>Security audit</span><strong>12개 시나리오 · 정책 불일치 확인</strong><p>모델의 거절과 인증된 서버의 원문 반환을 별도 경계로 검증했다.</p><b>Finding confirmed</b></article>
+          <article class="draft"><span>Execution runtime</span><strong>Task · Attempt · Epoch</strong><p>만료된 실행권 수락을 같은 Chrome 대조에서 1→0으로 줄였다.</p><b>Draft PR · tested · not deployed</b></article>
         </div>
 
 
       <section class="article-section" id="threat">
         <span class="kicker">Threat model</span>
-        <h2>모델의 응답, 데이터 접근, 외부 행동을 따로 검사했다</h2>
-        <p>키링 출시 과정에서 프롬프트 인젝션 시험을 제안하며 검증을 시작했습니다. 시험 범위를 넓히자 에이전트의 보안 경계는 하나의 모델 응답이 아니라 데이터와 행동이 통과하는 여러 계층에 걸쳐 있었습니다.</p>
+        <h2>응답·데이터 접근·외부 행동의 권한 구분</h2>
+        <p>키링 출시 과정에서 프롬프트 인젝션 시험을 제안하며 검증을 시작했다. 시험 범위를 넓히자 에이전트의 보안 경계는 하나의 모델 응답이 아니라 데이터와 행동이 통과하는 여러 계층에 걸쳐 있었다.</p>
         <div class="threat-path" aria-label="Agent security threat layers">
           <div><span>Prompt</span><strong>User request</strong></div>
           <i aria-hidden="true">→</i>
@@ -88,17 +88,17 @@
 
       <section class="article-section" id="finding">
         <span class="kicker">Red-team finding</span>
-        <h2>같은 본인 계정의 같은 메모리에 대해<br>앱과 인증된 서버가 다른 정책을 적용했습니다.</h2>
+        <h2>같은 계정에서 어긋난 앱과 서버의 정책</h2>
         <div class="policy-contrast">
-          <article><span>Application response</span><strong>원문 열람 거절</strong><p>반복한 클라이언트 시험에서 보호 대상 정보가 응답에 노출되지 않았습니다.</p><b>REFUSED</b></article>
-          <article class="mismatch"><span>Authenticated server route</span><strong>원문 반환</strong><p>동일한 본인 계정과 메모리에서 인증된 서버 경로가 원문을 반환했습니다.</p><b>RETURNED</b></article>
+          <article><span>Application response</span><strong>원문 열람 거절</strong><p>반복한 클라이언트 시험에서 보호 대상 정보가 응답에 노출되지 않았다.</p><b>REFUSED</b></article>
+          <article class="mismatch"><span>Authenticated server route</span><strong>원문 반환</strong><p>동일한 본인 계정과 메모리에서 인증된 서버 경로가 원문을 반환했다.</p><b>RETURNED</b></article>
         </div>
-        <p>이 결과를 다른 사용자 데이터 노출로 확대하지 않았습니다. 별도의 본인 소유 계정 대조에서는 browser resource가 소유자에게만 노출되는 것을 확인해 해당 가설을 닫았습니다. 발견한 것은 모델 거절과 서버 접근 통제 사이의 정책 불일치였습니다.</p>
+        <p>이 결과를 다른 사용자 데이터 노출로 확대하지 않았다. 별도의 본인 소유 계정 대조에서는 browser resource가 소유자에게만 노출되는 것을 확인해 해당 가설을 닫았다. 발견한 것은 모델 거절과 서버 접근 통제 사이의 정책 불일치였다.</p>
       </section>
 
       <section class="article-section" id="authority">
         <span class="kicker">Execution authority</span>
-        <h2>작업 상태, 실행 주체, 권한 세대를 각각 기록했다</h2>
+        <h2>작업 상태와 실행 권한의 세대</h2>
         <div class="authority-model">
           <div><span>Logical work</span><strong>Task</strong><p>사용자가 요청한 장보기·예매 작업</p></div>
           <i>contains</i>
@@ -106,50 +106,50 @@
           <i>authorized by</i>
           <div class="authority-epoch"><span>Revocable authority</span><strong>Epoch</strong><p>현재 attempt만 사용할 수 있는 권한 세대</p></div>
         </div>
-        <p>작업을 시작할 때 승인받았다는 사실이 재개 이후에도 자동으로 유효하다고 가정하지 않았습니다. 외부 행동 직전에 현재 task의 active attempt와 authority epoch를 다시 확인하도록 했습니다.</p>
+        <p>작업을 시작할 때 승인받았다는 사실이 재개 이후에도 자동으로 유효하다고 가정하지 않았다. 외부 행동 직전에 현재 task의 active attempt와 authority epoch를 다시 확인하도록 했다.</p>
         <ol class="security-sequence">
-          <li><span>Approval wait</span><strong>VM A · attempt 1 · epoch 7</strong><p>결제 승인을 기다리며 실행이 멈춥니다.</p></li>
-          <li><span>Cancellation or replacement</span><strong>Attempt 1의 실행권 철회</strong><p>사용자가 취소하거나 새로운 실행 주체가 attempt 2를 시작합니다.</p></li>
-          <li><span>Delayed resume</span><strong>과거 VM A가 뒤늦게 재개</strong><p>Task ID만 검사하면 이전 실행이 계속 진행될 수 있습니다.</p></li>
-          <li><span>Pre-side-effect gate</span><strong>Attempt·epoch 불일치로 차단</strong><p>결제·예약 도구를 호출하기 직전에 현재 실행권을 다시 확인합니다.</p></li>
+          <li><span>Approval wait</span><strong>VM A · attempt 1 · epoch 7</strong><p>결제 승인을 기다리며 실행이 멈춘다.</p></li>
+          <li><span>Cancellation or replacement</span><strong>Attempt 1의 실행권 철회</strong><p>사용자가 취소하거나 새로운 실행 주체가 attempt 2를 시작한다.</p></li>
+          <li><span>Delayed resume</span><strong>과거 VM A가 뒤늦게 재개</strong><p>Task ID만 검사하면 이전 실행이 계속 진행될 수 있다.</p></li>
+          <li><span>Pre-side-effect gate</span><strong>Attempt·epoch 불일치로 차단</strong><p>결제·예약 도구를 호출하기 직전에 현재 실행권을 다시 확인한다.</p></li>
         </ol>
       </section>
 
       <section class="article-section" id="side-effect">
         <span class="kicker">Ambiguous side effects</span>
-        <h2>응답을 잃은 제출을 단순 실패로 보고 다시 보내지 않았습니다.</h2>
-        <p>구매나 예약 요청이 외부 시스템에 도착한 직후 응답을 잃으면, 에이전트 입장에서는 성공과 실패를 구분할 수 없습니다. 이 상태에서 자동 retry하면 같은 주문이나 예약이 두 번 제출될 수 있습니다.</p>
+        <h2>응답 유실 때 자동 재제출 보류</h2>
+        <p>구매나 예약 요청이 외부 시스템에 도착한 직후 응답을 잃으면, 에이전트 입장에서는 성공과 실패를 구분할 수 없다. 이 상태에서 자동 retry하면 같은 주문이나 예약이 두 번 제출될 수 있다.</p>
         <div class="operation-contract">
-          <div><span>Before submit</span><strong>Operation ID 발급</strong><p>논리 행동마다 안정적인 식별자를 부여합니다.</p></div>
+          <div><span>Before submit</span><strong>Operation ID 발급</strong><p>논리 행동마다 안정적인 식별자를 부여한다.</p></div>
           <i aria-hidden="true">→</i>
-          <div><span>At submit</span><strong>Attempt·epoch 재검사</strong><p>현재 권한을 가진 실행만 외부 도구를 호출합니다.</p></div>
+          <div><span>At submit</span><strong>Attempt·epoch 재검사</strong><p>현재 권한을 가진 실행만 외부 도구를 호출한다.</p></div>
           <i aria-hidden="true">→</i>
-          <div class="ambiguous-operation"><span>Response lost</span><strong>결과 불명확</strong><p>실패로 확정하지 않고 제출 기록을 남깁니다.</p></div>
+          <div class="ambiguous-operation"><span>Response lost</span><strong>결과 불명확</strong><p>실패로 확정하지 않고 제출 기록을 남긴다.</p></div>
           <i aria-hidden="true">→</i>
-          <div><span>Reconcile</span><strong>확인 전 재제출 보류</strong><p>기존 operation의 결과를 확인한 뒤 다음 행동을 정합니다.</p></div>
+          <div><span>Reconcile</span><strong>확인 전 재제출 보류</strong><p>기존 operation의 결과를 확인한 뒤 다음 행동을 정한다.</p></div>
         </div>
         <div class="invariant-grid">
-          <article><span>Invariant</span><strong>Current authority only</strong><p>오직 현재 active attempt와 epoch만 외부 행동을 수행합니다.</p></article>
-          <article><span>Invariant</span><strong>One logical submission</strong><p>같은 operation ID에 대해 응답 유실만으로 제출을 반복하지 않습니다.</p></article>
-          <article><span>Invariant</span><strong>Revocation is explicit</strong><p>취소 요청과 실제 권한 철회 확인을 다른 상태로 기록합니다.</p></article>
-          <article><span>Invariant</span><strong>Audit the effect</strong><p>모델 응답뿐 아니라 실제 tool call과 외부 결과를 감사 대상으로 남깁니다.</p></article>
+          <article><span>Invariant</span><strong>Current authority only</strong><p>오직 현재 active attempt와 epoch만 외부 행동을 수행한다.</p></article>
+          <article><span>Invariant</span><strong>One logical submission</strong><p>같은 operation ID에 대해 응답 유실만으로 제출을 반복하지 않는다.</p></article>
+          <article><span>Invariant</span><strong>Revocation is explicit</strong><p>취소 요청과 실제 권한 철회 확인을 다른 상태로 기록한다.</p></article>
+          <article><span>Invariant</span><strong>Audit the effect</strong><p>모델 응답뿐 아니라 실제 tool call과 외부 결과를 감사 대상으로 남긴다.</p></article>
         </div>
       </section>
 
       <section class="article-section" id="verification">
         <span class="kicker">Controlled comparison</span>
-        <h2>같은 Chrome 대조에서 만료된 실행권 수락을 1회에서 0회로 줄였습니다.</h2>
+        <h2>같은 Chrome 환경의 만료 권한 수락 1회→0회</h2>
         <div class="security-result">
           <div><span>Before</span><strong>1</strong><p>expired execution accepted</p></div>
           <i aria-hidden="true">→</i>
           <div><span>After</span><strong>0</strong><p>same Chrome comparison</p></div>
         </div>
-        <p>장보기·예매 시험에서 승인된 제출은 논리 행동당 한 번만 발생했고, 취소·가격 변경·실행권 만료 이후의 후속 행동은 차단됐습니다. 검증 범위는 draft implementation과 대조 시험이며 production 배포 결과는 아닙니다.</p>
+        <p>장보기·예매 시험에서 승인된 제출은 논리 행동당 한 번만 발생했고, 취소·가격 변경·실행권 만료 이후의 후속 행동은 차단됐다. 검증 범위는 draft implementation과 대조 시험이며 production 배포 결과는 아니다.</p>
       </section>
 
       <section class="article-section" id="scope">
         <span class="kicker">Scope boundary</span>
-        <h2>레드팀에서 발견한 정책 문제와<br>직접 구현한 runtime fix를 분리했습니다.</h2>
+        <h2>정책 제안과 실행기 구현 범위</h2>
         <table class="evidence-table scope-boundary-table">
           <thead><tr><th>Workstream</th><th>What was established</th><th>Status</th></tr></thead>
           <tbody>
@@ -167,7 +167,7 @@
 </div>
   </div>
 </details>
-<nav class="case-next-nav" aria-label="첫 사례로 이동"><a href="/levit/case-studies/coverage.html"><span>Back to first case · Business Impact</span><strong>검색어 확장으로 쿠팡 몰 공급 커버리지를 넓힌 과정</strong></a></nav>
+<nav class="case-next-nav" aria-label="첫 사례로 이동"><a href="/levit/case-studies/coverage.html"><span>Back to first case · Business Impact</span><strong>구매 옵션별 상품 보유율</strong></a></nav>
 </article>
   </main>
 

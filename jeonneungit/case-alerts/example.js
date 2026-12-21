@@ -12,7 +12,7 @@
     after.value = format(messages * local) + '회';
     bar.style.width = 100 * local / pods + '%';
     note.textContent = '전체 Pod의 메시지 수신 합계는 ' + format(messages * pods) +
-      '건으로 같습니다. 미읽음 계산 ' + format(messages * (pods - local)) + '회를 건너뜁니다.';
+      '건으로 같다. 미읽음 계산 ' + format(messages * (pods - local)) + '회를 건너뛴다.';
   }
   model.addEventListener('change', recalculate);
   recalculate();

@@ -105,8 +105,8 @@
     confirmation.hidden = !choice.value;
     checkbox.checked = false;
     confirmationText.textContent = choice.value === "discard"
-      ? "특이사항은 적재 결과에서 빠집니다."
-      : "입력일자와 원문을 하나의 메모로 보존합니다.";
+      ? "적재 결과에서 특이사항을 제외한다."
+      : "입력일자와 원문을 하나의 메모로 보존한다.";
     submit.disabled = true;
   });
 
@@ -125,10 +125,10 @@
   });
 
   preview.addEventListener("click", () => {
-    showStatus("Validation · 준비", "확정된 컬럼 결정으로 미리보기를 조립했습니다.");
+    showStatus("Validation · 준비", "확정된 컬럼 결정으로 미리보기를 생성했다.");
     output.textContent = choice.value === "memo"
       ? "미리보기 · 메모 = YYYYMMDD / [원문 5줄]"
-      : "미리보기 · 작업자 승인에 따라 특이사항을 제외했습니다.";
+      : "미리보기 · 작업자 승인에 따라 특이사항을 제외했다.";
     output.hidden = false;
     preview.disabled = true;
     reset.focus();

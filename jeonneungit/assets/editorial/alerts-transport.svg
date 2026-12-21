@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 256" role="img" aria-labelledby="title desc" overflow="hidden">
   <title id="title">알림의 영속 상태와 실시간 전달 분리</title>
-  <desc id="desc">MySQL 커밋 이후 전송 계층을 Redis Pub/Sub으로 교체했습니다. 발행에 실패해도 다음 목록 API 조회에서 알림을 읽을 수 있습니다.</desc>
+  <desc id="desc">MySQL 커밋 이후 전송 계층을 Redis Pub/Sub으로 교체했다. 발행에 실패해도 다음 목록 API 조회에서 알림을 읽을 수 있다.</desc>
   <defs>
     <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
       <path d="M0 0 L6 3 L0 6" fill="#68786f" />

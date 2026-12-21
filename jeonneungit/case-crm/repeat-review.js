@@ -81,13 +81,13 @@
     const activeContent = stage === "preview" ? content.ready : content[stage];
     activeContent?.querySelector("h4")?.focus();
     if (stage === "result") {
-      status.textContent = "미리보기 완료. 비상연락망 25건과 주 호소문제 3건이 보존됐습니다.";
+      status.textContent = "미리보기 완료. 비상연락망 25건과 주 호소문제 3건이 보존됐다.";
     } else if (stage === "preview") {
-      status.textContent = "승인 이력을 확인했고 미리보기 준비가 됐습니다.";
+      status.textContent = "승인 이력 확인 · 미리보기 준비 완료";
     } else if (stage === "upload") {
-      status.textContent = "다시 시작했습니다. 확인할 상황을 선택하세요.";
+      status.textContent = "다시 시작 · 검토 상황 선택";
     } else {
-      status.textContent = stepNames[stage] + " 단계에서 차단됐습니다.";
+      status.textContent = stepNames[stage] + " 단계에서 차단됐다.";
     }
   }
 
@@ -133,7 +133,7 @@
     if (!run) return;
     run = undefined;
     render(false);
-    status.textContent = "상황을 바꿨습니다. 파일을 다시 올리면 선택한 조건으로 검사합니다.";
+    status.textContent = "파일을 다시 올리면 새 조건으로 검사한다.";
   });
 
   render(false);

@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 
-<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="수백만 외부 PDP 작업에서 seller skew, batch straggler와 복구 위치를 분리한 과정" name="description"/><title>결과 발행과 복구 | 서형석</title><link href="/levit/styles.css?v=levit-112" rel="stylesheet"/><link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/> <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="카페24 상품 상세 784만 건을 초당 61건으로 처리하면 약 36시간이 걸린다. 전체 수집 목표인 24시간을 이 단계에서만 넘긴다. Pod와 Kafka 파티션을 각각 10개로 유지한 채 워커가 다음 작업을 받는 시점을 바꿨다." name="description"/><title>카페24 상세 수집의 결과 발행과 재시작 | 서형석</title><link href="/levit/styles.css?v=levit-112" rel="stylesheet"/><link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/> <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit"><div class="progress"><span id="reading-progress"></span></div>
 <header class="site-header">
 <a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
-<nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/#case-studies">추가 사례</a></nav>
+<nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/case-studies/coverage.html">Project 03 · 상품 보유율</a></nav>
 </header>
 
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>결과 발행과 복구</b></div>
-<h1>결과 발행과 복구</h1>
-<p class="dek">완료한 결과는 먼저 발행했습니다. Kafka의 재시작 위치는 파티션 내에서 빠짐없이 발행한 구간까지 옮겼습니다.</p>
+<h1>카페24 상세 수집의 결과 발행과 재시작</h1>
+<p class="dek">카페24 상품 상세 784만 건을 초당 61건으로 처리하면 약 36시간이 걸린다. 전체 수집 목표인 24시간을 이 단계에서만 넘긴다. Pod와 Kafka 파티션을 각각 10개로 유지한 채 워커가 다음 작업을 받는 시점을 바꿨다.</p>
 <p class="case-summary"><a href="#publish-and-commit"><strong>PDP 작업 약 78 → 212건/초</strong></a><span>동일 10개 Pod · 복합 변경 배포 후 560초</span></p>
 </header>
 <nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
@@ -26,13 +26,13 @@
 <div class="case-prose article-flow" id="case-story">
 <section id="seller-skew">
 <div class="section-visual-copy">
-<h2>판매처를 섞어 발행하자 가장 느린 작업이 병목으로 드러났습니다</h2>
-<p>Cafe24 PDP 약 784만 작업 규모에서 1,000건 canary는 성공했지만, 세 판매처에 작업이 몰려 판매처별 동시 요청 상한 4에 걸렸습니다. 판매처를 교차 발행하자 10개 Pod에서 약 61건/초가 나왔고, 그다음 병목은 poll batch를 35–45초 막던 straggler였습니다.</p>
-<p>동시성 512에서는 한때 144건/초까지 올랐지만 3GiB 한도에서 OOMKilled가 발생했습니다. Pod·파티션 증설을 보류하고 약 78건/초 안정 운영점으로 돌아가 batch의 완료 경계를 바꿨습니다.</p>
+<h2>다음 묶음을 막은 35~45초 대기</h2>
+<p>1,000건의 시험 수집은 성공했지만 전체 작업을 넣자 세 판매처에 요청이 몰렸다. 판매처별 동시 요청은 4건까지였다. 서로 다른 판매처의 작업을 섞어 발행하자 10개 Pod에서 초당 약 61건을 처리했다. 이후에는 가장 느린 요청 하나가 다음 묶음을 35~45초씩 지연시켰다.</p>
+<p>Pod당 동시 요청을 512개로 높였을 때 순간 처리량은 초당 144건까지 올랐지만 워커가 3GiB 메모리 한도를 넘겨 종료됐다. 동시 요청을 256개로 낮추고 요청이 끝날 때마다 빈자리에 다음 작업을 넣었다.</p>
 </div>
 <figure class="section-visual">
-<picture><source height="377" media="(max-width: 690px)" srcset="/levit/assets/editorial/kafka-operating-points.svg?v=1#compact" width="340"/><img alt="관측 처리율은 판매처 교차 발행 61, 동시성 512에서 144, 안정 운영점 78, 배포 후 560초 동안 212.2건/초였습니다. 동시성 512에서 OOMKilled 1회가 발생했습니다." decoding="async" height="318" src="/levit/assets/editorial/kafka-operating-points.svg?v=1" width="864"/></picture>
-<figcaption>동시성 512 시도 후 메모리 여유를 확보하기 위해 78건/초 운영점으로 복귀했습니다.</figcaption>
+<picture><source height="377" media="(max-width: 690px)" srcset="/levit/assets/editorial/kafka-operating-points.svg?v=1#compact" width="340"/><img alt="관측 처리율은 판매처 교차 발행 61, 동시성 512에서 144, 안정 운영점 78, 배포 후 560초 동안 212.2건/초였다. 동시성 512에서 OOMKilled 1회가 발생했다." decoding="async" height="318" src="/levit/assets/editorial/kafka-operating-points.svg?v=1" width="864"/></picture>
+<figcaption>동시성 512 시도 후 메모리 여유를 확보하기 위해 78건/초 운영점으로 복귀했다.</figcaption>
 </figure>
 <details class="collection-evidence"><summary>Canary·판매처 분산·메모리 운영점 기록</summary><div class="collection-evidence-body">
 <span aria-hidden="true" class="collection-anchor" id="case-sources"></span>
@@ -40,19 +40,19 @@
 <span aria-hidden="true" class="collection-anchor" id="case-evidence"></span>
 <section class="collection-evidence-section" id="where">
 <h3>Cafe24 PDP bulk seed</h3>
-<p>별도 work/result topic과 consumer group, KEDA 0–10 pod를 사용했습니다. P2–P3 전체 seed 규모는 약 7.84M job이었고, partitioned Kafka input에서 seller별 동시 요청 제한을 지키며 작업했습니다. 완료 결과는 deterministic ID를 가진 event로 발행해 주기 수집과 같은 Kafka→S3→Databricks 경로로 보냈습니다.</p></section>
+<p>별도 work/result topic과 consumer group, KEDA 0–10 pod를 사용했다. P2–P3 전체 seed 규모는 약 7.84M job이었고, partitioned Kafka input에서 seller별 동시 요청 제한을 지키며 작업했다. 완료 결과는 deterministic ID를 가진 event로 발행해 주기 수집과 같은 Kafka→S3→Databricks 경로로 보냈다.</p></section>
 <section class="collection-evidence-section" id="canary">
 <h3>Canary 이후에 드러난 scheduling 병목</h3>
-<p>초기 1,000건 canary는 HTTP 200, 가격 보유, success 1,000/1,000, restart 0, S3 sink lag 0으로 통과했습니다. 수집 정확성과 결과 경로는 확인했지만 입력이 3개 seller에 집중돼 있어 seller당 동시 요청 상한 4에 걸렸고 pod당 약 2.2건/s에 머물렀습니다. 1,000건 성공 여부와 실제 workload에서 seller skew와 poll batch가 전체 concurrency를 사용할 수 있는지는 별도 문제였습니다.</p></section>
+<p>초기 1,000건 canary는 HTTP 200, 가격 보유, success 1,000/1,000, restart 0, S3 sink lag 0으로 통과했다. 수집 정확성과 결과 경로는 확인했지만 입력이 3개 seller에 집중돼 있어 seller당 동시 요청 상한 4에 걸렸고 pod당 약 2.2건/s에 머물렀다. 1,000건 성공 여부와 실제 workload에서 seller skew와 poll batch가 전체 concurrency를 사용할 수 있는지는 별도 문제였다.</p></section>
 <section class="collection-evidence-section" id="interleave">
 <h3>Seller-interleaved seed</h3>
-<p>같은 seller의 job이 poll batch 앞에 연속 배치되면 worker concurrency를 높여도 seller-local limit 4 뒤에 줄만 길어집니다. 앞쪽 1,000개가 3개 seller에 집중된 입력을, 최근 2,000개가 2,000개 seller에서 하나씩 오도록 번갈아 발행했습니다. 그 결과 pod당 약 2.2건/s였던 처리량은 10개 pod 합계 약 61건/s까지 올랐습니다. seller skew를 제거한 뒤에는 consumer가 poll batch 전체의 마지막 작업을 기다리는 문제가 다음 병목으로 드러났습니다.</p></section>
+<p>같은 seller의 job이 poll batch 앞에 연속 배치되면 worker concurrency를 높여도 seller-local limit 4 뒤에 줄만 길어진다. 앞쪽 1,000개가 3개 seller에 집중된 입력을, 최근 2,000개가 2,000개 seller에서 하나씩 오도록 번갈아 발행했다. 그 결과 pod당 약 2.2건/s였던 처리량은 10개 pod 합계 약 61건/s까지 올랐다. seller skew를 제거한 뒤에는 consumer가 poll batch 전체의 마지막 작업을 기다리는 문제가 다음 병목으로 드러났다.</p></section>
 <section class="collection-evidence-section" id="barrier">
 <h3>Poll batch의 35–45초 straggler</h3>
-<p>단기 대응으로 pod concurrency를 64→512, batch를 256→2,048로 올리자 처리량은 61→144/s가 됐습니다. 그러나 CPU는 약 1 core였고 memory는 2.5–2.9GiB까지 올라 3GiB limit에서 OOMKilled가 1회 발생했습니다. partition과 pod를 30개까지 늘리는 것보다 pod 내부의 batch straggler와 메모리 위험을 먼저 해결해야 한다는 신호였습니다.</p><div class="callout"><span>REVERSIBLE DECISION</span><strong>30 Pod·30 Partition 증설을 보류했다. 동시성 256, 메모리 4GiB, 10 pod/partition 설정으로 돌아갔다.</strong><p>partition 증설은 ordering 단위와 운영 topology를 장기적으로 늘립니다. 이 운영점의 기존 batch barrier 처리량은 약 78/s였습니다.</p></div></section>
+<p>단기 대응으로 pod concurrency를 64→512, batch를 256→2,048로 올리자 처리량은 61→144/s가 됐다. 그러나 CPU는 약 1 core였고 memory는 2.5–2.9GiB까지 올라 3GiB limit에서 OOMKilled가 1회 발생했다. partition과 pod를 30개까지 늘리는 것보다 pod 내부의 batch straggler와 메모리 위험을 먼저 해결해야 한다는 신호였다.</p><div class="callout"><span>REVERSIBLE DECISION</span><strong>30 Pod·30 Partition 증설을 보류했다. 동시성 256, 메모리 4GiB, 10 pod/partition 설정으로 돌아갔다.</strong><p>partition 증설은 ordering 단위와 운영 topology를 장기적으로 늘린다. 이 운영점의 기존 batch barrier 처리량은 약 78/s였다.</p></div></section>
 <div class="case-evidence-group"><h3 class="case-evidence-subheading">병목 이동 단계별 원본 기록</h3>
 <figure aria-label="판매처 쏠림부터 연속 offset commit까지 이어진 병목 해소 흐름" class="bottleneck-chain">
-<figcaption><strong>병목은 처리 단계가 전진할 때마다 다음 경계로 이동했습니다.</strong><span>같은 운영 경로에서 관측한 순서 · 단독 효과로 귀속하지 않음</span></figcaption>
+<figcaption><strong>판매처별 대기에서 결과 발행까지의 병목 변화</strong><span>같은 운영 경로에서 관측한 순서 · 단독 효과로 귀속하지 않음</span></figcaption>
 <div><span>01 · Seller skew</span><b>같은 판매처가 batch 앞에 집중</b><strong>≈2.2 jobs/s · pod</strong></div><i>interleave</i>
 <div><span>02 · Input mix</span><b>판매처별 작업을 교차 발행</b><strong>≈61 jobs/s · 10 pods</strong></div><i>next bottleneck</i>
 <div class="warning"><span>03 · Batch barrier</span><b>straggler·메모리 고점</b><strong>144/s transient → 78/s stable</strong></div><i>boundary split</i>
@@ -64,8 +64,8 @@
 </section>
 <section id="publish-and-commit">
 <div class="section-visual-copy">
-<h2>결과는 완료 순서로 보내고 재시작 위치는 연속 구간까지만 옮겼습니다</h2>
-<p>판매처별 한도 4는 외부 요청을 제어하고, 오프셋은 Kafka 파티션별 재시작 위치를 정합니다. 예를 들어 100번이 미발행이면 101·102번 결과를 발행해도 커밋 위치는 100에 남습니다. 발행과 커밋 사이에 종료되면 중복 발행이 가능해 deterministic event ID와 downstream upsert로 처리했습니다.</p>
+<h2>첫 미발행 오프셋에서 재시작</h2>
+<p>같은 파티션의 100번 요청이 지연되는 동안 101번과 102번 결과가 먼저 도착한다. 이때 103번을 커밋하면 재시작 시 100번이 빠진다. 결과는 끝난 순서대로 발행하되, 100번까지 발행한 뒤에야 103번을 커밋한다. 그 사이 워커가 재시작해도 같은 회차의 같은 상품에는 동일한 이벤트 ID를 부여해 중복 저장을 막는다.</p><div aria-label="한 파티션의 커밋 예시" class="collection-table-scroll" role="region" tabindex="0"><table class="paper-table"><thead><tr><th>발행 상태 예시</th><th>재시작 위치</th><th>재시작 시 영향</th></tr></thead><tbody><tr><td>101·102번만 완료</td><td>100</td><td>100번부터 재실행</td></tr><tr><td>100~102번 완료</td><td>103</td><td>앞의 세 작업은 건너뜀</td></tr></tbody></table></div>
 </div>
 <figure class="section-visual">
 <img alt="설명용 오프셋 예시. 100번이 실행 중이어도 101번과 102번의 결과는 발행된다. 100번까지 발행되면 다음 시작 위치는 103이다." decoding="async" height="164" src="/levit/assets/editorial/kafka-offset-example.svg" width="340"/>
@@ -73,12 +73,12 @@
 <details class="collection-evidence"><summary>연속 커밋 예시와 watermark 구현</summary><div class="collection-evidence-body">
 <section class="collection-evidence-section">
 <h3>실패 위치별 재시작 범위</h3>
-<p>발행 전 종료는 미발행 작업 재실행으로, 발행 후 커밋 전 종료는 같은 ID의 재발행으로 이어질 수 있습니다. 낮은 오프셋이 장기 미완료 상태면 후속 발행과 커밋의 간격이 커집니다. 코드에서 revoke 시 연속 발행 구간의 커밋을 시도한 뒤 파티션 상태를 제거하는 것을 확인했습니다. 이전 generation의 종료 작업은 새 상태의 오프셋을 갱신하지 못합니다. 이 검사는 결과 발행 뒤에 실행되므로, 결과 저장의 최신성 보장과는 구별합니다. 장기 미완료 시 상태 상한, 출력 저장 순서, S3·Bronze 반영은 별도 검증 범위입니다.</p>
+<p>발행 전 종료는 미발행 작업 재실행으로, 발행 후 커밋 전 종료는 같은 ID의 재발행으로 이어질 수 있다. 낮은 오프셋이 장기 미완료 상태면 후속 발행과 커밋의 간격이 커진다. 코드에서 revoke 시 연속 발행 구간의 커밋을 시도한 뒤 파티션 상태를 제거하는 것을 확인했다. 이전 generation의 종료 작업은 새 상태의 오프셋을 갱신하지 못한다. 이 검사는 결과 발행 뒤에 실행되므로, 결과 저장의 최신성 보장과는 구별한다. 장기 미완료 시 상태 상한, 출력 저장 순서, S3·Bronze 반영은 별도 검증 범위이다.</p>
 </section>
 <section class="collection-evidence-section" id="commit">
 <span class="case-anchor-alias" id="commit-invariants" aria-hidden="true"></span>
 <h3>작업 완료·결과 발행·재시작 offset</h3>
-<p>완료되는 결과는 순서와 관계없이 즉시 publish하되, commit은 partition에서 빠짐없이 publish가 끝난 가장 긴 연속 구간까지만 전진시켰습니다.</p><p>외부 요청과 parsing이 끝난 상태, 결과 event가 보이는 상태, 연속 완료 prefix 다음 offset을 기록한 상태를 구분했습니다. 발행 후 commit 전에 process가 죽으면 결과가 다시 발행될 수 있는 at-least-once 구조이므로 결과 topic 발행량과 고유 저장 건수를 분리하고 deterministic event ID와 downstream upsert로 중복을 다뤘습니다.</p>
+<p>완료되는 결과는 순서와 관계없이 즉시 publish하되, commit은 partition에서 빠짐없이 publish가 끝난 가장 긴 연속 구간까지만 전진시켰다.</p><p>외부 요청과 parsing이 끝난 상태, 결과 event가 보이는 상태, 연속 완료 prefix 다음 offset을 기록한 상태를 구분했다. 발행 후 commit 전에 process가 죽으면 결과가 다시 발행될 수 있는 at-least-once 구조이므로 결과 topic 발행량과 고유 저장 건수를 분리하고 deterministic event ID와 downstream upsert로 중복을 다뤘다.</p>
 <figure class="commit-diagram"><figcaption><b>Completion-order publish · contiguous commit</b><span>앞선 작업이 끝날 때까지 커밋 위치를 유지한다.</span></figcaption><div class="offset-row"><span>100<small>running</small></span><span class="done">101<small>published</small></span><span class="done">102<small>published</small></span><span>103<small>next</small></span></div><div class="commit-state before"><b>100이 아직 실행 중</b><p>101·102 result는 보이지만 빈틈을 건너뛰지 않음</p><code>commit watermark = 100</code></div><div class="commit-state after"><b>100도 published</b><p>연속 완료 prefix가 연결되어 한 번에 전진</p><code>commit next offset = 103</code></div></figure>
 </section>
 <div class="case-evidence-group"><h3 class="case-evidence-subheading">연속 완료 구간을 계산하는 watermark 구현</h3>
@@ -109,23 +109,23 @@ async def commit(self):
 </div>
 </div></details>
 </section>
-<section id="bulk-throughput"><h2>작업 처리량과 적재 검증 범위를 기록했습니다</h2>
-<p>배포 전 안정 운영점은 약 78건/초였고, timeout과 parser 변경을 함께 배포한 뒤 560초 동안 약 212건/초를 관측했습니다. 별도의 10시간 33분 장기 실행에서 Kafka 작업 오프셋 약 709만 건이 전진했습니다. S3·Bronze 적재량은 이 집계와 별도입니다.</p>
+<section id="bulk-throughput"><h2>배포 직후 560초와 잔여 작업 10시간 33분</h2>
+<p>Pod 10개에서 배포 직전 초당 약 78건이던 Kafka 커밋 처리량은 배포 직후 560초간 평균 212건으로 늘었다. 파서와 타임아웃도 함께 바뀌었다. 잔여 약 709만 건을 소진한 10시간 33분 동안은 초당 평균 186.6건 이상이었다. 이 속도를 전체 784만 건에 적용한 약 11시간 40분은 환산값이다.</p>
 <details class="collection-evidence"><summary>짧은 배포 관측과 장시간 오프셋 집계</summary><div class="collection-evidence-body">
 <section class="collection-evidence-section" id="result">
 <h3>10시간 33분 동안 709만 work offset 소진</h3>
-<div aria-label="실험 기록 표" class="collection-table-scroll" role="region" tabindex="0"><table class="evidence-table"><thead><tr><th>Window</th><th>Workload</th><th>Observed completion</th><th>Interpretation</th></tr></thead><tbody><tr><td>Pre-deploy operating point</td><td>10 pods · concurrency 256 · batch barrier</td><td>~78 crawl jobs/s</td><td>비교 기준</td></tr><tr><td>Post-deploy · 560s</td><td>118,844 committed work offsets</td><td><strong>212.2 crawl jobs/s</strong></td><td>짧은 배포 후 관측창 · 복합 변경</td></tr><tr><td>Long drain · 10h 33m 38s</td><td>7,094,618 committed work offsets</td><td><strong>7.09M completed jobs</strong></td><td>잔여 backlog 소진 구간 · 평균 하한 186.6 jobs/s</td></tr></tbody></table></div><div class="status-note"><b>귀속과 지표 경계:</b> 같은 배포에 timeout·parser 변경도 포함돼 212.2 jobs/s를 commit watermark 하나의 단독 효과로 주장하지 않습니다. work offset, result event, 고유 저장량, S3 landing과 Bronze 도착량도 서로 다른 지표입니다.</div></section>
+<div aria-label="실험 기록 표" class="collection-table-scroll" role="region" tabindex="0"><table class="evidence-table"><thead><tr><th>Window</th><th>Workload</th><th>Observed completion</th><th>Interpretation</th></tr></thead><tbody><tr><td>Pre-deploy operating point</td><td>10 pods · concurrency 256 · batch barrier</td><td>~78 crawl jobs/s</td><td>비교 기준</td></tr><tr><td>Post-deploy · 560s</td><td>118,844 committed work offsets</td><td><strong>212.2 crawl jobs/s</strong></td><td>짧은 배포 후 관측창 · 복합 변경</td></tr><tr><td>Long drain · 10h 33m 38s</td><td>7,094,618 committed work offsets</td><td><strong>7.09M completed jobs</strong></td><td>잔여 backlog 소진 구간 · 평균 하한 186.6 jobs/s</td></tr></tbody></table></div><div class="status-note"><b>귀속과 지표 경계:</b> 타임아웃과 파서도 함께 바꿔 커밋 방식만의 개선 폭은 분리할 수 없다. work offset, result event, 고유 저장량, S3 landing과 Bronze 도착량도 서로 다른 지표이다.</div></section>
 </div></details>
 </section><section id="repair-execution">
-<h2>옵션 복구에 필요한 작업만 다시 실행했습니다</h2>
-<p>카페24 PDP HTML 파서가 다축 옵션 조합 일부를 놓쳤습니다. 원본 응답이 남아 있지 않아 파서 수정 후 영향받은 작업은 <strong>PDP 재요청부터 결과 발행까지</strong> 다시 처리해야 했습니다.</p>
-<p><strong>실행할 작업</strong>은 판매처를 교차해 발행했습니다. 워커는 판매처별 동시 요청 한도 안에서 병렬로 실행하고 작업이 끝나는 순서로 결과를 발행했습니다. <strong>건너뛸 작업</strong>은 소비자 파드를 10개에서 0개로 내리고 파티션별 기존 오프셋을 백업한 뒤, 소비 그룹의 시작 위치를 대기열 끝으로 옮겼습니다. 이 전환으로 오래된 작업 약 1억 3,061만 건을 건너뛰었습니다.</p>
-<p>별도의 옵션 보정 실행에서는 5,913건의 Kafka 발행과 S3 파일·표본을 확인했습니다. 관측 시점에는 보정 결과의 Bronze 반영을 확인하는 중이었으며, 전체 재시드와 소비 재개 절차는 인계했습니다.</p>
+<h2>옵션 보정 작업의 재시작 범위</h2>
+<p>저장된 상품 정보에 옵션 일부가 빠졌고 HTML 원본은 없었다. 이 경우에는 결과 발행만 반복해도 빠진 값이 돌아오지 않는다. 수정한 파서로 상품 상세 페이지부터 다시 읽어야 한다.</p>
+<p>카페24 상품 5,913건이 이 조건에 해당했다. Kafka 발행과 S3 파일·표본은 확인했고 당시 Bronze 반영은 확인 대기 상태였다.</p>
+<p><a href="/levit/project-2/contracts.html#cutover">기존 대기 작업의 오프셋 백업과 소비 재개 절차 →</a></p>
 <a class="case-proof" href="/levit/project-2/contracts.html#cutover">오프셋 백업·전환과 보정 작업 검증 범위</a>
 <details class="collection-evidence"><summary>옵션 누락 대상 선별과 보정 결과 표본</summary><div class="collection-evidence-body">
 <section class="collection-evidence-section" id="recovery">
 <h3>5,913건 옵션 결함 replay</h3>
-<p>초기 문서는 가격 수집에 성공했지만 다축 옵션 일부를 놓쳤고 raw HTML을 보존하지 않아 parser 수정 후 PDP를 다시 요청해야 했습니다. dry-run 43,871건에서 recoverable 5,913건만 선택했고, Kafka publish receipt 5,913/5,913와 실패 0건을 확인했습니다. S3에서는 10개 파일과 표본 584/584를 검증했지만 해당 checkpoint의 Bronze 완료까지는 주장하지 않습니다.</p><p>수정 전 backlog의 offset tail cutover와 corrected reseed handoff까지 포함한 상세 복구 경계는 Appendix로 분리했습니다.</p><a class="runtime-link in-article" href="/levit/project-2/contracts.html#corrective"><span>Recovery appendix</span><strong>왜 backfill이 필요했고 어디까지 완료로 확인했는가</strong><b>→</b></a></section>
+<p>초기 문서는 가격 수집에 성공했지만 다축 옵션 일부를 놓쳤고 raw HTML을 보존하지 않아 parser 수정 후 PDP를 다시 요청해야 했다. dry-run 43,871건에서 recoverable 5,913건만 선택했고, Kafka publish receipt 5,913/5,913와 실패 0건을 확인했다. S3에서는 10개 파일과 표본 584/584를 검증했지만 당시 Bronze 반영은 미확인이었다.</p><p>수정 전 backlog의 offset tail cutover와 corrected reseed handoff까지 포함한 상세 복구 경계는 Appendix로 분리했다.</p><a class="runtime-link in-article" href="/levit/project-2/contracts.html#corrective"><span>Recovery appendix</span><strong>옵션 누락 상품의 재수집과 발행 확인</strong><b>→</b></a></section>
 </div></details>
 </section>
 </div>

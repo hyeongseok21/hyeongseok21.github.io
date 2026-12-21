@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="서형석이 레브잇 쇼포트에서 개발한 상품 수집 파이프라인, 최저가 검증과 재관측, 상품 보유 판정, 네이버 상품 복구 검증을 정리한 포트폴리오입니다.">
+  <meta content="레브잇 쇼포트의 상품 수집과 가격 검증. 패션 상품의 주간 갱신, 배송비 포함 최저가 판정, 구매 옵션별 보유율 집계." name="description"/>
   <title>레브잇 포트폴리오 | 서형석</title>
   <link rel="canonical" href="https://hyeongseok21.github.io/levit/">
   <link rel="stylesheet" href="/levit/styles.css?v=levit-112">
   <link rel="stylesheet" href="/levit/editorial.css?v=levit-117">
-</head>
+<style>@media (min-width: 761px){[aria-labelledby="projects"] .levit-work-card:last-child{grid-column:1 / -1}}</style></head>
 <body class="editorial-home levit-only">
   <header class="editorial-header">
     <a class="editorial-brand" href="/levit/">서형석 · 레브잇 포트폴리오</a>
     <nav aria-label="주요 탐색">
-      <a href="#projects" data-capability-reset>Projects</a>
-      <a href="#case-studies" data-capability-reset>Core Work</a>
-      <a href="#research" data-capability-reset>Research</a>
+      <a href="#projects" data-capability-reset>대표 사례</a>
+      <a href="#case-studies" data-capability-reset>상품 탐색과 매칭</a>
+      <a href="#research" data-capability-reset>연구와 설계</a>
     </nav>
   </header>
 
@@ -23,16 +23,13 @@
     <section class="journal-intro levit-home-intro" aria-labelledby="intro-title">
       <div class="levit-home-copy">
         <p class="journal-kicker">레브잇 · Product Engineer Intern · 2026.08–2026.11</p>
-        <h1 id="intro-title"><span class="levit-ink">쇼포트의 상품을 수집하고<br>최저가를 검증했습니다.</span></h1>
-        <p class="levit-home-impact">
-          <a href="#coverage-work" data-capability-reset>쿠팡 원본 상품 레코드 약 24배 확대 <span aria-hidden="true">→</span></a>
-          <span>약 660만 → 약 1억 6천만 건 · 수집 키워드 확장 전략 설계</span>
-        </p>
-        <p class="intro-levit">판매처와 상품을 반복 수집할 수 있게 작업 공급과 재시작 경계를 설계했습니다. 가격 검증에서는 같은 구매 조건끼리 비교하는 기준을 만들고, 직접 관측을 바탕으로 재관측 우선순위를 분석했습니다.</p>
+        <h1 id="intro-title"><span class="levit-ink">쇼포트의 상품 수집과<br/>최저가 검증</span></h1>
+        <p class="levit-home-impact"><a href="/levit/project-2/">상품 목록 약 1,744만 행 <span aria-hidden="true">→</span></a><span>스마트스토어·카페24 초기 수집과 주간 갱신</span></p>
+        <p class="intro-levit">수집 작업이 끝나도 고객이 찾는 옵션이나 가격이 빠질 수 있다. 쇼포트에서 구매 옵션별 보유율을 매일 집계하고 화면에 노출된 최저가를 판매처 가격과 대조했다. <a data-capability-reset="" href="#coverage-work">쿠팡 검색어 확장 사례</a></p>
       </div>
       <nav class="levit-home-shortcuts" aria-label="대표 프로젝트 바로가기">
         <strong>대표 프로젝트</strong>
-        <a href="/levit/project-2/">상품 수집 파이프라인 <span aria-hidden="true">→</span></a>
+        <a href="/levit/project-2/">상품 수집 파이프라인 <span aria-hidden="true">→</span></a><a href="/levit/case-studies/coverage.html">구매 옵션별 상품 보유율 <span aria-hidden="true">→</span></a>
         <a href="/levit/project-1/">최저가 검증과 재관측 <span aria-hidden="true">→</span></a>
       </nav>
     </section>
@@ -55,58 +52,58 @@
       </div>
 
       <section class="journal-section levit-work-group" aria-labelledby="projects" data-capability-group>
-        <header class="journal-section-title"><h2 id="projects">Projects</h2></header>
+        <header class="journal-section-title"><h2 id="projects">대표 사례</h2></header>
         <div class="levit-work-grid">
           <article class="levit-work-card" data-capabilities="distributed browser">
             <p class="levit-work-label">Project 01 <span>분산 실행 · 브라우저 런타임</span> <time datetime="2026-10">2026.10</time></p>
-            <h3><a href="/levit/project-2/">수요 기반 상품 수집 파이프라인 구축 및 분산 실행·복구 설계</a></h3>
-            <p>외부 응답이 느려도 빈 슬롯에 새 작업을 공급하고, 상세 수집 결과는 완료한 순서로 발행했습니다. Kafka의 재시작 위치는 빠짐없이 발행한 구간까지만 옮겼습니다.</p>
+            <h3><a href="/levit/project-2/">패션 상품의 분산 수집과 주간 증분 갱신</a></h3>
+            <p>느린 요청 하나가 다음 묶음을 35~45초씩 지연시켰다. 워커는 끝난 결과부터 발행하고 Kafka 재시작 위치는 발행이 끊긴 첫 작업에 남긴다.</p>
             <p class="levit-card-result"><strong>약 78 → 212건/초</strong><span>동일 10개 Pod · 복합 변경 배포 후 560초</span></p>
             <a class="read-link" href="/levit/project-2/">수집 구조와 복구 근거 <span aria-hidden="true">→</span></a>
           </article>
           <article class="levit-work-card" data-capabilities="distributed validation">
             <p class="levit-work-label">Project 02 <span>분산 실행 · 데이터 검증</span> <time datetime="2026-09">2026.09</time></p>
-            <h3><a href="/levit/project-1/">재관측 정책 설계</a></h3>
-            <p>가격 관측의 공용 실행 슬롯을 정비하고 같은 오퍼·구매 조건만 비교하도록 측정 계약을 정의했습니다. 직접 관측으로 재관측 우선순위를 분석했습니다.</p>
+            <h3><a href="/levit/project-1/">고객 화면 기준 최저가 검증과 재수집 우선순위</a></h3>
+            <p>표본 788건 중 7.4%에서 저장된 최저가와 화면 표시값이 달랐다. 고객이 본 상품부터 검증하고 같은 구매 경로의 배송비 포함 총액을 비교했다.</p>
             <p class="levit-card-result"><strong>50%대 → 약 70%</strong><span>비교 규칙 개선 전후 카탈로그 비교 가능률</span></p>
             <a class="read-link" href="/levit/project-1/">가격 판정과 재관측 근거 <span aria-hidden="true">→</span></a>
           </article>
-        </div>
+        <article class="levit-work-card" data-capabilities="validation"><p class="levit-work-label">Project 03 <span>데이터 검증 · 운영 도구</span> <time datetime="2026-08">2026.08</time></p><h3><a href="/levit/case-studies/coverage.html">구매 옵션별 상품 보유율</a></h3><p>같은 모델이라도 고객이 찾는 사이즈가 없으면 미보유로 센다. 쿠팡과 네이버의 검색 결과를 매일 대조하고 회차별 분모와 미보유 사유를 운영 화면에 남겼다.</p><p class="levit-card-result"><strong>7개 카테고리 × 검색어 1,000개</strong><span>쿠팡 표본 · 전체 집계 시 중복 제외</span></p><a class="read-link" href="/levit/case-studies/coverage.html">표본과 판정 기준 <span aria-hidden="true">→</span></a></article></div>
       </section>
 
       <section class="journal-section levit-work-group" aria-labelledby="case-studies" data-capability-group>
-        <header class="journal-section-title"><h2 id="case-studies">Core Work</h2></header>
+        <header class="journal-section-title"><h2 id="case-studies">상품 탐색과 매칭</h2></header>
         <div class="levit-work-grid">
           <article class="levit-work-card" data-capabilities="validation evaluation">
             <p class="levit-work-label">데이터 검증 · ML 평가 <time datetime="2026-09">2026.09</time></p>
-            <h3><a href="/levit/case-studies/stale-remap.html">접근 불가 상품의 Remapping 평가</a></h3>
-            <p>기존 복구 경로의 병목을 진단하고, 후보 탐색과 같은 구매 단위 판정을 검증했습니다. 승계와 종료 후 가격 회복은 확인 과제로 남겼습니다.</p>
+            <h3><a href="/levit/case-studies/stale-remap.html">판매 종료 상품의 동일 옵션 검증</a></h3>
+            <p>같은 사진을 쓰는 상품도 용량과 수량이 달랐다. 검색과 옵션 판정을 분리하고, 검수 표본에서 비용이 더 낮은 모델을 골랐다. 실제 가격 복구는 검증 전이다.</p>
           </article>
           <article class="levit-work-card" id="coverage-work" data-capabilities="validation">
             <p class="levit-work-label">데이터 검증 <time datetime="2026-08">2026.08</time></p>
-            <h3><a href="/levit/case-studies/coverage.html">검색 커버리지와 쿠팡 수집 확대</a></h3>
-            <p>자동완성·연관검색으로 수집용 키워드 프레임을 설계했습니다. 동료가 이 전략을 크롤러에 적용한 뒤 쿠팡 원본 상품 레코드가 약 24배로 늘었습니다.</p>
+            <h3><a href="/levit/case-studies/coverage.html#crawl-impact">쿠팡 검색어 확장과 수집 범위</a></h3>
+            <p>자동완성·연관검색어로 검색 범위를 넓히는 전략을 설계했다. 동료가 수집기에 적용한 뒤 팀이 확보한 쿠팡 원본 상품 레코드는 660만 건에서 1억 5,800만 건으로 늘었다.</p>
           </article>
         </div>
       </section>
 
       <section class="journal-section levit-work-group levit-work-group-preview" aria-labelledby="research" data-capability-group>
-        <header class="journal-section-title"><h2 id="research">Research &amp; Engineering</h2></header>
+        <header class="journal-section-title"><h2 id="research">연구와 설계</h2></header>
         <div class="levit-work-grid">
           <article class="levit-work-card" data-capabilities="browser agent">
             <p class="levit-work-label">브라우저 런타임 · 에이전트 실행 <time datetime="2026-11">2026.11</time> <span class="levit-editing-status">편집 중</span></p>
-            <h3>Agentic Browser Runtime</h3>
-            <p>브라우저 실험의 관측·가설·실행 예산을 기록하고, 중단된 실행을 체크포인트부터 재개하는 조건을 검증했습니다.</p>
+            <h3>브라우저 실험의 중단과 재개</h3>
+            <p>중단 전 관측 18건과 누적 사용량을 복원했다. 완료한 외부 요청은 다시 보내지 않고 다음 실험을 이어 갔다.</p>
           </article>
           <article class="levit-work-card" data-capabilities="agent security">
             <p class="levit-work-label">에이전트 실행 · 보안 <time datetime="2026-11">2026.11</time> <span class="levit-editing-status">편집 중</span></p>
-            <h3>Agent Execution Authority</h3>
-            <p>실행 권한이 철회된 작업자의 요청을 차단하고, 외부 작업 결과가 불명확할 때 자동 재제출을 보류하는 실행기 초안을 검증했습니다.</p>
+            <h3>실행 권한 철회와 중복 제출 방지</h3>
+            <p>권한을 잃은 작업자의 요청을 차단하고, 외부 작업의 결과가 불명확하면 재제출을 보류하는 실행기 초안을 검증했다.</p>
           </article>
           <article class="levit-work-card" data-capabilities="security">
             <p class="levit-work-label">보안 <time datetime="2026-11">2026.11</time> <span class="levit-editing-status">편집 중</span></p>
-            <h3>Keyring Red Team</h3>
-            <p>본인 계정에서 앱과 서버의 메모리 접근 정책을 대조해 불일치를 확인하고, 보관·열람·감사 기준을 검토했습니다.</p>
+            <h3>키링의 메모리 접근 정책</h3>
+            <p>본인 계정에서 앱과 서버의 메모리 접근 정책이 어긋나는 사례를 확인했다. 원문 없이 성공률을 집계하고 필요할 때만 열람을 승인하는 방식을 제안했다.</p>
           </article>
         </div>
       </section>

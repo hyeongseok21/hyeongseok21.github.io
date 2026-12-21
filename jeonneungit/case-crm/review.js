@@ -17,15 +17,15 @@
           ["Excel 42행", "고객번호 C-042 · 고객 A · 010-••••-1200"]],
         label: "두 행의 처리 방식",
         options: [["code", "고객번호와 이름으로 다시 판별"], ["distinct", "별도 고객으로 처리 승인"]],
-        followup: "고객번호가 서로 다릅니다. 두 고객에 연결된 기록을 확인한 뒤 확정하세요."
+        followup: "고객번호 불일치 · 두 고객의 연결 기록 확인 필요"
       },
       {
         title: "참조값 결정",
-        issue: "‘내원경로’ 값에 연결할 항목이 필요합니다",
+        issue: "‘내원경로’ 값에 연결할 항목이 필요한다",
         facts: [["원본 값", "지인 소개 · 8행"], ["대상 CRM", "유입 경로 · 소개 / 기타"]],
         label: "대상 유입 경로",
         options: [["referral", "소개"], ["other", "기타"]],
-        followup: "이 값을 가진 8행에 같은 규칙을 적용합니다."
+        followup: "이 값을 가진 8행에 같은 규칙을 적용한다."
       },
       {
         title: "원본 보존",
@@ -33,7 +33,7 @@
         facts: [["원본 컬럼", "비고 · 주 호소문제"], ["보존 예시", "이관 메모 · [비고] … [주 호소문제] …"]],
         label: "선택한 두 컬럼의 처리",
         options: [["memo", "원본 컬럼명을 붙여 이관 메모로 보존"], ["discard", "두 컬럼을 적재에서 제외"]],
-        followup: "보존을 선택하면 비어 있지 않은 항목만 원래 컬럼명과 함께 표시됩니다."
+        followup: "보존을 선택하면 비어 있지 않은 항목만 원래 컬럼명과 함께 표시된다."
       }
     ];
     const validationStep = stages.length;
@@ -59,7 +59,7 @@
     function render(focus = false) {
       renderNavigation();
       if (finished) {
-        workarea.innerHTML = '<div class="step-content completed"><h3>예시 실행 완료</h3><p>검증을 통과한 미리보기가 적재 입력으로 확정됐습니다. 모든 동작은 화면 안에서 시뮬레이션했습니다.</p><button type="button" data-action="restart">다시 살펴보기</button></div>';
+        workarea.innerHTML = '<div class="step-content completed"><h3>예시 실행 완료</h3><p>검증한 미리보기를 적재 입력으로 확정했다. 이 예시는 실제 데이터를 저장하지 않는다.</p><button type="button" data-action="restart">다시 살펴보기</button></div>';
       } else if (current < validationStep) {
         const stage = stages[current];
         const choice = decisions[current];
@@ -69,7 +69,7 @@
         const fields = options
           ? '<label>' + stage.label + '<select id="crm-choice"><option value="">선택하세요</option>' + options +
             '</select></label><label class="confirm" id="crm-discard-confirm" hidden><input type="checkbox">' +
-            '<span>두 컬럼의 값이 이관 결과에서 빠지는 것을 확인했습니다.</span></label>'
+            '<span>두 컬럼의 값이 이관 결과에서 빠짐을 확인</span></label>'
           : "";
         const heading = stage.approval
           ? '<h3>' + stage.issue + '</h3>'
@@ -143,14 +143,14 @@
           }
           birth = input.value;
           checked = true;
-          announcement.textContent = "검증을 통과했습니다.";
+          announcement.textContent = "검증 통과";
           render();
           workarea.querySelector('[data-action="finish"]').focus();
           break;
         }
         case "finish":
           finished = checked;
-          announcement.textContent = "예시 실행을 완료했습니다.";
+          announcement.textContent = "예시 실행 완료";
           render(true);
           break;
         case "restart":

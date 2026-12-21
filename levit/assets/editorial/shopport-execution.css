@@ -126,3 +126,46 @@
 #shopport-api-execution .exec-architecture > figure { margin: 0; }
 #shopport-api-execution .exec-figure figcaption { font-family: inherit; }
 #shopport-api-execution .trace-plot { line-height: 1; }
+
+/* Price verification: SKU admission and adapter locking. */
+#execution .price-compare {
+  --pc-ink: var(--reading-title, #192632);
+  --pc-muted: var(--collection-muted, #4d5764);
+  --pc-blue: #2459a6;
+  --pc-green: #156a56;
+  --pc-line: var(--collection-rule, #d6dde8);
+  container-type: inline-size;
+  margin: 1rem 0;
+  max-width: none;
+  padding: .8rem 0;
+  border-block: 1px solid var(--pc-line);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+.price-compare .pc-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 308px), 1fr));
+  gap: 1.25rem;
+  justify-items: center;
+}
+.price-compare .pc-side { width: min(100%, 375px); min-width: 0; }
+.price-compare .pc-head { color: var(--pc-ink); font-size: .96rem; font-weight: 680; letter-spacing: -.035em; }
+.price-compare .pc-head span { color: var(--pc-muted); font-size: .82rem; margin-right: .55em; font-weight: 500; }
+.price-compare svg { width: 100%; height: auto; display: block; font-family: inherit; margin: 0; }
+.price-compare svg text { fill: var(--pc-ink); font-size: 13px; letter-spacing: -.02em; text-anchor: middle; }
+.price-compare svg .pc-label { font-size: 14px; font-weight: 650; }
+.price-compare svg .pc-blue { fill: var(--pc-blue); font-weight: 650; }
+.price-compare svg .pc-green { fill: var(--pc-green); font-weight: 650; }
+.price-compare svg .pc-soft { fill: #f2f5f9; }
+.price-compare svg .pc-tint { fill: #edf4ff; }
+.price-compare svg .pc-pass { fill: #e8f6f2; }
+.price-compare svg path { stroke: #77869b; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-width: 1.4; }
+.price-compare svg path.pc-bypass { stroke: var(--pc-green); stroke-dasharray: 4 4; }
+.price-compare svg path.pc-key { stroke: var(--pc-blue); stroke-width: 1.7; }
+.price-compare svg path.pc-slots { stroke: var(--pc-blue); stroke-width: 9; stroke-dasharray: 6 3; stroke-linecap: butt; }
+#execution .price-compare figcaption { margin: .6rem 0 0; padding: 0; color: var(--pc-muted); font-size: .85rem; line-height: 1.55; text-align: left; }
+#execution .price-compare .pc-result { display: flex; justify-content: space-between; gap: .55rem 1rem; flex-wrap: wrap; border-top: 1px solid var(--pc-line); padding-top: .75rem; }
+#execution .pc-result strong { display: block; color: var(--pc-ink); font-size: .95rem; }
+#execution .pc-result b { color: var(--pc-green); }
+#execution .price-compare, #shopport-api-execution { scroll-margin-top: 1.5rem; }
+@media print { #execution .price-compare { break-inside: avoid; } }

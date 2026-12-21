@@ -33,6 +33,6 @@
     <text x="23" y="191" font-size="15" font-weight="400" fill="#465550" text-anchor="start">RSS 합계와 working set 구분</text>
     <text x="23" y="213" font-size="15" font-weight="400" fill="#465550" text-anchor="start">8 lanes · warm/anchor gate 2</text>
     <text x="23" y="235" font-size="15" font-weight="400" fill="#465550" text-anchor="start">선행 제어 구조의 운영 적절성 검증</text>
-    <text x="13" y="272" font-size="15" font-weight="400" fill="#465550" text-anchor="start">두 결과는 서로 다른 관측 구간입니다.</text>
+    <text x="13" y="272" font-size="15" font-weight="400" fill="#465550" text-anchor="start">두 결과는 서로 다른 관측 구간이다.</text>
   </g>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="340" height="239" viewBox="0 0 340 239" role="img" aria-labelledby="title description">
   <title id="title">배송비를 모르는 후보의 판정</title>
-  <desc id="description">설명용 가격 예시. 확인된 결제액 12,000원과 비교할 때 배송비가 미확인된 13,000원 후보는 제외하고 10,000원 후보는 보류합니다.</desc>
+  <desc id="description">설명용 가격 예시. 확인된 결제액 12,000원과 비교할 때 배송비가 미확인된 13,000원 후보는 제외하고 10,000원 후보는 보류한다.</desc>
   <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
     <rect x="0" y="0" width="340" height="239" rx="8" fill="#fff" stroke="none"/>
     <rect x="10" y="8" width="320" height="62" rx="8" fill="#edf3fb" stroke="#a9bdd9"/>
