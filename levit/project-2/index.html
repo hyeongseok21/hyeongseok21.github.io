@@ -4,13 +4,15 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="쇼포트에 수집기가 있어도 고객이 찾는 상품의 가격이 남는다는 보장은 없다. 패션 검색 수요와 가격 이력을 대조해 스마트스토어와 카페24를 첫 수집 대상으로 골랐다. 두 플랫폼에서 상품 목록 약 1,744만 행을 확보하고 주간 갱신을 자동화했다." name="description"/>
+<meta content="쇼포트에 수집기가 있어도 고객이 찾는 상품의 가격이 남는다는 보장은 없습니다. 패션 검색 수요와 가격 이력을 대조해 스마트스토어와 카페24를 첫 수집 대상으로 골랐습니다. 두 플랫폼에서 상품 목록 약 1,744만 행을 확보하고 주간 갱신을 자동화했습니다." name="description"/>
 <title>패션 상품의 분산 수집과 주간 증분 갱신 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
+
+<link href="/reading.css?v=1" rel="stylesheet"/>
 </head>
 <body class="project-two p1-paper p2-paper case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -24,7 +26,7 @@
 <header class="article-header collection-header">
 <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 01</b><span aria-hidden="true">·</span><time datetime="2026-10">2026.10</time></div>
 <h1>패션 상품의 분산 수집과 주간 증분 갱신</h1>
-<p class="dek">쇼포트에 수집기가 있어도 고객이 찾는 상품의 가격이 남는다는 보장은 없다. 패션 검색 수요와 가격 이력을 대조해 스마트스토어와 카페24를 첫 수집 대상으로 골랐다. 두 플랫폼에서 상품 목록 약 1,744만 행을 확보하고 주간 갱신을 자동화했다.</p>
+<p class="dek">쇼포트에 수집기가 있어도 고객이 찾는 상품의 가격이 남는다는 보장은 없습니다. 패션 검색 수요와 가격 이력을 대조해 스마트스토어와 카페24를 첫 수집 대상으로 골랐습니다. 두 플랫폼에서 상품 목록 약 1,744만 행을 확보하고 주간 갱신을 자동화했습니다.</p>
 <p class="case-summary"><a href="/levit/project-2/backfill.html#publish-and-commit"><strong>상품 상세 수집 처리량 초당 약 78건 → 212건</strong></a><span>Pod 10개 · Kafka 오프셋 기준 · 커밋 방식과 타임아웃·파서를 함께 변경한 뒤 560초 평균</span></p>
 </header>
 <nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a aria-current="page" href="/levit/project-2/" id="tab-overview">개요</a>
@@ -32,29 +34,100 @@
 <a href="/levit/project-2/browser-runtime.html" id="tab-browser">브라우저 수집</a>
 <a href="/levit/project-2/backfill.html" id="tab-pipeline">결과 발행과 복구</a>
 <a href="/levit/project-2/contracts.html">옵션 보정</a>
-</nav>
+</nav><nav aria-label="본문 목차" class="reading-index" id="reading-index"><a href="#overview">수집기 보유 몰의 노출 38%, 최근 7일 가격 확보 4.7%</a>
+<a href="#network-constraints">주간 갱신 한 회차의 목표 24시간</a>
+<a href="#discovery">동시 요청 상한 256건, 추정 평균 29건</a>
+<a href="#browser">Pod당 조회 레인 8개, 동시 초기화 2개</a>
+<a href="#pipeline">완료 순서별 발행과 연속 구간 커밋</a>
+<a href="#option-recovery">옵션이 빠진 카페24 상품 5,913건 재수집</a>
+<a href="#completion-criteria">카페24 상품의 누적 가격 확보율 95.38%</a>
+<a href="#reading-evidence">주간 갱신의 처리량과 재시작 기록</a></nav>
 <div class="case-prose article-flow">
 <section id="overview">
 <div class="section-visual-copy">
 <span aria-hidden="true" class="case-anchor-alias" id="panel-overview"></span>
-<h2>수집기 보유 몰의 노출 38%, 최근 가격 확보 4.7%</h2>
-<p>인기 검색어 약 36만 8천 개로 살펴본 검색 노출 중 수집기가 있는 쇼핑몰의 비중은 약 38%였지만, <strong>최근 7일간 가격을 확보한 비중은 약 4.7%</strong>였다. 같은 판매자의 여러 쇼핑몰을 묶고 이미 확보한 수요를 제외해, 새로 가격을 수집했을 때 얼마나 많은 검색 수요를 충족할 수 있을지 계산했다. 이 기준으로 스마트스토어와 Cafe24용 수집기를 먼저 개발했다.</p>
-<p>첫 수집 이후에는 매주 판매처별 상품 목록을 갱신하고 신규 상품 ID만 상세 수집 대상으로 보낸다. 두 작업은 같은 형식으로 결과를 Kafka에 발행하고 S3를 거쳐 Databricks에 적재한다.</p>
+<h2>수집기 보유 몰의 노출 38%, 최근 7일 가격 확보 4.7%</h2>
+<p>인기 검색어 약 36만 8천 개로 살펴본 검색 노출 중 수집기가 있는 쇼핑몰의 비중은 약 38%였지만, <strong>최근 7일간 가격을 확보한 비중은 약 4.7%</strong>였습니다. 같은 판매자의 여러 쇼핑몰을 묶고 이미 확보한 수요를 제외해, 새로 가격을 수집했을 때 얼마나 많은 검색 수요를 충족할 수 있을지 계산했습니다. 이 기준으로 스마트스토어와 Cafe24용 수집기를 먼저 개발했습니다.</p>
+<p>첫 수집 이후에는 매주 판매처별 상품 목록을 갱신하고 신규 상품 ID만 상세 수집 대상으로 보냅니다. 두 작업은 같은 형식으로 결과를 Kafka에 발행하고 S3를 거쳐 Databricks에 적재합니다.</p>
 </div>
 <figure class="section-visual">
-<picture><source height="332" media="(max-width: 690px)" srcset="/levit/assets/editorial/collection-workflow.svg?v=1#compact" width="340"/><img alt="검색 수요로 판매처 우선순위를 정하고 PLP·PDP를 수집한다. Kafka에 발행한 결과는 S3와 Databricks로 이어진다." decoding="async" height="148" src="/levit/assets/editorial/collection-workflow.svg?v=1" width="864"/></picture>
+<picture><source height="332" media="(max-width: 690px)" srcset="/levit/assets/editorial/collection-workflow.svg?v=1#compact" width="340"/><img alt="검색 수요로 판매처 우선순위를 정하고 PLP·PDP를 수집합니다. Kafka에 발행한 결과는 S3와 Databricks로 이어집니다." decoding="async" height="148" src="/levit/assets/editorial/collection-workflow.svg?v=1" width="864"/></picture>
 </figure>
-<p class="body-copy">판매처 검색 작업 배분, 브라우저 장애 진단, Kafka 결과 발행과 재시작 처리, 상품 옵션 보정 검증을 맡았다.</p>
-<details class="collection-evidence"><summary>수집 구조와 담당 범위</summary><div class="collection-evidence-body">
+<p class="body-copy">판매처 검색 작업 배분, 브라우저 장애 진단, Kafka 결과 발행과 재시작 처리, 상품 옵션 보정 검증을 맡았습니다.</p>
+
+</section>
+<section id="network-constraints">
+<h2>주간 갱신 한 회차의 목표 24시간</h2>
+<p>키워드 수집부터 상품 상세 수집까지 한 회차의 목표는 24시간이었습니다. 초기 처리량인 초당 61건으로는 카페24 상세 784만 건에만 약 36시간이 필요했습니다. 판매처 발굴에서는 실행 슬롯이 비었고, 상세 수집에서는 느린 요청 하나가 다음 묶음 전체를 막았습니다.</p>
+</section>
+<section id="discovery">
+<div class="section-visual-copy">
+<span aria-hidden="true" class="case-anchor-alias" id="panel-discovery"></span>
+<span aria-hidden="true" class="case-anchor-alias" id="targeting"></span>
+<h2>동시 요청 상한 256건, 추정 평균 29건</h2>
+<p>분당 처리량 280건과 평균 체류시간 6.2초로 계산한 평균 동시 요청은 약 29건입니다. 같은 연결 경로에서 묶음 크기만 200건에서 2,000건으로 키우자 처리량은 분당 1,170건으로 늘었습니다.</p>
+<p>묶음의 마지막 응답을 기다리는 동안 다음 묶음이 빈 슬롯을 쓰도록 바꿨습니다. 같은 상한에서도 성공 처리량이 ±20% 흔들려 상한을 조절할 기준이 필요했습니다.</p>
+<p>키워드 수집에는 429 응답 비율을, 판매처 발굴에는 분당 성공 건수와 실패율을 썼습니다. 경로와 운영 설정까지 조정한 후반 처리량은 분당 6,500~6,700건이었습니다.</p>
+</div>
+<figure class="section-visual">
+<picture><source height="357" media="(max-width: 690px)" srcset="/levit/assets/editorial/discovery-scheduling.svg?v=1#compact" width="340"/><img alt="가상의 네 실행 슬롯 시간축입니다. 기존에는 가장 늦은 요청이 끝날 때까지 다음 묶음이 대기했고, 변경 후에는 다른 묶음이 빈 슬롯을 바로 사용합니다." decoding="async" height="331" src="/levit/assets/editorial/discovery-scheduling.svg?v=1" width="864"/></picture>
+</figure>
+<a class="read-link" href="/levit/project-2/discovery.html#adaptive-concurrency">자동 동시성 제어</a>
+
+<a class="case-proof" href="/levit/project-2/discovery.html">판매처 발굴 상세</a>
+</section>
+<section id="browser">
+<div class="section-visual-copy">
+<span aria-hidden="true" class="case-anchor-alias" id="panel-browser"></span>
+<h2>Pod당 조회 레인 8개, 동시 초기화 2개</h2>
+<p>일반 HTTP로 읽기 어려운 스마트스토어 Window 상품은 브라우저로 수집했습니다. 공유 Chromium에서 컨텍스트와 기준 페이지를 유지하며 한 번에 상품 한 건을 처리하는 실행 단위를 레인으로 정했습니다.</p>
+<p>모든 레인이 실패 후 대기 중인데도 요청이 큐에 들어가면 상품마다 90초가 지나야 슬롯이 풀렸습니다. 이때는 즉시 <code>crawl_blocked</code>로 기록하고 성공 적재에서 제외했습니다. 정체된 파티션의 처리량은 분당 4건에서 87건으로 회복됐습니다.</p>
+<p>여러 레인이 한꺼번에 첫 페이지를 열 때 CPU와 메모리 사용량이 치솟았습니다. 기존 초기화 제한을 활용해 Pod당 조회 레인은 5개에서 8개로 늘리고 동시에 초기화하는 레인은 2개로 제한했습니다. 관측 기간에 Pod 10개 모두 재시작 없이 동작했습니다.</p>
+</div>
+<figure class="section-visual">
+<picture><source height="289" media="(max-width: 690px)" srcset="/levit/assets/editorial/browser-two-bottlenecks.svg?v=1#compact" width="340"/><img alt="고장 난 lane 조기 격리 후 정체 partition 4→87건/분, 전체 532→666건/분이 관측됐습니다. 초기화 검증에서는 8개 lane과 2개 warm/anchor permit을 유지했습니다." decoding="async" height="163" src="/levit/assets/editorial/browser-two-bottlenecks.svg?v=1" width="864"/></picture>
+</figure>
+<a class="read-link" href="/levit/project-2/browser-runtime.html#lane-state">브라우저 lane의 상태와 실패 처리</a>
+
+<a class="case-proof" href="/levit/project-2/browser-runtime.html">브라우저 수집 상세</a>
+</section>
+<section id="pipeline">
+<div class="section-visual-copy">
+<span aria-hidden="true" class="case-anchor-alias" id="panel-pipeline"></span>
+<h2>완료 순서별 발행과 연속 구간 커밋</h2>
+<p>판매처별 상한에 걸린 요청을 섞어 발행한 뒤에도 느린 응답 하나가 다음 묶음을 35~45초씩 막았습니다. Pod당 동시 요청을 512건으로 올리자 메모리 한도를 넘었습니다. 요청이 끝날 때마다 결과를 발행하고 빈자리에 다음 작업을 넣도록 바꿨습니다.</p>
+<p>워커가 재시작할 때 미완료 작업을 건너뛰지 않도록 파티션별로 앞에서부터 연속해서 발행한 구간까지만 커밋합니다. 같은 회차의 상품이 다시 들어오면 이벤트 ID로 중복을 거릅니다.</p>
+</div>
+<figure class="section-visual">
+<img alt="설명용 오프셋 예시. 100번이 실행 중이어도 101번과 102번의 결과는 발행됩니다. 100번까지 발행되면 다음 시작 위치는 103입니다." decoding="async" height="164" src="/levit/assets/editorial/kafka-offset-example.svg" width="340"/>
+</figure>
+
+<a class="case-proof" href="/levit/project-2/backfill.html">결과 발행과 복구 상세</a>
+</section>
+<section id="option-recovery">
+<h2>옵션이 빠진 카페24 상품 5,913건 재수집</h2>
+<p>카페24 HTML 파서가 다축 옵션 조합을 일부 빠뜨렸습니다. 원본 HTML을 보관하지 않아 기존 결과를 고치려면 <strong>영향받은 PDP 작업을 요청부터 다시 실행</strong>해야 했습니다. 필요한 작업은 판매처를 교차해 발행하고, 워커는 판매처별 동시 요청 한도 안에서 병렬로 실행해 끝난 결과부터 보냈습니다.</p>
+<p>파서를 수정하기 전 쌓인 대기 작업 약 1억 3,061만 건은 소비자를 중지하고 파티션별 오프셋을 백업한 뒤 건너뛰었습니다. 이 값은 작업 오프셋의 이동량입니다. 별도로 선별한 옵션 누락 상품 5,913건은 상세 페이지부터 다시 수집했습니다.</p>
+<figure class="section-visual"><img alt="예상 변경 43,871건 중 5,913건을 재수집 대상으로 발행했습니다. S3 도착 표본을 확인했고 Bronze 반영은 확인 대기였습니다." decoding="async" height="239" src="/levit/assets/editorial/option-replay.svg" width="340"/><figcaption>옵션 보정의 확인 범위 · Kafka 발행과 S3 도착</figcaption></figure>
+<a class="read-link" href="/levit/project-2/backfill.html#repair-execution">옵션 보정과 오프셋 전환</a>
+</section>
+<section id="completion-criteria">
+<h2>카페24 상품의 누적 가격 확보율 95.38%</h2>
+<p>차단이나 파싱 실패도 작업 커밋에 포함됩니다. 상품 목록과 가격 이력을 대조한 결과 10월 26일 기준 카페24 상품 11,386,086개 중 <strong>10,859,839개(95.38%)</strong>에서 가격을 한 번 이상 확보했습니다. 앞의 4.7%는 검색 노출 표본의 최근 7일 비중이므로 두 수치를 전후 개선율로 비교할 수 없습니다.</p><p>한 회차의 완료 조건은 S3 도착과 Databricks 대상 테이블 반영입니다. 별도 옵션 보정 작업에서는 Kafka 발행과 S3 표본까지 확인했고 당시 Bronze 반영은 확인 대기 상태였습니다.</p>
+<a class="read-link" href="/levit/project-2/contracts.html#recovery">수집·발행·커밋·적재의 완료 조건</a>
+</section>
+</div>
+<section class="case-prose reading-proof-list" id="reading-evidence"><h2>주간 갱신의 처리량과 재시작 기록</h2>
+<details class="collection-evidence" id="reading-detail-1" open=""><summary>수집 구조와 담당 범위</summary><div class="collection-evidence-body">
 <span aria-hidden="true" class="collection-anchor" id="case-sources"></span>
 <span aria-hidden="true" class="collection-anchor" id="case-source-content"></span>
 <section class="collection-evidence-section" id="case-evidence">
-<h3>수집 구조와 담당 범위</h3>
+
 <p class="hero-ownership"><b>담당 범위</b><span>수요 기반 판매처 선정 · search ingestion · stateful browser runtime · Kafka 결과 발행과 복구 경계</span></p>
 <div class="case-evidence-content">
-<p class="paper-abstract">수요 키워드만 모아서는 어떤 판매처부터 개발해야 하는지 결정할 수 없었다. <strong>36.8만 개 검색어에서 판매처 후보와 우선순위를 만들고, 카탈로그 시스템의 학습·서빙 입력으로 쓰이는 목록·상품 데이터를 S3와 Databricks까지 보내는 하나의 경로</strong>로 연결했다. 규모가 커지자 각 단계에서 무엇이 다음 작업을 기다리게 하는지 측정하고 실행과 복구 단위를 다시 설계했다.</p>
+<p class="paper-abstract">수요 키워드만 모아서는 어떤 판매처부터 개발해야 하는지 결정할 수 없었습니다. <strong>36.8만 개 검색어에서 판매처 후보와 우선순위를 만들고, 카탈로그 시스템의 학습·서빙 입력으로 쓰이는 목록·상품 데이터를 S3와 Databricks까지 보내는 하나의 경로</strong>로 연결했습니다. 규모가 커지자 각 단계에서 무엇이 다음 작업을 기다리게 하는지 측정하고 실행과 복구 단위를 다시 설계했습니다.</p>
 </div>
-<div class="case-evidence-group"><h3 class="case-evidence-subheading">초기 수집·주기 갱신의 상세 토폴로지와 작업량</h3>
+<div class="case-evidence-group"><h3 class="case-evidence-subheading">초기 수집과 주간 갱신의 작업량 차이</h3>
 <figure class="system-architecture p2-system-architecture">
 <figcaption>처음 전체를 수집할 때와 이후 바뀐 대상을 갱신할 때 사용하는 공통 경로</figcaption>
 <div class="p2-trigger-row"><span>최초 전체 수집</span><i>또는</i><span>주기 갱신</span></div>
@@ -82,7 +155,7 @@
 <div><span>어떻게 수집할지</span><strong>외부 검색 요청과 브라우저 상태를 관리하고 결과의 근거를 보존</strong></div>
 <div><span>어디까지 끝났는지</span><strong>수집·결과 전송·S3 도착·테이블 반영을 서로 다른 완료 상태로 기록</strong></div>
 </div>
-<p class="architecture-note"><b>반복 실행 가능한 이유:</b> 최초 수집과 이후 갱신은 대상 선정만 다르고, 작업을 보내고 결과를 저장하는 경로는 같다. 각 단계의 완료 상태를 따로 기록해 일부가 실패해도 전체가 아니라 안전한 재시작 위치부터 이어간다.</p>
+<p class="architecture-note"><b>반복 실행 가능한 이유:</b> 최초 수집과 이후 갱신은 대상 선정만 다르고, 작업을 보내고 결과를 저장하는 경로는 같습니다. 각 단계의 완료 상태를 따로 기록해 일부가 실패해도 전체가 아니라 안전한 재시작 위치부터 이어갑니다.</p>
 </figure><div aria-label="업무 범위와 수치 해석" class="overview-scope p2-workload-scope">
 <p><span>수요 기준</span><strong>368,093개 정규화 검색어</strong></p>
 <p><span>판매처 탐색</span><strong>Mall 문서 105,570개 · Seller 65,754개</strong></p>
@@ -92,53 +165,21 @@
 </div>
 </section>
 </div></details>
-</section>
-<section id="network-constraints">
-<h2>회차당 24시간의 처리 예산</h2>
-<p>키워드 수집부터 상품 상세 수집까지 한 회차의 목표는 24시간이었다. 초기 처리량인 초당 61건으로는 카페24 상세 784만 건에만 약 36시간이 필요했다. 판매처 발굴에서는 실행 슬롯이 비었고, 상세 수집에서는 느린 요청 하나가 다음 묶음 전체를 막았다.</p>
-</section>
-<section id="discovery">
-<div class="section-visual-copy">
-<span aria-hidden="true" class="case-anchor-alias" id="panel-discovery"></span>
-<span aria-hidden="true" class="case-anchor-alias" id="targeting"></span>
-<h2>동시 요청 상한 256건, 추정 평균 29건</h2>
-<p>분당 처리량 280건과 평균 체류시간 6.2초로 계산한 평균 동시 요청은 약 29건이다. 같은 연결 경로에서 묶음 크기만 200건에서 2,000건으로 키우자 처리량은 분당 1,170건으로 늘었다.</p>
-<p>묶음의 마지막 응답을 기다리는 동안 다음 묶음이 빈 슬롯을 쓰도록 바꿨다. 같은 상한에서도 성공 처리량이 ±20% 흔들려 상한을 조절할 기준이 필요했다.</p>
-<p>키워드 수집에는 429 응답 비율을, 판매처 발굴에는 분당 성공 건수와 실패율을 썼다. 경로와 운영 설정까지 조정한 후반 처리량은 분당 6,500~6,700건이었다.</p>
-</div>
-<figure class="section-visual">
-<picture><source height="357" media="(max-width: 690px)" srcset="/levit/assets/editorial/discovery-scheduling.svg?v=1#compact" width="340"/><img alt="가상의 네 실행 슬롯 시간축이다. 기존에는 가장 늦은 요청이 끝날 때까지 다음 묶음이 대기했고, 변경 후에는 다른 묶음이 빈 슬롯을 바로 사용한다." decoding="async" height="331" src="/levit/assets/editorial/discovery-scheduling.svg?v=1" width="864"/></picture>
-</figure>
-<a class="read-link" href="/levit/project-2/discovery.html#adaptive-concurrency">자동 동시성 제어</a>
-<details class="collection-evidence"><summary>검색 처리량과 재시작 기록</summary><div class="collection-evidence-body">
-<div class="case-stage-detail"><h3>처리율 범위, 검색어 재처리와 환산 조건</h3>
-<p class="body-copy" id="pipeline-batch-test">기존 처리량은 분당 10–40건이었다. 프록시를 바꾸고 동시 요청을 256까지 늘린 뒤에도 약 280건에 머물렀지만, 묶음 크기만 200개에서 2,000개로 늘리자 832–1,257건까지 올랐다. 외부 연결 수보다 느린 한 건을 기다리는 묶음 경계가 먼저 병목이라는 뜻이었다. 여러 묶음이 하나의 실행 대기열을 공유하게 바꾼 뒤 중앙값은 1,634건/분이 됐고, 공급 경로와 운영 설정까지 조정한 후반 구간에서는 6,500–6,700건/분을 관측했다.</p>
-<p class="body-copy">구현에서는 이 공용 대기열을 <strong>SlotGate</strong>라고 불렀다. 중요한 점은 이름이 아니라, 200개 작업 묶음이 실행 자리를 독점하지 않게 한 것이다. 한 요청이 느리거나 재시도 중이어도 남은 자리에 다른 묶음의 요청을 바로 넣었다. 프록시 공급자와 출구 IP별 실패율도 따로 측정해, 프록시 품질 개선과 실행 대기 구조 개선의 효과를 섞지 않았다.</p>
-<p class="body-copy">완료된 검색 결과와 정규화된 검색어 ID를 먼저 저장하고, 실패한 검색어만 별도 원장에 남겨 다시 실행했다. 실행 자리는 여러 작업 묶음이 공유했지만 저장과 복구는 제한된 묶음 단위로 닫았다. 그 결과 105,570개 검색 문서를 65,754개 판매처 후보로 정리했고, 판매처별 수요와 노출 근거를 목록·상품 수집 단계가 읽을 우선순위 작업으로 전달했다.</p>
-<div class="domain-note"><strong>수치 해석</strong><p><b>55–57분</b>은 후반 처리율 6,500–6,700/min을 전체 368,093건에 적용한 환산값이다. 실제 수집은 설정 변경과 재시작을 거쳤기 때문에 “처음부터 끝까지 한 번에 1시간 안에 완료했다”는 의미는 아니다.</p></div>
+<details class="collection-evidence" id="reading-detail-2" open=""><summary>검색 처리량과 재시작 기록</summary><div class="collection-evidence-body">
+<div class="case-stage-detail"><h3>실패한 검색어만 재처리한 구간</h3>
+<p class="body-copy" id="pipeline-batch-test">기존 처리량은 분당 10–40건이었습니다. 프록시를 바꾸고 동시 요청을 256까지 늘린 뒤에도 약 280건에 머물렀지만, 묶음 크기만 200개에서 2,000개로 늘리자 832–1,257건까지 올랐습니다. 외부 연결 수보다 느린 한 건을 기다리는 묶음 경계가 먼저 병목이라는 뜻이었습니다. 여러 묶음이 하나의 실행 대기열을 공유하게 바꾼 뒤 중앙값은 1,634건/분이 됐고, 공급 경로와 운영 설정까지 조정한 후반 구간에서는 6,500–6,700건/분을 관측했습니다.</p>
+<p class="body-copy">구현에서는 이 공용 대기열을 <strong>SlotGate</strong>라고 불렀습니다. 중요한 점은 이름이 아니라, 200개 작업 묶음이 실행 자리를 독점하지 않게 한 것입니다. 한 요청이 느리거나 재시도 중이어도 남은 자리에 다른 묶음의 요청을 바로 넣었습니다. 프록시 공급자와 출구 IP별 실패율도 따로 측정해, 프록시 품질 개선과 실행 대기 구조 개선의 효과를 섞지 않았습니다.</p>
+<p class="body-copy">완료된 검색 결과와 정규화된 검색어 ID를 먼저 저장하고, 실패한 검색어만 별도 원장에 남겨 다시 실행했습니다. 실행 자리는 여러 작업 묶음이 공유했지만 저장과 복구는 제한된 묶음 단위로 닫았습니다. 그 결과 105,570개 검색 문서를 65,754개 판매처 후보로 정리했고, 판매처별 수요와 노출 근거를 목록·상품 수집 단계가 읽을 우선순위 작업으로 전달했습니다.</p>
+<div class="domain-note"><strong>수치 해석</strong><p><b>55–57분</b>은 후반 처리율 6,500–6,700/min을 전체 368,093건에 적용한 환산값입니다. 실제 수집은 설정 변경과 재시작을 거쳤기 때문에 “처음부터 끝까지 한 번에 1시간 안에 완료했다”는 의미는 아닙니다.</p></div>
 </div>
 </div></details>
-<a class="case-proof" href="/levit/project-2/discovery.html">판매처 발굴 상세</a>
-</section>
-<section id="browser">
-<div class="section-visual-copy">
-<span aria-hidden="true" class="case-anchor-alias" id="panel-browser"></span>
-<h2>브라우저 초기화와 조회의 동시성 분리</h2>
-<p>일반 HTTP로 읽기 어려운 스마트스토어 Window 상품은 브라우저로 수집했다. 공유 Chromium에서 컨텍스트와 기준 페이지를 유지하며 한 번에 상품 한 건을 처리하는 실행 단위를 레인으로 정했다.</p>
-<p>모든 레인이 실패 후 대기 중인데도 요청이 큐에 들어가면 상품마다 90초가 지나야 슬롯이 풀렸다. 이때는 즉시 <code>crawl_blocked</code>로 기록하고 성공 적재에서 제외했다. 정체된 파티션의 처리량은 분당 4건에서 87건으로 회복됐다.</p>
-<p>여러 레인이 한꺼번에 첫 페이지를 열 때 CPU와 메모리 사용량이 치솟았다. 기존 초기화 제한을 활용해 Pod당 조회 레인은 5개에서 8개로 늘리고 동시에 초기화하는 레인은 2개로 제한했다. 관측 기간에 Pod 10개 모두 재시작 없이 동작했다.</p>
-</div>
-<figure class="section-visual">
-<picture><source height="289" media="(max-width: 690px)" srcset="/levit/assets/editorial/browser-two-bottlenecks.svg?v=1#compact" width="340"/><img alt="고장 난 lane 조기 격리 후 정체 partition 4→87건/분, 전체 532→666건/분이 관측됐다. 초기화 검증에서는 8개 lane과 2개 warm/anchor permit을 유지했다." decoding="async" height="163" src="/levit/assets/editorial/browser-two-bottlenecks.svg?v=1" width="864"/></picture>
-</figure>
-<a class="read-link" href="/levit/project-2/browser-runtime.html#lane-state">브라우저 lane의 상태와 실패 처리</a>
-<details class="collection-evidence"><summary>브라우저 경로와 파드 운영 기록</summary><div class="collection-evidence-body">
+<details class="collection-evidence" id="reading-detail-3" open=""><summary>브라우저 경로와 파드 운영 기록</summary><div class="collection-evidence-body">
 <div class="case-stage-detail"><h3>수집 경로 분포, 실행 단계와 운영 관측</h3>
 <figure aria-label="SmartStore PDP 대상의 수집 경로 분포" class="p2-route-coverage">
 <figcaption><span>PDP route coverage · 2026.11</span><strong>목록에서 발견한 상품별 상세 수집 경로</strong></figcaption>
 <div aria-hidden="true" class="p2-route-stack"><span class="plain"></span><span class="window"></span><span class="brand"></span></div>
 <p class="p2-route-note"><strong>Plain HTTP 약 94% · 4,178만 대상</strong> / <strong>Window browser 약 5%</strong> / <strong>Brand HTTP 약 1%</strong></p>
-<p class="p2-route-note">분모는 2026년 11월 SmartStore PDP 대상 universe다. 상단의 PLP 1,744만 행 및 709만 장기 실행 offset과는 집계 시점·단위가 달라 직접 비율로 계산하지 않았다.</p>
+<p class="p2-route-note">분모는 2026년 11월 스마트스토어 상세 수집 대상 전체입니다. 상품 목록 1,744만 행과 장기 실행 오프셋 709만 건은 집계 시점과 단위가 달라 비율 계산에서 제외했습니다.</p>
 </figure>
 <div aria-label="브라우저 작업의 상태와 수명" class="p2-lane-lifecycle">
 <div><span>01</span><strong>브라우저 열기</strong><small>프록시 연결과 컨텍스트 생성</small></div><i>→</i>
@@ -147,24 +188,12 @@
 <div><span>04</span><strong>정상 교체</strong><small>시간 또는 사용 횟수 도달 시 갱신</small></div><i>↺</i>
 <div class="failed"><span>고장</span><strong>비정상 풀에서 즉시 반환</strong><small>실패 결과로 기록</small></div>
 </div>
-<p class="body-copy" id="pipeline-browser-validation"><strong>검증 결과</strong> 로컬 8개 lane·초기화 gate 2 구성은 peak RSS 2.76GiB와 96–98% 성공률을 보였다. 운영에서는 10개 pod의 관측 구간 동안 최대 CPU 3.806/4 core, 최대 메모리 4,755/6,144MiB, 재시작 0회를 확인했다. Window 단계 성공률은 100%, 상세 정보 채움률은 97–98.6%였다.</p>
-<div class="domain-note"><strong>수치 해석</strong><p><b>4→87/min</b>은 브라우저 한 건의 수집 속도가 21배 빨라졌다는 뜻이 아니다. 사용할 수 없는 브라우저를 상품마다 90초씩 기다리던 시간을 없애, 막혀 있던 Kafka 구간이 다음 작업으로 진행한 결과다. 재시작 0회도 표시된 운영 관측 구간에 한정한다.</p></div>
+<p class="body-copy" id="pipeline-browser-validation"><strong>검증 결과</strong> 로컬 8개 lane·초기화 gate 2 구성은 peak RSS 2.76GiB와 96–98% 성공률을 보였습니다. 운영에서는 10개 pod의 관측 구간 동안 최대 CPU 3.806/4 core, 최대 메모리 4,755/6,144MiB, 재시작 0회를 확인했습니다. Window 단계 성공률은 100%, 상세 정보 채움률은 97–98.6%였습니다.</p>
+<div class="domain-note"><strong>수치 해석</strong><p><b>4→87/min</b>은 브라우저 한 건의 수집 속도가 21배 빨라졌다는 뜻이 아닙니다. 사용할 수 없는 브라우저를 상품마다 90초씩 기다리던 시간을 없애, 막혀 있던 Kafka 구간이 다음 작업으로 진행한 결과입니다. 재시작 0회도 표시된 운영 관측 구간에 한정합니다.</p></div>
 </div>
 </div></details>
-<a class="case-proof" href="/levit/project-2/browser-runtime.html">브라우저 수집 상세</a>
-</section>
-<section id="pipeline">
-<div class="section-visual-copy">
-<span aria-hidden="true" class="case-anchor-alias" id="panel-pipeline"></span>
-<h2>완료 순서 발행과 연속 구간 커밋</h2>
-<p>판매처별 상한에 걸린 요청을 섞어 발행한 뒤에도 느린 응답 하나가 다음 묶음을 35~45초씩 막았다. Pod당 동시 요청을 512건으로 올리자 메모리 한도를 넘었다. 요청이 끝날 때마다 결과를 발행하고 빈자리에 다음 작업을 넣도록 바꿨다.</p>
-<p>워커가 재시작할 때 미완료 작업을 건너뛰지 않도록 파티션별로 앞에서부터 연속해서 발행한 구간까지만 커밋한다. 같은 회차의 상품이 다시 들어오면 이벤트 ID로 중복을 거른다.</p>
-</div>
-<figure class="section-visual">
-<img alt="설명용 오프셋 예시. 100번이 실행 중이어도 101번과 102번의 결과는 발행된다. 100번까지 발행되면 다음 시작 위치는 103이다." decoding="async" height="164" src="/levit/assets/editorial/kafka-offset-example.svg" width="340"/>
-</figure>
-<details class="collection-evidence"><summary>연속 커밋 예시와 장시간 실행 기록</summary><div class="collection-evidence-body">
-<div class="case-stage-detail"><h3>offset 전진 예시와 장시간 작업의 완료 기준</h3>
+<details class="collection-evidence" id="reading-detail-4" open=""><summary>연속 커밋 예시와 장시간 실행 기록</summary><div class="collection-evidence-body">
+<div class="case-stage-detail"><h3>연속 발행 구간의 다음 오프셋</h3>
 <figure class="paper-figure p2-offset-figure" id="pipeline-commit-example">
 <figcaption>결과 전송과 Kafka 재시작 위치를 분리한 예시</figcaption>
 <div class="p2-offset-row">
@@ -178,30 +207,14 @@
 <p><span>100번 결과 전송 완료</span><strong>100·101·102가 모두 이어서 끝났으므로 다음 위치로 한 번에 이동</strong><code>다음 시작 위치 = 103</code></p>
 </div>
 </figure>
-<p class="body-copy">이 방식에서는 결과를 보낸 직후, Kafka의 재시작 위치를 기록하기 전에 프로세스가 종료될 수 있다. 그러면 같은 작업이 다시 실행될 수 있으므로, 상품과 실행 회차로 동일한 결과 ID를 만들고 적재 단계가 같은 ID의 결과를 갱신하도록 했다. 한 번만 전달된다고 가정하는 대신 <strong>다시 와도 같은 결과로 처리되게 만든 것</strong>이다.</p>
-<p class="body-copy">수집 완료, 결과 전송, 재시작 위치 기록, S3 도착, Bronze 반영은 서로 다른 완료 상태로 기록했다. 덕분에 Kafka 발행을 최종 적재 완료로 오해하지 않고, 실패한 단계부터 다시 이어갈 수 있었다. 장시간 실행 구간에서는 10시간 33분 38초 동안 7,094,618개 작업이 재시작 위치를 통과했으며, 별도의 누락 보정 실행은 5,913건 전송과 S3 파일 10개 도착까지 확인했다. 최초 전체 수집과 이후 갱신은 대상 선정만 다르고 이후 전달 경로와 복구 규칙은 같다.</p>
-<div class="domain-note"><strong>수치 해석</strong><p><b>7,094,618</b>은 장시간 실행 구간에서 Kafka 재시작 위치를 지난 작업 수다. 고유 상품 수나 S3·Bronze 반영 완료량과 같은 수치가 아니다. 5,913건 보정 실행도 Kafka 전송과 S3 표본 도착까지만 확인했으며, 당시 Bronze 반영은 확인하지 못했다.</p></div>
+<p class="body-copy">이 방식에서는 결과를 보낸 직후, Kafka의 재시작 위치를 기록하기 전에 프로세스가 종료될 수 있습니다. 그러면 같은 작업이 다시 실행될 수 있으므로, 상품과 실행 회차로 동일한 결과 ID를 만들고 적재 단계가 같은 ID의 결과를 갱신하도록 했습니다. 한 번만 전달된다고 가정하는 대신 <strong>다시 와도 같은 결과로 처리되게 만든 것</strong>입니다.</p>
+<p class="body-copy">수집 완료, 결과 전송, 재시작 위치 기록, S3 도착, Bronze 반영은 서로 다른 완료 상태로 기록했습니다. 덕분에 Kafka 발행을 최종 적재 완료로 오해하지 않고, 실패한 단계부터 다시 이어갈 수 있었습니다. 장시간 실행 구간에서는 10시간 33분 38초 동안 7,094,618개 작업이 재시작 위치를 통과했으며, 별도의 누락 보정 실행은 5,913건 전송과 S3 파일 10개 도착까지 확인했습니다. 최초 전체 수집과 이후 갱신은 대상 선정만 다르고 이후 전달 경로와 복구 규칙은 같습니다.</p>
+<div class="domain-note"><strong>수치 해석</strong><p><b>7,094,618</b>은 장시간 실행 구간에서 Kafka 재시작 위치를 지난 작업 수입니다. 고유 상품 수나 S3·Bronze 반영 완료량과 같은 수치가 아닙니다. 5,913건 보정 실행도 Kafka 전송과 S3 표본 도착까지만 확인했으며, 당시 Bronze 반영은 확인하지 못했습니다.</p></div>
 </div>
-</div></details>
-<a class="case-proof" href="/levit/project-2/backfill.html">결과 발행과 복구 상세</a>
-</section>
-<section id="option-recovery">
-<h2>옵션 누락 상품의 선택적 재수집</h2>
-<p>카페24 HTML 파서가 다축 옵션 조합을 일부 빠뜨렸다. 원본 HTML을 보관하지 않아 기존 결과를 고치려면 <strong>영향받은 PDP 작업을 요청부터 다시 실행</strong>해야 했다. 필요한 작업은 판매처를 교차해 발행하고, 워커는 판매처별 동시 요청 한도 안에서 병렬로 실행해 끝난 결과부터 보냈다.</p>
-<p>파서를 수정하기 전 쌓인 대기 작업 약 1억 3,061만 건은 소비자를 중지하고 파티션별 오프셋을 백업한 뒤 건너뛰었다. 이 값은 작업 오프셋의 이동량이다. 별도로 선별한 옵션 누락 상품 5,913건은 상세 페이지부터 다시 수집했다.</p>
-<figure class="section-visual"><img alt="예상 변경 43,871건 중 5,913건을 재수집 대상으로 발행했다. S3 도착 표본을 확인했고 Bronze 반영은 확인 대기였다." decoding="async" height="239" src="/levit/assets/editorial/option-replay.svg" width="340"/><figcaption>옵션 보정의 확인 범위 · Kafka 발행과 S3 도착</figcaption></figure>
-<a class="read-link" href="/levit/project-2/backfill.html#repair-execution">옵션 보정과 오프셋 전환</a>
-</section>
-<section id="completion-criteria">
-<h2>카페24 상품의 누적 가격 확보율 95.38%</h2>
-<p>차단이나 파싱 실패도 작업 커밋에 포함된다. 상품 목록과 가격 이력을 대조한 결과 10월 26일 기준 카페24 상품 11,386,086개 중 <strong>10,859,839개(95.38%)</strong>에서 가격을 한 번 이상 확보했다. 앞의 4.7%는 검색 노출 표본의 최근 7일 비중이므로 두 수치를 전후 개선율로 비교할 수 없다.</p><p>한 회차의 완료 조건은 S3 도착과 Databricks 대상 테이블 반영이다. 별도 옵션 보정 작업에서는 Kafka 발행과 S3 표본까지 확인했고 당시 Bronze 반영은 확인 대기 상태였다.</p>
-<a class="read-link" href="/levit/project-2/contracts.html#recovery">수집·발행·커밋·적재의 완료 조건</a>
-</section>
-</div>
-</article>
+</div></details></section></article>
 </main>
 <footer><span>Project 01 · 패션 상품의 분산 수집과 주간 증분 갱신</span><span><a href="/levit/">Portfolio home</a></span></footer>
 <script src="/levit/app.js?v=levit-112"></script>
 <script src="/levit/case-prose.js?v=levit-112"></script>
-</body>
+<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
 </html>

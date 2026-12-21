@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 277" role="img" aria-labelledby="title desc" overflow="hidden">
   <title id="title">UTC 날짜와 id로 발신·수신 목록 이어 읽기</title>
-  <desc id="desc">수신 keyset과 발신 offset을 같은 date·id 경계로 필터링하고 마지막 항목으로 커서를 생성한다.</desc>
+  <desc id="desc">수신 keyset과 발신 offset을 같은 date·id 경계로 필터링하고 마지막 항목으로 커서를 생성합니다.</desc>
   <defs>
     <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
       <path d="M0 0 L6 3 L0 6" fill="#68786f" />
@@ -22,7 +22,7 @@
     <text x="31" y="152" font-size="17" font-weight="700" fill="#263932" text-anchor="start">date DESC · id DESC로 병합한 뒤 limit만 응답</text>
     <text x="31" y="177" font-size="15" font-weight="600" fill="#263932" text-anchor="start">동일 UTC 시각의 예 · M-03 → M-02  |  다음 페이지에 M-01</text>
     <text x="31" y="203" font-size="15" font-weight="600" fill="#263932" text-anchor="start">마지막 응답의 커서 · UTC ISO 시각 | encodeURIComponent(id)</text>
-    <text x="16" y="261" font-size="15" font-weight="400" fill="#465550" text-anchor="start">같은 시각에는 더 작은 id부터 이어 읽는다. 소스 구분자와 snapshot은 후속 설계이다.</text>
+    <text x="16" y="261" font-size="15" font-weight="400" fill="#465550" text-anchor="start">같은 시각에는 더 작은 id부터 이어 읽습니다. 소스 구분자와 snapshot은 후속 설계입니다.</text>
   </g>
   <view id="compact" viewBox="0 305 340 309" />
   <g transform="translate(0 305)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">

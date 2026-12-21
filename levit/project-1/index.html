@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="쇼포트는 리뷰 수에 따라 4시간 또는 22시간마다 최저가를 갱신했다. 가격이 자주 바뀌는 상품을 먼저 찾으려면 고객이 본 가격으로 지금도 같은 옵션을 살 수 있는지부터 판정해야 한다." name="description"/>
+<meta content="쇼포트는 리뷰 수에 따라 4시간 또는 22시간마다 최저가를 갱신했습니다. 가격이 자주 바뀌는 상품을 먼저 찾으려면 고객이 본 가격으로 지금도 같은 옵션을 살 수 있는지부터 판정해야 합니다." name="description"/>
 <title>고객 화면 기준 최저가 검증과 재수집 우선순위 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
@@ -13,6 +13,8 @@
 
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
+
+<link href="/reading.css?v=1" rel="stylesheet"/>
 </head>
 <body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -27,15 +29,19 @@
 <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 02</b><span aria-hidden="true">·</span><time datetime="2026-09">2026.09</time></div>
 
 <h1>고객 화면 기준 최저가 검증과 재수집 우선순위</h1>
-<p class="dek">쇼포트는 리뷰 수에 따라 4시간 또는 22시간마다 최저가를 갱신했다. 가격이 자주 바뀌는 상품을 먼저 찾으려면 고객이 본 가격으로 지금도 같은 옵션을 살 수 있는지부터 판정해야 한다.</p>
+<p class="dek">쇼포트는 리뷰 수에 따라 4시간 또는 22시간마다 최저가를 갱신했습니다. 가격이 자주 바뀌는 상품을 먼저 찾으려면 고객이 본 가격으로 지금도 같은 옵션을 살 수 있는지부터 판정해야 합니다.</p>
 <p class="case-summary"><a href="#contract"><strong>카탈로그 비교 가능률 50%대 → 약 70%</strong></a><span>구매 조건을 맞추고 배송비가 빠진 후보와 캐시 가격의 판정 기준을 정비한 결과</span></p>
 </header>
-<nav data-case-tabs aria-label="가격 Freshness 단계" class="case-chapter-nav collection-nav">
-<a href="#execution" id="tab-system">01 분산 가격 관측</a>
-<a href="#contract" id="tab-contract">02 배송비 포함 최저가 판정</a>
-<a href="#policy" id="tab-policy">03 재수집 우선순위</a>
-
-</nav>
+<nav aria-label="본문 목차" class="reading-index" id="reading-index"><a href="#execution" id="tab-system">네이버 재시도에 묶인 관측 슬롯</a>
+<a href="#shopport-api-execution-title">어댑터와 상품 ID 단위로 좁힌 잠금 범위</a>
+<a href="#reading-step-4">카탈로그 1만 건 관측에 35분 11초</a>
+<a href="#contract" id="tab-contract">배송비를 포함한 최저가 판정</a>
+<a href="#metric-design">카탈로그 비교 가능률 50%대 → 약 70%</a>
+<a href="#policy" id="tab-policy">재수집 순위에 반영한 판매처 수</a>
+<a href="#reading-step-12">초기 표본에서 판매처 4곳 이상의 불일치 위험 6.36배</a>
+<a href="#reading-step-13">20시간 뒤 불일치율 예측 약 60%, 실측 21.7%</a>
+<a href="#keep-refresh-window">재수집 순위만 조정하고 4시간·22시간 주기 유지</a>
+<a href="#reading-evidence">관측 경로와 최저가 판정의 검증 근거</a></nav>
 
 <div class="case-prose article-flow">
 <section id="execution">
@@ -44,265 +50,16 @@
 <span aria-hidden="true" class="case-anchor-alias" id="panel-overview"></span>
 <span aria-hidden="true" class="case-anchor-alias" id="panel-system"></span>
 <span aria-hidden="true" class="case-anchor-alias" id="system"></span>
-<h2>01 분산 가격 관측</h2>
-<p>시간당 카탈로그 1만 건의 가격을 다시 확인하는 것이 목표였다. 한 카탈로그에 여러 판매처의 상품이 있고, 같은 상품도 쇼핑몰에 직접 접속할 때와 네이버나 다나와를 거칠 때 가격이 달랐다. 12시간 평균을 카탈로그 1만 건으로 환산하면 경로별 조회 약 20.7만 건이 <strong>재시도를 포함해 약 34.7만 회의 외부 요청</strong>으로 늘어났다.</p>
+<h2>네이버 재시도에 묶인 관측 슬롯</h2>
+<p>시간당 카탈로그 1만 건의 가격을 다시 확인하는 것이 목표였습니다. 한 카탈로그에 여러 판매처의 상품이 있고, 같은 상품도 쇼핑몰에 직접 접속할 때와 네이버나 다나와를 거칠 때 가격이 달랐습니다. 12시간 평균을 카탈로그 1만 건으로 환산하면 경로별 조회 약 20.7만 건이 <strong>재시도를 포함해 약 34.7만 회의 외부 요청</strong>으로 늘어났습니다.</p>
 
 
-<details class="collection-evidence"><summary>측정 대상과 실행 구조</summary><div class="collection-evidence-body">
-<span aria-hidden="true" class="collection-anchor" id="case-sources"></span>
-
-<span aria-hidden="true" class="collection-anchor" id="case-source-content"></span>
-
-<section class="collection-evidence-section" id="case-evidence">
-<h3>관측 구조와 지표 정의</h3>
-<p class="hero-ownership"><b>담당 범위</b><span>관측 워커와 동시성 제어 · 가격 비교 기준 · 표본 편향 분석 · 상대 재관측 정책</span></p>
-<p class="paper-abstract">초기 설계 목표는 시간당 카탈로그 1만 건이었고, 운영 실행 창은 이후 2시간으로 조정했다.</p>
-<p class="project-boundary-note">산출물은 SKU 관측 기록, 비교 판정과 상대 위험군이다.</p>
-
-<section class="paper-section overview-section">
-<h3>가격 검증 시스템 구조</h3>
-<figure class="editorial-diagram" style="--diagram-wide:864 / 148;--diagram-compact:340 / 353">
-<picture>
-<source media="(max-width: 1020px)" srcset="/levit/assets/editorial/price-measurement-loop.svg?v=1#compact"/>
-<img alt="기존 가격과 재관측 근거를 같은 조건으로 비교하고, 관측 간격과 표본 구성을 검토해 상대 재관측 우선순위를 추정한다." height="148" src="/levit/assets/editorial/price-measurement-loop.svg?v=1" width="864"/>
-</picture>
-</figure>
-</section>
-
-<div class="case-evidence-group"><h3 class="case-evidence-subheading">용어·시간 기준과 카탈로그 예시</h3>
-<div aria-label="검증 기록 표" class="collection-table-scroll" role="region" tabindex="0"><table class="paper-table editorial-table">
-<caption>관측과 분석에 쓰인 시간 기준</caption>
-<thead><tr><th scope="col">기준</th><th scope="col">시간</th></tr></thead>
-<tbody>
-<tr><th scope="row">기준 가격 원장</th><td>리뷰 구간에 따라 4시간 또는 22시간마다 갱신</td></tr>
-<tr><th scope="row">측정 회차</th><td>초기 목표 1만 건/시간. 운영 안정성을 위해 실행 창은 2시간으로 조정</td></tr>
-<tr><th scope="row">위험 추정</th><td>기준가 저장부터 재관측까지의 실제 경과 시간</td></tr>
-</tbody>
-</table></div><div aria-label="읽기 전 필요한 도메인 개념" class="domain-primer">
-<p><span>Catalog</span><strong>옵션·규격까지 고정된 최소 구매 단위</strong><small>winner 판정과 분석의 기준 단위</small></p>
-<p><span>SKU</span><strong>판매처 또는 오퍼별 가격 후보</strong><small>판매처·오퍼를 위계 없이 flat candidate로 취급</small></p>
-<p><span>기준 원장</span><strong>기존 주기 수집에 저장된 가격</strong><small>누가크 · freshness를 검증할 baseline</small></p>
-<p><span>실시간 재관측</span><strong>동일 후보를 다시 수집한 evidence</strong><small>실가크 · direct / Naver / Danawa 경로별 관측</small></p>
-</div><figure aria-label="하나의 카탈로그가 세 단계를 통과하는 흐름" class="running-example">
-<figcaption>동일한 Catalog A가 evidence에서 정책 입력까지 이동한다</figcaption>
-<div class="example-catalog">
-<span>Catalog A</span>
-<strong>옵션·규격이 같은 구매 단위</strong>
-<p>SKU 1 · direct / Naver</p>
-<p>SKU 2 · Danawa</p>
-</div>
-<div class="example-stage"><span>Stage 01</span><strong>같은 측정 창에서 후보 관측</strong><p>가격·실패·시각 evidence</p></div>
-<div class="example-stage"><span>Stage 02</span><strong>같은 사실끼리만 비교</strong><p>identity·price basis·completeness</p></div>
-<div class="example-stage"><span>Stage 03</span><strong>변동 사건을 위험으로 집계</strong><p>weight·exposure·priority</p></div>
-</figure>
-</div>
-</section>
-
-<section class="collection-evidence-section">
-<h3>SKU 관측 용량과 외부 요청 재시도 제어</h3>
-<p class="stage-lead">카탈로그를 SKU로 펼치고, SKU를 adapter별 가격 경로로 나눠 요청했다. 같은 adapter의 mutable state는 잠금으로 보호해야 했지만, 잠금 대기 작업이 공용 슬롯을 먼저 잡으면 다른 대상도 I/O를 시작할 수 없었다.</p>
-<p class="body-copy">12시간 평균을 카탈로그 1만 건으로 환산한 값은 대상 SKU 110,081개, 경로별 관측 207,103건, 재시도를 포함한 외부 요청 시도 347,467회였다. 한 회차의 실제 처리 시간은 별도로 측정했다.</p>
-<h3>관측 완료 기준</h3>
-<p class="body-copy">fan-out 전에 target 목록과 <code>snapshot_hash</code>를 고정하고, 카탈로그마다 <code>measurementStartedAt</code>과 <code>measurementDeadlineAt</code>을 발급했다. 모든 SKU task는 이 창 안에서 시작한다. hard deadline에 완료된 task는 원래 index로 합치고, 남은 task는 취소한 뒤 <code>deadline_exceeded</code> evidence로 채웠다. 늦은 SKU를 조용히 제외해 최저가를 계산하지 않았다.</p>
-<p class="body-copy">네이버와 SmartStore는 전용 lane에서 같은 transport와 rate-limit을 공유한다. 캐시로 가격 판단을 보완해도 직접 관측 완료는 별도로 기록한다.</p>
-<div aria-label="카탈로그 정합성의 두 판정 축" class="decision-lines">
-<div><span>Realtime</span><strong><code>phase2Complete</code></strong><p>선정된 모든 SKU가 이번 측정 창에서 authoritative outcome을 반환한 경우만 참. 실시간 가격 비교와 latency 분석은 이 카탈로그만 사용.</p></div>
-<div><span>Accuracy</span><strong><code>metricValid</code></strong><p>실패 SKU를 24시간 이내 fallback 가격으로 보완할 수 있으면 참. 가격 근거로는 사용할 수 있지만 현재 측정 시계의 실시간 완료로 세지 않음.</p></div>
-<div><span>Failure</span><strong><code>NOT_APPLICABLE · deadline_exceeded</code></strong><p>lane이 차단한 요청은 attempt 0건으로, deadline을 넘긴 SKU는 timeout으로 기록. 누락시키지 않고 catalog response에 남김.</p></div>
-</div>
-<p class="body-copy">9월 11일에는 두 작업의 동시 처리 상한을 각각 카탈로그 12건으로 설정했다. 한 작업이 카탈로그 1,500건을 기록하는 데 4,875초가 걸렸다. 동시 요청 상한을 유지하고 외부 요청 풀을 바꾸자 같은 규모의 두 작업은 각각 491초와 529초에 끝났다.</p>
-<p class="body-copy">이후 작업당 표본을 5,000건으로 늘렸다. 16시에 함께 시작한 두 작업이 각각 2,075초와 2,111초에 끝나 <strong>35분 11초 만에 카탈로그 1만 건을 기록</strong>했다. 이 수치는 측정 기록 수이다. 모든 가격을 직접 조회한 건수와 최저가를 판정할 수 있는 건수는 따로 집계했다.</p>
-<p class="body-copy">9월 14일에는 같은 상품의 독립적인 조회 경로까지 서로 기다리는 문제를 확인했다. 같은 어댑터 인스턴스가 같은 상품의 상태를 공유할 때만 잠금을 걸고, 플랫폼별 동시 요청 상한은 유지했다.</p>
-</section>
-
-<div class="exec-architecture" id="price-system-architecture">
-<figure aria-labelledby="shopport-book-caption" class="shopport-book">
-<figcaption id="shopport-book-caption">
-<strong>쇼포트 가격 검증 아키텍처</strong>
-<span>1–4 · 정밀 측정 요청　/　A–D · 운영 가격 갱신</span>
-</figcaption>
-<ul aria-label="화살표 범례" class="book-key">
-<li><i class="http"></i>HTTP 요청·응답</li>
-<li><i class="event"></i>Kafka 이벤트</li>
-<li><i class="store"></i>MongoDB 조회·쓰기</li>
-</ul>
-<svg class="book-wide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 532" role="img" aria-labelledby="shopport-wide-title shopport-wide-desc">
-              <title id="shopport-wide-title">쇼포트의 정밀 측정과 주기 수집 아키텍처</title>
-              <desc id="shopport-wide-desc">alwayz-pmf-monorepo의 오케스트레이션이 CATALOG 기준가를 읽고 pmf-scraper-monorepo의 API로 카탈로그 관측을 요청한다. API가 운영 원장의 SKU를 조회하고 판매처를 HTTPS로 재관측해 응답한다. 오케스트레이션이 비교 결과를 별도 측정 DB에 저장한다. 별도 수집 워커는 판매처를 주기 수집하고 Kafka price.history 토픽에 관측 이벤트를 발행한다. 별도 소비자가 토픽을 읽고 MongoDB 가격 요약을 갱신한다.</desc>
-              <defs>
-                <marker id="book-w-http" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="http-head" d="M1 1L7 4L1 7"/></path></marker>
-                <marker id="book-w-event" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="event-head" d="M1 1L7 4L1 7"/></path></marker>
-                <marker id="book-w-store" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="store-head" d="M1 1L7 4L1 7"/></path></marker>
-              </defs>
-
-              <rect class="repo-pmf" x="20" y="36" width="242" height="166" rx="6"/></rect>
-              <rect class="repo-scraper" x="345" y="36" width="288" height="286" rx="6"/></rect>
-              <text class="repo-name mono" x="37" y="62">alwayz-pmf-monorepo</text>
-              <text class="repo-name mono" x="364" y="62">pmf-scraper-monorepo</text>
-
-              <g aria-hidden="true">
-                <path class="edge http-edge" marker-end="url(#book-w-http)" d="M244 109H362"/></path>
-                <path class="edge http-edge" marker-end="url(#book-w-http)" d="M363 144H245"/></path>
-                <path class="edge http-edge" marker-end="url(#book-w-http)" d="M614 113H731"/></path>
-                <path class="edge http-edge" marker-end="url(#book-w-http)" d="M614 251H828V173"/></path>
-                <path class="edge store-edge" marker-end="url(#book-w-store)" d="M125 174V244"/></path>
-                <path class="edge store-edge" marker-end="url(#book-w-store)" d="M243 164H286V382H251"/></path>
-                <path class="edge store-edge" marker-end="url(#book-w-store)" d="M364 164H318V414H251"/></path>
-                <path class="edge event-edge" marker-end="url(#book-w-event)" d="M485 293V351"/></path>
-                <path class="edge event-edge" marker-end="url(#book-w-event)" d="M612 395H709"/></path>
-                <path class="edge store-edge" marker-end="url(#book-w-store)" d="M826 425V485H142V444"/></path>
-              </g>
-
-              <g>
-                <rect class="process orch" x="37" y="84" width="207" height="90" rx="4"/></rect>
-                <text class="node-title" x="52" y="111">Orchestration</text>
-                <text class="node-code service-code mono" x="52" y="132">PricePrecisionCronService</text>
-                <text class="node-copy" x="52" y="155">표본 선정 · 기준가 비교</text>
-
-                <rect class="process api" x="365" y="84" width="248" height="90" rx="4"/></rect>
-                <text class="node-title" x="381" y="107">Scraper API</text>
-                <text class="node-code mono" x="381" y="126">apps/api · FastAPI</text>
-                <text class="node-code endpoint-code mono" x="381" y="143">POST /price/precision/catalog</text>
-                <text class="node-copy" x="381" y="162">SKU·경로 분기 · 관측 응답</text>
-
-                <rect class="external" x="734" y="84" width="207" height="88" rx="4"/></rect>
-                <text class="node-title" x="750" y="112">외부 판매처</text>
-                <text class="node-copy" x="750" y="137">direct · 네이버 경유</text>
-                <text class="node-copy" x="750" y="155">다나와 경유</text>
-
-                <rect class="process worker" x="365" y="207" width="248" height="85" rx="4"/></rect>
-                <text class="node-title" x="381" y="233">Scraper Worker</text>
-                <text class="node-code" x="381" y="253">apps/worker · 배치 배포</text>
-                <text class="node-copy" x="381" y="274">만기 작업 claim · 판매처 수집</text>
-
-                <path class="cylinder" d="M30 256C30 244 246 244 246 256V316C246 328 30 328 30 316Z"/></path>
-                <path class="cylinder-top" d="M30 256C30 268 246 268 246 256"/></path>
-                <text class="node-title" x="46" y="286">MongoDB · 측정 기록</text>
-                <text class="node-code mono" x="46" y="308">price_precision_cron_*</text>
-
-                <path class="cylinder" d="M30 368C30 356 246 356 246 368V434C246 446 30 446 30 434Z"/></path>
-                <path class="cylinder-top" d="M30 368C30 380 246 380 246 368"/></path>
-                <text class="node-title" x="46" y="397">MongoDB · CATALOG</text>
-                <text class="node-code mono" x="46" y="417">catalogs</text>
-                <text class="node-code mono" x="46" y="434">catalog_price_summaries</text>
-
-                <rect class="queue" x="365" y="352" width="248" height="86" rx="4"/></rect>
-                <text class="node-title" x="381" y="377">Kafka · 가격 이벤트 큐</text>
-                <text class="node-code mono" x="381" y="397">pmf_scraper.price.history</text>
-                <path class="queue-rails" d="M382 408H596M382 426H596"/></path>
-                <rect class="message" x="390" y="412" width="21" height="10" rx="1"/></rect>
-                <rect class="message" x="417" y="412" width="21" height="10" rx="1"/></rect>
-                <rect class="message" x="444" y="412" width="21" height="10" rx="1"/></rect>
-                <rect class="message" x="471" y="412" width="21" height="10" rx="1"/></rect>
-                <path class="queue-rails" d="M552 417h36m-5-4 5 4-5 4"/></path>
-
-                <rect class="process worker" x="712" y="352" width="229" height="73" rx="4"/></rect>
-                <text class="node-title" x="726" y="376">Price-history consumer</text>
-                <text class="node-code" x="726" y="395">pmf-scraper · 별도 배포</text>
-                <text class="node-copy" x="726" y="414">관측 이벤트를 가격 원장에 반영</text>
-              </g>
-
-              <g aria-hidden="true">
-                <text class="arrow-label http-label" x="303" y="100">1 · HTTP POST</text>
-                <text class="arrow-label http-label" x="303" y="135">3 · 관측 응답</text>
-                <text class="arrow-label http-label" x="673" y="103">2 · HTTPS 관측</text>
-                <text class="arrow-label http-label left" x="136" y="230">4 · 비교 결과 저장</text>
-                <text class="arrow-label store-label" transform="translate(279 300) rotate(-90)">기준가 조회</text>
-                <text class="arrow-label store-label" transform="translate(329 300) rotate(-90)">SKU 조회</text>
-                <text class="arrow-label http-label" x="708" y="242">A · HTTPS 수집</text>
-                <text class="arrow-label event-label left" x="497" y="339">B · 발행</text>
-                <text class="arrow-label event-label" x="663" y="385">C · 소비</text>
-                <text class="arrow-label event-label" x="475" y="506">D · 운영 가격 요약 갱신</text>
-              </g>
-            </svg>
-<svg class="book-narrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 746" role="img" aria-labelledby="shopport-narrow-title shopport-narrow-desc">
-              <title id="shopport-narrow-title">쇼포트 아키텍처의 모바일 도식</title>
-              <desc id="shopport-narrow-desc">정밀 측정은 Orchestration에서 Scraper API로 HTTP 요청하고 판매처를 재관측한다. Orchestration이 MongoDB에 비교 결과를 별도로 저장한다. 주기 수집은 별도 Worker가 판매처를 수집한 후 Kafka 토픽에 발행하고, 별도 consumer가 운영 가격 원장을 갱신한다. 두 경로에서 동일한 외부 판매처를 사용한다.</desc>
-              <defs>
-                <marker id="book-m-http" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="http-head" d="M1 1L7 4L1 7"/></path></marker>
-                <marker id="book-m-event" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="event-head" d="M1 1L7 4L1 7"/></path></marker>
-                <marker id="book-m-store" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="store-head" d="M1 1L7 4L1 7"/></path></marker>
-              </defs>
-
-              <text class="repo-name mono" x="22" y="25">alwayz-pmf-monorepo</text>
-              <rect class="repo-pmf" x="14" y="36" width="358" height="90" rx="5"/></rect>
-              <text class="node-title" x="26" y="60">Orchestration</text>
-              <text class="node-code mono" x="26" y="81">PricePrecisionCronService</text>
-              <text class="node-copy" x="26" y="105">표본 선정 · 기준가 비교</text>
-
-              <path class="edge http-edge" marker-end="url(#book-m-http)" d="M62 126V187"/></path>
-              <path class="edge http-edge" marker-end="url(#book-m-http)" d="M132 189V127"/></path>
-              <text class="arrow-label http-label" x="61" y="148">1 · POST</text>
-              <text class="arrow-label http-label" x="163" y="148">3 · 응답</text>
-              <rect class="process api" x="18" y="190" width="180" height="79" rx="4"/></rect>
-              <text class="node-title" x="28" y="216">Scraper API</text>
-              <text class="node-code mono" x="28" y="236">pmf-scraper-monorepo</text>
-              <text class="node-copy" x="28" y="256">FastAPI · SKU·경로 분기</text>
-              <rect class="external" x="258" y="190" width="112" height="79" rx="4"/></rect>
-              <text class="node-title" x="268" y="216">외부 판매처</text>
-              <text class="node-copy" x="268" y="236">direct · 네이버</text>
-              <text class="node-copy" x="268" y="254">· 다나와 경유</text>
-              <path class="edge http-edge" marker-end="url(#book-m-http)" d="M198 231H256"/></path>
-              <text class="arrow-label http-label" x="228" y="218">2 · 관측</text>
-
-              <path class="edge store-edge" marker-end="url(#book-m-store)" d="M14 107H5V404H18"/></path>
-              <path class="edge store-edge" marker-end="url(#book-m-store)" d="M372 103H384V369H371"/></path>
-              <path class="edge store-edge" marker-end="url(#book-m-store)" d="M152 269V301H271V342"/></path>
-              <text class="arrow-label http-label left" x="21" y="326">4 · 비교 결과 저장</text>
-              <text class="arrow-label store-label" x="212" y="291">SKU 조회</text>
-              <text class="arrow-label store-label" x="337" y="326">기준가 조회</text>
-
-              <path class="cylinder" d="M18 357C18 345 177 345 177 357V417C177 429 18 429 18 417Z"/></path>
-              <path class="cylinder-top" d="M18 357C18 369 177 369 177 357"/></path>
-              <text class="node-title" x="27" y="383">MongoDB</text>
-              <text class="node-copy" x="27" y="402">정밀도 측정 기록</text>
-              <text class="node-code mono" x="27" y="419" textLength="139" lengthAdjust="spacingAndGlyphs">price_precision_cron_*</text>
-
-              <path class="cylinder" d="M194 357C194 345 370 345 370 357V417C370 429 194 429 194 417Z"/></path>
-              <path class="cylinder-top" d="M194 357C194 369 370 369 370 357"/></path>
-              <text class="node-title" x="204" y="383">MongoDB · CATALOG</text>
-              <text class="node-code mono" x="204" y="402">catalogs</text>
-              <text class="node-code mono" x="204" y="419" textLength="155" lengthAdjust="spacingAndGlyphs">catalog_price_summaries</text>
-
-              <text class="repo-name" x="20" y="470">pmf-scraper-monorepo · 주기 수집</text>
-              <rect class="process worker" x="18" y="484" width="180" height="74" rx="4"/></rect>
-              <text class="node-title" x="28" y="508">Scraper Worker</text>
-              <text class="node-code" x="28" y="528">apps/worker · 배치</text>
-              <text class="node-copy" x="28" y="546">만기 작업 claim · 수집</text>
-              <rect class="external" x="258" y="484" width="112" height="74" rx="4"/></rect>
-              <text class="node-title" x="268" y="514">동일 판매처</text>
-              <text class="node-copy" x="268" y="535">주기 가격 수집</text>
-              <path class="edge http-edge" marker-end="url(#book-m-http)" d="M198 524H256"/></path>
-              <text class="arrow-label http-label" x="228" y="510">A · 수집</text>
-
-              <path class="edge event-edge" marker-end="url(#book-m-event)" d="M104 558V607"/></path>
-              <text class="arrow-label event-label left" x="117" y="586">B · 발행</text>
-              <rect class="queue" x="18" y="608" width="172" height="86" rx="4"/></rect>
-              <text class="node-title" x="28" y="633">Kafka · 메시지 큐</text>
-              <text class="node-code mono" x="28" y="650"><tspan>pmf_scraper.</tspan><tspan x="28" dy="14">price.history</tspan></text>
-              <path class="queue-rails" d="M28 672H180M28 685H180"/></path>
-              <rect class="message" x="35" y="675" width="17" height="7" rx="1"/></rect>
-              <rect class="message" x="56" y="675" width="17" height="7" rx="1"/></rect>
-              <rect class="message" x="77" y="675" width="17" height="7" rx="1"/></rect>
-              <path class="queue-rails" d="M145 679h27m-4-3 4 3-4 3"/></path>
-              <rect class="process worker" x="236" y="608" width="134" height="86" rx="4"/></rect>
-              <text class="node-title" x="246" y="631">Price-history</text>
-              <text class="node-title" x="246" y="648">consumer</text>
-              <text class="node-copy" x="246" y="668">별도 배포</text>
-              <text class="node-copy" x="246" y="685">원장 갱신</text>
-              <path class="edge event-edge" marker-end="url(#book-m-event)" d="M190 657H235"/></path>
-              <text class="arrow-label event-label" x="213" y="643">C · 소비</text>
-              <path class="edge store-edge" marker-end="url(#book-m-store)" d="M370 671H384V404H371"/></path>
-              <text class="arrow-label event-label" x="304" y="450">D · 운영 가격 요약 갱신</text>
-            </svg>
-</figure>
-</div>
-</div></details>
+<a class="reading-ref" href="#reading-detail-1">상품별 관측 경로와 완료 기준 ↘</a>
 
 <section class="collection-decision" id="price-admission" aria-labelledby="price-admission-title">
-<h3 id="price-admission-title">네이버 재시도에 묶인 카탈로그</h3>
-<p>다른 판매처의 응답이 모두 도착해도 네이버 재시도가 끝나야 카탈로그 처리 슬롯이 비었다. 네이버 SKU 299개 중 297개가 차단된 구간에서 재시도로 판정이 달라진 상품은 하나뿐이었다. 재시도를 이어가는 동안 다른 카탈로그가 기다려야 했다.</p>
-<p>판매처별로 가격이나 품절 여부 등을 확인할 수 있는 응답이 <strong>5% 이하</strong>로 떨어지면 해당 판매처 조회를 건너뛰도록 했다. 네이버와 스마트스토어는 기존 전송 한도에 맞춰 검증 API에서도 동시에 15개 SKU만 받았다. 재시도는 순차 실행하므로 한 SKU가 끝까지 한 칸만 쓴다.</p>
+<h3 id="price-admission-title">네이버 차단 297건, 재시도로 달라진 판정 1건</h3>
+<p>다른 판매처의 응답이 모두 도착해도 네이버 재시도가 끝나야 카탈로그 처리 슬롯이 비었습니다. 네이버 SKU 299개 중 297개가 차단된 구간에서 재시도로 판정이 달라진 상품은 하나뿐이었습니다. 재시도를 이어가는 동안 다른 카탈로그가 기다려야 했습니다.</p>
+<p>판매처별로 가격이나 품절 여부 등을 확인할 수 있는 응답이 <strong>5% 이하</strong>로 떨어지면 해당 판매처 조회를 건너뛰도록 했습니다. 네이버와 스마트스토어는 기존 전송 한도에 맞춰 검증 API에서도 동시에 15개 SKU만 받았습니다. 재시도는 순차 실행하므로 한 SKU가 끝까지 한 칸만 씁니다.</p>
 <figure class="price-compare" id="price-concurrency">
 <div class="pc-pair">
 <div class="pc-side">
@@ -415,9 +172,9 @@
 <li>판매처</li>
 </ol>
 <header class="exec-head">
-<h3 id="shopport-api-execution-title">어댑터와 상품 ID 단위의 잠금</h3>
-<p>네이버에서 같은 상품 ID가 중복된 SKU의 <code>KeyError</code> 발생률은 31%였고, 고유한 SKU에서는 0%였다. 같은 어댑터가 상품별로 저장한 상태를 두 요청이 동시에 바꾸면서 오류가 났다.</p>
-<p>처음에는 플랫폼과 상품 ID가 같으면 한 번에 한 요청만 실행했다. 그러자 G마켓처럼 구매 경로마다 서로 다른 어댑터를 쓰는 경우에도 세 경로가 서로를 기다렸다. <strong>어댑터와 상품 ID가 모두 같을 때만</strong> 순서대로 실행하도록 잠금 범위를 좁혔다.</p>
+<h3 id="shopport-api-execution-title">어댑터와 상품 ID 단위로 좁힌 잠금 범위</h3>
+<p>네이버에서 같은 상품 ID가 중복된 SKU의 <code>KeyError</code> 발생률은 31%였고, 고유한 SKU에서는 0%였습니다. 같은 어댑터가 상품별로 저장한 상태를 두 요청이 동시에 바꾸면서 오류가 났습니다.</p>
+<p>처음에는 플랫폼과 상품 ID가 같으면 한 번에 한 요청만 실행했습니다. 그러자 G마켓처럼 구매 경로마다 서로 다른 어댑터를 쓰는 경우에도 세 경로가 서로를 기다렸습니다. <strong>어댑터와 상품 ID가 모두 같을 때만</strong> 순서대로 실행하도록 잠금 범위를 좁혔습니다.</p>
 </header>
 <figure class="price-compare" id="adapter-locks">
 <div class="pc-pair">
@@ -484,9 +241,9 @@
 </svg>
 </div>
 </div>
-<figcaption>같은 G마켓 상품에 요청 A와 B가 차례로 들어온 예시이다. 변경 후에는 A의 네이버·다나와 조회가 진행 중이어도 A의 본몰 조회가 끝나는 즉시 B가 본몰을 조회할 수 있다.</figcaption>
+<figcaption>같은 G마켓 상품에 요청 A와 B가 차례로 들어온 예시입니다. 변경 후에는 A의 네이버·다나와 조회가 진행 중이어도 A의 본몰 조회가 끝나는 즉시 B가 본몰을 조회할 수 있습니다.</figcaption>
 </figure>
-<details class="collection-evidence"><summary>같은 상품을 조회한 두 요청의 실행 시간 예시</summary><div class="collection-evidence-body">
+<details class="collection-evidence" id="reading-detail-2" open=""><summary>같은 상품을 조회한 두 요청의 실행 시간 예시</summary><div class="collection-evidence-body">
 <figure aria-describedby="exec-assumptions" aria-labelledby="exec-trace-title" class="exec-figure">
 <figcaption id="exec-trace-title">G마켓 SKU 하나에 겹쳐 들어온 두 요청</figcaption>
 <p class="exec-caption text-small">요청 A는 0 ms, 같은 SKU의 요청 B는 5 ms에 도착</p>
@@ -498,7 +255,7 @@
 </ul>
 <div class="exec-traces">
 <section aria-labelledby="trace-before" class="trace-panel before">
-<div class="trace-head"><h3 id="trace-before">변경 전</h3><p class="text-small">플랫폼 × 상품 ID · B direct 시작 182 ms</p></div>
+<div class="trace-head"><h3 id="trace-before">기존 방식의 경로 간 대기</h3><p class="text-small">플랫폼 × 상품 ID · B direct 시작 182 ms</p></div>
 <div aria-hidden="true" class="trace-axis text-small"><span>0</span><span class="trace-interim">91</span><span>182</span><span class="trace-interim">273</span><span>364 ms</span></div>
 <span aria-hidden="true" class="trace-label text-small">A · direct</span>
 <div aria-label="A · direct. 락과 공용 슬롯 실행 0–48 ms. HTTP 4–16, 31–43 ms." class="trace-plot" role="img"><i class="trace-bar trace-lock" style="--trace-start:0.0000000%; --trace-length:13.1868132%"></i><i class="trace-bar trace-global" style="--trace-start:0.0000000%; --trace-length:13.1868132%"></i><i class="trace-bar trace-wire" style="--trace-start:1.0989011%; --trace-length:3.2967033%"></i><i class="trace-bar trace-wire" style="--trace-start:8.5164835%; --trace-length:3.2967033%"></i><i class="trace-reference" style="--trace-reference:50.0000000%"></i></div>
@@ -514,7 +271,7 @@
 <div aria-label="B · 다나와 경유. 락과 공용 슬롯 실행 306–364 ms. HTTP 312–346 ms." class="trace-plot" role="img"><i class="trace-bar trace-lock" style="--trace-start:84.0659341%; --trace-length:15.9340659%"></i><i class="trace-bar trace-global" style="--trace-start:84.0659341%; --trace-length:15.9340659%"></i><i class="trace-bar trace-wire" style="--trace-start:85.7142857%; --trace-length:9.3406593%"></i><i class="trace-reference" style="--trace-reference:50.0000000%"></i></div>
 </section>
 <section aria-labelledby="trace-after" class="trace-panel after">
-<div class="trace-head"><h3 id="trace-after">변경 후</h3><p class="text-small">어댑터 × 상품 ID · B direct 시작 48 ms</p></div>
+<div class="trace-head"><h3 id="trace-after">어댑터별 독립 실행</h3><p class="text-small">어댑터 × 상품 ID · B direct 시작 48 ms</p></div>
 <div aria-hidden="true" class="trace-axis text-small"><span>0</span><span class="trace-interim">91</span><span>182</span><span class="trace-interim">273</span><span>364 ms</span></div>
 <span aria-hidden="true" class="trace-label text-small">A · direct</span>
 <div aria-label="A · direct. 락과 공용 슬롯 실행 0–48 ms. 전송 슬롯 4–16, 31–43 ms." class="trace-plot" role="img"><i class="trace-bar trace-lock" style="--trace-start:0.0000000%; --trace-length:13.1868132%"></i><i class="trace-bar trace-global" style="--trace-start:0.0000000%; --trace-length:13.1868132%"></i><i class="trace-bar trace-send" style="--trace-start:1.0989011%; --trace-length:3.2967033%"></i><i class="trace-bar trace-send" style="--trace-start:8.5164835%; --trace-length:3.2967033%"></i><i class="trace-reference" style="--trace-reference:13.1868132%"></i></div>
@@ -530,19 +287,362 @@
 <div aria-label="B · 다나와 경유. 락과 공용 슬롯 실행 58–116 ms. 전송 슬롯 64–98 ms." class="trace-plot" role="img"><i class="trace-bar trace-lock" style="--trace-start:15.9340659%; --trace-length:15.9340659%"></i><i class="trace-bar trace-global" style="--trace-start:15.9340659%; --trace-length:15.9340659%"></i><i class="trace-bar trace-send" style="--trace-start:17.5824176%; --trace-length:9.3406593%"></i><i class="trace-reference" style="--trace-reference:13.1868132%"></i></div>
 </section>
 </div>
-<p class="exec-note text-small" id="exec-assumptions">동작 설명용 시간 예시. 같은 API 프로세스에 요청이 들어오고 공용 슬롯에 여유가 있는 상황을 가정했다. 공용 슬롯 막대는 <code>engine.run()</code> 실행 구간을 표시한다.</p>
+<p class="exec-note text-small" id="exec-assumptions">동작 설명용 시간 예시. 같은 API 프로세스에 요청이 들어오고 공용 슬롯에 여유가 있는 상황을 가정했습니다. 공용 슬롯 막대는 <code>engine.run()</code> 실행 구간을 표시합니다.</p>
 </figure>
-<p class="exec-reading"><strong>전송 슬롯은 HTTP 전송마다 반납</strong>하고, 락과 공용 슬롯은 레시피 실행이 끝날 때까지 유지한다.</p>
+<p class="exec-reading"><strong>전송 슬롯은 HTTP 전송마다 반납</strong>하고, 락과 공용 슬롯은 레시피 실행이 끝날 때까지 유지합니다.</p>
 </div></details>
-<p>별도 수집 워커의 모의 I/O 실험에서 대상 잠금을 먼저 얻은 뒤 공용 슬롯을 잡자 슬롯 점유량이 33.4% 줄었다. 전체 완료 시간은 비슷했다. 10월 운영 워커 배포에는 작업 보충 방식 변경도 포함됐다.</p>
+<p>별도 수집 워커의 모의 I/O 실험에서 대상 잠금을 먼저 얻은 뒤 공용 슬롯을 잡자 슬롯 점유량이 33.4% 줄었습니다. 전체 완료 시간은 비슷했습니다. 10월 운영 워커 배포에는 작업 보충 방식 변경도 포함됐습니다.</p>
 
 
 
-<details class="collection-evidence"><summary>슬롯 점유량 대조와 동시성 제어 코드</summary><div class="collection-evidence-body">
+<a class="reading-ref" href="#reading-detail-3">슬롯 점유량 대조와 동시성 제어 코드 ↘</a>
+</section>
+<div class="collection-decision"><h3 id="reading-step-4">카탈로그 1만 건 관측에 35분 11초</h3>
+<p>9월 11일에는 작업당 동시 처리 한도를 카탈로그 12건으로 유지한 채 프록시 풀을 넓혀 요청을 분산했습니다. 작업당 1,500건을 비교하니 SKU당 평균 시도는 3.62회에서 1.11~1.13회로, 카탈로그 응답 시간 p95는 제한 시간인 120초에서 8.6초로 줄었습니다. 이후 두 작업이 각각 5,000건을 맡아 <strong>35분 11초 만에 카탈로그 1만 건의 관측 결과를 기록</strong>했습니다.</p>
+
+
+</div>
+</section>
+<section id="contract">
+<span aria-hidden="true" class="case-anchor-alias" id="panel-contract"></span>
+<span aria-hidden="true" class="case-anchor-alias" id="evidence"></span>
+<h2>배송비를 포함한 최저가 판정</h2>
+
+
+
+
+
+
+
+
+
+<p>표본 788건 중 <strong>7.4%</strong>에서 저장 최저가와 화면 표시값이 달랐습니다. 저장값을 기준으로 조회 순서를 정하면 고객이 본 상품이 조회 한도 밖으로 밀릴 수 있습니다. 서비스와 같은 규칙으로 품절 상품과 오래된 가격을 제외하고 배송비 포함 총액이 가장 낮은 상품부터 조회했습니다.</p>
+<div class="collection-decision"><h3>같은 옵션의 구매 경로별 가격 차이</h3>
+<p>원장과 재관측 결과의 키가 달라 첫 대조에서 <strong>63,274행</strong>을 연결하지 못했습니다. 키를 맞춘 뒤에도 가격 경로가 다른 동일 SKU 2,779건에서는 평균 8.9% 차이가 났습니다. 판매처·상품·옵션을 연결하고 직접 판매가와 제휴가를 같은 경로끼리 비교했습니다.</p>
+<figure class="section-visual"><img alt="기준 원장과 재관측 결과에서 판매처·상품·옵션 식별자를 같은 형식으로 맞췄습니다." decoding="async" height="159" src="/levit/assets/editorial/offer-identity.svg" width="340"/></figure>
+
+
+</div>
+<div class="collection-decision"><h3>배송비로 동률·역전이 가능한 후보의 판정 보류</h3>
+<p>현재 최저 총액이 12,000원이라고 가정합니다. 배송비를 모르는 13,000원짜리 상품은 무료배송이어도 1위가 될 수 없습니다. 상품가가 12,000원이면 동률, 11,000원이면 역전 가능성이 남습니다. 두 경우에는 판정을 보류합니다. 별도 표본 1,000건에서 이 규칙으로 최저가를 판정할 수 있는 카탈로그가 <strong>130건에서 425건</strong>으로 늘었습니다.</p>
+<figure class="section-visual"><img alt="확인된 최저 총액 12,000원과 비교할 때 상품가 13,000원인 후보는 제외하고 10,000원인 후보는 보류합니다." decoding="async" height="239" src="/levit/assets/editorial/delivery-floor.svg" width="340"/></figure>
+
+<a class="reading-ref" href="#reading-detail-6">가격 경로·혜택·배송비 판정 규칙과 코드 ↘</a>
+</div>
+<div class="collection-decision">
+<h3>캐시 가격이 섞인 최저가 순위</h3><p>실패한 판매처만 다시 읽으면 한 순위표에 두 시점의 가격이 섞입니다. 카탈로그 전체를 재조회하고 판정 근거가 더 충실한 쪽의 결과만 채택했습니다. 한 회차 1만 건 중 <strong>383건을 다시 조회해 178건을 추가로 판정</strong>했습니다.</p><h3 class="measurement-decision" id="metric-design">카탈로그 비교 가능률 50%대 → 약 70%</h3>
+<p>12시간 동안의 카탈로그 판정 40,314건에서 <strong>최저가 유지·가격 동일</strong> 비중은 캐시를 포함하면 89.13%, 재관측이 직접 관측인 판정만 남기면 88.11%였습니다. 캐시가 가격 판정의 빈칸을 채우는 효과와 새로 확인한 가격 신호를 각각 볼 수 있도록, 가격 출처와 관측 시각을 보존하고 지표별 분모를 나눴습니다.</p>
+<figure class="measurement-branches">
+<figcaption><strong>관측·비교 기록</strong><span>상품·옵션 · 가격 출처 · 관측 시각 · 판정 결과</span></figcaption>
+<ul>
+<li>
+<strong>운영 품질 평가</strong>
+<p>직접 관측과 허용된 제3자 가격·기한 내 캐시를 구분해 집계합니다.</p>
+<p><b>지표</b> HTTP 성공률 · 유효 가격 판정률 · 카탈로그 비교 가능률</p>
+</li>
+<li>
+<strong>재관측 정책 분석</strong>
+<p>기준가와 재관측가가 모두 직접 관측된 비교 판정으로 제한합니다.</p>
+<p><b>지표</b> 경과 시간별 최저가 교체·동일 오퍼 재가격 위험</p>
+</li>
+</ul>
+</figure>
+<p>같은 상품과 구매 조건끼리 가격을 비교했습니다. 배송비를 모르는 후보도 상품가만으로 현재 최저 총액보다 비싸면 순위에서 제외할 수 있었습니다. 직접 조회에 실패한 경우에는 구매 조건이 같은 24시간 이내의 캐시 가격으로 보완했습니다. 세 기준을 함께 적용한 뒤 <strong>카탈로그 비교 가능률이 50%대에서 약 70%로</strong> 높아졌습니다.</p>
+<p>별도의 다나와 실험에서는 이미 수집한 가격 근거를 허용해 2,802건을 추가 판정했고, 해당 집계의 비교 가능률이 4.65%p 올랐습니다.</p>
+
+
+
+
+</div>
+</section>
+<section id="policy">
+<span aria-hidden="true" class="case-anchor-alias" id="panel-policy"></span>
+<h2>재수집 순위에 반영한 판매처 수</h2>
+
+
+
+
+
+
+<div class="collection-decision"><h3>기존 4시간·22시간 주기에 따른 표본 편중</h3>
+<p>기존 4시간·22시간 재수집 주기 아래, 하루 집계에서 Tier2 비중은 <strong>전체 카탈로그 6.9%, 측정 표본 59.2%</strong>였습니다. 정책을 평가할 때 표본 비중을 그대로 쓰면 자주 본 상품의 영향이 커집니다. 위험군 비중은 실제 카탈로그 모집단에서 다시 계산했습니다.</p>
+
+
+</div>
+<div class="collection-decision"><h3 id="reading-step-12">초기 표본에서 판매처 4곳 이상의 불일치 위험 6.36배</h3>
+<p>4일 동안 같은 조건에서 두 시점 모두 가격을 직접 읽은 판정 64,507건을 분석했습니다. 같은 카탈로그의 반복 관측을 포함한 수치입니다. 쿠팡·네이버를 제외한 초기 표본에서 층별 추출 확률의 역수로 가중하고 관측 간격을 보정했습니다. 판매처가 4곳 이상일 때 시간당 불일치 위험은 1곳일 때의 6.36배였습니다. 주로 다른 판매처가 최저가를 역전한 경우였습니다. 관측 실패에 따른 표본 편향과 반복 관측 간 의존성은 남아 있습니다.</p>
+<figure class="section-visual" id="policy-evidence">
+<picture><source height="379" media="(max-width: 690px)" srcset="/levit/assets/editorial/policy-state-matrix.svg?v=1#compact" width="340"/><img alt="최저가 경쟁 판매처 수와 혜택가 변동 판매처 연결 여부를 조합한 여섯 상태의 모집단 비중과 추정 가능 여부입니다. 1개·포함 셀은 0.9%이며 관측점이 부족합니다." decoding="async" height="281" src="/levit/assets/editorial/policy-state-matrix.svg?v=1" width="864"/></picture>
+
+<figcaption>상대 우선순위는 비교 가능한 직접 관측으로 계산했습니다.</figcaption>
+</figure>
+
+<a class="reading-ref" href="#reading-detail-10">위험군 원본 표와 경과 시간 집계 코드 ↘</a>
+</div>
+<div class="collection-decision"><h3 id="reading-step-13">20시간 뒤 불일치율 예측 약 60%, 실측 21.7%</h3>
+<p>20시간 뒤 불일치율은 약 60%로 예측했지만 실측치는 21.7%였습니다. 4시간마다 갱신되는 상품이 장기 관측 표본에 거의 남지 않았습니다. 같은 카탈로그끼리 비교해도 약 1.4배의 과대 추정이 남았습니다.</p><h3 id="keep-refresh-window">재수집 순위만 조정하고 4시간·22시간 주기 유지</h3><p>판매처 구성은 검증 서버의 재수집 순위 계산에 반영했습니다. 기존 4시간·22시간 갱신 주기는 유지했습니다.</p>
+
+
+</div>
+</section>
+</div>
+
+<section class="case-prose reading-proof-list" id="reading-evidence"><h2>관측 경로와 최저가 판정의 검증 근거</h2>
+<details class="collection-evidence" id="reading-detail-1" open=""><summary>상품별 관측 경로와 완료 기준</summary><div class="collection-evidence-body">
+<span aria-hidden="true" class="collection-anchor" id="case-sources"></span>
+
+<span aria-hidden="true" class="collection-anchor" id="case-source-content"></span>
+
+<section class="collection-evidence-section" id="case-evidence">
+<h3>카탈로그 한 건의 관측 단위</h3>
+<p class="hero-ownership"><b>담당 범위</b><span>관측 워커와 동시성 제어 · 가격 비교 기준 · 표본 편향 분석 · 상대 재관측 정책</span></p>
+<p class="paper-abstract">초기 설계 목표는 시간당 카탈로그 1만 건이었고, 운영 실행 창은 이후 2시간으로 조정했습니다.</p>
+<p class="project-boundary-note">산출물은 SKU 관측 기록, 비교 판정과 상대 위험군입니다.</p>
+
+<section class="paper-section overview-section">
+<h3>카탈로그에서 판매처별 요청으로 분기</h3>
+<figure class="editorial-diagram" style="--diagram-wide:864 / 148;--diagram-compact:340 / 353">
+<picture>
+<source media="(max-width: 1020px)" srcset="/levit/assets/editorial/price-measurement-loop.svg?v=1#compact"/>
+<img alt="기존 가격과 재관측 근거를 같은 조건으로 비교하고, 관측 간격과 표본 구성을 검토해 상대 재관측 우선순위를 추정합니다." height="148" src="/levit/assets/editorial/price-measurement-loop.svg?v=1" width="864"/>
+</picture>
+</figure>
+</section>
+
+<div class="case-evidence-group"><h3 class="case-evidence-subheading">용어·시간 기준과 카탈로그 예시</h3>
+<div aria-label="검증 기록 표" class="collection-table-scroll" role="region" tabindex="0"><table class="paper-table editorial-table">
+<caption>관측과 분석에 쓰인 시간 기준</caption>
+<thead><tr><th scope="col">기준</th><th scope="col">시간</th></tr></thead>
+<tbody>
+<tr><th scope="row">기준 가격 원장</th><td>리뷰 구간에 따라 4시간 또는 22시간마다 갱신</td></tr>
+<tr><th scope="row">측정 회차</th><td>초기 목표 1만 건/시간. 운영 안정성을 위해 실행 창은 2시간으로 조정</td></tr>
+<tr><th scope="row">위험 추정</th><td>기준가 저장부터 재관측까지의 실제 경과 시간</td></tr>
+</tbody>
+</table></div><div aria-label="읽기 전 필요한 도메인 개념" class="domain-primer">
+<p><span>Catalog</span><strong>옵션·규격까지 고정된 최소 구매 단위</strong><small>winner 판정과 분석의 기준 단위</small></p>
+<p><span>SKU</span><strong>판매처 또는 오퍼별 가격 후보</strong><small>판매처·오퍼를 위계 없이 flat candidate로 취급</small></p>
+<p><span>기준 원장</span><strong>기존 주기 수집에 저장된 가격</strong><small>누가크 · freshness를 검증할 baseline</small></p>
+<p><span>실시간 재관측</span><strong>동일 후보를 다시 수집한 evidence</strong><small>실가크 · direct / Naver / Danawa 경로별 관측</small></p>
+</div><figure aria-label="하나의 카탈로그가 세 단계를 통과하는 흐름" class="running-example">
+<figcaption>동일한 Catalog A가 evidence에서 정책 입력까지 이동합니다</figcaption>
+<div class="example-catalog">
+<span>Catalog A</span>
+<strong>옵션·규격이 같은 구매 단위</strong>
+<p>SKU 1 · direct / Naver</p>
+<p>SKU 2 · Danawa</p>
+</div>
+<div class="example-stage"><span>Stage 01</span><strong>같은 측정 창에서 후보 관측</strong><p>가격·실패·시각 evidence</p></div>
+<div class="example-stage"><span>Stage 02</span><strong>같은 사실끼리만 비교</strong><p>identity·price basis·completeness</p></div>
+<div class="example-stage"><span>Stage 03</span><strong>변동 사건을 위험으로 집계</strong><p>weight·exposure·priority</p></div>
+</figure>
+</div>
+</section>
+
+<section class="collection-evidence-section">
+<h3>SKU 관측 용량과 외부 요청 재시도 제어</h3>
+<p class="stage-lead">카탈로그를 SKU로 펼치고, SKU를 adapter별 가격 경로로 나눠 요청했습니다. 같은 adapter의 mutable state는 잠금으로 보호해야 했지만, 잠금 대기 작업이 공용 슬롯을 먼저 잡으면 다른 대상도 I/O를 시작할 수 없었습니다.</p>
+<p class="body-copy">12시간 평균을 카탈로그 1만 건으로 환산한 값은 대상 SKU 110,081개, 경로별 관측 207,103건, 재시도를 포함한 외부 요청 시도 347,467회였습니다. 한 회차의 실제 처리 시간은 별도로 측정했습니다.</p>
+<h3>관측 완료 기준</h3>
+<p class="body-copy">fan-out 전에 target 목록과 <code>snapshot_hash</code>를 고정하고, 카탈로그마다 <code>measurementStartedAt</code>과 <code>measurementDeadlineAt</code>을 발급했습니다. 모든 SKU task는 이 창 안에서 시작합니다. hard deadline에 완료된 task는 원래 index로 합치고, 남은 task는 취소한 뒤 <code>deadline_exceeded</code> evidence로 채웠습니다. 늦은 SKU를 조용히 제외해 최저가를 계산하지 않았습니다.</p>
+<p class="body-copy">네이버와 SmartStore는 전용 lane에서 같은 transport와 rate-limit을 공유합니다. 캐시로 가격 판단을 보완해도 직접 관측 완료는 별도로 기록합니다.</p>
+<div aria-label="카탈로그 정합성의 두 판정 축" class="decision-lines">
+<div><span>Realtime</span><strong><code>phase2Complete</code></strong><p>선정된 모든 SKU가 이번 측정 창에서 authoritative outcome을 반환한 경우만 참. 실시간 가격 비교와 latency 분석은 이 카탈로그만 사용.</p></div>
+<div><span>Accuracy</span><strong><code>metricValid</code></strong><p>실패 SKU를 24시간 이내 fallback 가격으로 보완할 수 있으면 참. 가격 근거로는 사용할 수 있지만 현재 측정 시계의 실시간 완료로 세지 않음.</p></div>
+<div><span>Failure</span><strong><code>NOT_APPLICABLE · deadline_exceeded</code></strong><p>lane이 차단한 요청은 attempt 0건으로, deadline을 넘긴 SKU는 timeout으로 기록. 누락시키지 않고 catalog response에 남김.</p></div>
+</div>
+<p class="body-copy">9월 11일에는 두 작업의 동시 처리 상한을 각각 카탈로그 12건으로 설정했습니다. 한 작업이 카탈로그 1,500건을 기록하는 데 4,875초가 걸렸습니다. 동시 요청 상한을 유지하고 외부 요청 풀을 바꾸자 같은 규모의 두 작업은 각각 491초와 529초에 끝났습니다.</p>
+<p class="body-copy">이후 작업당 표본을 5,000건으로 늘렸습니다. 16시에 함께 시작한 두 작업이 각각 2,075초와 2,111초에 끝나 <strong>35분 11초 만에 카탈로그 1만 건을 기록</strong>했습니다. 이 수치는 측정 기록 수입니다. 모든 가격을 직접 조회한 건수와 최저가를 판정할 수 있는 건수는 따로 집계했습니다.</p>
+<p class="body-copy">9월 14일에는 같은 상품의 독립적인 조회 경로까지 서로 기다리는 문제를 확인했습니다. 같은 어댑터 인스턴스가 같은 상품의 상태를 공유할 때만 잠금을 걸고, 플랫폼별 동시 요청 상한은 유지했습니다.</p>
+</section>
+
+<div class="exec-architecture" id="price-system-architecture">
+<figure aria-labelledby="shopport-book-caption" class="shopport-book">
+<figcaption id="shopport-book-caption">
+<strong>쇼포트 가격 검증 아키텍처</strong>
+<span>1–4 · 정밀 측정 요청　/　A–D · 운영 가격 갱신</span>
+</figcaption>
+<ul aria-label="화살표 범례" class="book-key">
+<li><i class="http"></i>HTTP 요청·응답</li>
+<li><i class="event"></i>Kafka 이벤트</li>
+<li><i class="store"></i>MongoDB 조회·쓰기</li>
+</ul>
+<svg class="book-wide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 532" role="img" aria-labelledby="shopport-wide-title shopport-wide-desc">
+              <title id="shopport-wide-title">쇼포트의 정밀 측정과 주기 수집 아키텍처</title>
+              <desc id="shopport-wide-desc">alwayz-pmf-monorepo의 오케스트레이션이 CATALOG 기준가를 읽고 pmf-scraper-monorepo의 API로 카탈로그 관측을 요청합니다. API가 운영 원장의 SKU를 조회하고 판매처를 HTTPS로 재관측해 응답합니다. 오케스트레이션이 비교 결과를 별도 측정 DB에 저장합니다. 별도 수집 워커는 판매처를 주기 수집하고 Kafka price.history 토픽에 관측 이벤트를 발행합니다. 별도 소비자가 토픽을 읽고 MongoDB 가격 요약을 갱신합니다.</desc>
+              <defs>
+                <marker id="book-w-http" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="http-head" d="M1 1L7 4L1 7"/></path></marker>
+                <marker id="book-w-event" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="event-head" d="M1 1L7 4L1 7"/></path></marker>
+                <marker id="book-w-store" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="store-head" d="M1 1L7 4L1 7"/></path></marker>
+              </defs>
+
+              <rect class="repo-pmf" x="20" y="36" width="242" height="166" rx="6"/></rect>
+              <rect class="repo-scraper" x="345" y="36" width="288" height="286" rx="6"/></rect>
+              <text class="repo-name mono" x="37" y="62">alwayz-pmf-monorepo</text>
+              <text class="repo-name mono" x="364" y="62">pmf-scraper-monorepo</text>
+
+              <g aria-hidden="true">
+                <path class="edge http-edge" marker-end="url(#book-w-http)" d="M244 109H362"/></path>
+                <path class="edge http-edge" marker-end="url(#book-w-http)" d="M363 144H245"/></path>
+                <path class="edge http-edge" marker-end="url(#book-w-http)" d="M614 113H731"/></path>
+                <path class="edge http-edge" marker-end="url(#book-w-http)" d="M614 251H828V173"/></path>
+                <path class="edge store-edge" marker-end="url(#book-w-store)" d="M125 174V244"/></path>
+                <path class="edge store-edge" marker-end="url(#book-w-store)" d="M243 164H286V382H251"/></path>
+                <path class="edge store-edge" marker-end="url(#book-w-store)" d="M364 164H318V414H251"/></path>
+                <path class="edge event-edge" marker-end="url(#book-w-event)" d="M485 293V351"/></path>
+                <path class="edge event-edge" marker-end="url(#book-w-event)" d="M612 395H709"/></path>
+                <path class="edge store-edge" marker-end="url(#book-w-store)" d="M826 425V485H142V444"/></path>
+              </g>
+
+              <g>
+                <rect class="process orch" x="37" y="84" width="207" height="90" rx="4"/></rect>
+                <text class="node-title" x="52" y="111">Orchestration</text>
+                <text class="node-code service-code mono" x="52" y="132">PricePrecisionCronService</text>
+                <text class="node-copy" x="52" y="155">표본 선정 · 기준가 비교</text>
+
+                <rect class="process api" x="365" y="84" width="248" height="90" rx="4"/></rect>
+                <text class="node-title" x="381" y="107">Scraper API</text>
+                <text class="node-code mono" x="381" y="126">apps/api · FastAPI</text>
+                <text class="node-code endpoint-code mono" x="381" y="143">POST /price/precision/catalog</text>
+                <text class="node-copy" x="381" y="162">SKU·경로 분기 · 관측 응답</text>
+
+                <rect class="external" x="734" y="84" width="207" height="88" rx="4"/></rect>
+                <text class="node-title" x="750" y="112">외부 판매처</text>
+                <text class="node-copy" x="750" y="137">direct · 네이버 경유</text>
+                <text class="node-copy" x="750" y="155">다나와 경유</text>
+
+                <rect class="process worker" x="365" y="207" width="248" height="85" rx="4"/></rect>
+                <text class="node-title" x="381" y="233">Scraper Worker</text>
+                <text class="node-code" x="381" y="253">apps/worker · 배치 배포</text>
+                <text class="node-copy" x="381" y="274">만기 작업 claim · 판매처 수집</text>
+
+                <path class="cylinder" d="M30 256C30 244 246 244 246 256V316C246 328 30 328 30 316Z"/></path>
+                <path class="cylinder-top" d="M30 256C30 268 246 268 246 256"/></path>
+                <text class="node-title" x="46" y="286">MongoDB · 측정 기록</text>
+                <text class="node-code mono" x="46" y="308">price_precision_cron_*</text>
+
+                <path class="cylinder" d="M30 368C30 356 246 356 246 368V434C246 446 30 446 30 434Z"/></path>
+                <path class="cylinder-top" d="M30 368C30 380 246 380 246 368"/></path>
+                <text class="node-title" x="46" y="397">MongoDB · CATALOG</text>
+                <text class="node-code mono" x="46" y="417">catalogs</text>
+                <text class="node-code mono" x="46" y="434">catalog_price_summaries</text>
+
+                <rect class="queue" x="365" y="352" width="248" height="86" rx="4"/></rect>
+                <text class="node-title" x="381" y="377">Kafka · 가격 이벤트 큐</text>
+                <text class="node-code mono" x="381" y="397">pmf_scraper.price.history</text>
+                <path class="queue-rails" d="M382 408H596M382 426H596"/></path>
+                <rect class="message" x="390" y="412" width="21" height="10" rx="1"/></rect>
+                <rect class="message" x="417" y="412" width="21" height="10" rx="1"/></rect>
+                <rect class="message" x="444" y="412" width="21" height="10" rx="1"/></rect>
+                <rect class="message" x="471" y="412" width="21" height="10" rx="1"/></rect>
+                <path class="queue-rails" d="M552 417h36m-5-4 5 4-5 4"/></path>
+
+                <rect class="process worker" x="712" y="352" width="229" height="73" rx="4"/></rect>
+                <text class="node-title" x="726" y="376">Price-history consumer</text>
+                <text class="node-code" x="726" y="395">pmf-scraper · 별도 배포</text>
+                <text class="node-copy" x="726" y="414">관측 이벤트를 가격 원장에 반영</text>
+              </g>
+
+              <g aria-hidden="true">
+                <text class="arrow-label http-label" x="303" y="100">1 · HTTP POST</text>
+                <text class="arrow-label http-label" x="303" y="135">3 · 관측 응답</text>
+                <text class="arrow-label http-label" x="673" y="103">2 · HTTPS 관측</text>
+                <text class="arrow-label http-label left" x="136" y="230">4 · 비교 결과 저장</text>
+                <text class="arrow-label store-label" transform="translate(279 300) rotate(-90)">기준가 조회</text>
+                <text class="arrow-label store-label" transform="translate(329 300) rotate(-90)">SKU 조회</text>
+                <text class="arrow-label http-label" x="708" y="242">A · HTTPS 수집</text>
+                <text class="arrow-label event-label left" x="497" y="339">B · 발행</text>
+                <text class="arrow-label event-label" x="663" y="385">C · 소비</text>
+                <text class="arrow-label event-label" x="475" y="506">D · 운영 가격 요약 갱신</text>
+              </g>
+            </svg>
+<svg class="book-narrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 746" role="img" aria-labelledby="shopport-narrow-title shopport-narrow-desc">
+              <title id="shopport-narrow-title">쇼포트 아키텍처의 모바일 도식</title>
+              <desc id="shopport-narrow-desc">정밀 측정은 Orchestration에서 Scraper API로 HTTP 요청하고 판매처를 재관측합니다. Orchestration이 MongoDB에 비교 결과를 별도로 저장합니다. 주기 수집은 별도 Worker가 판매처를 수집한 후 Kafka 토픽에 발행하고, 별도 consumer가 운영 가격 원장을 갱신합니다. 두 경로에서 동일한 외부 판매처를 사용합니다.</desc>
+              <defs>
+                <marker id="book-m-http" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="http-head" d="M1 1L7 4L1 7"/></path></marker>
+                <marker id="book-m-event" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="event-head" d="M1 1L7 4L1 7"/></path></marker>
+                <marker id="book-m-store" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="store-head" d="M1 1L7 4L1 7"/></path></marker>
+              </defs>
+
+              <text class="repo-name mono" x="22" y="25">alwayz-pmf-monorepo</text>
+              <rect class="repo-pmf" x="14" y="36" width="358" height="90" rx="5"/></rect>
+              <text class="node-title" x="26" y="60">Orchestration</text>
+              <text class="node-code mono" x="26" y="81">PricePrecisionCronService</text>
+              <text class="node-copy" x="26" y="105">표본 선정 · 기준가 비교</text>
+
+              <path class="edge http-edge" marker-end="url(#book-m-http)" d="M62 126V187"/></path>
+              <path class="edge http-edge" marker-end="url(#book-m-http)" d="M132 189V127"/></path>
+              <text class="arrow-label http-label" x="61" y="148">1 · POST</text>
+              <text class="arrow-label http-label" x="163" y="148">3 · 응답</text>
+              <rect class="process api" x="18" y="190" width="180" height="79" rx="4"/></rect>
+              <text class="node-title" x="28" y="216">Scraper API</text>
+              <text class="node-code mono" x="28" y="236">pmf-scraper-monorepo</text>
+              <text class="node-copy" x="28" y="256">FastAPI · SKU·경로 분기</text>
+              <rect class="external" x="258" y="190" width="112" height="79" rx="4"/></rect>
+              <text class="node-title" x="268" y="216">외부 판매처</text>
+              <text class="node-copy" x="268" y="236">direct · 네이버</text>
+              <text class="node-copy" x="268" y="254">· 다나와 경유</text>
+              <path class="edge http-edge" marker-end="url(#book-m-http)" d="M198 231H256"/></path>
+              <text class="arrow-label http-label" x="228" y="218">2 · 관측</text>
+
+              <path class="edge store-edge" marker-end="url(#book-m-store)" d="M14 107H5V404H18"/></path>
+              <path class="edge store-edge" marker-end="url(#book-m-store)" d="M372 103H384V369H371"/></path>
+              <path class="edge store-edge" marker-end="url(#book-m-store)" d="M152 269V301H271V342"/></path>
+              <text class="arrow-label http-label left" x="21" y="326">4 · 비교 결과 저장</text>
+              <text class="arrow-label store-label" x="212" y="291">SKU 조회</text>
+              <text class="arrow-label store-label" x="337" y="326">기준가 조회</text>
+
+              <path class="cylinder" d="M18 357C18 345 177 345 177 357V417C177 429 18 429 18 417Z"/></path>
+              <path class="cylinder-top" d="M18 357C18 369 177 369 177 357"/></path>
+              <text class="node-title" x="27" y="383">MongoDB</text>
+              <text class="node-copy" x="27" y="402">정밀도 측정 기록</text>
+              <text class="node-code mono" x="27" y="419" textLength="139" lengthAdjust="spacingAndGlyphs">price_precision_cron_*</text>
+
+              <path class="cylinder" d="M194 357C194 345 370 345 370 357V417C370 429 194 429 194 417Z"/></path>
+              <path class="cylinder-top" d="M194 357C194 369 370 369 370 357"/></path>
+              <text class="node-title" x="204" y="383">MongoDB · CATALOG</text>
+              <text class="node-code mono" x="204" y="402">catalogs</text>
+              <text class="node-code mono" x="204" y="419" textLength="155" lengthAdjust="spacingAndGlyphs">catalog_price_summaries</text>
+
+              <text class="repo-name" x="20" y="470">pmf-scraper-monorepo · 주기 수집</text>
+              <rect class="process worker" x="18" y="484" width="180" height="74" rx="4"/></rect>
+              <text class="node-title" x="28" y="508">Scraper Worker</text>
+              <text class="node-code" x="28" y="528">apps/worker · 배치</text>
+              <text class="node-copy" x="28" y="546">만기 작업 claim · 수집</text>
+              <rect class="external" x="258" y="484" width="112" height="74" rx="4"/></rect>
+              <text class="node-title" x="268" y="514">동일 판매처</text>
+              <text class="node-copy" x="268" y="535">주기 가격 수집</text>
+              <path class="edge http-edge" marker-end="url(#book-m-http)" d="M198 524H256"/></path>
+              <text class="arrow-label http-label" x="228" y="510">A · 수집</text>
+
+              <path class="edge event-edge" marker-end="url(#book-m-event)" d="M104 558V607"/></path>
+              <text class="arrow-label event-label left" x="117" y="586">B · 발행</text>
+              <rect class="queue" x="18" y="608" width="172" height="86" rx="4"/></rect>
+              <text class="node-title" x="28" y="633">Kafka · 메시지 큐</text>
+              <text class="node-code mono" x="28" y="650"><tspan>pmf_scraper.</tspan><tspan x="28" dy="14">price.history</tspan></text>
+              <path class="queue-rails" d="M28 672H180M28 685H180"/></path>
+              <rect class="message" x="35" y="675" width="17" height="7" rx="1"/></rect>
+              <rect class="message" x="56" y="675" width="17" height="7" rx="1"/></rect>
+              <rect class="message" x="77" y="675" width="17" height="7" rx="1"/></rect>
+              <path class="queue-rails" d="M145 679h27m-4-3 4 3-4 3"/></path>
+              <rect class="process worker" x="236" y="608" width="134" height="86" rx="4"/></rect>
+              <text class="node-title" x="246" y="631">Price-history</text>
+              <text class="node-title" x="246" y="648">consumer</text>
+              <text class="node-copy" x="246" y="668">별도 배포</text>
+              <text class="node-copy" x="246" y="685">원장 갱신</text>
+              <path class="edge event-edge" marker-end="url(#book-m-event)" d="M190 657H235"/></path>
+              <text class="arrow-label event-label" x="213" y="643">C · 소비</text>
+              <path class="edge store-edge" marker-end="url(#book-m-store)" d="M370 671H384V404H371"/></path>
+              <text class="arrow-label event-label" x="304" y="450">D · 운영 가격 요약 갱신</text>
+            </svg>
+</figure>
+</div>
+</div><a class="reading-return" href="#reading-index">↑ 본문 목차</a></details>
+<details class="collection-evidence" id="reading-detail-3" open=""><summary>슬롯 점유량 대조와 동시성 제어 코드</summary><div class="collection-evidence-body">
 <span aria-hidden="true" class="collection-anchor" id="system-deep-dive"></span>
 
 <div class="case-evidence-group"><h3 class="case-evidence-subheading">실행 순서와 계층별 코드</h3>
-<p class="body-copy">카탈로그는 SKU로, SKU는 direct·네이버·다나와 arm으로 병렬 확장했다. 반대로 직렬화는 <code>engine × adapter instance × external ID</code>가 같은 실행에만 적용했다. 런타임 점검에서 서로 다른 arm의 adapter가 별도 <code>_state</code>를 소유한다는 것을 확인했기 때문에, 플랫폼 전체를 잠그지 않고 독립된 가격 경로를 동시에 실행할 수 있었다.</p>
+<p class="body-copy">카탈로그는 SKU로, SKU는 direct·네이버·다나와 arm으로 병렬 확장했습니다. 반대로 직렬화는 <code>engine × adapter instance × external ID</code>가 같은 실행에만 적용했습니다. 런타임 점검에서 서로 다른 arm의 adapter가 별도 <code>_state</code>를 소유한다는 것을 확인했기 때문에, 플랫폼 전체를 잠그지 않고 독립된 가격 경로를 동시에 실행할 수 있었습니다.</p>
 <div class="code-block primary-code">
 <div class="code-meta"><span>price_precision.py · phase2/concurrency.py</span><span>catalog → SKU → lane → arm → lock → capacity</span></div>
 <pre><code>catalog snapshot + snapshot_hash
@@ -563,7 +663,7 @@ each arm
       └─ global semaphore
          └─ external I/O</code></pre>
 </div>
-<p class="body-copy">획득 순서도 같은 원칙으로 고정했다. target lock 대기자는 global slot을 잡지 않고, 포화된 upstream의 대기자는 shared/platform semaphore 밖에서 global capacity를 소비하지 않는다. 실제 외부 I/O를 실행할 수 있는 작업만 마지막에 global permit을 얻는다.</p>
+<p class="body-copy">획득 순서도 같은 원칙으로 고정했습니다. target lock 대기자는 global slot을 잡지 않고, 포화된 upstream의 대기자는 shared/platform semaphore 밖에서 global capacity를 소비하지 않습니다. 실제 외부 I/O를 실행할 수 있는 작업만 마지막에 global permit을 얻습니다.</p>
 <div class="code-block split-code">
 <div class="code-meta"><span>price_precision.py</span><span>frozen target set · shared clock · explicit timeout</span></div>
 <div class="code-columns">
@@ -592,7 +692,7 @@ await asyncio.gather(*pending, return_exceptions=True)
 </div>
 
 <div class="case-evidence-group"><h3 class="case-evidence-subheading">재시도 중 남는 실행 슬롯</h3>
-<p class="body-copy">네이버 transport는 한 SKU의 retry ladder를 이미 순차 실행한다. attempt 수만큼 permit을 예약하면 존재하지 않는 병렬 부하를 중복 계산한다. 실제로 15-slot lane에서 SKU당 4 permit을 잡은 구현은 동시 SKU를 3.75개로 줄였고, 스트레스 검증에서 catalog latency가 <code>8.4초 → 112.8초</code>, 판정 SKU 처리량이 <code>4.35 → 2.71 SKU/s</code>로 악화됐다. 최종 구조는 retry 횟수가 아니라 <strong>lane을 점유한 SKU 수</strong>를 제한했다.</p><p class="body-copy">처음에는 두 작업이 각각 1,500건을 맡았다. 9월 11일 16시 회차부터 작업당 5,000건으로 늘려 시간당 1만 건 처리 목표를 검증했다. 이후 동일한 10K 처리 목표의 실행 창을 2시간으로 조정했다. 아래 수치는 12시간 평균을 1만 카탈로그로 환산한 capacity estimate이며 실제 단일 실행의 HTTP 요청 수와 구분했다.</p><figure class="paper-figure capacity-figure">
+<p class="body-copy">네이버 transport는 한 SKU의 retry ladder를 이미 순차 실행합니다. attempt 수만큼 permit을 예약하면 존재하지 않는 병렬 부하를 중복 계산합니다. 실제로 15-slot lane에서 SKU당 4 permit을 잡은 구현은 동시 SKU를 3.75개로 줄였고, 스트레스 검증에서 catalog latency가 <code>8.4초 → 112.8초</code>, 판정 SKU 처리량이 <code>4.35 → 2.71 SKU/s</code>로 악화됐습니다. 최종 구조는 retry 횟수가 아니라 <strong>lane을 점유한 SKU 수</strong>를 제한했습니다.</p><p class="body-copy">처음에는 두 작업이 각각 1,500건을 맡았습니다. 9월 11일 16시 회차부터 작업당 5,000건으로 늘려 시간당 1만 건 처리 목표를 검증했습니다. 이후 동일한 10K 처리 목표의 실행 창을 2시간으로 조정했습니다. 아래 수치는 12시간 평균을 1만 카탈로그로 환산한 capacity estimate이며 실제 단일 실행의 HTTP 요청 수와 구분했습니다.</p><figure class="paper-figure capacity-figure">
 <figcaption>10K catalogs 기준 외부 요청량 환산</figcaption>
 <div class="capacity-line">
 <div><span>대상 SKU</span><strong>110,081</strong><small>11.01 / catalog</small></div><i>→</i>
@@ -608,7 +708,7 @@ await asyncio.gather(*pending, return_exceptions=True)
 <div class="order-row after"><span>After</span><code>identity lock</code><i>→</i><code>upstream lane</code><i>→</i><code>global capacity</code><i>→</i><code>HTTP</code><p>실제 외부 I/O 직전에만 global permit 획득</p></div>
 <div class="order-proof"><p><span>워커 모의 실험</span><strong>점유량 −33.4%</strong><small>잠금 순서만 변경</small></p><p><span>9월 11일 · 1,500건씩</span><strong>4,875초 → 491·529초</strong><small>외부 요청 풀 변경 전후</small></p><p><span>9월 11일 · 5,000건씩</span><strong>2,075초 · 2,111초</strong><small>두 작업 합계 1만 건</small></p></div>
 </figure>
-<p class="body-copy">이 범위가 성립한 이유는 lock이 보호하는 대상이 플랫폼 자체가 아니라 adapter의 <code>_state[external_id]</code>였기 때문이다. 동일 identity가 중복된 네이버 SKU에서는 <code>KeyError 31%</code>, 고유 identity에서는 <code>0%</code>가 관측됐다. 같은 adapter와 target은 계속 직렬화하되 다른 adapter·SKU·arm은 병렬화했다.</p>
+<p class="body-copy">이 범위가 성립한 이유는 lock이 보호하는 대상이 플랫폼 자체가 아니라 adapter의 <code>_state[external_id]</code>였기 때문입니다. 동일 identity가 중복된 네이버 SKU에서는 <code>KeyError 31%</code>, 고유 identity에서는 <code>0%</code>가 관측됐습니다. 같은 adapter와 target은 계속 직렬화하되 다른 adapter·SKU·arm은 병렬화했습니다.</p>
 <figure class="paper-figure runtime-figure" id="price-slot-order-test">
 <figcaption>워커 모의 실험의 슬롯 점유량 33.4% 감소</figcaption>
 <div class="metric-compare">
@@ -626,25 +726,21 @@ await asyncio.gather(*pending, return_exceptions=True)
 <div class="metric-title"><strong>평균 대기 시간</strong><small>20.6분 → 약 2분</small></div>
 <div class="metric-bars"><div class="metric-before" style="--w:100%"><span>20.6m</span></div><div class="metric-after" style="--w:9.7%"><span>≈2m</span></div></div>
 </div>
-<p class="figure-note">10월 21일 가격 수집 워커 배포 전후의 관측값이다. 잠금 순서와 작업 보충 방식을 함께 바꿔 각 변경의 효과는 분리할 수 없다. 9월 가격 검증 서버의 회차별 실행 시간은 아래에서 따로 비교한다.</p>
+<p class="figure-note">10월 21일 가격 수집 워커 배포 전후의 관측값입니다. 잠금 순서와 작업 보충 방식을 함께 바꿔 각 변경의 효과는 분리할 수 없습니다. 9월 가격 검증 서버의 회차별 실행 시간은 아래에서 따로 비교합니다.</p>
 </figure>
 </div>
-</div></details>
-</section>
-<div class="collection-decision"><h3>카탈로그 1만 건 관측에 35분 11초</h3>
-<p>9월 11일에는 작업당 동시 처리 한도를 카탈로그 12건으로 유지한 채 프록시 풀을 넓혀 요청을 분산했다. 작업당 1,500건을 비교하니 SKU당 평균 시도는 3.62회에서 1.11~1.13회로, 카탈로그 응답 시간 p95는 제한 시간인 120초에서 8.6초로 줄었다. 이후 두 작업이 각각 5,000건을 맡아 <strong>35분 11초 만에 카탈로그 1만 건의 관측 결과를 기록</strong>했다.</p>
-
-<details class="collection-evidence"><summary>판매처별 재시도 기준과 회차별 처리 시간</summary><div class="collection-evidence-body">
+</div><a class="reading-return" href="#reading-index">↑ 본문 목차</a></details>
+<details class="collection-evidence" id="reading-detail-4" open=""><summary>판매처별 재시도 기준과 회차별 처리 시간</summary><div class="collection-evidence-body">
 <div class="case-evidence-group"><h3 class="case-evidence-subheading">판매처별 재시도 제어</h3>
 <h3>실패 유형에 흔들린 차단 기준</h3>
-<p class="body-copy">네이버 조회를 생략하는 실험에서 초당 요청량은 <strong>9.12건에서 1.61건</strong>으로 줄었다. 초기에는 로그인 차단 비율이 90% 이상이고 유효 판정 비율이 5% 이하일 때만 조회를 생략했다. 장시간 실행하자 시간 초과와 파싱 실패가 늘면서 로그인 차단 비율이 66%로 떨어졌다. 성공률이 3.2%에 그쳤는데도 조회가 재개됐다.</p>
-<p class="body-copy">그래서 차단 조건에서 로그인 차단 비율을 뺐다. 품절·삭제·단종이 확인된 경우도 유효한 판정으로 세고, 차단 15분 뒤부터 소량의 요청으로 복구 여부를 확인하도록 바꿨다.</p>
+<p class="body-copy">네이버 조회를 생략하는 실험에서 초당 요청량은 <strong>9.12건에서 1.61건</strong>으로 줄었습니다. 초기에는 로그인 차단 비율이 90% 이상이고 유효 판정 비율이 5% 이하일 때만 조회를 생략했습니다. 장시간 실행하자 시간 초과와 파싱 실패가 늘면서 로그인 차단 비율이 66%로 떨어졌습니다. 성공률이 3.2%에 그쳤는데도 조회가 재개됐습니다.</p>
+<p class="body-copy">그래서 차단 조건에서 로그인 차단 비율을 뺐습니다. 품절·삭제·단종이 확인된 경우도 유효한 판정으로 세고, 차단 15분 뒤부터 소량의 요청으로 복구 여부를 확인하도록 바꿨습니다.</p>
 <h3>네이버와 스마트스토어의 공유 슬롯</h3>
-<p class="body-copy">네이버와 스마트스토어는 같은 요청 경로와 호출 한도를 공유해 동시 실행 슬롯 15개를 함께 쓰도록 했다. 한 SKU의 재시도는 순차적으로 진행하므로 슬롯 하나만 점유한다. 다른 판매처에서는 성공률 88~100%, 응답 시간 중앙값 1.2~3.2초, 시간 초과 0건을 관측해 같은 제한을 적용하지 않았다.</p>
-<p class="body-copy">9월 11일 프록시 풀 변경 전후에 쿠팡 SKU만 따로 집계하면 평균 요청 시도는 약 13회에서 1.1회로 줄었다. 전체 판매처의 SKU당 평균은 3.62회에서 1.11~1.13회로 줄었다.</p>
-<p class="body-copy">재시도를 제한하기 전 카탈로그 응답 시간은 5.6초 이상이었다. 제한 이후 네이버를 제외한 경로의 응답 시간 중앙값은 약 3.2초였다. 집계 대상이 달라 두 수치로 전체 카탈로그의 지연 감소율을 추정하기는 어렵다.</p>
-<p class="body-copy">직접 조회에 실패한 가격을 유효한 캐시로 보완하면 최저가 비교에는 쓸 수 있어도 실시간 조회 완료 건수에는 포함하지 않았다. 두 결과를 구분하기 위해 가격 출처와 함께 <code>measurementStartedAt</code>, <code>completedAt</code>, <code>withinMeasurementWindow</code>를 저장했다.</p>
-<h3>9월 11일 카탈로그 1,500건 처리 시간</h3>
+<p class="body-copy">네이버와 스마트스토어는 같은 요청 경로와 호출 한도를 공유해 동시 실행 슬롯 15개를 함께 쓰도록 했습니다. 한 SKU의 재시도는 순차적으로 진행하므로 슬롯 하나만 점유합니다. 다른 판매처에서는 성공률 88~100%, 응답 시간 중앙값 1.2~3.2초, 시간 초과 0건을 관측해 같은 제한을 적용하지 않았습니다.</p>
+<p class="body-copy">9월 11일 프록시 풀 변경 전후에 쿠팡 SKU만 따로 집계하면 평균 요청 시도는 약 13회에서 1.1회로 줄었습니다. 전체 판매처의 SKU당 평균은 3.62회에서 1.11~1.13회로 줄었습니다.</p>
+<p class="body-copy">재시도를 제한하기 전 카탈로그 응답 시간은 5.6초 이상이었습니다. 제한 이후 네이버를 제외한 경로의 응답 시간 중앙값은 약 3.2초였습니다. 집계 대상이 달라 두 수치로 전체 카탈로그의 지연 감소율을 추정하기는 어렵습니다.</p>
+<p class="body-copy">직접 조회에 실패한 가격을 유효한 캐시로 보완하면 최저가 비교에는 쓸 수 있어도 실시간 조회 완료 건수에는 포함하지 않았습니다. 두 결과를 구분하기 위해 가격 출처와 함께 <code>measurementStartedAt</code>, <code>completedAt</code>, <code>withinMeasurementWindow</code>를 저장했습니다.</p>
+<h3>카탈로그 1,500건의 회차별 처리 시간</h3>
 <figure class="paper-figure runtime-figure">
 <figcaption>외부 요청 풀 변경 전후 · 작업당 1,500건</figcaption>
 <div class="metric-compare">
@@ -659,44 +755,24 @@ await asyncio.gather(*pending, return_exceptions=True)
 <div class="metric-title"><strong>쿠팡 SKU당 요청 시도</strong><small>≈13 → 1.1</small></div>
 <div class="metric-bars"><div class="metric-before" style="--w:100%"><span>≈13</span></div><div class="metric-after" style="--w:8.5%"><span>1.1</span></div></div>
 </div>
-<p class="figure-note">9월 11일 13시 26분에 시작한 작업은 4,875초가 걸렸다. 외부 요청 풀 변경 후 15시 26분과 31분에 시작한 작업은 각각 491초와 529초가 걸렸다. 세 작업 모두 카탈로그 1,500건씩을 기록했다.</p>
+<p class="figure-note">9월 11일 13시 26분에 시작한 작업은 4,875초가 걸렸습니다. 외부 요청 풀 변경 후 15시 26분과 31분에 시작한 작업은 각각 491초와 529초가 걸렸습니다. 세 작업 모두 카탈로그 1,500건씩을 기록했습니다.</p>
 </figure>
 <figure class="paper-figure runtime-figure">
 <figcaption>9월 11일 16시 · 작업당 5,000건으로 확대</figcaption>
 <div class="metric-compare">
 <div class="metric-title"><strong>동시에 시작한 두 작업</strong><small>합계 10,000건</small></div>
 <div class="metric-bars"><div class="metric-before" style="--w:98.3%"><span>2,075초</span></div><div class="metric-after" style="--w:100%"><span>2,111초</span></div></div></div>
-<p class="figure-note">두 작업 중 늦게 끝난 작업을 기준으로 35분 11초가 걸렸다. 1,500건 회차의 처리율을 그대로 환산하면 표본을 늘렸을 때의 처리량을 과대평가한다.</p>
+<p class="figure-note">두 작업 중 늦게 끝난 작업을 기준으로 35분 11초가 걸렸습니다. 1,500건 회차의 처리율을 그대로 환산하면 표본을 늘렸을 때의 처리량을 과대평가합니다.</p>
 </figure>
 </div>
-</div></details>
-</div>
-</section>
-<section id="contract">
-<span aria-hidden="true" class="case-anchor-alias" id="panel-contract"></span>
-<span aria-hidden="true" class="case-anchor-alias" id="evidence"></span>
-<h2>02 배송비 포함 최저가 판정</h2>
-
-
-
-
-
-
-
-
-
-<p>표본 788건 중 <strong>7.4%</strong>에서 저장 최저가와 화면 표시값이 달랐다. 저장값을 기준으로 조회 순서를 정하면 고객이 본 상품이 조회 한도 밖으로 밀릴 수 있다. 서비스와 같은 규칙으로 품절 상품과 오래된 가격을 제외하고 배송비 포함 총액이 가장 낮은 상품부터 조회했다.</p>
-<div class="collection-decision"><h3>같은 옵션의 구매 경로별 가격 차이</h3>
-<p>원장과 재관측 결과의 키가 달라 첫 대조에서 <strong>63,274행</strong>을 연결하지 못했다. 키를 맞춘 뒤에도 가격 경로가 다른 동일 SKU 2,779건에서는 평균 8.9% 차이가 났다. 판매처·상품·옵션을 연결하고 직접 판매가와 제휴가를 같은 경로끼리 비교했다.</p>
-<figure class="section-visual"><img alt="기준 원장과 재관측 결과에서 판매처·상품·옵션 식별자를 같은 형식으로 맞췄다." decoding="async" height="159" src="/levit/assets/editorial/offer-identity.svg" width="340"/></figure>
-
-<details class="collection-evidence"><summary>식별자 정규화 실험과 비교 레코드 코드</summary><div class="collection-evidence-body">
-<section class="collection-evidence-section" id="comparison-identity"><h3>Identity · 같은 판매 오퍼</h3>
-<p>플랫폼·상품·옵션 식별자를 맞춰야 같은 오퍼로 연결된다. 예를 들어 <code>platform:id</code>와 배열로 직렬화된 키를 정규화하기 전에는 대상 63,274행 전체가 join miss였다.</p>
+</div><a class="reading-return" href="#reading-index">↑ 본문 목차</a></details>
+<details class="collection-evidence" id="reading-detail-5" open=""><summary>식별자 정규화 실험과 비교 레코드 코드</summary><div class="collection-evidence-body">
+<section class="collection-evidence-section" id="comparison-identity"><h3>같은 판매 옵션의 식별 조건</h3>
+<p>플랫폼·상품·옵션 식별자를 맞춰야 같은 오퍼로 연결됩니다. 예를 들어 <code>platform:id</code>와 배열로 직렬화된 키를 정규화하기 전에는 대상 63,274행 전체가 join miss였습니다.</p>
 </section>
 
-<div class="case-evidence-group"><h3 class="case-evidence-subheading">식별자 정규화 사고와 비교 레코드 상태</h3>
-<p class="body-copy">재관측 키는 <code>platform:id</code>, 기준 원장 키는 <code>["platform","id"]</code> 형식이었다. 기준 33,740행과 재관측 29,534행이 분리되며 <code>skuComparisons</code> 전체가 <code>matched:false</code>가 됐다. 플랫폼별 identity 우선순위와 구매 URL fallback을 하나의 canonical key 함수로 통일했다.</p>
+<div class="case-evidence-group"><h3 class="case-evidence-subheading">식별자 불일치로 빠진 비교 대상</h3>
+<p class="body-copy">재관측 키는 <code>platform:id</code>, 기준 원장 키는 <code>["platform","id"]</code> 형식이었습니다. 기준 33,740행과 재관측 29,534행이 분리되며 <code>skuComparisons</code> 전체가 <code>matched:false</code>가 됐습니다. 플랫폼별 identity 우선순위와 구매 URL fallback을 하나의 canonical key 함수로 통일했습니다.</p>
 <figure class="paper-figure keyspace-figure" id="price-identity-test">
 <figcaption>key-space 정규화 전: matched 0 / 63,274</figcaption>
 <div class="keyspace-row"><span>기준 원장</span><strong>33,740</strong><code>["platform","id"]</code></div>
@@ -704,7 +780,7 @@ await asyncio.gather(*pending, return_exceptions=True)
 <div class="keyspace-total"><span>matched:false</span><strong>63,274 / 63,274</strong></div>
 </figure>
 <h3 class="evidence-heading">같은 상품의 가격 변동과 최저가 상품 교체</h3>
-<p class="body-copy">행을 바로 join하지 않았다. 먼저 같은 오퍼인지 판정하고, 같은 가격 경로를 복구할 수 있는지 확인하고, 마지막으로 선정된 SKU 전체가 이번 측정에서 결론을 냈는지 검사했다. 앞 단계의 상태와 근거를 보존했기 때문에 최종 비교 불가율을 크롤러 문제와 원장 문제로 다시 분해할 수 있었다.</p>
+<p class="body-copy">행을 바로 join하지 않았습니다. 먼저 같은 오퍼인지 판정하고, 같은 가격 경로를 복구할 수 있는지 확인하고, 마지막으로 선정된 SKU 전체가 이번 측정에서 결론을 냈는지 검사했습니다. 앞 단계의 상태와 근거를 보존했기 때문에 최종 비교 불가율을 크롤러 문제와 원장 문제로 다시 분해할 수 있었습니다.</p>
 <figure class="paper-figure system-flow">
 <figcaption>ComparisonRecord 생성 순서</figcaption>
 <div class="flow-row">
@@ -732,15 +808,10 @@ effectiveWinnerComparable =
   effectiveWinnerIdentityMatched !== null;</code></pre>
 </div>
 </div>
-</div></details>
-</div>
-<div class="collection-decision"><h3>동률·역전 가능성에 따른 판정 보류</h3>
-<p>현재 최저 총액이 12,000원이라고 하자. 배송비를 모르는 13,000원짜리 상품은 무료배송이어도 1위가 될 수 없다. 상품가가 12,000원이면 동률, 11,000원이면 역전 가능성이 남는다. 두 경우에는 판정을 보류한다. 별도 표본 1,000건에서 이 규칙으로 최저가를 판정할 수 있는 카탈로그가 <strong>130건에서 425건</strong>으로 늘었다.</p>
-<figure class="section-visual"><img alt="확인된 최저 총액 12,000원과 비교할 때 상품가 13,000원인 후보는 제외하고 10,000원인 후보는 보류한다." decoding="async" height="239" src="/levit/assets/editorial/delivery-floor.svg" width="340"/></figure>
-
-<details class="collection-evidence"><summary>가격 경로·혜택·배송비 판정 규칙과 코드</summary><div class="collection-evidence-body">
-<section class="collection-evidence-section" id="comparison-price"><h3>Price semantics · 같은 가격 조건</h3>
-<p>직접 판매가와 제휴가를 같은 가격으로 비교하면 오차가 생긴다. 기준과 재관측 진입 경로가 달랐던 2,779건에서 평균 8.9% 가격 차가 관측됐다.</p><p class="body-copy">배송비가 음수가 될 수 없다는 제약에서 후보 총액의 하한은 <code>상품가 + 0원</code>이다. 이 하한이 이미 관측된 최저 총액보다 크면 실제 배송비가 얼마든 1등이 될 수 없다. 하한이 같거나 작으면 무료배송 가능성을 배제할 수 없으므로 현재 winner를 확정하지 않았다.</p>
+</div><a class="reading-return" href="#reading-index">↑ 본문 목차</a></details>
+<details class="collection-evidence" id="reading-detail-6" open=""><summary>가격 경로·혜택·배송비 판정 규칙과 코드</summary><div class="collection-evidence-body">
+<section class="collection-evidence-section" id="comparison-price"><h3>동일한 구매 경로와 혜택 기준</h3>
+<p>직접 판매가와 제휴가를 같은 가격으로 비교하면 오차가 생깁니다. 기준과 재관측 진입 경로가 달랐던 2,779건에서 평균 8.9% 가격 차가 관측됐습니다.</p><p class="body-copy">배송비가 음수가 될 수 없다는 제약에서 후보 총액의 하한은 <code>상품가 + 0원</code>입니다. 이 하한이 이미 관측된 최저 총액보다 크면 실제 배송비가 얼마든 1등이 될 수 없습니다. 하한이 같거나 작으면 무료배송 가능성을 배제할 수 없으므로 현재 winner를 확정하지 않았습니다.</p>
 <figure class="paper-figure lower-bound-figure" id="price-delivery-bound">
 <figcaption>배송비 비음수 불변식을 이용한 winner 판정</figcaption>
 <div class="lower-bound-invariant"><span>Invariant</span><strong>deliveryFee ≥ 0</strong><p>미관측 배송비의 최소 가능값은 0원</p></div>
@@ -753,13 +824,13 @@ effectiveWinnerComparable =
 <div class="resolved"><span>lower bound &gt; observed winner</span><strong>Winner 불가능 · 후보 제외</strong><p>예: 13,000원 + 배송비 미관측 ≥ 13,000원<br/>관측 winner 12,000원보다 항상 비쌈</p></div>
 <div class="ambiguous"><span>lower bound ≤ observed winner</span><strong>Winner 가능 · 판정 보류</strong><p>예: 10,000원 + 배송비 미관측 ≥ 10,000원<br/>무료배송이면 12,000원을 이길 수 있음</p></div>
 </div>
-<p class="figure-note"><b>결과:</b> 결측값을 추정하지 않고도 지배되는 후보만 제거한다. 모호성이 남으면 <code>policy_total_price_ambiguous</code>로 기록한다.</p>
+<p class="figure-note"><b>결과:</b> 결측값을 추정하지 않고도 지배되는 후보만 제거합니다. 모호성이 남으면 <code>policy_total_price_ambiguous</code>로 기록합니다.</p>
 </figure>
 </section>
 
 <div class="case-evidence-group"><h3 class="case-evidence-subheading">경로·혜택·배송비 처리 규칙과 코드</h3>
 <h3>구매 경로가 다른 2,779건의 평균 가격 차이 8.9%</h3>
-<p class="body-copy">실시간 응답의 대표값을 그대로 사용하면 direct 가격과 제휴가가 같은 열에 앉는다. 기준 원장의 <code>priceSource</code>를 진입 경로로 정규화하고, 실시간 <code>armObservations</code>에서 같은 경로의 성공 관측을 다시 선택했다. 동일 경로가 하나면 복구 가능, 없거나 여러 개면 비교 불가로 남겼다. 가격차는 평균 8.9%, 최대 33.5%였고 <code>winner 변경 + 가격 변경</code> 사례의 40%가 이 경로 불일치와 연결됐다.</p>
+<p class="body-copy">실시간 응답의 대표값을 그대로 사용하면 direct 가격과 제휴가가 같은 열에 앉습니다. 기준 원장의 <code>priceSource</code>를 진입 경로로 정규화하고, 실시간 <code>armObservations</code>에서 같은 경로의 성공 관측을 다시 선택했습니다. 동일 경로가 하나면 복구 가능, 없거나 여러 개면 비교 불가로 남겼습니다. 가격차는 평균 8.9%, 최대 33.5%였고 <code>winner 변경 + 가격 변경</code> 사례의 40%가 이 경로 불일치와 연결됐습니다.</p>
 <div class="code-block">
 <div class="code-meta"><span>measurement.ts</span><span>entry-path alignment</span></div>
 <pre><code>const baselineArm = normalizedPriceArm(priceArm(baseline.priceSource));
@@ -780,7 +851,7 @@ return aligned.length === 1
   : { resolution: 'arm_unobserved', price: null };</code></pre>
 </div>
 <h3>혜택 여부가 불분명할 때의 기본가 비교</h3>
-<p class="body-copy">혜택가를 한쪽에만 적용하면 동일 오퍼에서 존재하지 않는 가격차가 만들어진다. 어느 한쪽의 혜택 상태가 <code>unknown</code> 또는 <code>stale</code>이면 양쪽의 <code>effectivePrice</code>를 기본가로 되돌렸다. 오퍼 자체는 제거하지 않았다. 후보를 제거하면 실제 winner 교체까지 관측 집합에서 사라지기 때문이다.</p>
+<p class="body-copy">혜택가를 한쪽에만 적용하면 동일 오퍼에서 존재하지 않는 가격차가 만들어집니다. 어느 한쪽의 혜택 상태가 <code>unknown</code> 또는 <code>stale</code>이면 양쪽의 <code>effectivePrice</code>를 기본가로 되돌렸습니다. 오퍼 자체는 제거하지 않았습니다. 후보를 제거하면 실제 winner 교체까지 관측 집합에서 사라지기 때문입니다.</p>
 <div class="code-block">
 <div class="code-meta"><span>measurement.ts</span><span>symmetric benefit folding</span></div>
 <pre><code>if (!determinate(stored.path.benefitState) ||
@@ -814,45 +885,23 @@ const ambiguous = candidates.some((sku) =&gt;
 policyLowestTotalPrice = ambiguous ? null : observedLowest;</code></pre>
 </div>
 </div>
-</div></details>
-</div>
-<div class="collection-decision">
-<h3>서로 다른 시점의 가격이 섞인 순위</h3><p>실패한 판매처만 다시 읽으면 한 순위표에 두 시점의 가격이 섞인다. 카탈로그 전체를 재조회하고 판정 근거가 더 충실한 쪽의 결과만 채택했다. 한 회차 1만 건 중 <strong>383건을 다시 조회해 178건을 추가로 판정</strong>했다.</p><h3 class="measurement-decision" id="metric-design">비교 가능률과 직접 조회율의 분모</h3>
-<p>12시간 동안의 카탈로그 판정 40,314건에서 <strong>최저가 유지·가격 동일</strong> 비중은 캐시를 포함하면 89.13%, 재관측이 직접 관측인 판정만 남기면 88.11%였다. 캐시가 가격 판정의 빈칸을 채우는 효과와 새로 확인한 가격 신호를 각각 볼 수 있도록, 가격 출처와 관측 시각을 보존하고 지표별 분모를 나눴다.</p>
-<figure class="measurement-branches">
-<figcaption><strong>관측·비교 기록</strong><span>상품·옵션 · 가격 출처 · 관측 시각 · 판정 결과</span></figcaption>
-<ul>
-<li>
-<strong>운영 품질 평가</strong>
-<p>직접 관측과 허용된 제3자 가격·기한 내 캐시를 구분해 집계한다.</p>
-<p><b>지표</b> HTTP 성공률 · 유효 가격 판정률 · 카탈로그 비교 가능률</p>
-</li>
-<li>
-<strong>재관측 정책 분석</strong>
-<p>기준가와 재관측가가 모두 직접 관측된 비교 판정으로 제한한다.</p>
-<p><b>지표</b> 경과 시간별 최저가 교체·동일 오퍼 재가격 위험</p>
-</li>
-</ul>
-</figure>
-<p>같은 상품과 구매 조건끼리 가격을 비교했다. 배송비를 모르는 후보도 상품가만으로 현재 최저 총액보다 비싸면 순위에서 제외할 수 있었다. 직접 조회에 실패한 경우에는 구매 조건이 같은 24시간 이내의 캐시 가격으로 보완했다. 세 기준을 함께 적용한 뒤 <strong>카탈로그 비교 가능률이 50%대에서 약 70%로</strong> 높아졌다.</p>
-<p>별도의 다나와 실험에서는 이미 수집한 가격 근거를 허용해 2,802건을 추가 판정했고, 해당 집계의 비교 가능률이 4.65%p 올랐다.</p>
-
-<details class="collection-evidence"><summary>지표 분모와 다나와 비교 가능률 실험</summary><div class="collection-evidence-body">
+</div><a class="reading-return" href="#reading-index">↑ 본문 목차</a></details>
+<details class="collection-evidence" id="reading-detail-7" open=""><summary>지표 분모와 다나와 비교 가능률 실험</summary><div class="collection-evidence-body">
 <span aria-hidden="true" class="collection-anchor" id="contract-deep-dive"></span>
 
-<section class="collection-evidence-section" id="comparison-completeness"><h3>Observation completeness · 판정에 필요한 증거</h3>
-<p>현재 측정 창에서 전부 관측됐는지와 서비스 표시가를 비교할 수 있는지는 따로 기록한다. 이미 수집한 다나와 근거를 표시가 판정에 인정하자 이 분석의 비교 가능률이 4.65%p 높아졌다.</p><div aria-label="검증 기록 표" class="collection-table-scroll" role="region" tabindex="0"><table class="paper-table contract-table">
+<section class="collection-evidence-section" id="comparison-completeness"><h3>최저가를 확정할 수 있는 관측 범위</h3>
+<p>현재 측정 창에서 전부 관측됐는지와 서비스 표시가를 비교할 수 있는지는 따로 기록합니다. 이미 수집한 다나와 근거를 표시가 판정에 인정하자 이 분석의 비교 가능률이 4.65%p 높아졌습니다.</p><div aria-label="검증 기록 표" class="collection-table-scroll" role="region" tabindex="0"><table class="paper-table contract-table">
 <thead><tr><th>판정 상태</th><th>성립 조건</th><th>사용 범위</th></tr></thead>
 <tbody>
 <tr><td><code>phase2Complete</code></td><td>선정된 모든 SKU가 이번 측정 창에서 종결</td><td>실시간 지연·현재 winner 분석</td></tr>
 <tr><td><code>metricValid</code></td><td>모든 SKU가 직접 관측 또는 유효기간 내 캐시 가격 근거 보유</td><td>서비스 표시가 정확도 감사</td></tr>
 <tr><td><code>effectiveWinnerComparable</code></td><td>전 SKU 실시간 완결 + 양쪽 winner 후보 존재 + 신원 판정 가능</td><td>엄격한 2×2 winner matrix</td></tr>
 </tbody>
-</table></div><p class="body-copy">요청의 HTTP 성공률, SKU·경로 관측의 유효 가격 판정률, 카탈로그 비교 가능률은 분모가 서로 다른다. 유효 가격 판정률 80% 이상을 운영 기준으로 썼고, 비교 가능률은 가격 기준 정렬과 배송비 하한 판정, 유효 캐시 보완으로 50%대에서 약 70%로 올랐다.</p>
+</table></div><p class="body-copy">요청의 HTTP 성공률, SKU·경로 관측의 유효 가격 판정률, 카탈로그 비교 가능률은 분모가 서로 다릅니다. 유효 가격 판정률 80% 이상을 운영 기준으로 썼고, 비교 가능률은 가격 기준 정렬과 배송비 하한 판정, 유효 캐시 보완으로 50%대에서 약 70%로 올랐습니다.</p>
 </section>
 
-<section class="collection-evidence-section" id="comparison-events"><h3>Event definition · winner 교체와 재가격</h3>
-<p class="body-copy">카탈로그 수준에서는 winner identity와 최저 유효구매가의 변화를 2×2 matrix로 닫았다. 오퍼 수준에서는 동일 판매처·SKU·구매 링크를 연결한 뒤 그 오퍼의 가격차를 계산했다. 최저가가 바뀐 이유가 다른 오퍼의 추월인지, 같은 오퍼의 재가격인지 하나의 불일치율로는 구분할 수 없기 때문이다.</p>
+<section class="collection-evidence-section" id="comparison-events"><h3>최저가 상품 교체와 동일 상품 가격 변동</h3>
+<p class="body-copy">카탈로그 수준에서는 winner identity와 최저 유효구매가의 변화를 2×2 matrix로 닫았습니다. 오퍼 수준에서는 동일 판매처·SKU·구매 링크를 연결한 뒤 그 오퍼의 가격차를 계산했습니다. 최저가가 바뀐 이유가 다른 오퍼의 추월인지, 같은 오퍼의 재가격인지 하나의 불일치율로는 구분할 수 없기 때문입니다.</p>
 <div aria-label="검증 기록 표" class="collection-table-scroll" role="region" tabindex="0"><table class="paper-table matrix-table">
 <thead><tr><th></th><th>가격 동일</th><th>가격 변동</th></tr></thead>
 <tbody><tr><th>Winner 동일</th><td>stable winner</td><td>repriced winner</td></tr><tr><th>Winner 변경</th><td>tie replacement</td><td>full transition</td></tr></tbody>
@@ -866,7 +915,7 @@ policyLowestTotalPrice = ambiguous ? null : observedLowest;</code></pre>
 <p><span>Comparison</span><strong>Catalog measurement</strong><small>비교 가능 카탈로그 / 판정 시도</small></p>
 </div>
 <h3 class="evidence-heading">최저가 판정을 보류하는 조건</h3>
-<p class="body-copy">처음에는 저장된 정가·배송비와 새로 조회한 채널가·혜택가 중 한 항목만 빠져도 카탈로그 전체의 판정을 보류했다. 이후 같은 구매 경로의 가격 항목을 맞추고, 누락된 정보가 실제로 최저가를 바꿀 수 있는지 확인했다. 배송비가 없고 상품가가 현재 최저 총액 이하라면 배송비에 따라 순위가 달라질 수 있어 판정을 보류했다.</p>
+<p class="body-copy">처음에는 저장된 정가·배송비와 새로 조회한 채널가·혜택가 중 한 항목만 빠져도 카탈로그 전체의 판정을 보류했습니다. 이후 같은 구매 경로의 가격 항목을 맞추고, 누락된 정보가 실제로 최저가를 바꿀 수 있는지 확인했습니다. 배송비가 없고 상품가가 현재 최저 총액 이하라면 배송비에 따라 순위가 달라질 수 있어 판정을 보류했습니다.</p>
 <figure class="paper-figure gate-figure">
 <figcaption>비교 가능률 복구 경로 · 50%대 → 70%</figcaption>
 <div class="gate-row"><span>Initial</span><strong>50%대</strong><p>양쪽 가격 구성 중 하나라도 미관측이면 카탈로그 판정 중단</p><em>strict contract</em></div>
@@ -876,7 +925,7 @@ policyLowestTotalPrice = ambiguous ? null : observedLowest;</code></pre>
 <div class="gate-row"><span>Result</span><strong>70%</strong><p>서비스 가격 비교에 사용할 수 있는 카탈로그 판정 비율</p><em>final comparability</em></div>
 </figure>
 <h3>요청·상품·카탈로그별 판정 기준</h3>
-<p class="body-copy">전송 성공을 가격 판정 성공으로 간주하지 않았다. 요청, SKU·경로 관측, 카탈로그 비교의 분자와 분모를 각각 레코드에 남겼다. 동일 회차에서 <code>유효 가격 판정 ≥80%</code>와 <code>카탈로그 비교 가능 70%</code>를 서로 다른 품질 게이트로 사용했다.</p>
+<p class="body-copy">전송 성공을 가격 판정 성공으로 간주하지 않았습니다. 요청, SKU·경로 관측, 카탈로그 비교의 분자와 분모를 각각 레코드에 남겼습니다. 동일 회차에서 <code>유효 가격 판정 ≥80%</code>와 <code>카탈로그 비교 가능 70%</code>를 서로 다른 품질 게이트로 사용했습니다.</p>
 <figure class="paper-figure gate-figure">
 <figcaption>요청 성공률 → 성공 판정률 → 비교 가능률</figcaption>
 <div class="gate-row"><span>Transport</span><strong>HTTP success</strong><p>실제 요청과 정상 응답</p><em>독립 분모</em></div>
@@ -884,7 +933,7 @@ policyLowestTotalPrice = ambiguous ? null : observedLowest;</code></pre>
 <div class="gate-row"><span>Comparison</span><strong>Final comparability</strong><p>identity와 가격 기준 정렬</p><em>운영 기준 70%</em></div>
 </figure><div class="technical-fold-body">
 <h3>다나와 관측 포함 시 비교 가능률 4.65%p 상승</h3>
-<p class="body-copy">판정 불가 카탈로그 20,272건 중 2,802건은 막고 있던 SKU 전부에 사용할 수 있는 다나와 관측가가 있었다. 값은 존재했지만 상태 이름 때문에 탈락하던 경우다. 엄격한 실시간 완결성은 바꾸지 않고 서비스 표시가 판정의 허용 근거만 확장해 불가 집합의 13.82%를 복구했다.</p>
+<p class="body-copy">판정 불가 카탈로그 20,272건 중 2,802건은 막고 있던 SKU 전부에 사용할 수 있는 다나와 관측가가 있었습니다. 값은 존재했지만 상태 이름 때문에 탈락하던 경우입니다. 엄격한 실시간 완결성은 바꾸지 않고 서비스 표시가 판정의 허용 근거만 확장해 불가 집합의 13.82%를 복구했습니다.</p>
 <figure class="paper-figure recovery-figure">
 <figcaption>Danawa candidate gate · 2,802건 추가 판정</figcaption>
 <div class="recovery-bar"><span style="--w:13.82%"></span></div>
@@ -892,59 +941,44 @@ policyLowestTotalPrice = ambiguous ? null : observedLowest;</code></pre>
 </figure>
 </div>
 </div>
-</div></details>
-
-<details class="collection-evidence"><summary>비교 설계에 참고한 문헌</summary><div class="collection-evidence-body">
+</div><a class="reading-return" href="#reading-index">↑ 본문 목차</a></details>
+<details class="collection-evidence" id="reading-detail-8" open=""><summary>비교 설계에 참고한 문헌</summary><div class="collection-evidence-body">
 <div class="case-evidence-group">
-<h3 class="case-evidence-subheading"><span>External references</span><strong>Bounded ranking · lineage · entity resolution · quality gates</strong></h3>
+<h3 class="case-evidence-subheading">부분 관측 순위와 데이터 품질의 참고 문헌</h3>
 <div class="technical-fold-body">
 <h3>부분 관측에서의 판정 근거 보존</h3>
-<p class="body-copy">배송비 하한 판정은 미관측 속성의 bound로 순위 후보를 안전하게 제거하는 문제, 누가크·실가크 정렬은 동일한 lineage에서만 차이를 판정하는 replay comparison 문제에 해당한다. 식별자 정규화와 가격 구성 정렬은 entity resolution과 canonicalization, 결측 사유의 분리는 typed missingness와 data quality gate의 문제다. 아래 자료는 구현을 가져온 출처가 아니라, 완성된 설계가 속하는 일반적인 데이터 시스템 문제를 대조하기 위한 레퍼런스다.</p>
+<p class="body-copy">배송비 하한 판정은 미관측 속성의 bound로 순위 후보를 안전하게 제거하는 문제, 누가크·실가크 정렬은 동일한 lineage에서만 차이를 판정하는 replay comparison 문제에 해당합니다. 식별자 정규화와 가격 구성 정렬은 entity resolution과 canonicalization, 결측 사유의 분리는 typed missingness와 data quality gate의 문제입니다. 아래 자료는 구현을 가져온 출처가 아니라, 완성된 설계가 속하는 일반적인 데이터 시스템 문제를 대조하기 위한 레퍼런스입니다.</p>
 <div aria-label="Stage 2 외부 기술 레퍼런스" class="reference-notes">
 <a href="https://arxiv.org/abs/cs/0204046" rel="noreferrer" target="_blank">
 <span>Bounded ranking</span>
 <strong>Optimal Aggregation Algorithms for Middleware</strong>
-<p>단조 집계 함수와 부분 관측값의 bound로 top-k 후보를 제거하는 원리. 배송비 비음수 불변식을 이용한 winner 불가능 판정과 같은 문제군이다.</p>
+<p>단조 집계 함수와 부분 관측값의 bound로 top-k 후보를 제거하는 원리. 배송비 비음수 불변식을 이용한 winner 불가능 판정과 같은 문제군입니다.</p>
 </a>
 <a href="https://netflixtechblog.com/migrating-critical-traffic-at-scale-with-no-downtime-part-1-ba1c7a1c7835" rel="noreferrer" target="_blank">
 <span>Lineage-aware comparison</span>
 <strong>Netflix · Migrating Critical Traffic At Scale</strong>
-<p>응답을 정규화하고 correlation identifier로 결합한 뒤, dependency lineage가 다른 비교를 noise로 제외한다. 같은 후보 집합·가격 기준·관측 근거를 맞춘 계약과 대응한다.</p>
+<p>응답을 정규화하고 correlation identifier로 결합한 뒤, dependency lineage가 다른 비교를 noise로 제외합니다. 같은 후보 집합·가격 기준·관측 근거를 맞춘 계약과 대응합니다.</p>
 </a>
 <a href="https://arxiv.org/abs/2008.04443" rel="noreferrer" target="_blank">
 <span>Entity resolution</span>
 <strong>(Almost) All of Entity Resolution</strong>
-<p>attribute alignment, record linkage, canonicalization으로 이어지는 데이터 통합 과정. 카탈로그·SKU·구매 경로의 canonical key를 복구한 작업과 대응한다.</p>
+<p>attribute alignment, record linkage, canonicalization으로 이어지는 데이터 통합 과정. 카탈로그·SKU·구매 경로의 canonical key를 복구한 작업과 대응합니다.</p>
 </a>
 <a href="https://netflixtechblog.com/introducing-impressions-at-netflix-e2b67c88c9fb" rel="noreferrer" target="_blank">
 <span>Typed missingness</span>
 <strong>Netflix · Introducing Impressions</strong>
-<p>스키마가 없으면 의도된 결측과 로깅 오류를 구분할 수 없다는 문제. 혜택 없음·무료배송·미관측·실패·캐시 근거를 서로 다른 상태로 저장한 이유와 연결된다.</p>
+<p>스키마가 없으면 의도된 결측과 로깅 오류를 구분할 수 없다는 문제. 혜택 없음·무료배송·미관측·실패·캐시 근거를 서로 다른 상태로 저장한 이유와 연결됩니다.</p>
 </a>
 <a href="https://airbnb.tech/data/data-quality-score-the-next-chapter-of-data-quality-at-airbnb/" rel="noreferrer" target="_blank">
 <span>Quality gates</span>
 <strong>Airbnb · Data Quality Score</strong>
-<p>품질을 하나의 성공 여부가 아니라 분해 가능한 차원으로 관리한다. HTTP 성공률·유효 가격 판정률·최종 비교 가능률의 분모를 분리한 표현과 대응한다.</p>
+<p>품질을 하나의 성공 여부가 아니라 분해 가능한 차원으로 관리합니다. HTTP 성공률·유효 가격 판정률·최종 비교 가능률의 분모를 분리한 표현과 대응합니다.</p>
 </a>
 </div>
 </div>
 </div>
 </div></details>
-</div>
-</section>
-<section id="policy">
-<span aria-hidden="true" class="case-anchor-alias" id="panel-policy"></span>
-<h2>03 재수집 우선순위와 갱신 주기</h2>
-
-
-
-
-
-
-<div class="collection-decision"><h3>기존 갱신 주기에 따른 표본 편중</h3>
-<p>기존 4시간·22시간 재수집 주기 아래, 하루 집계에서 Tier2 비중은 <strong>전체 카탈로그 6.9%, 측정 표본 59.2%</strong>였다. 정책을 평가할 때 표본 비중을 그대로 쓰면 자주 본 상품의 영향이 커진다. 위험군 비중은 실제 카탈로그 모집단에서 다시 계산했다.</p>
-
-<details class="collection-evidence"><summary>시간창별 표집과 층별 배분 실험·코드</summary><div class="collection-evidence-body">
+<details class="collection-evidence" id="reading-detail-9" open=""><summary>시간창별 표집과 층별 배분 실험·코드</summary><div class="collection-evidence-body">
 <span aria-hidden="true" class="collection-anchor" id="policy-deep-dive"></span>
 
 <figure class="paper-figure comparison-bars">
@@ -960,8 +994,8 @@ policyLowestTotalPrice = ambiguous ? null : observedLowest;</code></pre>
 <p class="figure-note"><b>범위:</b> 2026-09-11, 표본 5K 격자 시뮬레이션. 후보 풀 확장이 선행된 설정.</p>
 </figure>
 
-<section class="collection-evidence-section" id="policy-sampling"><h3>Sampling · 표본 선정</h3>
-<p class="body-copy">리뷰와 카테고리 층별 최소 수량을 먼저 확보하고 회차마다 최대 1만 카탈로그를 뽑았다. 같은 회차는 seed와 카탈로그 ID로 다시 만들 수 있다.</p><figure class="paper-figure system-flow">
+<section class="collection-evidence-section" id="policy-sampling"><h3>기존 갱신 주기에 따른 표본 분리</h3>
+<p class="body-copy">리뷰와 카테고리 층별 최소 수량을 먼저 확보하고 회차마다 최대 1만 카탈로그를 뽑았습니다. 같은 회차는 seed와 카탈로그 ID로 다시 만들 수 있습니다.</p><figure class="paper-figure system-flow">
 <figcaption>후보 풀에서 분석 가중치까지</figcaption>
 <div class="flow-row">
 <div><span>Candidate pool</span><strong>층별 quota 충족</strong><small>최대 8회 확장</small></div><i>→</i>
@@ -973,7 +1007,7 @@ policyLowestTotalPrice = ambiguous ? null : observedLowest;</code></pre>
 </section>
 
 <div class="case-evidence-group"><h3 class="case-evidence-subheading">층별 배분 코드와 표본 편중 실험</h3>
-<p class="body-copy">기준값은 리뷰 구간에 따라 4시간·22시간 주기로 갱신되던 운영 원장에서 가져왔다. 후보 수만 채우면 희소한 리뷰·카테고리 층이 비기 때문에, 전체 수량과 층별 최소 수량을 동시에 만족할 때까지 후보 풀을 최대 8회 확장했다. 그 안에서 회차별 최대 1만 카탈로그를 새로 뽑았다. 고정 코호트가 아니므로 동일 카탈로그가 다른 회차에 다시 선택될 수 있다.</p>
+<p class="body-copy">기준값은 리뷰 구간에 따라 4시간·22시간 주기로 갱신되던 운영 원장에서 가져왔습니다. 후보 수만 채우면 희소한 리뷰·카테고리 층이 비기 때문에, 전체 수량과 층별 최소 수량을 동시에 만족할 때까지 후보 풀을 최대 8회 확장했습니다. 그 안에서 회차별 최대 1만 카탈로그를 새로 뽑았습니다. 고정 코호트가 아니므로 동일 카탈로그가 다른 회차에 다시 선택될 수 있습니다.</p>
 <div class="code-block">
 <div class="code-meta"><span>sampling.ts</span><span>allocation · reproducible draw · design weight</span></div>
 <pre><code>const reviewWeight = { '0': 1, '1-9': 2, '10-99': 3, '100+': 4 };
@@ -989,21 +1023,12 @@ selected = rows
 analysisWeight = candidateCountInStratum / selectedCount;</code></pre>
 </div>
 <h3>카테고리 그룹 간 표본 비율 4.21배 → 2.30배</h3>
-<p class="body-copy">리뷰 구간에는 <code>1:2:3:4</code> 목표 비중을, 카테고리 그룹과 개별 카테고리에는 각각 <code>N^0.35</code>와 <code>N^0.50</code> 완화 지수를 적용했다. 대규모 층의 표본 독점을 줄이되 작은 층을 과도하게 소진하지 않는 배분이다. 선택 순서는 <code>seed + catalogId</code>의 SHA-256 해시로 고정해 같은 회차를 재현할 수 있게 했고, 새 회차에는 새 표본을 만들었다.</p>
+<p class="body-copy">리뷰 구간에는 <code>1:2:3:4</code> 목표 비중을, 카테고리 그룹과 개별 카테고리에는 각각 <code>N^0.35</code>와 <code>N^0.50</code> 완화 지수를 적용했습니다. 대규모 층의 표본 독점을 줄이되 작은 층을 과도하게 소진하지 않는 배분입니다. 선택 순서는 <code>seed + catalogId</code>의 SHA-256 해시로 고정해 같은 회차를 재현할 수 있게 했고, 새 회차에는 새 표본을 만들었습니다.</p>
 </div>
-</div></details>
-</div>
-<div class="collection-decision"><h3>초기 표본에서 판매처 4곳 이상의 불일치 위험 6.36배</h3>
-<p>4일 동안 같은 조건에서 두 시점 모두 가격을 직접 읽은 판정 64,507건을 분석했다. 같은 카탈로그의 반복 관측을 포함한 수치다. 쿠팡·네이버를 제외한 초기 표본에서 층별 추출 확률의 역수로 가중하고 관측 간격을 보정했다. 판매처가 4곳 이상일 때 시간당 불일치 위험은 1곳일 때의 6.36배였다. 주로 다른 판매처가 최저가를 역전한 경우였다. 관측 실패에 따른 표본 편향과 반복 관측 간 의존성은 남아 있다.</p>
-<figure class="section-visual" id="policy-evidence">
-<picture><source height="379" media="(max-width: 690px)" srcset="/levit/assets/editorial/policy-state-matrix.svg?v=1#compact" width="340"/><img alt="최저가 경쟁 판매처 수와 혜택가 변동 판매처 연결 여부를 조합한 여섯 상태의 모집단 비중과 추정 가능 여부이다. 1개·포함 셀은 0.9%이며 관측점이 부족한다." decoding="async" height="281" src="/levit/assets/editorial/policy-state-matrix.svg?v=1" width="864"/></picture>
-
-<figcaption>상대 우선순위는 비교 가능한 직접 관측으로 계산했다.</figcaption>
-</figure>
-
-<details class="collection-evidence"><summary>위험군 원본 표와 경과 시간 집계 코드</summary><div class="collection-evidence-body">
-<section class="collection-evidence-section" id="policy-estimation"><h3>Estimation · 층별 가중치와 경과 시간</h3>
-<p class="body-copy">층별 후보 수를 선택 수로 나눈 값으로 가중치를 계산했다. 4일 동안의 64,507건은 반복 관측을 포함하며, 양쪽 가격이 실제 관측값이고 비교 계약을 통과한 판정만 포함한다.</p><div class="equation"><span>구간 내 위험이 일정하다는 근사</span><strong>λ = −ln(1 − p) / t</strong><p>한 개의 λ로 전체 시간을 설명하지 않고, 같은 조건 안에서 상대 위험 순서를 비교하는 데만 사용했다.</p></div><figure class="paper-figure hazard-figure" id="price-seller-risk">
+</div><a class="reading-return" href="#reading-index">↑ 본문 목차</a></details>
+<details class="collection-evidence" id="reading-detail-10" open=""><summary>위험군 원본 표와 경과 시간 집계 코드</summary><div class="collection-evidence-body">
+<section class="collection-evidence-section" id="policy-estimation"><h3>층별 추출 확률과 경과 시간 보정</h3>
+<p class="body-copy">층별 후보 수를 선택 수로 나눈 값으로 가중치를 계산했습니다. 4일 동안의 64,507건은 반복 관측을 포함하며, 양쪽 가격이 실제 관측값이고 비교 계약을 통과한 판정만 포함합니다.</p><div class="equation"><span>구간 내 위험이 일정하다는 근사</span><strong>λ = −ln(1 − p) / t</strong><p>한 개의 λ로 전체 시간을 설명하지 않고, 같은 조건 안에서 상대 위험 순서를 비교하는 데만 사용했습니다.</p></div><figure class="paper-figure hazard-figure" id="price-seller-risk">
 <figcaption>연결 판매처 수별 가격 불일치 위험 · %/h</figcaption>
 <div class="hazard-row"><span>1개</span><div class="hazard-track"><i style="--w:15.7%"></i></div><strong>0.61</strong><small>재가격 0.56 · 교체 0.05</small></div>
 <div class="hazard-row"><span>2–3개</span><div class="hazard-track"><i style="--w:40.1%"></i></div><strong>1.56</strong><small>재가격 0.61 · 교체 0.94</small></div>
@@ -1021,13 +1046,13 @@ analysisWeight = candidateCountInStratum / selectedCount;</code></pre>
 <tr><th>4개+</th><td><strong>7.0%</strong><span>정밀도 확보</span></td><td><strong>43.1%</strong><span>정밀도 확보</span></td></tr>
 </tbody>
 </table></div><h3>모집단 약 99%를 포괄한 다섯 가지 조합</h3>
-<p class="body-copy">최저가 경쟁 판매처 수 <code>1 / 2–3 / 4+</code>와 실시간 혜택가가 변동하는 판매처의 연결 여부를 교차해 6개 셀을 구성했다. 구현에서는 해당 신호를 11번가 연결 상태로 관측했다. 표본 비중이 아니라 실제 카탈로그 모집단 비중으로 다시 합산했고, 관측점이 부족한 1개 셀은 수치를 채우지 않고 별도 표시했다.</p>
+<p class="body-copy">최저가 경쟁 판매처 수 <code>1 / 2–3 / 4+</code>와 실시간 혜택가가 변동하는 판매처의 연결 여부를 교차해 6개 셀을 구성했습니다. 구현에서는 해당 신호를 11번가 연결 상태로 관측했습니다. 표본 비중이 아니라 실제 카탈로그 모집단 비중으로 다시 합산했고, 관측점이 부족한 1개 셀은 수치를 채우지 않고 별도 표시했습니다.</p>
 <p class="table-note">모집단 비중은 반올림 값. 연결 판매처 수는 원인이 아닌 스케줄러 입력 상태로 사용.</p>
 </div>
 
 <div class="case-evidence-group"><h3 class="case-evidence-subheading">시간당 위험 추정, 분석 코드와 관측 수치</h3>
 <h3>직접 관측한 가격만 가중 집계</h3>
-<p class="body-copy">가중치만 적용해도 실패 응답이나 캐시 가격이 모집단 추정에 섞이면 실시간 위험도가 아니다. 기준값의 경과 시간이 없거나 0 이하인 건, Stage 02의 비교 계약을 통과하지 못한 건, 실시간 winner 가격이 캐시인 건을 각각 제외 사유로 집계했다. 분석 집합에는 양쪽 가격이 실제 관측인 판정만 남겼다.</p>
+<p class="body-copy">가중치만 적용해도 실패 응답이나 캐시 가격이 모집단 추정에 섞이면 실시간 위험도가 아닙니다. 기준값의 경과 시간이 없거나 0 이하인 건, Stage 02의 비교 계약을 통과하지 못한 건, 실시간 winner 가격이 캐시인 건을 각각 제외 사유로 집계했습니다. 분석 집합에는 양쪽 가격이 실제 관측인 판정만 남겼습니다.</p>
 <div class="code-block">
 <div class="code-meta"><span>cell-rollup.ts</span><span>analytic-set gate</span></div>
 <pre><code>if (ageHours &lt;= 0) continue;
@@ -1046,7 +1071,7 @@ exposureHours += ageHours;
 if (cell !== 'stable_winner') weightedMismatch += analysisWeight;</code></pre>
 </div>
 <h3>표집 조건과 실행 시점의 상태를 결합한 집계 키</h3>
-<p class="body-copy">각 판정을 바로 평균내지 않고 시간, 표집 층, 카탈로그 상태를 교차한 셀에 누적했다. 같은 정책 슬라이스를 다시 계산할 수 있고, 분석에서 확인한 상태를 별도 변환 없이 스케줄러 입력으로 옮길 수 있는 형태다.</p>
+<p class="body-copy">각 판정을 바로 평균내지 않고 시간, 표집 층, 카탈로그 상태를 교차한 셀에 누적했습니다. 같은 정책 슬라이스를 다시 계산할 수 있고, 분석에서 확인한 상태를 별도 변환 없이 스케줄러 입력으로 옮길 수 있는 형태입니다.</p>
 <div aria-label="검증 기록 표" class="collection-table-scroll" role="region" tabindex="0"><table class="paper-table">
 <thead><tr><th>축</th><th>저장한 셀 키와 통계량</th></tr></thead>
 <tbody>
@@ -1056,7 +1081,7 @@ if (cell !== 'stable_winner') weightedMismatch += analysisWeight;</code></pre>
 <tr><th>누적 통계</th><td><code>judged</code>, <code>weightedJudged</code>, <code>exposureHours</code>, <code>weightedMismatch</code>, <code>winnerChanged</code>, <code>sameWinnerPriceChanged</code></td></tr>
 </tbody>
 </table></div><h3>경과 시간 보정 후 전체 위험 6.36배와 최저가 교체 위험 49배</h3>
-<p class="body-copy"><strong>64,507건</strong>은 4일간 완료된 회차에서 기준값과 재관측값이 모두 실제 관측이고 비교 계약을 통과한 카탈로그 판정의 누적값이다. 고유 카탈로그 수, HTTP 요청 수, SKU 쌍 수가 아니며 동일 카탈로그의 반복 관측을 포함한다.</p>
+<p class="body-copy"><strong>64,507건</strong>은 4일간 완료된 회차에서 기준값과 재관측값이 모두 실제 관측이고 비교 계약을 통과한 카탈로그 판정의 누적값입니다. 고유 카탈로그 수, HTTP 요청 수, SKU 쌍 수가 아니며 동일 카탈로그의 반복 관측을 포함합니다.</p>
 <figure class="paper-figure mismatch-figure">
 <figcaption>64,507건 중 0.5% 이상 가격 불일치 2,190건</figcaption>
 <div class="mismatch-total"><span>Comparable judgments · 4 days</span><strong>64,507</strong></div>
@@ -1068,7 +1093,7 @@ if (cell !== 'stable_winner') weightedMismatch += analysisWeight;</code></pre>
 
 
 <h3>판매처 4곳부터 둔화한 불일치 위험 증가폭</h3>
-<p class="body-copy">연결 판매처 수는 기준 원장에 매칭된 판매처 수이지 실제 시장 경쟁도를 뜻하지 않는다. 인과 변수로 해석하지 않고 실행 시점에 계산 가능한 재관측 상태로만 사용했다. 4개 이상부터 전체 위험은 거의 늘지 않았고, 1개 대비 차이의 대부분은 동일 오퍼 재가격보다 winner 교체에서 발생했다.</p>
+<p class="body-copy">연결 판매처 수는 기준 원장에 매칭된 판매처 수이지 실제 시장 경쟁도를 뜻하지 않습니다. 인과 변수로 해석하지 않고 실행 시점에 계산 가능한 재관측 상태로만 사용했습니다. 4개 이상부터 전체 위험은 거의 늘지 않았고, 1개 대비 차이의 대부분은 동일 오퍼 재가격보다 winner 교체에서 발생했습니다.</p>
 <h3>최저가 외 판매처의 혜택가 변동과 불일치 위험</h3>
 <figure class="paper-figure hazard-figure secondary-hazard">
 <figcaption>실시간 혜택가 변동 판매처(11번가) 연결 상태별 가격 불일치 위험 · %/h</figcaption>
@@ -1078,32 +1103,23 @@ if (cell !== 'stable_winner') weightedMismatch += analysisWeight;</code></pre>
 <p class="figure-note"><b>막대:</b> 그림 내 최댓값 6.72%/h = 100%.</p>
 </figure>
 </div>
-</div></details>
-</div>
-<div class="collection-decision"><h3>20시간 뒤 불일치율 예측 약 60%, 실측 21.7%</h3>
-<p>20시간 뒤 불일치율은 약 60%로 예측했지만 실측치는 21.7%였다. 4시간마다 갱신되는 상품이 장기 관측 표본에 거의 남지 않았다. 같은 카탈로그끼리 비교해도 약 1.4배의 과대 추정이 남았다. 판매처 구성은 검증 서버의 재수집 순위 계산에 반영했다. 기존 4시간·22시간 갱신 주기는 유지했다.</p>
-
-<details class="collection-evidence"><summary>관측 간격별 위험 추정과 정책 적용 범위</summary><div class="collection-evidence-body">
+</div><a class="reading-return" href="#reading-index">↑ 본문 목차</a></details>
+<details class="collection-evidence" id="reading-detail-11" open=""><summary>관측 간격별 위험 추정과 정책 적용 범위</summary><div class="collection-evidence-body">
 <h3>4시간과 22시간의 관측 간격 보정</h3>
 
-<p class="body-copy">누적 불일치 확률은 관측 간격이 길수록 커진다. 같은 시간 구간으로 맞출 수 없는 셀은 경과 시간 <code>t</code>와 사건 확률 <code>p</code>를 보존해 시간당 위험으로 환산했다. 스크립트는 시간 구간별 λ도 함께 비교한다. 긴 구간에서 λ가 계속 낮아지면 여러 번의 변동이 한 번의 불일치로 가려진 것으로 보고, 그 값으로 절대 주기를 정하지 않는다.</p>
+<p class="body-copy">누적 불일치 확률은 관측 간격이 길수록 커집니다. 같은 시간 구간으로 맞출 수 없는 셀은 경과 시간 <code>t</code>와 사건 확률 <code>p</code>를 보존해 시간당 위험으로 환산했습니다. 스크립트는 시간 구간별 λ도 함께 비교합니다. 긴 구간에서 λ가 계속 낮아지면 여러 번의 변동이 한 번의 불일치로 가려진 것으로 보고, 그 값으로 절대 주기를 정하지 않습니다.</p>
 
-<section class="collection-evidence-section" id="boundary"><h3>Decision · 상대 우선순위와 적용 한계</h3>
+<section class="collection-evidence-section" id="boundary"><h3>상대 순위 적용과 절대 주기 변경 보류</h3>
 <div class="decision-lines">
 <div><span>적용</span><strong>최저가 경쟁 판매처 수 × 실시간 혜택가 변동 여부에 따른 상대 위험 순서</strong><p>카탈로그의 현재 상태만으로 재관측 스케줄러가 계산할 수 있는 6개 위험군.</p></div>
-<div><span>보류</span><strong>기존 4시간·22시간 주기를 대체하는 절대 시간</strong><p>네이버 직접 관측 커버리지, 회차별 표집 확률, 장기 holdout과 되돌아옴 관측이 부족했다.</p></div>
-<div><span>후속 모델</span><strong>실제 관측값, winner 교체, 변동 폭, 경과 시간, 판정 사유</strong><p>학습 label을 먼저 설계한 작업은 아니지만, 저장된 판정 기록에서 freshness risk 목표값과 feature를 파생할 수 있다. 모델 학습·평가·서빙은 이 프로젝트의 범위가 아니다.</p></div>
+<div><span>보류</span><strong>기존 4시간·22시간 주기를 대체하는 절대 시간</strong><p>네이버 직접 관측 커버리지, 회차별 표집 확률, 장기 holdout과 되돌아옴 관측이 부족했습니다.</p></div>
+<div><span>후속 모델</span><strong>실제 관측값, winner 교체, 변동 폭, 경과 시간, 판정 사유</strong><p>학습 label을 먼저 설계한 작업은 아니지만, 저장된 판정 기록에서 freshness risk 목표값과 feature를 파생할 수 있습니다. 모델 학습·평가·서빙은 이 프로젝트의 범위가 아닙니다.</p></div>
 </div>
 </section>
-</div></details>
-</div>
-</section>
-</div>
-
-</article>
+</div></details></section></article>
 </main>
 <footer><span>Project 02 · 최저가 검증과 재수집 우선순위</span><span><a href="/levit/">포트폴리오 홈</a></span></footer>
 <script src="/levit/app.js?v=levit-112"></script>
 <script src="/levit/case-prose.js?v=levit-113"></script>
-</body>
+<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
 </html>

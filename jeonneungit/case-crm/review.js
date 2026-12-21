@@ -21,11 +21,11 @@
       },
       {
         title: "참조값 결정",
-        issue: "‘내원경로’ 값에 연결할 항목이 필요한다",
+        issue: "‘내원경로’ 값에 연결할 항목이 필요합니다",
         facts: [["원본 값", "지인 소개 · 8행"], ["대상 CRM", "유입 경로 · 소개 / 기타"]],
         label: "대상 유입 경로",
         options: [["referral", "소개"], ["other", "기타"]],
-        followup: "이 값을 가진 8행에 같은 규칙을 적용한다."
+        followup: "이 값을 가진 8행에 같은 규칙을 적용합니다."
       },
       {
         title: "원본 보존",
@@ -33,7 +33,7 @@
         facts: [["원본 컬럼", "비고 · 주 호소문제"], ["보존 예시", "이관 메모 · [비고] … [주 호소문제] …"]],
         label: "선택한 두 컬럼의 처리",
         options: [["memo", "원본 컬럼명을 붙여 이관 메모로 보존"], ["discard", "두 컬럼을 적재에서 제외"]],
-        followup: "보존을 선택하면 비어 있지 않은 항목만 원래 컬럼명과 함께 표시된다."
+        followup: "보존을 선택하면 비어 있지 않은 항목만 원래 컬럼명과 함께 표시됩니다."
       }
     ];
     const validationStep = stages.length;
@@ -59,7 +59,7 @@
     function render(focus = false) {
       renderNavigation();
       if (finished) {
-        workarea.innerHTML = '<div class="step-content completed"><h3>예시 실행 완료</h3><p>검증한 미리보기를 적재 입력으로 확정했다. 이 예시는 실제 데이터를 저장하지 않는다.</p><button type="button" data-action="restart">다시 살펴보기</button></div>';
+        workarea.innerHTML = '<div class="step-content completed"><h3>예시 실행 완료</h3><p>검증한 미리보기를 적재 입력으로 확정했습니다. 이 예시는 실제 데이터를 저장하지 않습니다.</p><button type="button" data-action="restart">다시 살펴보기</button></div>';
       } else if (current < validationStep) {
         const stage = stages[current];
         const choice = decisions[current];

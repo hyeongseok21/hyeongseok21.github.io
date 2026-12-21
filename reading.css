@@ -1,0 +1,77 @@
+/* The outline links to the continuous article, including its open evidence. */
+body.case-reading .article nav.reading-index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 0 1.4rem;
+  margin: 1.2rem 0 2.3rem;
+  padding: .72rem 0;
+  border-block: 1px solid #dfe5ed;
+  counter-reset: chapter;
+}
+body.case-reading .article nav.reading-index a {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  padding: .44rem .15rem;
+  color: #34475e;
+  font-size: .93rem;
+  font-weight: 550;
+  line-height: 1.52;
+  letter-spacing: -.022em;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+body.case-reading .article nav.reading-index a::before {
+  counter-increment: chapter;
+  content: counter(chapter, decimal-leading-zero);
+  font: 600 .78rem/1.4 system-ui,sans-serif;
+  color: #526c88;
+  font-variant-numeric: tabular-nums;
+}
+body.case-reading .article nav.reading-index a:hover,
+body.case-reading a.reading-ref:hover { color: #105eaa; text-decoration: underline; }
+body.case-reading .article :is(section, h2, h3, h4, details, nav.reading-index)[id] { scroll-margin-top: 6rem; }
+body.case-reading .article section.reading-proof-list {
+  margin: 3.25rem 0 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid #b8c6d6;
+  min-width: 0;
+}
+body.case-reading .reading-proof-list > details { min-width: 0; max-width: 100%; margin: 1.9rem 0; }
+body.case-reading .article details[open] > summary {
+  color: #304963;
+  font-size: 1.03rem;
+  font-weight: 650;
+  line-height: 1.55;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+body.case-reading a.reading-ref {display:block; font-weight:550; font-size:.92rem; margin: .85rem 0; color: #245994; line-height:1.6}
+body.case-reading .reading-top {
+  position: fixed;
+  right: 1.15rem;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 5;
+  font: 550 14px/1.4 system-ui, sans-serif;
+  padding: .52rem .84rem;
+  border-radius: 2rem;
+  border: 1px solid #d5dee9;
+  color: #34475e;
+  background: white;
+  text-decoration: none;
+}
+@media (max-width: 800px) {
+  body.case-reading .article nav.reading-index {grid-template-columns: minmax(0,1fr); margin:1rem 0 1.6rem}
+  body.case-reading .article nav.reading-index a {font-size:.89rem; padding:.33rem .05rem;}
+}
+@media (max-width: 1120px), print {
+  body.case-reading .reading-top {display:block; position:static; width:fit-content; margin:1rem auto;}
+}
+@media print {body.case-reading .reading-top {display:none}}
+body.case-reading .article .reading-return {display:block; width:fit-content; margin:1.25rem 0 .35rem auto; font-size:.86rem; font-weight:550; color:#425e7f}
+body.case-reading .article .reading-index + .case-prose > section:first-child {margin-top:0}
+body.case-reading .article .reading-proof-list > details > summary {letter-spacing:-.018em}
+body.case-reading .reading-index a:focus-visible, body.case-reading .reading-top:focus-visible {outline: 2px solid #175ea8;outline-offset:2px}

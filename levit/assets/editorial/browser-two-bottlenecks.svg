@@ -18,7 +18,7 @@
     <text x="456" y="58" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">RSS 합계와 container working set 구분</text>
     <text x="456" y="77" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">8 lanes · warm/anchor gate 2</text>
     <text x="456" y="96" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">선행 제어 구조의 운영 적절성 검증</text>
-    <text x="14" y="147" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">두 문제는 다른 변경·관측 구간이며 브라우저 자체 속도 개선을 뜻하지 않는다.</text>
+    <text x="14" y="147" font-size="15" font-weight="400" fill="#54635b" text-anchor="start">두 문제는 다른 변경·관측 구간이며 브라우저 자체 속도 개선을 뜻하지 않습니다.</text>
   </g>
   <view id="compact" viewBox="0 191 340 289" />
   <g transform="translate(0 191)" font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif">
@@ -33,6 +33,6 @@
     <text x="23" y="191" font-size="15" font-weight="400" fill="#465550" text-anchor="start">RSS 합계와 working set 구분</text>
     <text x="23" y="213" font-size="15" font-weight="400" fill="#465550" text-anchor="start">8 lanes · warm/anchor gate 2</text>
     <text x="23" y="235" font-size="15" font-weight="400" fill="#465550" text-anchor="start">선행 제어 구조의 운영 적절성 검증</text>
-    <text x="13" y="272" font-size="15" font-weight="400" fill="#465550" text-anchor="start">두 결과는 서로 다른 관측 구간이다.</text>
+    <text x="13" y="272" font-size="15" font-weight="400" fill="#465550" text-anchor="start">두 결과는 서로 다른 관측 구간입니다.</text>
   </g>
 </svg>

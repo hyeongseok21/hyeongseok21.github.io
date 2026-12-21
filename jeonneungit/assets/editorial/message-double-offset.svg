@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="340" height="159" viewBox="0 0 340 159" role="img" aria-labelledby="title description">
   <title id="title">메시지 누락이 생긴 페이지 처리</title>
-  <desc id="description">기존에는 개별 소스 조회에서 offset을 적용하고 합친 목록을 다시 잘라 일부 메시지가 누락됐다.</desc>
+  <desc id="description">기존에는 개별 소스 조회에서 offset을 적용하고 합친 목록을 다시 잘라 일부 메시지가 누락됐습니다.</desc>
   <g font-family="-apple-system, BlinkMacSystemFont, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
     <rect x="0" y="0" width="340" height="159" rx="8" fill="#fff" stroke="none"/>
     <rect x="10" y="8" width="320" height="62" rx="8" fill="#eaf4ee" stroke="#a7c9b8"/>

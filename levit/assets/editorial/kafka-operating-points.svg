@@ -63,7 +63,7 @@
     <rect x="12" y="285" width="316" height="10" rx="3" fill="#e9eeeb" />
     <rect x="12" y="285" width="316.0" height="10" rx="3" fill="#387453" />
     <text x="12" y="316" font-size="15" font-weight="400" fill="#465550" text-anchor="start">복합 변경 · 560초 관측</text>
-    <text x="12" y="341" font-size="15" font-weight="400" fill="#465550" text-anchor="start">서로 다른 운영점의 관측값이다.</text>
-    <text x="12" y="362" font-size="15" font-weight="400" fill="#465550" text-anchor="start">초기 canary 2.2건/초는 pod당 수치이다.</text>
+    <text x="12" y="341" font-size="15" font-weight="400" fill="#465550" text-anchor="start">서로 다른 운영점의 관측값입니다.</text>
+    <text x="12" y="362" font-size="15" font-weight="400" fill="#465550" text-anchor="start">초기 canary 2.2건/초는 pod당 수치입니다.</text>
   </g>
 </svg>

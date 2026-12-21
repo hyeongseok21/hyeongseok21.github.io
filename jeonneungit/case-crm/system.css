@@ -4,11 +4,11 @@
   max-width: var(--reading-line);
 }
 
-#case-story #crm-customer-example {
+:is(#case-story, #reading-evidence) #crm-customer-example {
   max-width: 32rem;
 }
 
-#case-story .crm-rework-figure {
+:is(#case-story, #reading-evidence) .crm-rework-figure {
   min-width: 0;
   margin: 0;
   scroll-margin-top: 1rem;
@@ -124,7 +124,7 @@
   content: "";
 }
 
-#case-story .crm-rework-label {
+:is(#case-story, #reading-evidence) .crm-rework-label {
   grid-column: 1 / 4;
   grid-row: 3;
   margin: .3rem 0 0;
@@ -149,23 +149,23 @@
   margin-block: .8rem;
 }
 
-#case-story .crm-manager-panel {
+:is(#case-story, #reading-evidence) .crm-manager-panel {
   min-width: 0;
   margin: 0;
 }
 
-#case-story .crm-migration-compare .crm-comparison-heading {
+:is(#case-story, #reading-evidence) .crm-migration-compare .crm-comparison-heading {
   margin: 0;
   color: var(--reading-title);
   font-size: 1.05rem;
   font-weight: 700;
 }
 
-#case-story .crm-rework-figure .crm-comparison-heading {
+:is(#case-story, #reading-evidence) .crm-rework-figure .crm-comparison-heading {
   margin-bottom: .55rem;
 }
 
-#case-story .crm-rework-figure .crm-comparison-heading > span { color: #865223; }
+:is(#case-story, #reading-evidence) .crm-rework-figure .crm-comparison-heading > span { color: #865223; }
 
 #case-story .crm-measured-result {
   display: grid;
@@ -957,7 +957,7 @@
 .crm-profile-counts > div + div { border-inline-start: 1px solid var(--reading-divider); }
 .crm-profile-counts strong { color: var(--reading-accent); }
 .crm-profile-counts span,
-#case-story .crm-profile-caption { font-size: .84rem; }
+:is(#case-story, #reading-evidence) .crm-profile-caption { font-size: .84rem; }
 
 .crm-prompt-pair {
   display: grid;
@@ -1044,7 +1044,7 @@
     left: .12rem;
     transform: rotate(-45deg);
   }
-  #case-story .crm-rework-label {
+  :is(#case-story, #reading-evidence) .crm-rework-label {
     grid-column: 1 / -1;
     grid-row: 7;
     margin-top: .1rem;
