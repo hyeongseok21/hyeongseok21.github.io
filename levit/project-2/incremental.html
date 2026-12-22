@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="description" content="스마트스토어와 카페24의 초기 상품 목록은 약 1,744만 행이었습니다. 매주 판매처별 목록을 다시 읽되, 이전에 없던 상품 ID만 상세 조회로 넘기는 구조를 구현했습니다."/>
+<title>첫 수집과 주간 갱신을 잇는 증분 파이프라인 | 서형석</title>
+<link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-layout.css?v=2" rel="stylesheet">
+
+<link href="/reading.css?v=2" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=2" rel="stylesheet">
+</head>
+<body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
+<div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
+<header class="site-header">
+<a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
+<nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/case-studies/coverage.html">Project 03 · 상품 보유율</a></nav>
+</header>
+
+<main class="collection-main">
+<article class="article collection-article">
+<header class="article-header collection-header">
+<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>04 · 증분 갱신</b></div>
+<h1>첫 수집과 주간 갱신을 잇는 증분 파이프라인</h1>
+<p class="dek">스마트스토어와 카페24의 초기 상품 목록은 약 1,744만 행이었습니다. 매주 판매처별 목록을 다시 읽되, 이전에 없던 상품 ID만 상세 조회로 넘기는 구조를 구현했습니다.</p>
+</header>
+<nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
+<a id="tab-overview" href="/levit/project-2/">개요</a>
+<a id="tab-targeting" href="/levit/project-2/targeting.html">판매처 선정</a>
+<a id="tab-discovery" href="/levit/project-2/discovery.html">판매처 검색</a>
+<a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span>상품 수집</a>
+<a id="tab-contracts" aria-current="page" href="/levit/project-2/incremental.html">증분 갱신</a>
+</nav>
+<nav aria-label="본문 목차" class="reading-index" id="reading-index">
+<a href="#new-only">목록 전체 대조와 신규 ID 선별</a>
+<a href="#common-builder">첫 수집과 증분 수집의 공통 이벤트</a>
+<a href="#validation">발행한 5,913건과 S3에서 검증한 584건</a>
+<a href="#handoff">단계별 운영 검증과 증분 수집 인계</a>
+</nav>
+<div class="case-prose story-flow" id="case-story">
+<section class="story-step" id="new-only">
+<span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><h2>목록 전체 대조와 신규 ID 선별</h2>
+<p>새 상품이 검색 상단에 올라올 때까지 기다리면 처음과 같은 누락이 생깁니다. 판매처별로 상품 목록을 다시 읽어 기존 ID와 대조하고, 처음 발견한 상품에만 <code>kind="new"</code>를 표시했습니다.</p>
+<figure class="fx fx-pairs"><figcaption>예시 · 지난주 상품 A와 B에 C가 추가된 경우</figcaption>
+<div><span>첫 수집</span><b>목록 A · B</b><em>상세 A · B</em></div>
+<div><span>다음 주</span><b>목록 A · B · C</b><em>상세 C만</em></div>
+<small>초기 수집과 주간 갱신 모두 판매처별 목록 전체를 읽습니다.</small></figure>
+<p>이렇게 하면 기존 상품의 상세 페이지를 다시 열지 않고도 새 상품을 찾아낼 수 있습니다. 기존 상품의 가격 갱신은 별도 작업입니다.</p>
+</section>
+<section class="story-step" id="common-builder">
+<h2>첫 수집과 증분 수집의 공통 이벤트</h2>
+<p>처음 확보한 ID를 일괄로 넣을 때와 매주 새 ID를 넘길 때 상품 식별자가 달라지면 같은 상품이 두 번 쌓일 수 있습니다. 두 경로가 같은 함수로 상세 조회 작업을 만들도록 통일했습니다.</p>
+<figure class="fx fx-merge">
+<figcaption>두 입력이 합쳐지는 상세 수집 경로</figcaption>
+<div class="fx-inputs"><div><b>첫 수집</b>대상 상품 전체</div><div><b>주간 갱신</b>처음 발견한 ID만</div></div>
+<div class="fx-junction" aria-hidden="true"></div>
+<div class="fx-hub"><b>공통 작업 생성 함수</b>판매처 식별자 · 상품 ID · 회차</div>
+<div class="fx-destination">상세 조회 <i>→</i> Kafka <i>→</i> S3 <i>→</i> Bronze</div>
+</figure>
+<p>판매처 식별자를 남긴 채 기존 상품 상세 결과 형식에 맞춰 발행했습니다. 같은 회차의 재시도는 이벤트 ID로 걸러내고, 수집 결과는 기존 저장 경로에서 플랫폼별 원본 테이블로 전달합니다.</p>
+</section>
+<section class="story-step" id="validation">
+<h2>발행한 5,913건과 S3에서 검증한 584건</h2>
+<p>브로커가 결과를 받았다고 해서 최종 테이블에 구매 옵션까지 남았다고 볼 수는 없습니다. 별도로 진행한 카페24 기간할인 옵션 보정에서 이 차이를 확인했습니다.</p>
+<p>과거 후보 43,871건을 전부 다시 읽어 옵션을 복원한 5,913건을 Kafka에 발행했습니다. S3에는 10개 파티션의 파일이 도착했고 한 파일의 584건에서 실행 ID와 옵션 조합을 확인했습니다. 당시 Databricks Bronze 반영 여부는 확인하지 못했습니다.</p>
+<a class="story-next" href="/levit/project-2/contracts.html">기간할인과 다축 옵션의 복원 조건 →</a>
+</section>
+<section class="story-step" id="handoff">
+<h2>단계별 운영 검증과 증분 수집 인계</h2>
+<p>저는 검색과 상품 수집을 따로 실행해 각 단계의 처리량과 수집 결과를 검증했습니다. 필요한 상품 데이터를 이미 확보해 <strong>전 과정을 한 회차로 묶어 실행하지는 않았습니다.</strong></p>
+<p>주간 갱신에서 신규 상품을 넘기는 코드와 재시작 위치, 배포 및 작업 재개 순서를 정리해 다음 담당자에게 증분 수집 운영을 인계했습니다.</p>
+<a class="story-next" href="/levit/project-2/#time-estimates">회차당 24시간 목표와 단계별 환산값 →</a>
+<details class="story-proof" open=""><summary>초기 수집과 주간 갱신의 공통 저장 경로</summary>
+<figure class="system-architecture p2-system-architecture">
+<figcaption>처음 전체를 수집할 때와 이후 바뀐 대상을 갱신할 때 사용하는 공통 경로</figcaption>
+<div class="p2-trigger-row"><span>최초 전체 수집</span><i>또는</i><span>주기 갱신</span></div>
+<div class="p2-architecture-flow">
+<section class="p2-arch-boundary control-plane">
+<header><span>대상 선정</span><strong>alwayz-pmf-monorepo</strong></header>
+<div><b>수요 스냅샷 생성</b><small>검색어 범위와 실행 이력 기록</small></div>
+<div><b>판매처 작업 계획</b><small>도메인 통합 · 우선순위 · 다음 실행 시점</small></div>
+</section>
+<div class="p2-arch-edge"><span>수집할 판매처 목록 전달</span><i>→</i></div>
+<section class="p2-arch-boundary scraper-plane">
+<header><span>수집 실행</span><strong>pmf-scraper-monorepo</strong></header>
+<div><b>API Server</b><small>검색 작업 접수 · 묶음 요청 · 프록시 선택</small></div>
+<div><b>Worker Server</b><small>목록·상품 수집 · 브라우저 상태 재사용</small></div>
+</section>
+<div class="p2-arch-edge"><span>판매처별 작업과 수집 결과 전달</span><i>→</i></div>
+<section class="p2-arch-boundary data-plane">
+<header><span>보관과 분석</span><strong>Kafka → S3 → Databricks</strong></header>
+<div><b>Kafka</b><small>작업·결과 전달과 장애 후 재개 위치 관리</small></div>
+<div><b>S3 / Bronze</b><small>원본 보관 · 중복을 흡수하며 테이블 반영</small></div>
+</section>
+</div>
+</figure></details>
+<a class="story-next" href="/levit/assets/editorial/collection-workflow.svg?v=1">판매처 선정과 수집·저장 구조 한눈에 보기 →</a>
+</section>
+</div>
+</article>
+</main>
+<footer><span>Project 01 · 패션 상품 수집</span><span><a href="/levit/">Portfolio home</a></span></footer>
+<script src="/levit/app.js?v=levit-112"></script>
+<script src="/levit/case-prose.js?v=levit-112"></script>
+<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
+</html>

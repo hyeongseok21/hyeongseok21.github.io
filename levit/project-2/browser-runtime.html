@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=1" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=2" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -25,16 +25,16 @@
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header">
-<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><a href="/levit/project-2/discovery.html">분산 수집</a><span>/</span>브라우저</div>
+<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><a href="/levit/project-2/backfill.html">상품 수집</a><span>/</span>상세</div>
 <h1>실행할 브라우저가 없는 큐의 90초 대기</h1>
 <p class="dek">스마트스토어 일부 상품은 브라우저에서 상세 페이지를 열어야 옵션을 읽을 수 있습니다. 브라우저가 모두 멈춘 뒤에도 새 요청은 큐에 쌓였고, 워커는 상품마다 90초를 기다렸습니다.</p>
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" href="/levit/project-2/">개요</a>
 <a id="tab-targeting" href="/levit/project-2/targeting.html">판매처 선정</a>
-<a id="tab-discovery" aria-current="location" href="/levit/project-2/discovery.html"><span id="tab-browser" aria-hidden="true"></span>분산 수집</a>
-<a id="tab-pipeline" href="/levit/project-2/backfill.html">주간 갱신</a>
-<a id="tab-contracts" href="/levit/project-2/contracts.html">옵션 보정</a>
+<a id="tab-discovery" href="/levit/project-2/discovery.html">판매처 검색</a>
+<a id="tab-pipeline" aria-current="location" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span>상품 수집</a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html">증분 갱신</a>
 </nav>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
 <a href="#lane-state">상품 여러 건이 공유하는 브라우저 세션</a>
@@ -130,8 +130,8 @@ async def _lane(self, index: int) -&gt; None:
 <tr><th scope="row">8</th><td>OFF</td><td>2,341</td><td>10</td><td>96.1%</td><td>16.4초</td><td>25.4초</td></tr>
 </tbody>
 </table></div></details>
-<a class="story-next" href="/levit/project-2/discovery.html#browser-stall">분산 수집 본문으로 돌아가기 →</a>
-<a class="story-next" href="/levit/project-2/backfill.html">초기 수집과 주간 갱신 →</a>
+<a class="story-next" href="/levit/project-2/backfill.html#price-history">상품 수집 본문으로 돌아가기 →</a>
+<a class="story-next" href="/levit/project-2/incremental.html">초기 수집과 주간 갱신 →</a>
 </section>
 </div>
 </article>

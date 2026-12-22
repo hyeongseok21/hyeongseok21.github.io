@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="description" content="판매처를 찾는 워커는 검색어를 200개씩 처리했습니다. 199개를 끝내도 마지막 한 건의 응답이 올 때까지 다음 묶음을 시작하지 못했습니다."/>
-<title>인기 검색어 368,093개의 분산 수집 | 서형석</title>
+<meta name="description" content="인기 검색어 368,093개로 판매처를 찾는 속도는 분당 약 280건이었습니다. 전부 검색하는 데만 21시간 55분이 걸리는 속도여서, 하루 안에 마치려면 상품 목록과 상세를 읽는 데 쓸 수 있는 시간이 두 시간 남짓이었습니다."/>
+<title>판매처 검색에만 예상 22시간 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=1" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=2" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -25,51 +25,64 @@
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header">
-<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>02 · 분산 수집</b></div>
-<h1>인기 검색어 368,093개의 분산 수집</h1>
-<p class="dek">판매처를 찾는 워커는 검색어를 200개씩 처리했습니다. 199개를 끝내도 마지막 한 건의 응답이 올 때까지 다음 묶음을 시작하지 못했습니다.</p>
+<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>02 · 판매처 검색</b></div>
+<h1>판매처 검색에만 예상 22시간</h1>
+<p class="dek">인기 검색어 368,093개로 판매처를 찾는 속도는 분당 약 280건이었습니다. 전부 검색하는 데만 21시간 55분이 걸리는 속도여서, 하루 안에 마치려면 상품 목록과 상세를 읽는 데 쓸 수 있는 시간이 두 시간 남짓이었습니다.</p>
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" href="/levit/project-2/">개요</a>
 <a id="tab-targeting" href="/levit/project-2/targeting.html">판매처 선정</a>
-<a id="tab-discovery" aria-current="page" href="/levit/project-2/discovery.html"><span id="tab-browser" aria-hidden="true"></span>분산 수집</a>
-<a id="tab-pipeline" href="/levit/project-2/backfill.html">주간 갱신</a>
-<a id="tab-contracts" href="/levit/project-2/contracts.html">옵션 보정</a>
+<a id="tab-discovery" aria-current="page" href="/levit/project-2/discovery.html">판매처 검색</a>
+<a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span>상품 수집</a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html">증분 갱신</a>
 </nav>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
+<a href="#keywords-batch">인기 검색어 조회 범위 42,200페이지로 축소</a>
 <a href="#discovery-diagnosis">동시 요청 상한 256건, 추정 평균 29건</a>
 <a href="#batch-wait">마지막 응답 하나에 묶인 199개 슬롯</a>
-<a href="#shared-slots">여러 묶음이 공유하는 실행 슬롯</a>
-<a href="#adaptive-concurrency">슬롯 공유 후 분당 처리량 중앙값 1,634건</a>
-<a href="#browser-stall">브라우저가 멈춘 뒤에도 남은 90초 대기</a>
+<a href="#shared-slots">묶음 간 슬롯 공유와 검색어별 재시도</a>
+<a href="#adaptive-concurrency">성공 건수와 실패율에 따른 동시 요청 제한</a>
+<a href="#search-time">후반 속도로 환산한 검색 시간 55~57분</a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
+<section class="story-step" id="keywords-batch">
+<h2>인기 검색어 조회 범위 42,200페이지로 축소</h2>
+<p>판매처를 검색하기 전에 어떤 검색어를 쓸지 정했습니다. 카테고리 422개에 365일과 필터 63개를 모두 조합해 상위 500개씩 조회하면 약 2억 4천만 페이지가 필요했습니다.</p>
+<p>판매처 발굴에는 최근 어떤 상품을 많이 찾는지가 중요했습니다. 최근 두 달을 한 구간으로 잡고 여성 연령대 네 구간에 집중하니 1,688개 조건, 총 42,200페이지로 수집 범위를 좁힐 수 있었습니다.</p>
+<p>한 조건의 25페이지를 다섯 장씩 묶어 요청했습니다. 같은 1~500위 목록을 얻는 데 걸린 시간은 시험 구간에서 134.2초에서 44.5초로 줄었습니다. 이렇게 모은 목록에서 중복을 뺀 뒤 검색어별로 판매처를 찾았습니다.</p>
+</section>
 <section class="story-step" id="discovery-diagnosis">
 <span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="related" aria-hidden="true"></span><span class="story-alias" id="evidence" aria-hidden="true"></span><span class="story-alias" id="where" aria-hidden="true"></span><h2>동시 요청 상한 256건, 추정 평균 29건</h2>
-<p>외부 연결 실패를 줄이려고 요청 경로를 바꾼 뒤에도 처리량은 분당 약 280건에 머물렀습니다. 요청 하나가 워커에 머무는 시간은 평균 6.2초였습니다. 리틀의 법칙으로 동시에 처리 중인 요청 수를 추정했습니다.</p>
+<p>판매처 검색에서 외부 연결 실패를 줄이려고 요청 경로를 바꿨지만 분당 약 280건에 머물렀습니다. 요청이 워커에 머문 시간은 평균 6.2초였습니다. 리틀의 법칙으로 동시에 처리 중인 요청 수를 추정했습니다.</p>
 <p class="story-formula">분당 280건 ÷ 60초 × 6.2초 ≈ 29건</p>
-<p>재시도와 내부 대기 시간이 섞여 있어 이 값만으로 실제 연결 수를 알 수는 없었습니다. 대신 워커에 빈자리가 생겼을 때 다음 검색어를 바로 꺼내는지 확인했습니다.</p>
+<p>재시도와 내부 대기가 섞여 실제 연결 수는 이 값과 다를 수 있습니다. 상한과 추정치의 차이가 커서 응답이 돌아온 자리에 다음 요청이 바로 들어오는지 확인했습니다.</p>
 </section>
 <section class="story-step" id="batch-wait">
 <span class="story-alias" id="symptom" aria-hidden="true"></span><h2>마지막 응답 하나에 묶인 199개 슬롯</h2>
-<p>슬롯은 워커가 요청 한 건을 실행할 수 있는 자리입니다. 기존 워커는 한 묶음의 응답을 전부 모은 뒤에야 다음 검색어를 받았습니다. 묶음 끝에서 기다리는 횟수를 줄이면 처리량이 늘어날지 확인했습니다.</p>
+<p>워커는 검색어 200개를 한 묶음으로 받았습니다. 199개를 먼저 끝내도 나머지 한 건이 끝나야 다음 묶음을 받았습니다. 그동안 먼저 끝난 요청의 자리는 비어 있었습니다.</p>
 <figure class="section-visual">
 <img alt="같은 연결 경로에서 검색 묶음 크기를 200개에서 2,000개로 변경하자 분당 약 280건에서 1,170건으로 관측됐습니다." decoding="async" height="151" src="/levit/assets/editorial/search-batch-throughput.svg" width="340"/>
 </figure>
-<p>같은 연결 경로에서 묶음 크기만 200개에서 2,000개로 늘리자 분당 약 280건에서 1,170건으로 늘었습니다. 다만 2,000번째 응답이 느리면 끝에서 다시 기다려야 했습니다.</p>
+<p>같은 연결 경로에서 묶음 크기만 2,000개로 키우자 처리량이 분당 약 1,170건으로 늘었습니다. 묶음 끝에서 기다리는 횟수를 줄이면 효과가 있었지만, 마지막 응답이 늦을 때마다 빈자리가 생기는 문제는 남았습니다.</p>
 </section>
 <section class="story-step" id="shared-slots">
-<span class="story-alias" id="intervention" aria-hidden="true"></span><span class="story-alias" id="slot-gate" aria-hidden="true"></span><h2>여러 묶음이 공유하는 실행 슬롯</h2>
-<p>여러 묶음이 한 슬롯 풀을 공유하도록 바꿨습니다. 먼저 끝난 검색어가 슬롯을 돌려주면 다음 묶음의 검색어도 곧바로 그 자리를 씁니다.</p>
+<span class="story-alias" id="intervention" aria-hidden="true"></span><span class="story-alias" id="slot-gate" aria-hidden="true"></span><h2>묶음 간 슬롯 공유와 검색어별 재시도</h2>
+<p>여러 묶음이 하나의 실행 슬롯 풀을 쓰도록 바꿨습니다. 요청 하나가 끝나면 어느 묶음에서든 대기 중인 다음 검색어를 그 자리에 넣습니다.</p>
 <figure class="section-visual">
 <picture><source height="357" media="(max-width: 690px)" srcset="/levit/assets/editorial/discovery-scheduling.svg?v=1#compact" width="340"/><img alt="가상의 네 실행 슬롯 시간축입니다. 기존에는 가장 늦은 요청이 끝날 때까지 다음 묶음이 대기했고, 변경 후에는 다른 묶음이 빈 슬롯을 바로 사용합니다." decoding="async" height="331" src="/levit/assets/editorial/discovery-scheduling.svg?v=1" width="864"/></picture>
 </figure>
-<p>완료 순서가 섞여도 재시작할 때 이미 찾은 판매처를 다시 검색할 필요는 없습니다. 성공한 결과를 먼저 저장하고 묶음별로 진행 상태를 기록해 실패한 검색어만 다시 보냈습니다.</p>
+<p>완료 순서가 섞여도 이미 찾은 판매처는 다시 검색할 필요가 없습니다. 성공한 결과를 먼저 저장하고 진행 상태는 묶음별로 기록해 실패한 검색어만 다시 보냈습니다.</p>
 </section>
 <section class="story-step" id="adaptive-concurrency">
-<span class="story-alias" id="recovery" aria-hidden="true"></span><span class="story-alias" id="result" aria-hidden="true"></span><h2>슬롯 공유 후 분당 처리량 중앙값 1,634건</h2>
-<p>공유 이후에도 동시 요청 상한이 같은 구간에서 성공 처리량이 약 ±20% 흔들렸습니다. 상한을 올려도 분당 성공 건수가 늘지 않으면 이전 값으로 되돌렸고, 실패율이 15%를 넘으면 상한을 절반으로 낮췄습니다.</p>
-<p>외부 연결 경로와 진행 상태 저장 설정도 바뀐 후반에는 분당 6,500~6,700건을 관측했습니다. 이 속도가 유지되면 전체 검색어에 55~57분이 걸린다는 계산입니다. 실제 수집은 여러 차례 재시작했습니다.</p>
+<h2>성공 건수와 실패율에 따른 동시 요청 제한</h2>
+<p>슬롯을 공유한 뒤 처리량 중앙값은 분당 1,634건이었습니다. 같은 상한에서도 성공 건수가 약 ±20% 흔들려, 요청을 더 보내도 실제로 찾는 판매처가 늘지 않는 구간이 있었습니다.</p>
+<p>이번 수집에서는 상한을 높인 뒤 분당 성공 건수가 늘지 않으면 이전 값으로 되돌렸습니다. 실패율이 15%를 넘으면 상한을 절반으로 낮췄습니다.</p>
+</section>
+<section class="story-step" id="search-time">
+<span class="story-alias" id="recovery" aria-hidden="true"></span><span class="story-alias" id="result" aria-hidden="true"></span><h2>후반 속도로 환산한 검색 시간 55~57분</h2>
+<p>외부 연결 경로와 진행 상태 저장 설정도 바꾼 후반에 <strong>분당 6,500~6,700건</strong>의 검색이 성공했습니다. 이 속도로 368,093개를 검색하면 약 55~57분입니다. 실제 작업은 설정을 바꾸며 여러 차례 재시작했습니다.</p>
+<p>검색 단계의 예상 시간을 한 시간 안팎으로 줄인 뒤에도 카페24 상품을 읽는 데만 하루가 넘게 걸릴 것으로 예상됐습니다. 다음으로 상품 상세 워커가 어디서 기다리는지 살폈습니다.</p>
+<a class="story-next" href="/levit/project-2/backfill.html">카페24 상세 784만 건의 처리 순서 →</a>
 <details class="story-proof" open=""><summary>실행 슬롯 공유와 묶음별 재시작 지점</summary>
 <div class="story-scroll" tabindex="0"><pre><code>async def run_window(window):
     for query in window:
@@ -81,13 +94,8 @@ async for result in shared_slot_gate.completed():
 
 # The window may close its checkpoint; it does not own execution capacity.
 checkpoint.close_when(failure_rate &lt;= .02 or failures &lt;= 2)</code></pre></div></details>
-</section>
-<section class="story-step" id="browser-stall">
-<h2>브라우저가 멈춘 뒤에도 남은 90초 대기</h2>
-<p>판매처를 찾은 뒤 스마트스토어 상품 상세를 읽는 단계에서는 정반대의 상황이 생겼습니다. 모든 브라우저가 멈춰 요청을 실행할 곳이 없는데도 워커는 큐에 새 상품을 넣었습니다.</p>
-<p>실행 가능한 브라우저가 하나도 없으면 90초를 기다리기 전에 재시도 대상으로 돌려보냈습니다. 정체된 파티션의 처리량은 분당 4건에서 87건으로 늘었습니다. 이 수치에는 바로 돌려보낸 요청도 포함됩니다.</p>
-<a class="story-next" href="/levit/project-2/browser-runtime.html">브라우저 초기화 제한과 운영 메모리 측정 →</a>
-<a class="story-next" href="/levit/project-2/backfill.html">패션 신상품의 주간 증분 수집 →</a>
+<span class="story-alias" id="browser-stall"></span>
+<a class="story-next" href="/levit/project-2/browser-runtime.html">관련 사례 · 스마트스토어 브라우저의 90초 대기 →</a>
 </section>
 </div>
 </article>
