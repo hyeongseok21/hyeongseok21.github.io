@@ -15,7 +15,7 @@
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=4"/>
+<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=5"/>
 </head>
 <body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -39,7 +39,37 @@
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="overview-page" data-stage="overview" id="overview" aria-label="프로젝트 요약"><span aria-hidden="true" class="story-alias" id="tab-overview"></span><span aria-hidden="true" class="story-alias" id="panel-overview"></span>
-<p class="project-brief">쇼포트 카탈로그 표본 788건을 대조하니 7.4%에서 저장된 최저가와 고객 화면에 표시된 가격이 달랐습니다. 구매 경로와 배송비를 화면과 같은 기준으로 맞춰 다시 비교하고, 검증 서버에서 판매처가 많은 상품부터 조회하도록 순서를 바꿨습니다.</p>
+<p class="project-brief">쇼포트에 저장된 최저가를 고객 화면과 대조하니 표본 788건 중 7.4%에서 가격이 달랐습니다. 구매 경로와 배송비까지 맞춰 가격을 다시 비교하고, 최저가가 자주 바뀌는 상품부터 조회하도록 순서를 바꿨습니다.</p>
+<h2>같은 운동화 한 켤레에 여섯 가지 가격</h2>
+<p>쇼포트는 판매처별 상품 옵션(<strong>SKU</strong>)을 모아 같은 옵션끼리 하나의 <strong>카탈로그</strong>로 묶습니다. 운동화라면 모델과 색상, 사이즈가 모두 같아야 합니다. 같은 SKU도 네이버나 다나와를 거치면 제휴 할인이 붙을 수 있습니다.</p>
+<figure class="price-map" id="sku-map">
+<figcaption>카탈로그 1개 → SKU 3개 → 구매 경로 6개<span>가상 예시 · 모두 무료 배송</span></figcaption>
+<div class="sku-root">에어포스 1 · 화이트 · 270mm</div>
+<div class="sku-tree">
+  <div class="sku-branch">
+    <div class="sku-shop"><span>SKU A</span> G마켓</div>
+    <div class="sku-quotes">
+      <div>본몰 <span>129,000원</span></div>
+      <div>네이버 경유 <span>125,000원</span></div>
+      <div>다나와 경유 <span>123,000원</span></div>
+    </div>
+  </div>
+  <div class="sku-branch">
+    <div class="sku-shop"><span>SKU B</span> 11번가</div>
+    <div class="sku-quotes">
+      <div>본몰 <span>127,000원</span></div>
+      <div class="sku-winner">네이버 경유 <span>121,000원</span></div>
+    </div>
+  </div>
+  <div class="sku-branch">
+    <div class="sku-shop"><span>SKU C</span> 스마트스토어</div>
+    <div class="sku-quotes">
+      <div>본몰 <span>124,000원</span></div>
+    </div>
+  </div>
+</div>
+<div class="map-note">본몰 최저가는 스마트스토어의 124,000원입니다. 제휴 할인까지 비교하면 <b>11번가의 네이버 경유 가격이 121,000원으로 가장 낮습니다.</b></div>
+</figure>
 <ol class="overview-list" aria-label="세 단계의 핵심 결정">
 <li><a href="#execution" data-open="execution">
 <span class="step-no">01</span>
@@ -60,15 +90,29 @@
 </section>
 <section class="story-step" data-stage="execution" id="execution"><span aria-hidden="true" class="story-alias" id="tab-system"></span><span aria-hidden="true" class="story-alias" id="system"></span><span aria-hidden="true" class="story-alias" id="reading-step-4"></span><span aria-hidden="true" class="story-alias" id="panel-system"></span>
 <h2>카탈로그 1만 건당 외부 요청 약 34.7만 회</h2>
-<p>한 시간에 카탈로그 1만 건을 다시 확인하는 게 목표였습니다. 카탈로그 하나에는 같은 옵션을 파는 여러 판매처가 있고, 한 판매처에서도 본몰·네이버·다나와를 거칠 때마다 가격이 달라집니다.</p>
-<p>12시간 동안의 평균 요청량을 카탈로그 1만 건으로 환산하면 경로별 조회는 약 20.7만 건, 재시도까지 포함한 외부 요청은 <strong>약 34.7만 회</strong>였습니다. 작업을 나누더라도 같은 판매처에 요청이 몰리면 재시도가 더 늘 수 있었습니다.</p>
+<p>한 시간에 카탈로그 1만 건의 최저가를 다시 확인하는 게 목표였습니다. 카탈로그 하나를 검증할 때 판매처별 상품 옵션(SKU)을 찾고, 각 SKU의 구매 경로마다 요청을 나눠 보냅니다. 이 <strong>팬아웃(fan-out)</strong> 구조에서는 판매처 세 곳이 각각 3개, 2개, 1개 경로를 지원하면 한 상품에만 여섯 번의 조회가 필요합니다.</p>
+<figure class="price-map" id="request-fanout">
+<figcaption>카탈로그당 평균 외부 요청 34.7회<span>12시간 평균을 1만 건 기준으로 환산</span></figcaption>
+<div class="request-bars">
+  <div><span>검증할 카탈로그</span><i aria-hidden="true" style="--size:2.88%"></i><b>10,000건</b></div>
+  <div><span>판매처별 SKU</span><i aria-hidden="true" style="--size:31.68%"></i><b>110,081개</b></div>
+  <div><span>구매 경로별 조회</span><i aria-hidden="true" style="--size:59.60%"></i><b>207,103건</b></div>
+  <div><span>재시도 포함 HTTP 요청</span><i aria-hidden="true" style="--size:100%"></i><b>347,467회</b></div>
+</div>
+<div class="map-note">구매 경로 하나를 한 번씩 조회하는 데 약 20.7만 회, 차단이나 타임아웃 등으로 <b>다시 요청하는 데 약 14만 회</b>가 들었습니다.</div>
+</figure>
+</section>
+<section class="story-step" data-stage="execution" id="catalog-wait">
+<h2>마지막 재시도까지 묶인 처리 슬롯</h2>
+<p>예를 들어 여섯 경로 중 11번가의 네이버 경유 가격만 늦게 도착하면, 먼저 받은 다섯 가격에서 최저가를 골랐다가 더 싼 상품을 놓칠 수 있습니다. 재시도가 끝나거나 마감 시각이 올 때까지 이 카탈로그가 처리 슬롯 하나를 차지합니다.</p>
+<p>동시에 처리하는 카탈로그를 늘리면 같은 판매처에 요청이 몰려 차단과 재시도가 늘었습니다. 그래서 두 파드에 카탈로그를 나눠 맡기고, <strong>판매처별 동시 요청 수와 카탈로그별 대기 시간</strong>을 각각 제한했습니다.</p>
 </section>
 <section class="story-step" data-stage="execution" id="price-system-architecture"><span aria-hidden="true" class="story-alias" id="system-deep-dive"></span><span aria-hidden="true" class="story-alias" id="shopport-book-caption"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span>
 <h2>운영 가격과 분리한 검증 기록</h2>
 <p>검증을 위해 새로 읽은 가격이 기존 최저가를 덮어쓰면 두 시점의 차이가 사라집니다. 회차를 시작할 때 비교할 카탈로그와 기준 가격을 먼저 정하고, 측정 결과는 운영 가격과 분리해 저장했습니다.</p>
 <ol class="observation-path" aria-label="분산 관측 순서">
 <li><b>표본 배분</b><span>리뷰 수와 카테고리에 따라 표본을 뽑고, 두 파드가 각각 5,000건을 맡습니다. 파드당 카탈로그 12건까지 동시에 처리합니다.</span></li>
-<li><b>병렬 조회</b><span>FastAPI 서버가 카탈로그별로 판매처의 상품 옵션(SKU)을 찾고, 각 구매 경로에 가격을 요청합니다.</span></li>
+<li><b>병렬 조회</b><span>FastAPI 서버가 각 SKU의 구매 경로를 병렬로 조회하고 카탈로그별로 결과를 모읍니다.</span></li>
 <li><b>결과 저장</b><span>워커가 100건씩 묶어 관측 시각, 가격 출처, 실패 사유와 기준가 비교 결과를 MongoDB에 남깁니다.</span></li>
 </ol>
 <p>기존 운영 워커가 Kafka를 거쳐 가격을 갱신하는 동안에도 검증 결과는 별도 컬렉션에 쌓입니다. 일부만 저장하고 작업이 끊긴 경우를 구별하려고 배치마다 마지막 실행 시각과 누적 저장 건수도 기록했습니다.</p>
@@ -80,7 +124,7 @@
 </section>
 <section class="story-step" data-stage="execution" id="price-admission-detail"><span aria-hidden="true" class="story-alias" id="price-admission-title"></span><span aria-hidden="true" class="story-alias" id="price-admission"></span>
 <h2>유효 응답률 5% 이하 판매처 조회 중단</h2>
-<p>다른 판매처의 응답이 모두 도착해도 네이버 재시도가 끝나야 다음 카탈로그를 시작할 수 있었습니다. 네이버 SKU 299개 중 297개가 차단된 구간에서 재시도로 판정이 달라진 상품은 한 건뿐이었습니다.</p>
+<p>네이버 SKU 299개 중 297개가 차단된 구간에서 재시도로 판정이 달라진 상품은 한 건뿐이었습니다. 이 구간에서는 재시도를 기다리는 동안 다른 카탈로그를 처리하는 편이 유리했습니다.</p>
 <p>처음에는 로그인 차단 비율이 90% 이상이고 유효한 응답이 5% 이하일 때만 조회를 건너뛰었습니다. 타임아웃과 파싱 실패가 늘자 로그인 차단 비율은 66%로 떨어졌고, 유효 응답 비율이 3.2%인데도 조회가 재개됐습니다.</p>
 <p>이후에는 가격이나 판매 상태를 판정할 수 있는 응답이 <strong>5% 이하</strong>인 판매처를 건너뛰고 15분 뒤 소량의 요청으로 복구 여부를 확인했습니다. 네이버와 스마트스토어는 호출 한도가 같아 15개 슬롯을 공유하고, 한 SKU의 순차 재시도는 슬롯 하나만 쓰도록 했습니다.</p>
 <figure class="price-compare" id="price-concurrency">
@@ -340,20 +384,38 @@
 <a class="stage-next" data-stage="contract" data-open="policy" href="#policy">03　판매처 수로 정한 재수집 순위 <span aria-hidden="true">→</span></a>
 <section class="story-step" data-stage="policy" id="policy"><span aria-hidden="true" class="story-alias" id="panel-policy"></span><span aria-hidden="true" class="story-alias" id="tab-policy"></span>
 <h2>4시간 주기 상품에 쏠린 관측 표본</h2>
-<p>최저가가 자주 어긋나는 상품부터 다시 조회하려고 불일치 건수를 집계했습니다. 그런데 4시간마다 조회하는 상품은 22시간마다 조회하는 상품보다 표본에 더 자주 들어왔습니다.</p>
-<p>하루 동안 전체 카탈로그의 6.9%에 해당하는 한 상품군이 관측 표본의 59.2%를 차지했습니다. 표본에 뽑힐 확률이 높은 집단의 가중치를 낮추고 관측 간격을 반영해 <strong>시간당 가격 불일치 위험</strong>을 비교했습니다.</p>
+<p>어떤 상품을 먼저 다시 조회할지 정하려고 최저가가 달라진 횟수를 셌습니다. 그런데 4시간마다 갱신하는 상품은 22시간마다 갱신하는 상품보다 더 자주 뽑혔습니다. 하루 집계에서는 전체 카탈로그의 6.9%인 상품군이 관측 표본의 59.2%를 차지했습니다.</p>
+<p id="policy-direct"><span aria-hidden="true" class="story-alias" id="policy-estimation"></span>먼저 같은 카탈로그의 기준 시점과 재조회 시점을 짝지었습니다. 두 시점 모두 고객 화면과 같은 조건으로 최저가를 비교할 수 있고 가격을 직접 확인한 경우만 남겼습니다. 캐시로 보완한 가격과 경과 시간을 알 수 없는 기록을 빼니 <strong>4일간 판정 64,507건</strong>이 남았습니다. 같은 카탈로그를 여러 번 비교한 기록도 포함합니다.</p>
+</section>
+<section class="story-step" data-stage="policy" id="policy-adjustment">
+<h2>4시간·22시간 표본의 시간당 위험 환산</h2>
+<p>가격을 다시 확인하기까지 22시간이 지난 상품은 4시간이 지난 상품보다 가격이 바뀔 기회가 많습니다. 두 집단을 비교하려면 표본에 뽑힐 확률과 관측 간격을 모두 보정해야 합니다.</p>
+<ol class="observation-path" aria-label="표본과 시간 보정 방법">
+<li><b>추출 확률</b><span>카테고리와 리뷰 수 구간별로 각 판정에 <strong>후보 수 ÷ 추출 수</strong>를 가중치로 줬습니다. 예를 들어 후보 100개에서 10개를 뽑으면 각 판정의 가중치는 10입니다.</span></li>
+<li><b>관측 간격</b><span>같은 조건과 시간 구간에서 가중치를 반영한 불일치 비율을 구했습니다. 구간 안에서 위험이 일정하다고 가정해 시간당 위험으로 환산했습니다.</span></li>
+</ol>
+<p>두 시점 사이에 가격이 여러 번 바뀌었다가 원래대로 돌아오면 변화가 보이지 않습니다. 그래서 관측 간격별로 추정한 위험이 긴 구간에서도 유지되는지 따로 확인했습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="policy-sampling"><span aria-hidden="true" class="story-alias" id="reading-step-12"></span><span aria-hidden="true" class="story-alias" id="policy-deep-dive"></span>
 <span class="metric-step">쿠팡·네이버 제외 초기 표본 · 판매처 2곳 이상</span>
 <h2>가격 변경보다 잦은 최저가 판매처 교체</h2>
-<p id="policy-direct"><span aria-hidden="true" class="story-alias" id="policy-estimation"></span>4일간 두 시점의 가격을 직접 확인한 판정 64,507건에서 불일치 원인을 나눴습니다. 같은 카탈로그를 여러 번 확인한 기록도 포함했습니다.</p>
-<p>판매처가 2~3곳인 상품에서 다른 판매처가 더 낮은 가격으로 최저가를 차지할 위험은 시간당 0.94%였습니다. 기존 최저가 판매처의 가격이 바뀔 위험은 0.61%였습니다. 판매처가 4곳 이상일 때도 <strong>판매처 교체(2.43%)가 가격 변경(1.38%)보다 잦았습니다.</strong></p>
-<p>기존 최저가 판매처만 다시 조회하면 다른 판매처의 역전을 놓칩니다. 그래서 <strong>같은 상품을 두고 경쟁하는 판매처 수</strong>에 따라 카탈로그 전체의 가격 불일치 위험이 얼마나 달라지는지 확인했습니다.</p>
+<p>최저가가 달라졌을 때 기존 판매처만 다시 확인해도 되는지 알아보려고 두 시점의 <strong>최저가 판매처와 배송비 포함 금액</strong>을 함께 비교했습니다.</p>
+<table class="price-example switch-example">
+<caption>개요의 운동화 예시에서 두 판매처의 최저가 비교</caption>
+<thead><tr><th scope="col">운동화 예시</th><th scope="col">11번가</th><th scope="col">G마켓</th></tr></thead>
+<tbody>
+<tr><th scope="row">기준 시점</th><td><strong>121,000원</strong></td><td>123,000원</td></tr>
+<tr><th scope="row">같은 판매처의 가격 변경</th><td><strong>120,500원</strong></td><td>123,000원</td></tr>
+<tr><th scope="row">최저가 판매처 교체</th><td>121,000원</td><td><strong>120,500원</strong></td></tr>
+</tbody></table>
+<p>두 경우 모두 최저가는 500원 내렸습니다. 기존 최저가 판매처인 11번가만 다시 조회하면 G마켓이 더 싸진 경우를 놓칩니다.</p>
+<p>실제 표본에서 판매처가 2~3곳일 때 시간당 판매처 교체 위험은 0.94%, 같은 판매처의 가격 변경 위험은 0.61%였습니다. 4곳 이상에서도 <strong>판매처 교체(2.43%)가 가격 변경(1.38%)보다 잦았습니다.</strong></p>
+<p>다른 판매처가 역전할 가능성이 큰 상품을 미리 구분하려고, 재조회 전에 알 수 있는 <strong>연결 판매처 수</strong>로 카탈로그를 나눠 전체 불일치 위험을 비교했습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="seller-count-risk">
 <span class="metric-step">쿠팡·네이버 제외 초기 표본 · 판매처 1곳 대비</span>
 <h2>판매처 4곳 이상, 시간당 가격 불일치 위험 6.36배</h2>
-<p id="policy-sellers">판매처가 한 곳일 때 시간당 가격 불일치 위험은 0.61%였고, 네 곳 이상일 때는 3.89%였습니다. 반면 네 곳 이상에서는 판매처 수가 더 늘어도 위험이 거의 달라지지 않았습니다. 판매처 수는 <strong>먼저 조회할 상품군을 고르는 기준</strong>으로 썼습니다.</p>
+<p id="policy-sellers">기준 시점에 카탈로그에 연결된 판매처가 한 곳이면 시간당 가격 불일치 위험은 0.61%, 네 곳 이상이면 3.89%였습니다. 네 곳 이상을 더 잘게 나눠도 차이가 작아 <strong>1곳, 2~3곳, 4곳 이상</strong> 세 구간으로 묶었습니다.</p>
 <figure class="paper-figure hazard-figure" id="price-seller-risk">
 <figcaption>연결 판매처 수별 가격 불일치 위험 · %/h</figcaption>
 <div class="hazard-row"><span>1개</span><div class="hazard-track"><i style="--w:15.7%"></i></div><strong>0.61</strong><small>가격 변경 0.56 · 판매처 교체 0.05</small></div>
@@ -363,12 +425,13 @@
 </figure>
 </section>
 <section class="story-step" data-stage="policy" id="refresh-decision"><span aria-hidden="true" class="story-alias" id="reading-step-13"></span>
-<span class="metric-step">4시간·22시간 갱신 주기 유지</span>
-<h2>판매처가 많은 상품부터 재수집</h2>
-<p id="policy-horizon">판매처 수에 따른 위험 차이를 갱신 간격에도 적용할 수 있는지 검증했습니다. 시간당 위험으로 예측한 20시간 뒤 가격 불일치율은 약 60%였지만, 실제 관측값은 <strong>21.7%</strong>였습니다.</p>
-<p>20시간 뒤까지 추적한 표본에는 4시간마다 갱신되는 상품이 거의 남지 않았습니다. 같은 카탈로그끼리 비교해도 예측값은 실측값의 약 1.4배였습니다.</p>
+<span class="metric-step">재수집 순서만 변경 · 4시간·22시간 주기 유지</span>
+<h2>20시간 뒤 불일치율 예측 약 60%, 실측 21.7%</h2>
+<p id="policy-horizon">짧은 구간에서 추정한 시간당 위험이 계속 유지된다고 가정하면 20시간 뒤 가격 불일치율은 약 60%였습니다. 실제로 20시간 뒤까지 추적한 표본에서는 <strong>21.7%</strong>였습니다.</p>
+<p>장기 관측 표본에는 4시간마다 갱신하는 상품이 거의 남지 않았습니다. 표본 구성의 영향을 줄이려고 같은 카탈로그끼리 다시 비교해도 예측값은 실측값의 약 1.4배였습니다.</p>
 <p id="policy-decision"><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><span aria-hidden="true" class="story-alias" id="boundary"></span>이 오차를 고려해 판매처 수는 재수집 순서에만 반영했습니다. 검증 서버에서는 <strong>판매처가 많은 상품을 먼저 조회</strong>하고 기존 4시간·22시간 갱신 주기는 유지했습니다.</p>
-<details class="story-proof" open><summary>직접 관측한 가격만 순위 계산에 반영</summary>
+<details class="story-proof" open><summary>시간당 위험 환산과 직접 관측 표본의 선별 기준</summary>
+<p>관측 간격이 t시간인 구간에서 가중 불일치 비율을 p라고 두고, 시간당 위험을 <strong>λ = −ln(1 − p) / t</strong>로 근사했습니다. 판매처 수 세 구간과 실시간 혜택가가 달라지는 판매처의 연결 여부를 교차해 여섯 집단을 만들었습니다. 집단별 비중은 전체 카탈로그에서 구했고, 관측이 부족한 집단은 추정에서 제외했습니다.</p>
 <figure class="section-visual" id="policy-evidence">
 <picture><source height="379" media="(max-width: 690px)" srcset="/levit/assets/editorial/policy-state-matrix.svg?v=1#compact" width="340"/><img alt="최저가 경쟁 판매처 수와 혜택가 변동 판매처 연결 여부를 조합한 여섯 상태의 모집단 비중과 추정 가능 여부입니다. 1개·포함 셀은 0.9%이며 관측점이 부족합니다." decoding="async" height="281" src="/levit/assets/editorial/policy-state-matrix.svg?v=1" width="864"/></picture>
 
