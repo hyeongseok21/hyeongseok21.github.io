@@ -75,3 +75,77 @@ body.case-reading .article .reading-return {display:block; width:fit-content; ma
 body.case-reading .article .reading-index + .case-prose > section:first-child {margin-top:0}
 body.case-reading .article .reading-proof-list > details > summary {letter-spacing:-.018em}
 body.case-reading .reading-index a:focus-visible, body.case-reading .reading-top:focus-visible {outline: 2px solid #175ea8;outline-offset:2px}
+
+/* Continuous case studies. Tables and code scroll locally on narrow screens. */
+body.case-reading article.article .story-flow {
+  display:block; width:100%; min-width:0; max-width:100%; margin:0 auto;
+  color:#243449; overflow-wrap:anywhere;
+}
+body.case-reading article.article .story-flow > section:is(.story-step,.story-start) {
+  display:block; padding:0; margin:2.55rem 0 0; min-width:0; max-width:100%; border:none;
+}
+body.case-reading article.article .story-flow > section.story-start {
+  margin-top:3.8rem; padding-top:2.4rem; border-top:2px solid #c7d3df;
+}
+body.case-reading article.article .story-flow > section:is(.story-step,.story-start) > :is(h2,h3) {
+  font-size:clamp(1.26rem,2vw,1.47rem); font-weight:720; line-height:1.44;
+  color:#172b43; margin:0 0 .78rem; padding:0; letter-spacing:-.035em;
+  text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere;
+}
+body.case-reading article.article .story-flow > section.story-start > h2 {font-size:clamp(1.42rem,2.5vw,1.85rem)}
+body.case-reading article.article .story-flow > section > p {
+  font-size:1.06rem; line-height:1.86; letter-spacing:-.018em;
+  color:#26384e; margin:.84rem 0; max-width:46rem; word-break:keep-all;
+  overflow-wrap:anywhere; text-wrap:pretty;
+}
+body.case-reading article.article .story-flow > section > p.story-formula {
+  background:#f4f7fb; padding:1rem; border-radius:.55rem; font-variant-numeric:tabular-nums; font-weight:650;
+}
+body.case-reading article.article .story-flow .story-alias {
+  display:block!important; height:0!important; min-height:0!important;
+  margin:0!important; padding:0!important; border:none!important; scroll-margin-top:6rem;
+}
+body.case-reading .story-flow :is(figure,details,pre) {max-width:100%; min-width:0; box-sizing:border-box}
+body.case-reading .story-flow figure {margin:1.3rem auto;overflow-x:auto}
+body.case-reading .story-flow figure img {max-width:100%;height:auto}
+body.case-reading .story-flow figcaption {font-size:.9rem;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+body.case-reading article.article .story-flow details.story-proof {margin:1.3rem auto; padding:.85rem 0; border-block:1px solid #dce4ed}
+body.case-reading article.article .story-flow details.story-proof > summary {cursor:pointer;font-size:.98rem;letter-spacing:-.015em}
+body.case-reading .story-flow .story-scroll {max-width:100%;overflow-x:auto;margin:1rem 0}
+body.case-reading .story-flow .story-scroll table {border-collapse:collapse;width:100%;font-size:.93rem;line-height:1.6;word-break:keep-all;overflow-wrap:normal}
+body.case-reading .story-flow .story-scroll :is(th,td){border-bottom:1px solid #dce4ed;padding:.68rem .75rem;text-align:left;min-width:5rem;vertical-align:top}
+body.case-reading .story-flow .story-scroll th {background:#f1f5fa;color:#243953}
+body.case-reading article.article .story-flow .story-scroll pre {
+  margin:0; padding:1rem 1.15rem; font: .875rem/1.65 ui-monospace,monospace;
+  color:#e4edf9; background:#182536; border-radius:.6rem; max-height:none;
+  overflow-x:auto; white-space:pre; word-break:normal;
+}
+body.case-reading .story-flow .story-scroll pre code {color:inherit;background:none;font:inherit;white-space:inherit}
+body.case-reading .story-links {display:flex;gap:.7rem 1rem;flex-wrap:wrap; margin:2.5rem 0; padding-top:1.1rem;border-top:1px solid #dce4ed}
+body.case-reading .story-links a {font-size:.86rem;line-height:1.5;text-decoration:underline; color:#3e6089}
+@media(max-width:720px) {
+  body.case-reading article.article .story-flow > section > p {font-size:1rem;line-height:1.8}
+  body.case-reading article.article .story-flow > section.story-step {margin-top:2.15rem}
+  body.case-reading .story-flow .story-scroll table {min-width:30rem}
+}
+#shopport-api-execution .price-compare {
+  --pc-ink: var(--reading-title, #192632);
+  --pc-muted: var(--collection-muted, #4d5764);
+  --pc-blue: #2459a6;
+  --pc-green: #156a56;
+  --pc-line: var(--collection-rule, #d6dde8);
+  container-type: inline-size;
+  margin: 1rem 0;
+  max-width: none;
+  padding: .8rem 0;
+  border-block: 1px solid var(--pc-line);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+body.case-reading .article .story-next {display:block; width:fit-content; font-weight:590; font-size:.96rem; margin:.85rem 0; color:#245994; line-height:1.6}
+body.case-reading .story-next:hover {text-decoration:underline}
+body.case-reading .story-links {flex-direction:column;align-items:flex-start}
+body.case-reading .story-links a {overflow-wrap:anywhere;max-width:100%}
+body.case-reading article.article .story-flow .story-scroll table:not(:has(tr > :nth-child(4))) {min-width:100%}
+body.case-reading .story-flow .crm-column-results {max-height:22rem;overflow:auto}
+body.case-reading .story-flow .schema-dag {max-width:100%;overflow-x:auto}

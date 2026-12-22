@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="네이버 상품 페이지 진입조건을 자동 탐색하며 판단 상태를 복원하고 완료된 외부 행동은 재생하지 않는 브라우저 런타임 설계">
-  <title>브라우저 실험의 상태 기록과 재개 | 서형석</title>
+  <meta content="실험이 중단되면 이전 가설과 관측값은 필요합니다. 그렇다고 이미 끝난 사이트 요청까지 다시 보내면 실험 조건이 달라집니다. 복원할 기록과 다시 확인할 브라우저 상태를 구분했습니다." name="description"/>
+  <title>브라우저 실험 재개 시 완료 요청 재전송 0건 | 서형석</title>
   <link rel="stylesheet" href="/levit/styles.css?v=levit-112">
   <link rel="stylesheet" href="/levit/editorial.css?v=levit-112">
   <link rel="stylesheet" href="/levit/case-prose.css?v=levit-112">
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
-<link href="/reading.css?v=1" rel="stylesheet"/>
-</head>
+<link href="/reading.css?v=2" rel="stylesheet">
+</link></head>
 <body class="selected-case agent-runtime-case case-reading case-reading-light case-layout-levit">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
@@ -27,147 +27,36 @@
         <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#research">Research &amp; Experiments</a></div>
         <div class="case-header-meta"><span class="case-keyword">Agent Runtime</span><span>Browser Automation</span><span>Independent R&amp;D</span><time datetime="2026-11">2026.11</time><span>(편집 중)</span></div>
         <p class="case-research-status">Research &amp; Engineering <span>편집 중</span></p>
-        <h1>브라우저 실험의 상태 기록과 재개</h1>
-      <p class="dek">실험이 중단되면 이전 관측과 남은 실행 예산은 복원해야 합니다. 이미 끝난 외부 요청을 다시 보내면 같은 실험을 두 번 실행하게 됩니다.</p>
+        <h1>브라우저 실험 재개 시 완료 요청 재전송 0건</h1>
+      <p class="dek">실험이 중단되면 이전 가설과 관측값은 필요합니다. 그렇다고 이미 끝난 사이트 요청까지 다시 보내면 실험 조건이 달라집니다. 복원할 기록과 다시 확인할 브라우저 상태를 구분했습니다.</p>
     </header>
-<div class="case-prose" id="case-story">
-  <section>
-  <div class="section-visual-copy">
-<h2>중단 전 관측 18건과 실행 예산의 복원</h2>
-    <p>브라우저 상태와 경과 시간, 페이지 문맥이 함께 변해 기록을 더 쌓는 것만으로는 한 번의 결과를 설명하기 어려웠습니다. 관측과 가설을 분리해 저장하고, 실험을 재개할 때 이전 결과를 이어받되 다시 확인해야 할 상태는 따로 표시했습니다.</p>
-    <p>모델은 다음 실험을 제안하고 실행기에서 가능한 행동과 중단 조건을 확인하도록 했습니다. 중단 후 재개와 관측 승계는 실험 기록으로 확인했습니다. 실제 사이트의 조건을 이 방법으로 일반화하는 검증은 남았습니다.</p>
-    <a class="case-proof" href="#recovery">중단 전후의 관측과 재개 기록</a>
-  </div>
-  <figure class="section-visual">
+<nav aria-label="본문 목차" class="reading-index" id="reading-index">
+<a href="#where">한 번의 성공으로 구분할 수 없는 조건</a>
+<a href="#state">관측 기록 복원과 브라우저 재시작</a>
+<a href="#recovery">중단 전 관측 18건과 완료 요청 재전송 0건</a>
+<a href="#evaluation">실제 브라우저 종합 평가 0/3</a></nav>
+<div class="case-prose story-flow" id="case-story">
+<section class="story-step" id="where"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><h2>한 번의 성공으로 구분할 수 없는 조건</h2>
+<p>페이지가 열렸을 때는 시간도 지났고 브라우저 상태와 직전에 본 화면도 달라져 있었습니다. 한 번 성공했다는 사실만으로 어느 조건이 영향을 줬는지 알 수 없었습니다. 실제로 본 값과 다음에 비교할 가설을 나눠 기록했습니다.</p>
+</section>
+<section class="story-step" id="state"><span aria-hidden="true" class="story-alias" id="runtime"></span><h2>관측 기록 복원과 브라우저 재시작</h2>
+<p>실험을 재개할 때 후보 목록과 관측값, 미검증 가설, 이미 사용한 예산을 기록에서 불러옵니다. 현재 화면은 브라우저를 새로 열어 확인합니다. 예를 들어 모델이 이전 요청을 다시 제안해도 실행기는 완료 여부와 남은 예산부터 확인합니다.</p>
+<figure class="section-visual">
     <img alt="중단 전 관측과 미검증 가설을 따로 저장해 재개 시점에 기존 관측을 읽고 바뀔 수 있는 상태를 다시 확인했습니다." decoding="async" height="159" src="/levit/assets/editorial/resume-experiment.svg" width="340"/>
   </figure>
 </section>
-</div>
-<details class="case-sources" id="case-sources" open="">
-  <summary>중단 전후의 관측값과 실행 예산 대조</summary>
-  <div class="case-evidence-content case-source-list">
-<div class="case-chapters" id="case-evidence">
-
-  <div class="case-evidence-content">
-<nav class="case-evidence-toc" aria-label="사례 목차">
-      <span>On this page</span>
-      <ol>
-        <li><a href="#where">브라우저 실험 문제</a></li>
-        <li><a href="#state">상태 분해</a></li>
-        <li><a href="#runtime">실행 통제</a></li>
-        <li><a href="#recovery">실제 복구 trace</a></li>
-        <li><a href="#failure">실패 경계</a></li>
-        <li><a href="#evaluation">검증 결과</a></li>
-      </ol>
-    </nav>
-
-        <p class="dek">스마트스토어 브라우저 접근 조건을 찾는 실험은 여러 조건이 동시에 변하고, 한 번의 성공만으로 서버 규칙을 식별하기 어려웠습니다. 다음 대조 실험을 선택하는 판단을 durable state로 남기고, 중단 뒤에는 가설·관측·예산을 복원하되 이미 완료된 사이트 행동은 재전송하지 않는 runtime을 구현했습니다.</p>
-        <div class="headline-metrics">
-          <div><strong>Step 64 → 65</strong><span>Decision lineage resumed</span></div>
-          <div><strong>18</strong><span>Observations restored</span></div>
-          <div><strong>0</strong><span>Site-action replay during restore</span></div>
-        </div>
-        <div class="case-status-line"><b>Prototype · runtime contract verified</b><span>복구 trace는 확인했지만 live browser evaluation의 overall pass는 0/3이며 production runtime으로 배포하지 않았습니다.</span></div>
-
-
-      <section class="article-section" id="where">
-        <span class="kicker">Where this emerged</span>
-        <h2>단일 성공 사례의 반복 검증</h2>
-        <p>스마트스토어 상품 상세가 로그인 화면 없이 열리는 사례를 관측했지만, profile 상태, 페이지 문맥, 경과 시간과 요청 순서가 함께 변해 어떤 조건이 실제 성공을 만들었는지 분리하기 어려웠습니다. 네트워크 기록과 snapshot을 더 모으는 것만으로는 server-side rule을 식별할 수 없었습니다.</p>
-        <div class="hypothesis-shift">
-          <div><span>Initial task</span><strong>성공한 브라우저의 특징을 나열합니다.</strong><p>한 번의 성공 조합에는 여러 confounder가 함께 들어 있어 인과적인 설명이 되지 않았습니다.</p></div>
-          <i aria-hidden="true">→</i>
-          <div><span>Runtime task</span><strong>어떤 변인을 다음에 바꾸고, 어떤 증거에서 멈출지 선택합니다.</strong><p>관측과 개입을 분리하고 판단 계보를 다음 실행까지 보존하는 문제로 바꿨습니다.</p></div>
-        </div>
-        <div class="callout"><span>EXPERIMENTAL TURN</span><strong>20분 대기군의 3/3 성공을 필요 조건으로 보지 않고, 후속 대조에서 4분 30초부터 15분까지 모두 3/3 성공하자 해당 가설을 기각했습니다.</strong></div>
-      </section>
-
-      <section class="article-section" id="state">
-        <span class="kicker">Browser state decomposition</span>
-        <h2>복원 가능한 상태와 재실행 금지 작업</h2>
-        <div class="state-model" role="table" aria-label="브라우저 실험 상태와 복구 방식">
-          <div class="state-model-head" role="row"><span role="columnheader">State class</span><span role="columnheader">Examples</span><span role="columnheader">Recovery rule</span></div>
-          <div role="row"><strong role="cell">Epistemic state</strong><span role="cell">Candidate · hypothesis · hold reason</span><b role="cell">Durable ledger에서 복원</b></div>
-          <div role="row"><strong role="cell">Observation state</strong><span role="cell">Response · network evidence · model judgment</span><b role="cell">과거 evidence로 보존</b></div>
-          <div role="row"><strong role="cell">Budget state</strong><span role="cell">Model calls · site actions</span><b role="cell">누적 사용량을 이어서 계산</b></div>
-          <div role="row"><strong role="cell">Execution context</strong><span role="cell">Browser page · active handle</span><b role="cell">재개 시 새로 획득</b></div>
-          <div role="row" class="critical-state"><strong role="cell">External action</strong><span role="cell">이미 완료된 site request</span><b role="cell">자동 replay 금지</b></div>
-        </div>
-        <p>브라우저 페이지를 그대로 직렬화해 되살리는 방식이 아니라, 판단에 필요한 durable state와 프로세스에 종속된 execution context를 다른 생명주기로 취급했습니다. 복원된 과거 관측과 재개 후 새 evidence도 같은 사실로 덮어쓰지 않았습니다.</p>
-      </section>
-
-      <section class="article-section" id="runtime">
-        <span class="kicker">Runtime control boundary</span>
-        <h2>모델의 제안과 실행기의 승인 조건</h2>
-        <div class="runtime-architecture" aria-label="Agentic experiment runtime control flow">
-          <div><span>Durable state</span><strong>Candidate ledger</strong><small>가설·관측·보류·재검토 시점</small></div>
-          <i aria-hidden="true">→</i>
-          <div><span>Propose</span><strong>Model</strong><small>다음 질문과 개입 제안</small></div>
-          <i aria-hidden="true">→</i>
-          <div class="gate-node"><span>Gate</span><strong>Runner</strong><small>예산·권한·종료 상태 검사</small></div>
-          <i aria-hidden="true">→</i>
-          <div><span>Execute</span><strong>Harness / Browser</strong><small>조건 개입과 evidence 수집</small></div>
-          <i aria-hidden="true">→</i>
-          <div><span>Persist</span><strong>Journal / Checkpoint</strong><small>continue · hold · stop</small></div>
-        </div>
-        <div class="invariant-grid">
-          <article><span>Invariant</span><strong>Budget continuity</strong><p>재시작이 모델 호출과 사이트 행동 예산을 초기화하지 않습니다.</p></article>
-          <article><span>Invariant</span><strong>Permission before action</strong><p>외부 도구로 넘기기 직전에 runner가 실행 가능 상태를 검사합니다.</p></article>
-          <article><span>Invariant</span><strong>No evidence-free loop</strong><p>새 근거 없이 같은 후보에 머무르면 보류하고 다른 후보로 예산을 옮깁니다.</p></article>
-          <article><span>Invariant</span><strong>No automatic action replay</strong><p>복원은 판단을 이어가기 위한 것이며 과거 외부 요청을 다시 만드는 과정이 아닙니다.</p></article>
-        </div>
-      </section>
-
-      <section class="article-section" id="recovery">
-        <span class="kicker">Recovery trace</span>
-        <h2>Run 005의 마지막 관측과 Run 008의 시작점</h2>
-        <ol class="recovery-trace">
-          <li><span>Run 005 · Step 64</span><strong>사이트 행동 뒤 빈 응답을 관측</strong><p>해당 응답은 그 요청의 빈 결과만 입증했습니다. 실행은 예산 소진으로 종료됐습니다.</p><b>20 model calls · 2 site actions</b></li>
-          <li><span>Restore</span><strong>종료 상태와 checkpoint hash를 검증</strong><p>후보 원장, 관측 18개, 가설과 누적 사용량을 복원하고 browser page만 새로 확보했습니다.</p><b>Restored site-action replay 0</b></li>
-          <li><span>Run 008 · Step 65</span><strong>아직 확인하지 않은 질문으로 진행</strong><p>이전 요청을 반복하거나 옵션 부재로 결론짓지 않고 저장된 후보 목록을 검토했습니다.</p><b>Decision lineage continued</b></li>
-        </ol>
-      </section>
-
-      <section class="article-section" id="failure">
-        <span class="kicker">Failure boundaries</span>
-        <h2>중단 위치별 재개 조건</h2>
-        <table class="evidence-table failure-boundary-table">
-          <thead><tr><th>Condition</th><th>Risk</th><th>Runtime response</th></tr></thead>
-          <tbody>
-            <tr><td>Checkpoint hash mismatch</td><td>서로 다른 판단 상태를 잘못 이어갈 수 있음</td><td><strong>자동 resume 중단</strong></td></tr>
-            <tr><td>Browser page disappeared</td><td>프로세스 종속 handle을 복원할 수 없음</td><td><strong>Execution context 재획득</strong></td></tr>
-            <tr><td>Completed action already recorded</td><td>복구 과정에서 같은 외부 요청을 중복 수행</td><td><strong>Replay하지 않고 다음 판단</strong></td></tr>
-            <tr><td>Response is empty or ambiguous</td><td>옵션 부재나 실패로 과잉 해석</td><td><strong>관측 범위를 제한하고 후속 질문 선택</strong></td></tr>
-            <tr><td>Budget exhausted</td><td>재시작으로 제한을 우회</td><td><strong>누적 budget을 복원해 stop 유지</strong></td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section class="article-section" id="evaluation">
-        <span class="kicker">Evaluation</span>
-        <h2>로컬 검증과 실제 사이트의 차이</h2>
-        <div class="evaluation-split">
-          <article><span>Local closed loop</span><strong>66.88s</strong><ul><li>2 experiments · 4 trials</li><li>관측에 따른 변인 전환</li><li>근거가 부족할 때 종료</li></ul></article>
-          <article><span>Live browser evaluation</span><strong>49m 03s</strong><ul><li>3 runs · manual action 0</li><li>151 model calls · 10 site actions</li><li>Overall pass 0/3</li></ul></article>
-        </div>
-        <div class="scope-ledger case-scope-ledger">
-          <article class="implemented"><span>Validated</span><strong>Runtime behavior</strong><p>실험 선택 loop, 상태 복원, 예산 계승과 외부 행동 비재전송을 확인했습니다.</p></article>
-          <article class="measured"><span>Observed</span><strong>Live autonomous execution</strong><p>수동 조작 없이 실제 브라우저에서 3회 실행했지만 시작한 3회 모두 종합 통과하지 못했습니다.</p></article>
-          <article class="designed"><span>Not proven</span><strong>Generalization</strong><p>동료의 성공 조합을 독립적으로 재발견하고 다른 상품에 재사용하는 전 과정은 미검증입니다.</p></article>
-        </div>
-      </section>
-
-
-  </div>
-</div>
-  </div>
-</details>
-<nav class="case-next-nav" aria-label="다음 사례"><a href="/levit/case-studies/keyring-security.html"><span>Next · Agent Security · 편집 중</span><strong>에이전트 실행 권한</strong></a></nav>
-</article>
+<section class="story-step" id="recovery"><h2>중단 전 관측 18건과 완료 요청 재전송 0건</h2>
+<p>64번째 판단까지 남긴 관측 18건을 복원해 65번째 판단으로 이어 갔습니다. 복원하는 동안 이미 끝난 사이트 요청을 다시 보낸 횟수는 0회였습니다.</p>
+</section>
+<section class="story-step" id="evaluation"><span aria-hidden="true" class="story-alias" id="failure"></span><h2>실제 브라우저 종합 평가 0/3</h2>
+<p>기록을 이어받은 실행기가 실제 과제까지 마칠 수 있는지 수동 개입 없이 세 번 시험했습니다. 종합 기준을 통과한 실행은 없었습니다. 재개 동작까지 확인한 프로토타입으로 운영에는 배포하지 않았습니다.</p>
+</section></div>
+<nav class="case-next-nav" aria-label="다음 사례"><a href="/levit/case-studies/keyring-security.html"><span>Next · Agent Security · 편집 중</span><strong>에이전트 실행 권한</strong></a></nav></article>
   </main>
 
   <footer><span>Independent Study · Agent Runtime · 편집 중</span><span><a href="/levit/#research">포트폴리오 홈</a></span></footer>
   <script src="/levit/app.js?v=levit-112"></script>
   <script src="/levit/case-prose.js?v=levit-112"></script>
-</body>
+
+<a class="reading-top" href="#reading-index">↑ 목차</a></body>
 </html>

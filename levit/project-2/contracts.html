@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 
-<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="상품가는 저장됐지만 색상과 크기처럼 여러 옵션을 조합한 결과가 일부 빠졌습니다. 원본 HTML이 없어 저장된 데이터에 수정한 파서를 다시 적용해도 누락된 조합은 돌아오지 않습니다." name="description"/><title>카페24 옵션 누락과 선택적 재수집 | 서형석</title><link href="/levit/styles.css?v=levit-112" rel="stylesheet"/><link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/> <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="상품 가격은 저장됐지만 색상과 사이즈를 조합한 옵션 일부가 빠졌습니다. 파서를 고쳐도 이전에 읽은 HTML이 남아 있지 않아, 저장된 결과만으로는 누락된 조합을 복원할 수 없었습니다." name="description"/><title>원본 HTML 없이 누락된 상품 옵션 복구 | 서형석</title><link href="/levit/styles.css?v=levit-112" rel="stylesheet"/><link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/> <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
-<link href="/reading.css?v=1" rel="stylesheet"/>
-</head>
+<link href="/reading.css?v=2" rel="stylesheet">
+</link></head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit"><div class="progress"><span id="reading-progress"></span></div>
 <header class="site-header">
 <a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
@@ -15,8 +15,8 @@
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>복구 근거</b></div>
-<h1>카페24 옵션 누락과 선택적 재수집</h1>
-<p class="dek">상품가는 저장됐지만 색상과 크기처럼 여러 옵션을 조합한 결과가 일부 빠졌습니다. 원본 HTML이 없어 저장된 데이터에 수정한 파서를 다시 적용해도 누락된 조합은 돌아오지 않습니다.</p>
+<h1>원본 HTML 없이 누락된 상품 옵션 복구</h1>
+<p class="dek">상품 가격은 저장됐지만 색상과 사이즈를 조합한 옵션 일부가 빠졌습니다. 파서를 고쳐도 이전에 읽은 HTML이 남아 있지 않아, 저장된 결과만으로는 누락된 조합을 복원할 수 없었습니다.</p>
 <p class="case-summary"><a href="#repair-and-cutover"><strong>영향 검토 43,871건 중 5,913건 재수집</strong></a><span>Kafka 발행과 S3 파일·표본 검증 · Bronze 확인 대기</span></p>
 </header>
 <nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
@@ -24,80 +24,39 @@
 <a href="/levit/project-2/browser-runtime.html">브라우저 수집</a>
 <a aria-current="location" href="/levit/project-2/backfill.html">결과 발행과 복구</a>
 <a aria-current="page" href="/levit/project-2/contracts.html">옵션 보정</a>
-</nav><nav aria-label="본문 목차" class="reading-index" id="reading-index"><a href="#repair-and-cutover">색상·사이즈 조합이 빠진 상품가</a>
-<a href="#cutover">소비자 중지 후 파티션별 오프셋 백업</a>
-<a href="#recovery">Kafka 발행 5,913건, Bronze 반영은 미확인</a>
-<a href="#identity-and-storage">같은 상품의 중복 적재를 막는 식별자</a>
-<a href="#reading-evidence">재수집 대상 선별과 저장 결과 대조</a></nav>
-<div class="case-prose article-flow" id="case-story">
-<section id="repair-and-cutover">
-<div class="section-visual-copy">
-<h2>색상·사이즈 조합이 빠진 상품가</h2>
-<p>기존 파서는 상품을 단일 옵션 기준으로 읽었습니다. 수정한 파서가 바꿀 수 있는 43,871건의 값과 스키마를 먼저 대조하고, 상세 페이지부터 다시 읽어야 하는 5,913건만 추렸습니다.</p>
-<p>수정 전 대기열에는 다시 수집할 필요가 없는 작업도 남아 있었습니다. 이 작업을 그대로 처리하면 같은 상품을 두 번 조회하는 비용이 듭니다.</p>
-</div>
+</nav>
+<nav aria-label="본문 목차" class="reading-index" id="reading-index">
+<a href="#repair-and-cutover">상품가만 남은 다축 옵션</a>
+<a href="#corrective">영향 후보 중 재조회 대상 5,913건</a>
+<a href="#identity-and-storage">같은 상품의 재실행과 중복 저장 방지</a>
+<a href="#cutover">소비자를 멈춘 뒤 오프셋 백업</a>
+<a href="#recovery">Kafka 발행 5,913건과 S3 표본 584건</a></nav>
+<div class="case-prose story-flow" id="case-story">
+<section class="story-step" id="repair-and-cutover"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><h2>상품가만 남은 다축 옵션</h2>
+<p>기존 파서는 옵션이 한 축인 상품을 기준으로 상세 정보를 읽었습니다. 색상과 사이즈를 함께 선택해야 하는 상품에서는 상품가가 있어도 두 옵션의 조합이 일부 빠졌습니다. 가격 필드 하나만 검사하면 성공으로 보이는 경우였습니다.</p>
+</section>
+<section class="story-step" id="corrective"><h2>영향 후보 중 재조회 대상 5,913건</h2>
+<p>수정한 파서의 영향 후보 43,871건을 대상으로 저장된 값과 스키마를 대조했습니다. 상세 페이지부터 다시 읽어야 누락된 조합을 채울 수 있는 상품은 5,913건이었습니다. 이 상품들만 별도 작업으로 만들었습니다.</p>
+</section>
+<section class="story-step" id="identity-and-storage"><span aria-hidden="true" class="story-alias" id="identity"></span><span aria-hidden="true" class="story-alias" id="ledger"></span><h2>같은 상품의 재실행과 중복 저장 방지</h2>
+<p>같은 상품이 재시도되면 기존 레코드를 찾을 수 있도록 안정적인 식별자로 갱신합니다. 다만 저장할 때 중복을 걸러도 외부 상품 페이지를 두 번 여는 비용은 그대로 남습니다.</p>
+<p>수정 전 대기열을 그대로 둔 채 보정 작업을 넣으면 이미 끝낸 상품까지 다시 조회할 수 있었습니다. 새 작업을 보내기 전에 기존 대기열과 새 작업의 경계를 정했습니다.</p>
+</section>
+<section class="story-step" id="cutover"><h2>소비자를 멈춘 뒤 오프셋 백업</h2>
+<p>소비자가 실행 중이면 백업한 직후에도 위치가 바뀔 수 있습니다. KEDA로 관리하는 소비자 Pod를 10개에서 0개로 줄이고 파티션별 오프셋을 백업한 뒤, 이전 대기열의 끝으로 시작 위치를 옮겼습니다.</p>
+<figure class="collection-flow"><figcaption>오프셋 전환 순서</figcaption><ol><li>소비자 중지</li><li>파티션별 오프셋 백업</li><li>대기열 끝으로 시작 위치 이동</li><li>신규 작업 보존과 재개 인계</li></ol></figure>
+<p>이때 건너뛴 약 1억 3,061만은 작업 오프셋의 이동량입니다. 실제 보정 대상은 앞에서 선별한 5,913건입니다.</p>
+</section>
+<section class="story-step" id="recovery"><span aria-hidden="true" class="story-alias" id="documents"></span><h2>Kafka 발행 5,913건과 S3 표본 584건</h2>
+<p>선별한 5,913건의 Kafka 발행을 확인했습니다. 이어서 S3에 도착한 파일 중 한 파티션의 584건을 열어 옵션 조합이 남았는지 확인했습니다.</p>
 <figure class="section-visual">
 <img alt="예상 변경 43,871건 중 재수집 대상 5,913건의 Kafka 발행을 확인하고 S3 파일과 표본을 확인했습니다. Bronze 반영은 해당 관측 시점에 확인 대기였습니다." decoding="async" height="239" src="/levit/assets/editorial/option-replay.svg" width="340"/>
 </figure>
-
-</section>
-<section id="cutover"><h2>소비자 중지 후 파티션별 오프셋 백업</h2>
-<p>실행 중인 소비자가 오프셋을 계속 전진시키면 백업 위치와 실제 위치가 어긋납니다. KEDA 소비자 파드를 10개에서 0개로 내리고 파티션별 오프셋을 백업한 뒤 시작 위치를 대기열 끝으로 옮겼습니다. 건너뛴 약 1억 3,061만 건은 work offset 전진량입니다. 수정 파서로 전체 작업을 다시 시드하고 소비를 재개하는 절차는 인계했습니다.</p>
-<figure class="collection-flow"><figcaption>오프셋 전환 순서</figcaption><ol><li>소비자 중지</li><li>파티션별 오프셋 백업</li><li>대기열 끝으로 시작 위치 이동</li><li>신규 작업 보존과 재개 인계</li></ol></figure>
-
-</section>
-<section id="recovery"><h2>Kafka 발행 5,913건, Bronze 반영은 미확인</h2><p>결과 발행과 연속 오프셋 커밋을 각각 기록했습니다. 회차 완료를 확인하려면 S3 파일과 대상 테이블에 회차 결과가 반영됐는지까지 확인해야 합니다.</p>
-<figure class="collection-flow"><figcaption>단계별 확인 지점</figcaption><ol><li>Kafka 결과 발행</li><li>연속 오프셋 커밋</li><li>S3 파일·표본 확인</li><li>대상 테이블 반영 확인</li></ol></figure>
-<p>옵션 복구 대상 5,913건은 모두 Kafka에 발행했습니다. S3에 도착한 파일 중 한 파티션의 584건에서 옵션을 확인했습니다. 이 시점에 Databricks Bronze 테이블 반영은 아직 확인하지 못했습니다.</p>
-
-</section>
-<section id="identity-and-storage"><h2>같은 상품의 중복 적재를 막는 식별자</h2><p>검색어·판매처·상품에 안정적인 식별자를 부여해 재실행을 같은 데이터에 반영했습니다. MongoDB 용량 상한에 가까운 문서는 쓰기 전에 검증했습니다.</p>
-
-</section>
-</div>
-<section class="case-prose reading-proof-list" id="reading-evidence"><h2>재수집 대상 선별과 저장 결과 대조</h2>
-<details class="collection-evidence" id="reading-detail-1" open=""><summary>다축 옵션 파싱과 재수집 대상 선별</summary><div class="collection-evidence-body">
-<span aria-hidden="true" class="collection-anchor" id="case-sources"></span>
-<span aria-hidden="true" class="collection-anchor" id="case-source-content"></span>
-<span aria-hidden="true" class="collection-anchor" id="case-evidence"></span>
-<section class="collection-evidence-section" id="corrective">
-<h3>원본 응답이 없는 상품의 재조회</h3>
-<p>초기 구현은 단일 옵션 중심으로 HTML을 해석해 다축 옵션 조합 일부를 놓쳤습니다. 더 큰 문제는 파싱 후 raw HTML을 보존하지 않았다는 점이었습니다. parser를 고쳐도 이미 저장된 결과만으로는 누락된 조합을 재구성할 수 없어, 영향을 받은 PDP를 선별해 다시 요청해야 했습니다.</p><div class="hypothesis-shift"><div><span>CODE FIX</span><strong>다축 옵션 조합을 읽는 parser로 수정</strong><p>앞으로 들어오는 응답의 구조적 누락을 막음.</p></div><i>+</i><div><span>DATA REPAIR</span><strong>영향 대상을 다시 crawl</strong><p>raw 부재 때문에 기존 결과의 offline reparse는 불가능.</p></div></div><div class="callout"><span>RECOVERY SCOPE</span><strong>dry-run 43,871건 중 실제 복구 대상 5,913건을 확정했습니다.</strong><p>대상 수, 예상 diff와 schema validation을 먼저 계산한 뒤 publish 단계로 넘겨 재작업 범위를 제한했습니다.</p></div></section>
-</div></details>
-<details class="collection-evidence" id="reading-detail-2" open=""><summary>오프셋 전환과 후속 인계 근거</summary><div class="collection-evidence-body">
-<div class="status-note"><b>중요:</b> offset 이동은 낡은 backlog를 폐기한 cutover일 뿐 corrected data를 생성하지 않습니다. 그래서 replay receipt와 downstream 도착 증거를 별도로 남겼습니다.</div>
-</div></details>
-<details class="collection-evidence" id="reading-detail-3" open=""><summary>발행·S3 표본·후속 확인 범위</summary><div class="collection-evidence-body">
-<section class="collection-evidence-section" id="ledger">
-<h3>발행 확인과 후속 적재 확인의 구분</h3>
-<div aria-label="실험 기록 표" class="collection-table-scroll" role="region" tabindex="0"><table class="evidence-table"><thead><tr><th>Claim</th><th>Evidence</th><th>Boundary</th></tr></thead><tbody><tr><td>월 단위 ETA → 약 1시간</td><td>후반 6,500–6,700 keyword/min</td><td>전체 최초 run이 아니라 등가 시간 + 남은 작업 실제 완료</td></tr><tr><td>Bulk crawl · short window</td><td>118,844 committed work offsets / 560s</td><td>짧은 post-deploy window · timeout/parser 포함 복합 변경</td></tr><tr><td>Bulk crawl · long drain</td><td>7,094,618 completed work offsets / 10h 33m 38s</td><td>외부 I/O backlog 소진 구간 · 단순 stream benchmark가 아님</td></tr><tr><td>Corrective replay 발행·도착</td><td>5,913 receipts · 0 failure · 10 S3 files</td><td>Bronze 이후 미포함</td></tr><tr><td>Browser 운영 검증</td><td>10 pods · max 3.806 core · 4,755MiB · restart 0</td><td>선행 lane/gate 구현 전체가 아닌 진단·production validation</td></tr><tr><td>검색 엔진 coverage</td><td>Naver full · Google 234,000/368,093</td><td>Google 전체 수집 여부 미확인</td></tr></tbody></table></div></section>
-</div></details>
-<details class="collection-evidence" id="reading-detail-4" open=""><summary>식별자·upsert·15MB 저장 한도</summary><div class="collection-evidence-body">
-<section class="collection-evidence-section" id="identity">
-<h3>검색어·쇼핑몰·판매처의 식별 기준</h3>
-<div class="contract-grid">
-<article><span>KEYWORD</span>
-<h3>중복 검색어의 공통 ID</h3>
-<p>공백·표기 변형을 정규화한 검색 입력 ID. rank 관측과 검색 엔진 결과가 같은 key로 합쳐집니다.</p></article>
-<article><span>MALL DOCUMENT</span>
-<h3>플랫폼 판정에 남긴 원본 근거</h3>
-<p>검색에서 발견한 URL·상점 문서. 한 판매 주체가 여러 문서를 가질 수 있습니다.</p></article>
-<article><span>SELLER ENTITY</span>
-<h3>수집 대상의 식별 단위</h3>
-<p>self-domain과 SmartStore 신호를 합친 우선순위·수집 단위. 불확실한 후보는 merge하지 않습니다.</p></article>
-</div><p>플랫폼 몰은 문서 폭증을 막기 위해 대표 keyword edge를 최대 10,000개까지 보존하되 전체 count와 집계는 유지했습니다. 독립몰은 판매처별 규모가 작아 full edge를 보존했습니다.</p></section>
-<section class="collection-evidence-section" id="documents">
-<h3>MongoDB 저장 전 15MB 제한</h3>
-<p>MongoDB BSON 상한에 근접한 문서는 성공처럼 보인 뒤 일부 필드가 사라지면 복구가 어렵습니다. application guard를 15MB에 두고 초과 시 명시적으로 실패시켰습니다. 관측된 큰 예로 Coupang 문서는 약 13MB였습니다.</p><div class="case-evidence-group"><h3 class="case-evidence-subheading">같은 키로 갱신한 뒤 집계 보존 여부 검증</h3>
-<div class="decision-grid">
-<article><b>Deterministic upsert</b><p>canonical ID를 key로 <code>ReplaceOne(upsert=true)</code>를 사용해 동일 run의 재시도가 문서를 추가 생성하지 않게 했습니다.</p></article>
-<article><b>Dry-run first</b><p>대량 수정은 대상 수와 예상 diff를 먼저 계산하고, schema validation을 통과한 항목만 write 단계로 넘겼습니다.</p></article>
-<article><b>Fail loud at 15MB</b><p>저장소 상한 직전에 명시 실패해 edge cap이나 schema 분리를 선택할 수 있게 했습니다.</p></article>
-<article><b>Totals preserved</b><p>대표 edge가 cap에 걸려도 전체 노출 수와 집계 수치는 별도 필드로 유지했습니다.</p></article>
-</div>
-</div></section>
-</div></details></section><a class="next-page" href="/levit/project-2/"><div><span>Back to overview</span><strong>Project 01 · 수요 기반 판매처 발굴·상품 수집 및 적재 파이프라인</strong></div><b>↗</b></a>
-</article>
+<p>이 시점에 Databricks Bronze 테이블 반영은 확인하지 못했습니다. 따라서 발행까지 확인한 전체 건수와 저장된 옵션을 직접 확인한 표본을 구분해 기록했습니다.</p>
+<details class="story-proof" open=""><summary>보정 작업의 단계별 확인 범위</summary>
+<div class="story-scroll" tabindex="0"><table class="evidence-table"><thead><tr><th>Claim</th><th>Evidence</th><th>Boundary</th></tr></thead><tbody><tr><td>월 단위 ETA → 약 1시간</td><td>후반 6,500–6,700 keyword/min</td><td>전체 최초 run이 아니라 등가 시간 + 남은 작업 실제 완료</td></tr><tr><td>Bulk crawl · short window</td><td>118,844 committed work offsets / 560s</td><td>짧은 post-deploy window · timeout/parser 포함 복합 변경</td></tr><tr><td>Bulk crawl · long drain</td><td>7,094,618 completed work offsets / 10h 33m 38s</td><td>외부 I/O backlog 소진 구간 · 단순 stream benchmark가 아님</td></tr><tr><td>Corrective replay 발행·도착</td><td>5,913 receipts · 0 failure · 10 S3 files</td><td>Bronze 이후 미포함</td></tr><tr><td>Browser 운영 검증</td><td>10 pods · max 3.806 core · 4,755MiB · restart 0</td><td>선행 lane/gate 구현 전체가 아닌 진단·production validation</td></tr><tr><td>검색 엔진 coverage</td><td>Naver full · Google 234,000/368,093</td><td>Google 전체 수집 여부 미확인</td></tr></tbody></table></div></details>
+</section></div>
+<a class="next-page" href="/levit/project-2/"><div><span>Back to overview</span><strong>Project 01 · 수요 기반 판매처 발굴·상품 수집 및 적재 파이프라인</strong></div><b>↗</b></a></article>
 </main>
 <footer><span>Project 01 · 복구와 데이터 조건</span><span><a href="/levit/">Portfolio home</a></span></footer>
 <script src="/levit/app.js?v=levit-112"></script> <script src="/levit/case-prose.js?v=levit-112"></script>
