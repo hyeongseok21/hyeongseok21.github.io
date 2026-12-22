@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="description" content="주간 갱신에서는 처음 발견한 상품만 상세 조회에 보냅니다. 첫 수집에서는 카페24 대기열에 넣은 784만 건을 모두 읽어야 했습니다. 워커를 늘려도 처리량이 오르지 않아 작업이 들어가는 순서부터 살폈습니다."/>
+<meta name="description" content="카페24의 초기 상세 수집 물량 중 784만 건을 운영 워커에 넘겼습니다. 워커를 늘려도 처리량이 오르지 않아 대기열 앞쪽의 상품부터 확인했습니다."/>
 <title>카페24 상세 784만 건의 분산 처리 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=4" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=5" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -27,7 +27,7 @@
 <header class="article-header collection-header">
 <div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>03 · 상품 수집</b></div>
 <h1>카페24 상세 <span class="fx-quantity">784만 건의</span> 분산 처리</h1>
-<p class="dek">주간 갱신에서는 처음 발견한 상품만 상세 조회에 보냅니다. 첫 수집에서는 카페24 대기열에 넣은 784만 건을 모두 읽어야 했습니다. 워커를 늘려도 처리량이 오르지 않아 작업이 들어가는 순서부터 살폈습니다.</p>
+<p class="dek">카페24의 초기 상세 수집 물량 중 784만 건을 운영 워커에 넘겼습니다. 워커를 늘려도 처리량이 오르지 않아 대기열 앞쪽의 상품부터 확인했습니다.</p>
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" href="/levit/project-2/">개요</a>
@@ -54,44 +54,44 @@
 <p>시험 수집 1,000건은 모두 성공했습니다. 전체 물량을 넣자 대기열 앞쪽 1,000건이 판매처 세 곳에 몰렸습니다. 판매처당 동시 요청 상한이 4건이라 세 곳에 보낼 수 있는 요청은 아무리 많아도 12건이었습니다.</p>
 </section>
 <section class="story-step" id="weekly">
-<h2>판매처 교차 발행 후 초당 61건</h2>
+<h2>판매처별 요청 한도를 고려한 교차 발행</h2>
 <p>서로 다른 판매처의 상품을 한 건씩 번갈아 발행했습니다. 변경 후 최근 2,000건은 모두 다른 판매처의 상품이었습니다. Pod 10개에서 초당 약 61건을 처리했습니다.</p>
 <p>이 속도로도 784만 건을 처리하려면 약 35시간 42분이 필요했습니다. 판매처가 고르게 섞인 뒤에는 워커 안에서 요청이 멈추는 구간을 살폈습니다.</p>
 </section>
 <section class="story-step" id="batch-tail">
-<h2>가장 느린 요청 하나로 35~45초 대기</h2>
+<h2>35~45초의 묶음 대기와 3GiB 메모리 한도</h2>
 <p>워커는 Kafka에서 한 번에 읽어 온 상품의 처리가 모두 끝나야 다음 묶음을 받았습니다. 마지막 응답이 늦어지면 먼저 끝난 작업의 자리가 35~45초씩 비었습니다.</p>
-</section>
-<section class="story-step" id="barrier">
-<h2>동시 요청 512건에서 메모리 한도 초과</h2>
+<span class="story-alias" id="barrier" aria-hidden="true"></span>
+
 <p>한 번 기다리는 동안 더 많은 상품을 처리하려고 Pod당 동시 요청을 64건에서 512건으로 늘렸습니다. 순간 처리량은 초당 144건까지 올랐지만 워커가 3GiB 한도를 넘어 종료됐습니다.</p>
 <p>동시 요청을 256건으로 낮췄습니다. 이 한도에서 처리량을 높이려면 먼저 끝난 작업의 자리를 바로 채워야 했습니다.</p>
 </section>
 <section class="story-step" id="completion-order">
-<span class="story-alias" id="interleave" aria-hidden="true"></span><h2>묶음 대기를 없앤 완료 순서 발행</h2>
+<span class="story-alias" id="interleave" aria-hidden="true"></span><h2>완료 순서 발행과 연속 구간 커밋</h2>
 <p>요청 하나가 끝날 때마다 결과를 발행하고 다음 상품을 받도록 바꿨습니다. 같은 파티션에서 100번이 느리면 101번과 102번이 먼저 나갑니다.</p>
 <p>이때 마지막으로 보낸 번호만 보고 다음 재시작 위치를 103번으로 저장하면, 워커가 멈췄을 때 100번을 건너뜁니다.</p>
-</section>
-<section class="story-step" id="publish-and-commit">
-<span class="story-alias" id="commit-invariants" aria-hidden="true"></span><span class="story-alias" id="commit" aria-hidden="true"></span><h2>첫 미발행 작업에 멈춘 커밋 위치</h2>
-<p>파티션마다 발행을 마친 작업을 기록하고 <strong>앞에서부터 빠짐없이 발행한 구간</strong>까지만 커밋했습니다. 결과를 먼저 보내도 100번이 남아 있는 한 재시작 위치는 100번입니다.</p>
-<figure class="section-visual">
-<img alt="설명용 오프셋 예시. 100번이 실행 중이어도 101번과 102번의 결과는 발행됩니다. 100번까지 발행되면 다음 시작 위치는 103입니다." decoding="async" height="164" src="/levit/assets/editorial/kafka-offset-example.svg" width="340"/>
-</figure>
-<p>100번까지 발행한 뒤에야 103번으로 옮깁니다. 그 전에 멈추면 101번과 102번을 다시 보낼 수 있어 같은 회차의 같은 상품에 동일한 이벤트 ID를 부여했습니다.</p>
+<span class="story-alias" id="publish-and-commit" aria-hidden="true"></span>
+<span class="story-alias" id="commit-invariants" aria-hidden="true"></span><span class="story-alias" id="commit" aria-hidden="true"></span>
+<p>파티션마다 결과를 발행한 작업을 기록하고, 앞에서부터 빠짐없이 발행한 구간까지만 커밋했습니다.</p>
+<figure class="fx fx-offset"><figcaption>같은 파티션의 결과 발행과 재시작 위치 · 예시</figcaption>
+<table><thead><tr><th scope="col">오프셋</th><th scope="col">100</th><th scope="col">101</th><th scope="col">102</th><th scope="col">103</th></tr></thead>
+<tbody><tr><th scope="row">100 대기</th><td class="pending">실행 중</td><td>발행</td><td>발행</td><td>—</td></tr>
+<tr><th scope="row">재시작</th><td class="resume">↑ 100</td><td colspan="3">101·102 재처리 가능</td></tr>
+<tr><th scope="row">100 완료</th><td>발행</td><td>발행</td><td>발행</td><td>—</td></tr>
+<tr><th scope="row">재시작</th><td colspan="3">100~102 건너뜀</td><td class="resume">↑ 103</td></tr></tbody></table>
+<small>결과 발행을 마치지 못한 작업이 있으면 그 위치에서 커밋을 멈춥니다.</small></figure>
+<p>100번이 끝나기 전에 멈추면 101번과 102번이 다시 발행될 수 있습니다. 같은 회차의 같은 상품에는 동일한 이벤트 ID를 부여해 저장 단계에서 중복을 걸러냈습니다.</p>
 </section>
 <section class="story-step" id="bulk-throughput">
-<span class="story-alias" id="recovery" aria-hidden="true"></span><span class="story-alias" id="result" aria-hidden="true"></span><h2>같은 Pod 10개에서 초당 약 78건 → 212건</h2>
-<p>카페24 작업 토픽에서 소비자의 커밋 위치가 이동한 속도를 비교했습니다. 배포 직후 560초 동안 118,844건을 커밋했습니다.</p>
-<figure class="fx fx-rates">
-<figcaption>배포 전후 Kafka 커밋 처리량 · 같은 Pod 10개</figcaption>
-<div><span>배포 직전</span><strong>약 78건/초</strong></div>
-<div class="fx-meter" aria-hidden="true"><i style="width:35.45%"></i></div>
-<div><span>배포 직후 560초 평균</span><strong>212.2건/초</strong></div>
-<div class="fx-meter" aria-hidden="true"><i style="width:96.45%"></i></div>
-<small>Pod당 동시 요청 256건. 같은 배포에 타임아웃과 파서 변경도 포함됐습니다.</small>
-</figure>
-<p>짧은 구간의 속도로 전체 작업 시간을 계산하면 긴 작업에서 생기는 대기를 놓칠 수 있습니다. 남은 작업이 모두 처리될 때까지 커밋 위치를 다시 확인했습니다.</p>
+<span class="story-alias" id="recovery" aria-hidden="true"></span><span class="story-alias" id="result" aria-hidden="true"></span><h2>Pod 10개에서 커밋 처리량 약 78 → 212건/초</h2>
+<p>배포 전후에 같은 수의 Pod를 두고 카페24 작업 토픽의 커밋 위치가 이동한 속도를 비교했습니다. 배포 직후 560초 동안 118,844건을 커밋했습니다.</p><figure class="fx fx-pace"><figcaption>카페24 처리량 · 측정 조건별 구분</figcaption>
+<div><span>판매처 교차 발행 후</span><b>약 61건/초</b></div>
+<div><span>동시 요청 512건 · 순간값</span><b>144건/초</b></div>
+<div><span><strong>배포 직전 · Pod 10개</strong></span><b>약 78건/초</b></div>
+<div><span><strong>배포 직후 560초 · Pod 10개</strong></span><b>212.2건/초</b></div>
+<div><span>잔여 709만 건 · 장시간 평균 하한</span><b>186.6건/초</b></div>
+<small>배포 전후 비교 구간의 동시 요청은 Pod당 256건입니다. 같은 배포에 타임아웃과 파서 변경도 포함됐습니다.</small></figure>
+<p>560초 동안의 속도가 수백만 건을 처리하는 동안에도 유지되는지 확인하려고 작업 토픽의 남은 건수를 다시 확인했습니다.</p>
 </section>
 <section class="story-step" id="long-run">
 <span class="story-alias" id="repair-execution" aria-hidden="true"></span><h2>잔여 709만 건의 처리 확인까지 10시간 33분</h2>
@@ -102,33 +102,11 @@
 <div><dt>두 확인 시점의 간격</dt><dd>10시간 33분 38초</dd></div></dl>
 <small>작업 토픽의 끝은 7,841,294로 유지됐습니다. 두 번째 확인 시점에 소비자가 끝에 도달해 있었습니다.</small>
 </figure>
-<p>두 번째 확인 시각을 기준으로 평균 처리량은 최소 초당 186.6건이었습니다. 이 속도로 카페24 전체 784만 건을 처리한다고 가정하면 약 11시간 40분입니다.</p>
+<p>두 번째 확인 시각을 기준으로 평균 처리량은 최소 초당 186.6건이었습니다. 이 속도로 해당 작업 784만 건을 처리한다고 가정하면 약 11시간 40분입니다.</p>
 <p id="price-history">그런데 커밋 위치가 끝에 도달해도 가격을 얻지 못한 상품이 남을 수 있습니다. 실제로 얼마만큼의 가격이 저장됐는지 상품 목록과 맞춰 봤습니다.</p>
-<a class="story-next" href="/levit/project-2/incremental.html">커밋이 끝난 작업과 가격이 남은 상품 →</a>
+<a class="story-next" href="/levit/project-2/incremental.html">04 작업 완료와 가격 확보율 →</a>
 <a class="story-next" href="/levit/project-2/browser-runtime.html">관련 사례 · 스마트스토어 브라우저의 90초 대기 →</a>
-<details class="story-proof" open=""><summary>발행 중이거나 실패한 작업 앞에서 멈추는 커밋</summary>
-<div class="story-scroll" tabindex="0"><table class="paper-table"><thead><tr><th>발행 상태 예시</th><th>재시작 위치</th><th>재시작 시 영향</th></tr></thead><tbody><tr><td>101·102번만 완료</td><td>100</td><td>100번부터 재실행</td></tr><tr><td>100~102번 완료</td><td>103</td><td>앞의 세 작업은 건너뜀</td></tr></tbody></table></div>
-<div class="story-scroll" tabindex="0"><pre><code>@dataclass
-class _Partition:
-    in_flight: set[int] = field(default_factory=set)
-    high: int | None = None       # one past highest dispatched
-    failed: int | None = None     # lowest publish failure
-    committed: int | None = None
 
-    def watermark(self) -&gt; int | None:
-        if self.high is None:
-            return None
-        marks = [self.high]
-        if self.in_flight:
-            marks.append(min(self.in_flight))
-        if self.failed is not None:
-            marks.append(self.failed)
-        return min(marks)
-
-async def commit(self):
-    offsets = {tp: part.watermark() for tp, part in self._parts.items()}
-    await self._consumer.commit({tp: mark for tp, mark in offsets.items()
-                                 if mark is not None})</code></pre></div></details>
 </section>
 </div>
 </article>

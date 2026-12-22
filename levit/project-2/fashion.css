@@ -404,3 +404,39 @@
 
 .fx-transfer span {text-wrap: balance;}
 .project-two .collection-header h1 .fx-quantity {white-space: nowrap;}
+
+/* The first pass and weekly runs share the same work queues. */
+.project-two .story-flow .fx-architecture li,
+.fx-pace > div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: .6rem;
+  align-items: center;
+  border-top: 1px solid var(--fx-rule);
+  padding: .7rem 0;
+  margin: 0;
+}
+.project-two .story-flow .fx-architecture li {grid-template-columns: 7rem 1fr;}
+.fx-architecture b, .fx-pace b {color:var(--fx-blue);}
+.fx-pace > div:last-of-type b {color:var(--fx-mint);}
+.fx-pace b {white-space:nowrap; font-variant-numeric:tabular-nums;}
+.project-two .story-flow .fx-offset table {
+  width:100%; table-layout:fixed; min-width:0;
+  border-spacing:3px; border-collapse:separate; margin:0;
+}
+.project-two .story-flow .fx-offset :is(th,td) {
+  font-size: .91rem; line-height:1.5; text-align:center;
+  padding:.6rem .05rem; border:none; background:#e5edf9; color:#24436d;
+  border-radius:.22rem;
+}
+.project-two .story-flow .fx-offset th:first-child {width:24%;}
+.project-two .story-flow .fx-offset td {background:#e2f4ed;color:#146257;}
+.project-two .story-flow .fx-offset td[colspan],
+.project-two .story-flow .fx-offset tr:nth-child(odd) td:last-child {background:white;color:#576983;}
+.project-two .story-flow .fx-offset .pending {background:#fff0d6;color:#854c0a;}
+.project-two .story-flow .fx-offset .resume {color:white;background:#19549d;font-weight:bold;}
+@media (max-width: 540px) {
+  .project-two .story-flow .fx-architecture li {grid-template-columns:1fr;gap:.12rem;}
+  .project-two .story-flow .fx-offset :is(th,td) {font-size:clamp(.73rem,3.45vw,.86rem);}
+  .project-two .story-flow .fx-pace {font-size:.86rem;}
+}

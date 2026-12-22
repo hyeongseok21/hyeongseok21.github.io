@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=4" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=5" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -37,9 +37,14 @@
 <a id="tab-contracts" aria-current="page" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
+<section class="story-step" id="validation">
+<h2>Kafka 커밋에 포함된 차단과 파싱 실패</h2>
+<p>차단되거나 가격을 읽지 못한 상품도 실패 결과를 발행하면 커밋 위치가 앞으로 이동합니다. 커밋 처리량은 작업 속도를 보여주지만 가격이 남은 상품 수는 알려주지 않습니다.</p>
+<p>카페24에서 상품 하나를 수집했다고 판단할 기준을 정했습니다. 결과 행이 있어도 가격을 한 번도 읽지 못했다면 가격 확보 집계에서 제외했습니다.</p>
+</section>
 <section class="story-step" id="common-builder">
-<span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="new-only" aria-hidden="true"></span><h2>첫 수집과 주간 갱신의 공통 이벤트</h2>
-<p>두 경로에서 읽은 같은 상품을 서로 다르게 기록하면 재처리 결과와 기존 데이터를 연결하기 어렵습니다. 첫 수집과 주간 갱신 모두 판매처 식별자를 남기고 같은 형식의 상품 상세 이벤트를 발행하도록 했습니다.</p>
+<span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="new-only" aria-hidden="true"></span><h2>재처리 중복과 저장 누락의 분리 검증</h2>
+<p>첫 수집과 주간 갱신 모두 같은 형식으로 결과를 발행하고 판매처와 상품 ID를 남겼습니다. 워커가 다시 보낸 결과는 이벤트 ID로 중복을 걸러내고, 빠진 결과는 저장 단계별로 추적했습니다.</p>
 <figure class="fx fx-path">
 <figcaption>한 상품의 수집 결과가 남는 세 지점</figcaption>
 <ol><li><b>Kafka</b><span>상품별 결과 발행과 이벤트 ID 확인</span></li>
@@ -47,58 +52,28 @@
 <li><b>Databricks</b><span>원본 테이블 반영과 가격 이력 대조</span></li></ol>
 </figure>
 </section>
-<section class="story-step" id="replay">
-<h2>같은 상품의 중복 저장을 막는 이벤트 ID</h2>
-<p>100번 작업이 끝나기 전에 워커가 멈추면 이미 발행한 101번과 102번도 다시 읽습니다. 같은 회차에서 같은 상품을 다시 처리할 때는 동일한 이벤트 ID를 사용해 중복 저장을 막았습니다.</p>
-<figure class="fx fx-pairs"><figcaption>재시작 예시 · 같은 회차, 같은 상품</figcaption>
-<div><span>첫 실행</span><b>101번 · 이벤트 A</b><em>결과 저장</em></div>
-<div><span>재시작</span><b>101번 · 이벤트 A</b><em>중복 제외</em></div>
-<small>오프셋으로 재시작 위치를 정하고 이벤트 ID로 중복을 확인합니다.</small>
-</figure>
-</section>
-<section class="story-step" id="validation">
-<h2>Kafka 커밋에 포함된 차단과 파싱 실패</h2>
-<p>차단되거나 가격을 읽지 못한 상품도 실패 결과를 발행하면 커밋 위치가 앞으로 이동합니다. 커밋 처리량은 작업 속도를 보여주지만 가격이 남은 상품 수는 알려주지 않습니다.</p>
-<p>결과가 S3에 도착했는지와 Databricks 원본 테이블에 반영됐는지를 나눠 확인하고, 판매처별 상품 ID를 가격 이력과 대조했습니다.</p>
-</section>
+<span class="story-alias" id="replay" aria-hidden="true"></span>
 <section class="story-step" id="price-history">
 <h2>카페24 상품의 누적 가격 확보율 95.38%</h2>
+<p>카페24의 세 번째와 네 번째 우선순위 그룹에서 약 109만 건은 이미 로컬로 처리했습니다. 나머지 784만 건을 운영 워커에 넘겼습니다. 가격 확보율을 구할 때는 <strong>우선순위와 실행 환경에 관계없이 카페24 전체 상품 목록</strong>을 가격 이력과 대조했습니다.</p>
 <figure class="fx fx-audit"><figcaption>10월 26일 기준 · 카페24 상품 ID 대조</figcaption>
 <dl><div><dt>목록에 있는 상품</dt><dd>11,386,086개</dd></div>
 <div><dt>가격을 한 번 이상 확보한 상품</dt><dd>10,859,839개</dd></div>
 <div><dt>누적 가격 확보율</dt><dd>95.38%</dd></div></dl>
-<small>카페24에서 확보한 목록 기준입니다. 개요의 4.7%는 패션 검색 노출 표본에서 최근 7일간 가격을 확보한 비율입니다.</small></figure>
+<small>10월 26일까지 한 번이라도 가격을 확보한 비율입니다. 개요의 4.7%는 패션 검색 노출 표본의 최근 7일 기준입니다.</small></figure>
 <p>상품가를 확보해도 색상이나 사이즈별 추가금이 비는 경우가 있었습니다. 이 문제는 별도의 옵션 보정 작업에서 다뤘습니다.</p>
 <a class="story-next" href="/levit/project-2/contracts.html">기간할인 상품의 옵션 복원과 S3 표본 검증 →</a>
 </section>
 <section class="story-step" id="estimates">
-<h2>초기 물량 기준 예상 시간과 24시간 목표</h2>
-<p>최적화 전후의 처리량을 같은 물량에 적용했습니다. 판매처 검색은 후반의 성공 건수를, 카페24 상세 조회는 잔여 약 709만 건을 처리한 장시간 기록을 기준으로 삼았습니다.</p>
-<figure class="fx fx-times" id="time-estimates">
-<figcaption>초기 물량 기준 예상 시간 · 단계별 독립 환산</figcaption>
-<div aria-hidden="true" class="fx-axis"><span>0</span><span>12시간</span><b>목표 24시간</b><span>36시간</span></div>
-<div class="fx-range">
-<strong>판매처 검색 · 검색어 368,093개</strong>
-<div><span>초기</span><b>21시간 55분</b></div>
-<div aria-hidden="true" class="fx-track"><i style="width:60.862%"></i></div>
-<div><span>개선 후</span><b>55~57분</b></div>
-<div aria-hidden="true" class="fx-track"><i style="width:2.622%"></i></div>
-<small>초기 분당 280건과 후반 분당 6,500~6,700건 기준</small></div>
-<div class="fx-range">
-<strong>카페24 상품 상세 · 784만 건</strong>
-<div><span>초기</span><b>35시간 42분</b></div>
-<div aria-hidden="true" class="fx-track"><i style="width:99.170%"></i></div>
-<div><span>개선 후</span><b>11시간 40분</b></div>
-<div aria-hidden="true" class="fx-track"><i style="width:32.422%"></i></div>
-<small>교차 발행 후 초당 61건과 장시간 처리량 하한인 초당 186.6건 기준</small></div>
-<small>점선은 제가 정한 한 회차의 목표입니다. 두 단계는 따로 실행했습니다. 상품 목록 조회와 스마트스토어 상세 수집 등은 이 계산에서 빠져 있습니다.</small>
-</figure>
-<p>주간 갱신에서는 새로 발견하는 상품 수에 따라 상세 작업량이 달라집니다. 초기 물량으로 계산한 시간은 각 단계의 병목이 얼마나 줄었는지 비교하는 데 썼습니다.</p>
+<h2>24시간 목표와 두 단계의 예상 시간</h2>
+<p id="time-estimates">제가 정한 한 회차의 목표는 24시간이었습니다. 초기 물량에 개선 후 속도를 적용하면 판매처 검색은 55~57분, 카페24 상세 784만 건은 약 11시간 40분입니다. 주간 갱신의 상세 작업량은 새 상품 수에 따라 달라집니다.</p>
+<p>두 단계는 따로 실행했습니다. 목록 조회와 스마트스토어 상세 수집 등도 있어 이 추정치를 합쳐 전체 소요 시간을 계산할 수는 없습니다.</p>
 </section>
 <section class="story-step" id="handoff">
-<h2>초기 데이터 확보와 증분 수집 운영 인계</h2>
-<p>각 단계를 따로 실행해 스마트스토어와 카페24의 초기 상품 목록 약 1,744만 행을 확보했습니다. 필요한 데이터를 이미 모은 뒤라 전 과정을 한 회차로 묶어 다시 실행하지 않았습니다. <strong>24시간은 제가 정한 최적화 목표이며, 실측은 단계별로 진행했습니다.</strong></p>
-<p>주간 갱신에서 신상품을 넘기는 코드와 함께 워커의 재시작 위치, 배포 순서, 작업 재개 방법을 정리해 증분 수집 운영을 다음 담당자에게 인계했습니다.</p>
+<h2>초기 목록 약 1,744만 행 확보와 운영 인계</h2>
+<p>초기 목록은 스마트스토어 6,049,021행(10월 21일 기록)과 카페24 11,386,086행(10월 26일 기록)을 합쳐 약 1,744만 행입니다. 필요한 데이터를 모은 뒤여서 전 과정을 한 회차로 묶어 다시 실행하지 않았습니다.</p>
+<p id="cutover">인계 전에 별도 대량 수집 작업의 자동 확장을 멈추고 워커가 모두 종료된 뒤 파티션별 커밋 위치를 백업했습니다. 시작 위치를 대기열 끝으로 옮겼기 때문에 기존 작업을 재개하려면 백업한 위치를 먼저 복원해야 합니다.</p>
+<p>주간 갱신에서 신규 ID를 넘기는 코드와 함께 오프셋 복원 방법, 배포와 재개 순서를 다음 담당자에게 인계했습니다.</p>
 <a class="story-next" href="/levit/project-2/">패션 상품 수집 개요로 돌아가기 →</a>
 </section>
 </div>

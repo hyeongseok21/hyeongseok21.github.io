@@ -18,12 +18,14 @@
   }
 
   function render(view) {
-    const selected = tabs.find(link => link.dataset.view === view) || tabs[0];
+    const parent = view === 'locking' ? 'execution' : view === 'method' ? 'policy' : null;
+    const selected = tabs.find(link => link.dataset.view === (parent || view)) || tabs[0];
+    const visibleStage = parent ? view : selected.dataset.view;
     for (const tab of tabs) {
       if (tab === selected) tab.setAttribute('aria-current','page');
       else tab.removeAttribute('aria-current');
     }
-    for (const part of parts) part.hidden = part.dataset.stage !== selected.dataset.view;
+    for (const part of parts) part.hidden = part.dataset.stage !== visibleStage;
     document.body.dataset.priceView = selected.dataset.view;
   }
 
@@ -32,7 +34,14 @@
     const stage = target?.closest('[data-stage]')?.dataset.stage;
     render(stage || new URL(location.href).searchParams.get('stage'));
     if (target && story.contains(target)) {
-      requestAnimationFrame(() => target.scrollIntoView({behavior:'instant'}));
+      requestAnimationFrame(() => {
+        if (stage === 'locking' || stage === 'method') {
+          const section = target.closest('[data-stage]');
+          section.tabIndex = -1;
+          section.focus({preventScroll:true});
+        }
+        target.scrollIntoView({behavior:'instant'});
+      });
     }
   }
 
