@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="표본 788건 중 7.4%에서 저장된 최저가와 고객 화면에 표시된 금액이 달랐습니다. 저장 가격순으로 상품을 다시 읽으면, 정작 고객이 본 상품이 조회 대상에서 빠질 수 있었습니다." name="description"/>
+<meta content="쇼포트가 보여 준 최저가로 지금도 상품을 살 수 있는지 검증하려 했습니다. 그런데 표본 788건 중 7.4%는 검증에 쓰려던 저장 가격부터 고객이 본 최저가와 달랐습니다." name="description"/>
 <title>고객이 본 최저가 검증과 재수집 순위 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
@@ -15,7 +15,8 @@
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-</link></head>
+<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=1"/>
+</head>
 <body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
 <header class="site-header">
@@ -29,89 +30,97 @@
 <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 02</b><span aria-hidden="true">·</span><time datetime="2026-09">2026.09</time></div>
 
 <h1>고객이 본 최저가 검증과 재수집 순위</h1>
-<p class="dek">표본 788건 중 7.4%에서 저장된 최저가와 고객 화면에 표시된 금액이 달랐습니다. 저장 가격순으로 상품을 다시 읽으면, 정작 고객이 본 상품이 조회 대상에서 빠질 수 있었습니다.</p>
+<p class="dek">쇼포트가 보여 준 최저가로 지금도 상품을 살 수 있는지 검증하려 했습니다. 그런데 표본 788건 중 7.4%는 검증에 쓰려던 저장 가격부터 고객이 본 최저가와 달랐습니다.</p>
 <p class="case-summary"><a href="#comparison-completeness"><strong>카탈로그 비교 가능률 50%대 → 약 70%</strong></a><span>구매 조건을 맞추고 배송비가 빠진 후보와 캐시 가격의 판정 기준을 정비한 결과</span></p>
 </header>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
-<a href="#contract">저장 최저가와 고객 화면의 가격 차이</a>
-<a href="#comparison-identity">같은 옵션에 두 가지 구매 가격</a>
-<a href="#comparison-price">배송비에 따라 뒤바뀌는 최저가</a>
-<a href="#execution">네이버 재시도에 묶인 카탈로그</a>
-<a href="#shopport-api-execution">같은 어댑터·상품 ID에만 잠금</a>
-<a href="#comparison-completeness">캐시로 보완한 최저가와 직접 읽은 가격</a>
-<a href="#policy">가격 변동 위험에 따른 재수집 순위</a>
-<a href="#policy-sampling">4시간·22시간 주기에 치우친 표본</a>
-<a href="#policy-direct">두 시점 모두 직접 관측한 가격만 비교</a>
-<a href="#policy-sellers">초기 표본의 가격 불일치 위험 6.36배</a>
-<a href="#policy-horizon">20시간 뒤 불일치율 예측 60%, 실측 21.7%</a>
-<a href="#policy-decision">재수집 순위 조정과 기존 주기 유지</a></nav>
+<a href="#contract">같은 옵션, 다른 혜택가</a>
+<a href="#comparison-price">상품가만으로 후보 제외</a>
+<a href="#comparison-completeness">24시간 이내 캐시만 허용</a>
+<a href="#policy">판매처가 많은 상품부터</a>
+</nav>
 <div class="case-prose story-flow" id="case-story">
-<section class="story-step" id="contract"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="panel-contract"></span><span aria-hidden="true" class="story-alias" id="tab-policy"></span><span aria-hidden="true" class="story-alias" id="tab-contract"></span><span aria-hidden="true" class="story-alias" id="tab-system"></span><h2>저장 최저가와 고객 화면의 가격 차이</h2>
-<p>저장된 가격이 가장 낮은 상품부터 다시 조회하면 품절 상품이나 오래전에 수집한 가격이 첫 번째 후보가 되기도 합니다. 고객 화면에서는 이미 제외한 상품입니다. 그래서 검증을 시작할 때 화면과 같은 조건으로 후보를 거른 뒤, 그 시점의 최저가와 판매처를 함께 남겼습니다.</p>
+<section class="story-step" id="contract"><span aria-hidden="true" class="story-alias" id="tab-contract"></span><span aria-hidden="true" class="story-alias" id="panel-contract"></span>
+<h2>같은 옵션에 붙은 두 가지 가격</h2>
+<p>저장 가격이 가장 낮은 상품은 이미 품절됐거나 오래전에 수집한 상품일 수 있습니다. 화면에서는 둘 다 빠집니다. 검증 서버도 같은 조건으로 거른 뒤 배송비를 포함한 최저가를 찾아, 그 판매처의 같은 옵션을 다시 조회하도록 바꿨습니다.</p>
+<p id="comparison-identity">같은 옵션도 가격 비교 사이트를 거치면 제휴 할인을 받을 수 있습니다. 어제는 할인가를 저장하고 오늘은 쇼핑몰에 바로 접속하면 할인액만큼 가격이 오른 것처럼 보입니다. 그래서 <strong>같은 경로로 조회한 가격끼리만</strong> 비교했습니다.</p>
 </section>
-<section class="story-step" id="comparison-identity"><span aria-hidden="true" class="story-alias" id="price-identity-test"></span><h2>같은 옵션에 두 가지 구매 가격</h2>
-<p>쇼핑몰에 직접 들어갈 때와 가격 비교 서비스를 거쳐 들어갈 때 적용되는 혜택이 달랐습니다. 두 경로를 섞으면 혜택 차이만큼 가격이 바뀐 것처럼 보입니다.</p>
-<figure class="section-visual"><img alt="기준 원장과 재관측 결과에서 판매처·상품·옵션 식별자를 같은 형식으로 맞췄습니다." decoding="async" height="159" src="/levit/assets/editorial/offer-identity.svg" width="340"/></figure>
-<p>먼저 판매처와 상품 ID, 옵션을 맞춥니다. 그다음 저장된 가격의 유입 경로를 찾아 같은 경로로 읽은 응답이 하나일 때만 가격을 비교합니다. 후보가 없거나 둘 이상이면 판단을 보류합니다.</p>
+<section class="story-step" id="comparison-price"><span aria-hidden="true" class="story-alias" id="price-delivery-bound"></span>
+<h2>배송비를 몰라도 제외할 수 있는 후보</h2>
+<p>한 판매처에서 배송비까지 <strong>12,000원</strong>에 살 수 있다고 가정해 보겠습니다. 다른 판매처의 배송비가 하나라도 빠지면 최저가를 확정할 수 없다고 봤습니다. 그런데 상품가만 13,000원이라면 배송비를 더 계산할 필요가 없습니다.</p>
+<table class="price-example">
+<caption>최저 결제액 12,000원 기준 · 다른 판매처의 배송비 미확인</caption>
+<thead><tr><th scope="col">상품가</th><th scope="col">판정</th><th scope="col">이유</th></tr></thead>
+<tbody>
+<tr><th scope="row">13,000원</th><td>제외</td><td>무료 배송이어도 1,000원 더 비쌉니다.</td></tr>
+<tr><th scope="row">12,000원</th><td>보류</td><td>무료 배송이면 동률입니다.</td></tr>
+<tr><th scope="row">11,000원</th><td>보류</td><td>배송비가 1,000원 미만이면 더 쌉니다.</td></tr>
+</tbody></table>
+<p>동률이나 역전이 가능할 때만 배송비 확인을 기다렸습니다. 별도 표본 1,000건에서 최저가를 판정할 수 있는 건수가 <strong>130건에서 425건</strong>으로 늘었습니다.</p>
 </section>
-<section class="story-step" id="comparison-price"><span aria-hidden="true" class="story-alias" id="price-delivery-bound"></span><h2>배송비에 따라 뒤바뀌는 최저가</h2>
-<p>배송비를 포함해 12,000원에 살 수 있는 상품이 있습니다. 다른 판매처의 상품가가 13,000원이라면 배송비가 0원이어도 더 비쌉니다. 이 후보는 배송비를 몰라도 제외할 수 있습니다.</p>
-<figure class="section-visual"><img alt="확인된 최저 총액 12,000원과 비교할 때 상품가 13,000원인 후보는 제외하고 10,000원인 후보는 보류합니다." decoding="async" height="239" src="/levit/assets/editorial/delivery-floor.svg" width="340"/></figure>
-<p>상품가가 12,000원이면 무료 배송일 때 동률입니다. 11,000원이면 배송비에 따라 순위가 바뀝니다. 두 경우 모두 배송비를 확인할 때까지 최저가 판매처를 확정하지 않습니다.</p>
-<details class="story-proof" open=""><summary>배송비 미확인 후보의 판정 조건</summary>
-<div class="story-scroll" tabindex="0"><pre><code>if (!determinate(stored.path.benefitState) ||
-    !determinate(live.path.benefitState)) {
-  unfoldKeys.add(stored.path.skuKey);
-}
-
-effectivePrice = unfoldKeys.has(skuKey)
-  ? basePrice
-  : effectivePrice;</code></pre></div></details>
+<section class="story-step" id="comparison-completeness"><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="metric-design"></span><span aria-hidden="true" class="story-alias" id="comparison-events"></span>
+<h2>캐시로 보완한 최저가 검증</h2>
+<p>상품가조차 다시 읽을 수 없는 판매처도 있었습니다. 이때는 구매 조건이 같고 수집한 지 24시간이 지나지 않은 가격만 캐시에서 가져왔습니다. 직접 조회한 값과 구분하려고 출처와 수집 시각도 남겼습니다.</p>
+<p>쇼포트는 같은 상품을 파는 판매처들을 카탈로그 하나로 묶습니다. 구매 경로와 배송비, 캐시 기준을 함께 적용한 뒤 최저가를 비교할 수 있는 카탈로그 비율이 <strong>50%대에서 약 70%</strong>로 올랐습니다.</p>
 </section>
-<section class="story-step" id="execution"><span aria-hidden="true" class="story-alias" id="price-slot-order-test"></span><span aria-hidden="true" class="story-alias" id="system-deep-dive"></span><span aria-hidden="true" class="story-alias" id="shopport-book-caption"></span><span aria-hidden="true" class="story-alias" id="price-system-architecture"></span><span aria-hidden="true" class="story-alias" id="reading-step-4"></span><span aria-hidden="true" class="story-alias" id="price-admission-title"></span><span aria-hidden="true" class="story-alias" id="price-admission"></span><span aria-hidden="true" class="story-alias" id="system"></span><span aria-hidden="true" class="story-alias" id="panel-system"></span><span aria-hidden="true" class="story-alias" id="panel-overview"></span><span aria-hidden="true" class="story-alias" id="tab-overview"></span><span aria-hidden="true" class="story-alias" id="overview"></span><h2>네이버 재시도에 묶인 카탈로그</h2>
-<p>판매처별 가격을 비슷한 시점에 읽어야 하는데, 네이버 SKU 299개 중 297개가 차단된 구간에서는 다른 판매처의 응답이 도착해도 재시도를 기다렸습니다. 재시도로 판정이 달라진 건 한 건뿐이었습니다.</p>
+<section class="story-step" id="policy"><span aria-hidden="true" class="story-alias" id="panel-policy"></span><span aria-hidden="true" class="story-alias" id="reading-step-12"></span><span aria-hidden="true" class="story-alias" id="reading-step-13"></span><span aria-hidden="true" class="story-alias" id="policy-deep-dive"></span><span aria-hidden="true" class="story-alias" id="tab-policy"></span>
+<h2>판매처가 많은 상품부터 재조회</h2>
+<p>한 번에 모든 상품을 갱신할 수는 없습니다. 다음에는 가격이 달라졌을 가능성이 큰 상품부터 읽기로 했습니다. 같은 캐시를 두 번 읽으면 가격이 그대로인 것처럼 보이므로, 이번에는 두 시점 모두 직접 조회한 가격만 비교했습니다.</p>
+<p id="policy-sellers">쿠팡과 네이버를 제외한 초기 표본에서 판매처가 네 곳 이상인 상품은 한 곳인 상품보다 시간당 가격 불일치 위험이 <strong>6.36배</strong> 높았습니다. 주로 다른 판매처가 더 낮은 가격을 내놓으면서 최저가 판매처가 바뀐 경우였습니다.</p>
+<p id="policy-horizon">다만 시간당 위험으로 20시간 뒤의 불일치율을 예측해 보니 약 60%가 나왔습니다. 실제로 확인한 비율은 21.7%였습니다.</p>
+<p id="policy-decision"><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><span aria-hidden="true" class="story-alias" id="boundary"></span>이 정도 오차로는 갱신 간격을 정하기 어려웠습니다. 검증 서버에서는 <strong>판매처가 많은 상품을 먼저 조회</strong>하되 기존 4시간·22시간 갱신 주기는 유지했습니다.</p>
+</section>
+<nav class="price-notes" aria-label="구현과 측정 근거" id="case-evidence"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span>
+<a href="#execution">재시도와 잠금으로 생긴 조회 대기</a>
+<a href="#price-identity-test">구매 경로와 캐시의 판정 기준</a>
+<a href="#policy-sampling">4시간·22시간 주기의 표본 편향</a>
+</nav>
+<section class="story-step" id="execution"><span aria-hidden="true" class="story-alias" id="overview"></span><span aria-hidden="true" class="story-alias" id="tab-overview"></span><span aria-hidden="true" class="story-alias" id="panel-overview"></span><span aria-hidden="true" class="story-alias" id="panel-system"></span><span aria-hidden="true" class="story-alias" id="system"></span><span aria-hidden="true" class="story-alias" id="price-admission"></span><span aria-hidden="true" class="story-alias" id="price-admission-title"></span><span aria-hidden="true" class="story-alias" id="reading-step-4"></span><span aria-hidden="true" class="story-alias" id="price-system-architecture"></span><span aria-hidden="true" class="story-alias" id="shopport-book-caption"></span><span aria-hidden="true" class="story-alias" id="system-deep-dive"></span><span aria-hidden="true" class="story-alias" id="price-slot-order-test"></span><span aria-hidden="true" class="story-alias" id="tab-system"></span>
+<h2>네이버 재시도에 묶인 다음 카탈로그</h2>
+<p>서로 다른 판매처의 가격을 비교하려면 비슷한 시점에 조회해야 합니다. 네이버 상품 옵션 299개 중 297개가 차단된 구간에서는 다른 판매처의 응답이 모두 도착해도 네이버의 재시도를 기다렸습니다. 재시도로 판정이 달라진 상품은 한 건뿐이었습니다.</p>
+<p>처음에는 로그인 차단 비율이 90% 이상이고 가격이나 품절 여부를 확인할 수 있는 응답이 5% 이하일 때 조회를 건너뛰었습니다. 타임아웃과 파싱 실패가 늘자 로그인 차단 비율만 낮아져 성공률이 3.2%인데도 조회가 재개됐습니다. 이후에는 유효 응답 비율이 5% 이하인 판매처를 건너뛰도록 바꿨습니다.</p>
 <figure class="price-compare" id="price-concurrency">
 <div class="pc-pair">
 <div class="pc-side">
 <div class="pc-head"><span>개선 전</span>네이버 재시도와 카탈로그 대기</div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 548" role="img" aria-label="다른 판매처 조회가 끝나도 네이버의 순차 재시도가 끝나거나 제한 시간에 도달할 때까지 카탈로그 슬롯을 점유한다.">
 <text x="164" y="25" class="pc-label">카탈로그 1건</text>
-<path d="M164 32V40M104 46V40H224V46M134 40V46M164 40V46M194 40V46"/></path>
-<rect x="95" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect><rect x="125" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect><rect x="155" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect><rect x="185" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect><rect x="215" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect>
+<path d="M164 32V40M104 46V40H224V46M134 40V46M164 40V46M194 40V46"/>
+<rect x="95" y="46" width="18" height="9" rx="2" class="pc-tint"/><rect x="125" y="46" width="18" height="9" rx="2" class="pc-tint"/><rect x="155" y="46" width="18" height="9" rx="2" class="pc-tint"/><rect x="185" y="46" width="18" height="9" rx="2" class="pc-tint"/><rect x="215" y="46" width="18" height="9" rx="2" class="pc-tint"/>
 <text x="164" y="72">SKU별 병렬 검증</text>
-<path d="M164 82V94M100 94H269"/></path>
-<path d="M100 94V107m-4 -5 4 5 4 -5"/></path>
-<path d="M269 94V107m-4 -5 4 5 4 -5"/></path>
-<rect x="0" y="114" width="200" height="52" rx="7" class="pc-tint"/></rect>
+<path d="M164 82V94M100 94H269"/>
+<path d="M100 94V107m-4 -5 4 5 4 -5"/>
+<path d="M269 94V107m-4 -5 4 5 4 -5"/>
+<rect x="0" y="114" width="200" height="52" rx="7" class="pc-tint"/>
 <text x="100" y="135" class="pc-blue">네이버 · 스마트스토어</text>
 <text x="100" y="155">API에 별도 SKU 한도 없음</text>
-<rect x="209" y="114" width="119" height="52" rx="7" class="pc-soft"/></rect>
+<rect x="209" y="114" width="119" height="52" rx="7" class="pc-soft"/>
 <text x="269" y="135" class="pc-label">기타 판매처</text>
 <text x="269" y="155">독립 조회</text>
-<path d="M100 167V184m-4 -5 4 5 4 -5"/></path>
-<path d="M269 167V184m-4 -5 4 5 4 -5"/></path>
+<path d="M100 167V184m-4 -5 4 5 4 -5"/>
+<path d="M269 167V184m-4 -5 4 5 4 -5"/>
 <text x="100" y="204" class="pc-blue">실패 시 순차 재시도</text>
 <text x="269" y="204">일반 조회</text>
-<path d="M52 227H69m-5 -4 5 4 -5 4"/></path><path d="M92 227H109m-5 -4 5 4 -5 4"/></path><path d="M132 227H149m-5 -4 5 4 -5 4"/></path>
-<rect x="29" y="216" width="22" height="22" rx="11" class="pc-tint"/></rect><text x="40" y="232" class="pc-blue">1</text><rect x="69" y="216" width="22" height="22" rx="11" class="pc-tint"/></rect><text x="80" y="232" class="pc-blue">2</text><rect x="109" y="216" width="22" height="22" rx="11" class="pc-tint"/></rect><text x="120" y="232" class="pc-blue">3</text><rect x="149" y="216" width="22" height="22" rx="11" class="pc-tint"/></rect><text x="160" y="232" class="pc-blue">4</text>
+<path d="M52 227H69m-5 -4 5 4 -5 4"/><path d="M92 227H109m-5 -4 5 4 -5 4"/><path d="M132 227H149m-5 -4 5 4 -5 4"/>
+<rect x="29" y="216" width="22" height="22" rx="11" class="pc-tint"/><text x="40" y="232" class="pc-blue">1</text><rect x="69" y="216" width="22" height="22" rx="11" class="pc-tint"/><text x="80" y="232" class="pc-blue">2</text><rect x="109" y="216" width="22" height="22" rx="11" class="pc-tint"/><text x="120" y="232" class="pc-blue">3</text><rect x="149" y="216" width="22" height="22" rx="11" class="pc-tint"/><text x="160" y="232" class="pc-blue">4</text>
 <text x="100" y="258">재시도 298건 중 1건 회복</text>
 <text x="269" y="232">판매처별 정책</text>
-<path d="M100 267V276H269V267"/></path>
-<path d="M164 276V289m-4 -5 4 5 4 -5"/></path>
-<rect x="0" y="296" width="328" height="136" rx="7" class="pc-soft"/></rect>
+<path d="M100 267V276H269V267"/>
+<path d="M164 276V289m-4 -5 4 5 4 -5"/>
+<rect x="0" y="296" width="328" height="136" rx="7" class="pc-soft"/>
 <text x="164" y="317" class="pc-label">SKU당 최대 3개 가격 경로</text>
 <text x="164" y="336">본몰 · 네이버 경유 · 다나와 경유</text>
-<path d="M13 347H315"/></path>
-<path d="M61 364v51"/></path>
-<rect x="57" y="360" width="8" height="8" rx="4" class="pc-blue"/></rect><rect x="57" y="386" width="8" height="8" rx="4" class="pc-blue"/></rect><rect x="57" y="411" width="8" height="8" rx="4" class="pc-blue"/></rect>
+<path d="M13 347H315"/>
+<path d="M61 364v51"/>
+<rect x="57" y="360" width="8" height="8" rx="4" class="pc-blue"/><rect x="57" y="386" width="8" height="8" rx="4" class="pc-blue"/><rect x="57" y="411" width="8" height="8" rx="4" class="pc-blue"/>
 <text x="170" y="369" class="pc-label">플랫폼 × 상품 ID 잠금</text>
 <text x="170" y="395">판매처 한도 · 공용 실행 슬롯</text>
 <text x="170" y="420" class="pc-blue">HTTP 전송 · 네이버 계열 15칸</text>
-<path d="M100 432V465H269V432"/></path>
+<path d="M100 432V465H269V432"/>
 <text x="55" y="454" class="pc-blue">재시도 대기</text>
 <text x="227" y="454">조회 완료</text>
-<path d="M164 465V478m-4 -5 4 5 4 -5"/></path>
-<rect x="0" y="485" width="328" height="54" rx="7" class="pc-tint"/></rect>
+<path d="M164 465V478m-4 -5 4 5 4 -5"/>
+<rect x="0" y="485" width="328" height="54" rx="7" class="pc-tint"/>
 <text x="164" y="507" class="pc-label pc-blue">느린 SKU의 재시도 중에도 슬롯 점유</text>
 <text x="164" y="527">다른 판매처가 끝나도 다음 카탈로그 지연</text>
 </svg>
@@ -120,49 +129,49 @@ effectivePrice = unfoldKeys.has(skuKey)
 <div class="pc-head"><span>개선 후</span>판매처별 차단과 SKU 진입 제한</div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 548" role="img" aria-label="판매처별 서킷 브레이커가 열리면 해당 판매처의 조회를 생략한다. 허용된 네이버와 스마트스토어 SKU는 파드당 15칸을 공유하며 순차 재시도 중에도 한 칸만 쓴다.">
 <text x="164" y="25" class="pc-label">카탈로그 1건</text>
-<path d="M164 32V40M104 46V40H224V46M134 40V46M164 40V46M194 40V46"/></path>
-<rect x="95" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect><rect x="125" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect><rect x="155" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect><rect x="185" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect><rect x="215" y="46" width="18" height="9" rx="2" class="pc-tint"/></rect>
+<path d="M164 32V40M104 46V40H224V46M134 40V46M164 40V46M194 40V46"/>
+<rect x="95" y="46" width="18" height="9" rx="2" class="pc-tint"/><rect x="125" y="46" width="18" height="9" rx="2" class="pc-tint"/><rect x="155" y="46" width="18" height="9" rx="2" class="pc-tint"/><rect x="185" y="46" width="18" height="9" rx="2" class="pc-tint"/><rect x="215" y="46" width="18" height="9" rx="2" class="pc-tint"/>
 <text x="164" y="72">SKU별 병렬 검증</text>
-<path d="M164 81V95m-4 -5 4 5 4 -5"/></path>
-<rect x="0" y="101" width="328" height="51" rx="7" class="pc-pass"/></rect>
+<path d="M164 81V95m-4 -5 4 5 4 -5"/>
+<rect x="0" y="101" width="328" height="51" rx="7" class="pc-pass"/>
 <text x="164" y="121" class="pc-label pc-green">판매처별 서킷 브레이커</text>
 <text x="164" y="141">최근 10~20건 중 유효 판정 비율 5% 이하</text>
-<path d="M121 152V174H78V182M121 174H203V182"/></path>
+<path d="M121 152V174H78V182M121 174H203V182"/>
 <text x="143" y="168">허용</text>
-<path d="M78 182V187m-4 -5 4 5 4 -5"/></path>
-<path d="M203 182V187m-4 -5 4 5 4 -5"/></path>
-<rect x="0" y="194" width="156" height="70" rx="7" class="pc-tint"/></rect>
+<path d="M78 182V187m-4 -5 4 5 4 -5"/>
+<path d="M203 182V187m-4 -5 4 5 4 -5"/>
+<rect x="0" y="194" width="156" height="70" rx="7" class="pc-tint"/>
 <text x="78" y="213" class="pc-blue">네이버 · 스마트스토어</text>
-<path d="M12 228H144" class="pc-slots"/></path>
+<path d="M12 228H144" class="pc-slots"/>
 <text x="78" y="252">Pod당 15칸 · SKU당 1칸</text>
 <text x="203" y="214" class="pc-label">기타 판매처</text>
 <text x="203" y="237">네이버 한도</text>
 <text x="203" y="255">미적용</text>
-<path d="M78 268V276H203V268"/></path>
-<path d="M121 276V289m-4 -5 4 5 4 -5"/></path>
-<path d="M288 153V167M288 192V208" class="pc-bypass"/></path>
+<path d="M78 268V276H203V268"/>
+<path d="M121 276V289m-4 -5 4 5 4 -5"/>
+<path d="M288 153V167M288 192V208" class="pc-bypass"/>
 <text x="288" y="184" class="pc-green">차단</text>
-<path d="M284 203l4 5 4 -5" class="pc-key"/></path>
-<rect x="248" y="216" width="80" height="73" rx="7" class="pc-pass"/></rect>
+<path d="M284 203l4 5 4 -5" class="pc-key"/>
+<rect x="248" y="216" width="80" height="73" rx="7" class="pc-pass"/>
 <text x="288" y="235" class="pc-green">조회 생략</text>
 <text x="288" y="257">유효 캐시</text>
 <text x="288" y="276">등으로 보완</text>
-<path d="M288 289V335M288 384V465H164" class="pc-bypass"/></path>
+<path d="M288 289V335M288 384V465H164" class="pc-bypass"/>
 <text x="288" y="354" class="pc-green">실시간 관측</text>
 <text x="288" y="373" class="pc-green">집계 제외</text>
-<rect x="0" y="296" width="242" height="136" rx="7" class="pc-soft"/></rect>
+<rect x="0" y="296" width="242" height="136" rx="7" class="pc-soft"/>
 <text x="121" y="317" class="pc-label">SKU당 최대 3개 가격 경로</text>
 <text x="121" y="336">본몰 · 네이버 경유 · 다나와 경유</text>
-<path d="M13 347H229"/></path>
-<path d="M18 364v51"/></path>
-<rect x="14" y="360" width="8" height="8" rx="4" class="pc-blue"/></rect><rect x="14" y="386" width="8" height="8" rx="4" class="pc-blue"/></rect><rect x="14" y="411" width="8" height="8" rx="4" class="pc-blue"/></rect>
+<path d="M13 347H229"/>
+<path d="M18 364v51"/>
+<rect x="14" y="360" width="8" height="8" rx="4" class="pc-blue"/><rect x="14" y="386" width="8" height="8" rx="4" class="pc-blue"/><rect x="14" y="411" width="8" height="8" rx="4" class="pc-blue"/>
 <text x="127" y="369" class="pc-label">어댑터 × 상품 ID 잠금</text>
 <text x="127" y="395">판매처 한도 → 공용 실행 슬롯</text>
 <text x="127" y="420" class="pc-blue">HTTP 전송 · 네이버 계열 15칸</text>
-<path d="M121 432V465H164"/></path>
+<path d="M121 432V465H164"/>
 <text x="167" y="451">조회 완료</text>
-<path d="M164 465V478m-4 -5 4 5 4 -5"/></path>
-<rect x="0" y="485" width="328" height="54" rx="7" class="pc-pass"/></rect>
+<path d="M164 465V478m-4 -5 4 5 4 -5"/>
+<rect x="0" y="485" width="328" height="54" rx="7" class="pc-pass"/>
 <text x="164" y="507" class="pc-label pc-green">차단된 판매처의 재시도 대기 제거</text>
 <text x="164" y="527">나머지 SKU 완료 후 다음 카탈로그 처리</text>
 </svg>
@@ -173,81 +182,104 @@ effectivePrice = unfoldKeys.has(skuKey)
 <span><strong>시간당 1,761 → 2,685건 <b>+52%</b></strong>카탈로그 처리량 환산 · 비교 가능률 21.5% 유지</span>
 </figcaption>
 </figure>
-<p>처음에는 로그인 차단 비율이 90% 이상이면서 유효 판정 비율이 5% 이하일 때만 조회를 건너뛰었습니다. 시간이 지나자 타임아웃과 파싱 실패가 늘어 차단 비율은 떨어졌고, 성공률이 3.2%인데도 조회가 재개됐습니다. 이후에는 가격이나 품절 여부를 판정할 수 있는 응답이 5% 이하인 판매처의 조회를 건너뛰었습니다.</p>
 </section>
-<section class="story-step" id="shopport-api-execution"><span aria-hidden="true" class="story-alias" id="exec-assumptions"></span><span aria-hidden="true" class="story-alias" id="trace-after"></span><span aria-hidden="true" class="story-alias" id="trace-before"></span><span aria-hidden="true" class="story-alias" id="exec-trace-title"></span><span aria-hidden="true" class="story-alias" id="shopport-api-execution-title"></span><h2>같은 어댑터·상품 ID에만 잠금</h2>
-<p>같은 G마켓 상품을 두 번 조회할 때도 기다림이 생겼습니다. 판매처와 상품 ID로 잠금을 걸면 먼저 온 요청이 한 경로를 쓰는 동안 독립적으로 실행할 수 있는 다른 경로까지 기다립니다.</p>
+<section class="story-step" id="shopport-api-execution"><span aria-hidden="true" class="story-alias" id="shopport-api-execution-title"></span><span aria-hidden="true" class="story-alias" id="exec-trace-title"></span><span aria-hidden="true" class="story-alias" id="trace-before"></span><span aria-hidden="true" class="story-alias" id="trace-after"></span><span aria-hidden="true" class="story-alias" id="exec-assumptions"></span>
+<h2>같은 어댑터와 상품 ID에만 잠금</h2>
+<p>G마켓은 같은 상품을 두 번 조회할 때 불필요한 대기가 생겼습니다. 판매처와 상품 ID로 잠그면 앞선 요청이 본몰 조회를 끝내고 제휴가를 기다리는 동안 다음 요청은 본몰에도 들어갈 수 없었습니다.</p>
+<p>잠금 키에서 판매처를 각 구매 경로의 요청을 처리하는 어댑터로 바꿨습니다. 이제 앞선 요청의 본몰 조회가 끝나면 뒤의 요청도 바로 본몰에 들어갑니다.</p>
 <figure class="price-compare" id="adapter-locks">
 <div class="pc-pair">
 <div class="pc-side">
 <div class="pc-head"><span>개선 전</span>플랫폼 × 상품 ID</div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 197" role="img" aria-label="같은 G마켓 상품을 조회하는 세 경로가 잠금 한 개를 공유한다. 예시에서는 요청 A의 세 경로가 모두 끝나야 B가 시작한다.">
-<rect x="0" y="19" width="83" height="30" rx="7" class="pc-soft"/></rect>
+<rect x="0" y="19" width="83" height="30" rx="7" class="pc-soft"/>
 <text x="41.5" y="39">본몰</text>
-<rect x="0" y="67" width="83" height="30" rx="7" class="pc-soft"/></rect>
+<rect x="0" y="67" width="83" height="30" rx="7" class="pc-soft"/>
 <text x="41.5" y="87">네이버 경유</text>
-<rect x="0" y="115" width="83" height="30" rx="7" class="pc-soft"/></rect>
+<rect x="0" y="115" width="83" height="30" rx="7" class="pc-soft"/>
 <text x="41.5" y="135">다나와 경유</text>
-<path d="M84 34H98V130H84"/></path>
-<path d="M84 82H110m-5 -4 5 4 -5 4"/></path>
-<g transform="translate(131 82)"><rect x="-16" y="-16" width="32" height="32" rx="16" class="pc-tint"/></rect><path d="M-5 -2v-3a5 5 0 0 1 10 0v3M-8 -2h16v11h-16zM0 2v3" class="pc-key"/></path></g>
-<path d="M151 82H170m-5 -4 5 4 -5 4"/></path>
-<rect x="176" y="57" width="65" height="50" rx="7" class="pc-pass"/></rect>
+<path d="M84 34H98V130H84"/>
+<path d="M84 82H110m-5 -4 5 4 -5 4"/>
+<g transform="translate(131 82)"><rect x="-16" y="-16" width="32" height="32" rx="16" class="pc-tint"/><path d="M-5 -2v-3a5 5 0 0 1 10 0v3M-8 -2h16v11h-16zM0 2v3" class="pc-key"/></g>
+<path d="M151 82H170m-5 -4 5 4 -5 4"/>
+<rect x="176" y="57" width="65" height="50" rx="7" class="pc-pass"/>
 <text x="208" y="76" class="pc-green">A</text>
 <text x="208" y="96">세 경로</text>
-<path d="M244 82H258m-5 -4 5 4 -5 4"/></path>
-<rect x="263" y="57" width="65" height="50" rx="7" class="pc-tint"/></rect>
+<path d="M244 82H258m-5 -4 5 4 -5 4"/>
+<rect x="263" y="57" width="65" height="50" rx="7" class="pc-tint"/>
 <text x="295" y="76" class="pc-blue">B</text>
 <text x="295" y="96">세 경로</text>
 <text x="251" y="133">경로별 순차 실행</text>
-<rect x="0" y="161" width="328" height="34" rx="7" class="pc-tint"/></rect>
+<rect x="0" y="161" width="328" height="34" rx="7" class="pc-tint"/>
 <text x="164" y="183" class="pc-label pc-blue">A의 세 경로 완료 후 B의 본몰 조회 시작</text>
 </svg>
 </div>
 <div class="pc-side">
 <div class="pc-head"><span>개선 후</span>어댑터 × 상품 ID</div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 197" role="img" aria-label="세 어댑터가 각자의 잠금을 사용한다. 세 경로가 병렬로 실행되고 요청 B는 같은 경로의 요청 A만 기다린다.">
-<rect x="0" y="19" width="83" height="30" rx="7" class="pc-soft"/></rect>
+<rect x="0" y="19" width="83" height="30" rx="7" class="pc-soft"/>
 <text x="41.5" y="39">본몰</text>
-<path d="M84 34H110m-5 -4 5 4 -5 4"/></path>
-<g transform="translate(131 34)"><rect x="-16" y="-16" width="32" height="32" rx="16" class="pc-tint"/></rect><path d="M-5 -2v-3a5 5 0 0 1 10 0v3M-8 -2h16v11h-16zM0 2v3" class="pc-key"/></path></g>
-<path d="M151 34H177m-5 -4 5 4 -5 4"/></path>
-<rect x="184" y="20" width="52" height="28" rx="7" class="pc-pass"/></rect>
+<path d="M84 34H110m-5 -4 5 4 -5 4"/>
+<g transform="translate(131 34)"><rect x="-16" y="-16" width="32" height="32" rx="16" class="pc-tint"/><path d="M-5 -2v-3a5 5 0 0 1 10 0v3M-8 -2h16v11h-16zM0 2v3" class="pc-key"/></g>
+<path d="M151 34H177m-5 -4 5 4 -5 4"/>
+<rect x="184" y="20" width="52" height="28" rx="7" class="pc-pass"/>
 <text x="210" y="39" class="pc-green">A</text>
-<path d="M240 34H268m-5 -4 5 4 -5 4"/></path>
-<rect x="274" y="20" width="52" height="28" rx="7" class="pc-tint"/></rect>
+<path d="M240 34H268m-5 -4 5 4 -5 4"/>
+<rect x="274" y="20" width="52" height="28" rx="7" class="pc-tint"/>
 <text x="300" y="39" class="pc-blue">B</text>
-<rect x="0" y="67" width="83" height="30" rx="7" class="pc-soft"/></rect>
+<rect x="0" y="67" width="83" height="30" rx="7" class="pc-soft"/>
 <text x="41.5" y="87">네이버 경유</text>
-<path d="M84 82H110m-5 -4 5 4 -5 4"/></path>
-<g transform="translate(131 82)"><rect x="-16" y="-16" width="32" height="32" rx="16" class="pc-tint"/></rect><path d="M-5 -2v-3a5 5 0 0 1 10 0v3M-8 -2h16v11h-16zM0 2v3" class="pc-key"/></path></g>
-<path d="M151 82H177m-5 -4 5 4 -5 4"/></path>
-<rect x="184" y="68" width="52" height="28" rx="7" class="pc-pass"/></rect>
+<path d="M84 82H110m-5 -4 5 4 -5 4"/>
+<g transform="translate(131 82)"><rect x="-16" y="-16" width="32" height="32" rx="16" class="pc-tint"/><path d="M-5 -2v-3a5 5 0 0 1 10 0v3M-8 -2h16v11h-16zM0 2v3" class="pc-key"/></g>
+<path d="M151 82H177m-5 -4 5 4 -5 4"/>
+<rect x="184" y="68" width="52" height="28" rx="7" class="pc-pass"/>
 <text x="210" y="87" class="pc-green">A</text>
-<path d="M240 82H268m-5 -4 5 4 -5 4"/></path>
-<rect x="274" y="68" width="52" height="28" rx="7" class="pc-tint"/></rect>
+<path d="M240 82H268m-5 -4 5 4 -5 4"/>
+<rect x="274" y="68" width="52" height="28" rx="7" class="pc-tint"/>
 <text x="300" y="87" class="pc-blue">B</text>
-<rect x="0" y="115" width="83" height="30" rx="7" class="pc-soft"/></rect>
+<rect x="0" y="115" width="83" height="30" rx="7" class="pc-soft"/>
 <text x="41.5" y="135">다나와 경유</text>
-<path d="M84 130H110m-5 -4 5 4 -5 4"/></path>
-<g transform="translate(131 130)"><rect x="-16" y="-16" width="32" height="32" rx="16" class="pc-tint"/></rect><path d="M-5 -2v-3a5 5 0 0 1 10 0v3M-8 -2h16v11h-16zM0 2v3" class="pc-key"/></path></g>
-<path d="M151 130H177m-5 -4 5 4 -5 4"/></path>
-<rect x="184" y="116" width="52" height="28" rx="7" class="pc-pass"/></rect>
+<path d="M84 130H110m-5 -4 5 4 -5 4"/>
+<g transform="translate(131 130)"><rect x="-16" y="-16" width="32" height="32" rx="16" class="pc-tint"/><path d="M-5 -2v-3a5 5 0 0 1 10 0v3M-8 -2h16v11h-16zM0 2v3" class="pc-key"/></g>
+<path d="M151 130H177m-5 -4 5 4 -5 4"/>
+<rect x="184" y="116" width="52" height="28" rx="7" class="pc-pass"/>
 <text x="210" y="135" class="pc-green">A</text>
-<path d="M240 130H268m-5 -4 5 4 -5 4"/></path>
-<rect x="274" y="116" width="52" height="28" rx="7" class="pc-tint"/></rect>
+<path d="M240 130H268m-5 -4 5 4 -5 4"/>
+<rect x="274" y="116" width="52" height="28" rx="7" class="pc-tint"/>
 <text x="300" y="135" class="pc-blue">B</text>
-<rect x="0" y="161" width="328" height="34" rx="7" class="pc-pass"/></rect>
+<rect x="0" y="161" width="328" height="34" rx="7" class="pc-pass"/>
 <text x="164" y="183" class="pc-label pc-green">A의 본몰 조회 직후 B의 본몰 조회 시작</text>
 </svg>
 </div>
 </div>
 <figcaption>같은 G마켓 상품에 요청 A와 B가 차례로 들어온 예시입니다. 변경 후에는 A의 네이버·다나와 조회가 진행 중이어도 A의 본몰 조회가 끝나는 즉시 B가 본몰을 조회할 수 있습니다.</figcaption>
 </figure>
-<p>잠금 키의 판매처를 실제 요청을 보내는 어댑터로 바꿨습니다. 같은 어댑터에서 같은 상품을 읽는 요청끼리만 순서를 지킵니다. 다른 어댑터는 앞선 요청이 끝나기 전에 시작할 수 있습니다.</p>
+<details class="story-proof" open><summary>카탈로그 1만 건 기록에 35분 11초</summary>
+<p>외부 요청을 여러 프록시에 분산한 뒤의 실행 기록입니다. 1만 건에는 최저가를 판정하지 못한 카탈로그도 포함됩니다.</p>
+<figure class="paper-figure runtime-figure">
+<figcaption>9월 11일 16시 · 작업당 5,000건으로 확대</figcaption>
+<div class="metric-compare">
+<div class="metric-title"><strong>동시에 시작한 두 작업</strong><small>합계 10,000건</small></div>
+<div class="metric-bars"><div class="metric-before" style="--w:98.3%"><span>2,075초</span></div><div class="metric-after" style="--w:100%"><span>2,111초</span></div></div></div>
+<p class="figure-note">두 작업 중 늦게 끝난 작업을 기준으로 35분 11초가 걸렸습니다. 1,500건 회차의 처리율을 그대로 환산하면 표본을 늘렸을 때의 처리량을 과대평가합니다.</p>
+</figure>
+</details>
 </section>
-<section class="story-step" id="comparison-completeness"><span aria-hidden="true" class="story-alias" id="comparison-events"></span><span aria-hidden="true" class="story-alias" id="contract-deep-dive"></span><span aria-hidden="true" class="story-alias" id="metric-design"></span><span aria-hidden="true" class="story-alias" id="evidence"></span><h2>캐시로 보완한 최저가와 직접 읽은 가격</h2>
-<p>외부 요청을 여러 프록시에 분산한 뒤 두 작업이 카탈로그 5,000건씩을 나눠 맡았습니다. 늦게 끝난 작업까지 35분 11초가 걸렸습니다. 이 시간에 확보한 1만 건에는 최저가를 확정하지 못한 기록도 들어 있습니다.</p>
+<section class="story-step" id="price-identity-test"><span aria-hidden="true" class="story-alias" id="contract-deep-dive"></span>
+<h2>같은 옵션의 구매 경로별 가격 차이 평균 8.9%</h2>
+<p>저장된 가격과 새로 조회한 가격을 판매처·상품·옵션별로 연결했습니다. 구매 경로가 달랐던 상품 옵션 2,779건에서 두 가격은 평균 8.9% 차이가 났습니다. 저장된 경로와 일치하는 응답이 한 건일 때만 가격을 비교하고, 없거나 둘 이상이면 보류했습니다.</p>
+<figure class="section-visual"><img alt="기준 원장과 재관측 결과에서 판매처·상품·옵션 식별자를 같은 형식으로 맞췄습니다." decoding="async" height="159" src="/levit/assets/editorial/offer-identity.svg" width="340"/></figure>
+<details class="story-proof" open><summary>혜택 적용 여부가 불분명한 옵션의 기본가 선택</summary>
+<div class="story-scroll" tabindex="0"><pre><code>if (!determinate(stored.path.benefitState) ||
+    !determinate(live.path.benefitState)) {
+  unfoldKeys.add(stored.path.skuKey);
+}
+
+effectivePrice = unfoldKeys.has(skuKey)
+  ? basePrice
+  : effectivePrice;</code></pre></div>
+</details>
+<details class="story-proof" open><summary>캐시를 허용한 표시가 검증과 직접 조회만 쓴 변동 분석</summary>
 <figure class="measurement-branches">
 <figcaption><strong>관측·비교 기록</strong><span>상품·옵션 · 가격 출처 · 관측 시각 · 판정 결과</span></figcaption>
 <ul>
@@ -259,18 +291,9 @@ effectivePrice = unfoldKeys.has(skuKey)
 <li>
 <strong>재관측 정책 분석</strong>
 <p>기준가와 재관측가가 모두 직접 관측된 비교 판정으로 제한합니다.</p>
-<p><b>지표</b> 경과 시간별 최저가 교체·동일 오퍼 재가격 위험</p>
+<p><b>지표</b> 경과 시간별 최저가 교체·동일 오퍼 가격 변경 위험</p>
 </li>
 </ul>
-</figure>
-<p>기존 수집 가격을 쓸 수 있는 경우까지 구분해 반영하자 카탈로그 비교 가능률이 50%대에서 약 70%까지 올랐습니다. 다만 같은 캐시를 두 번 읽으면 그사이의 가격 변화는 알 수 없습니다. 변동 폭을 계산할 때는 두 번 모두 직접 읽은 가격만 남겼습니다.</p>
-<details class="story-proof" open=""><summary>1만 건의 실행 시간과 판정별 표본 수</summary>
-<figure class="paper-figure runtime-figure">
-<figcaption>9월 11일 16시 · 작업당 5,000건으로 확대</figcaption>
-<div class="metric-compare">
-<div class="metric-title"><strong>동시에 시작한 두 작업</strong><small>합계 10,000건</small></div>
-<div class="metric-bars"><div class="metric-before" style="--w:98.3%"><span>2,075초</span></div><div class="metric-after" style="--w:100%"><span>2,111초</span></div></div></div>
-<p class="figure-note">두 작업 중 늦게 끝난 작업을 기준으로 35분 11초가 걸렸습니다. 1,500건 회차의 처리율을 그대로 환산하면 표본을 늘렸을 때의 처리량을 과대평가합니다.</p>
 </figure>
 <div class="story-scroll" tabindex="0"><table class="paper-table contract-table">
 <thead><tr><th>판정 상태</th><th>성립 조건</th><th>사용 범위</th></tr></thead>
@@ -280,28 +303,26 @@ effectivePrice = unfoldKeys.has(skuKey)
 <tr><td><code>effectiveWinnerComparable</code></td><td>전 SKU 실시간 완결 + 양쪽 winner 후보 존재 + 신원 판정 가능</td><td>엄격한 2×2 winner matrix</td></tr>
 </tbody>
 </table></div>
-<figure class="paper-figure gate-figure">
-<figcaption>비교 가능률 복구 경로 · 50%대 → 70%</figcaption>
-<div class="gate-row"><span>Initial</span><strong>50%대</strong><p>양쪽 가격 구성 중 하나라도 미관측이면 카탈로그 판정 중단</p><em>strict contract</em></div>
-<div class="gate-row"><span>Alignment</span><strong>저장 가격과 재조회 가격</strong><p>정가·배송비와 채널가·혜택가를 동일한 경로·상태 기준으로 정렬</p><em>schema &amp; path</em></div>
-<div class="gate-row"><span>Lower bound</span><strong>배송비 미관측 후보 판정</strong><p>상품가만으로 현재 최저 총액을 이길 수 없는 후보는 순위에서 안전하게 제외</p><em>no price guess</em></div>
-<div class="gate-row"><span>Fallback</span><strong>유효기간 내 캐시 허용</strong><p>직접 조회 실패 시 24시간 이내의 캐시를 사용하고 출처를 별도 기록</p><em>policy evidence</em></div>
-<div class="gate-row"><span>Result</span><strong>70%</strong><p>서비스 가격 비교에 사용할 수 있는 카탈로그 판정 비율</p><em>final comparability</em></div>
-</figure></details>
+</details>
 </section>
-<section class="story-start" id="policy"><span aria-hidden="true" class="story-alias" id="policy-deep-dive"></span><span aria-hidden="true" class="story-alias" id="reading-step-13"></span><span aria-hidden="true" class="story-alias" id="reading-step-12"></span><span aria-hidden="true" class="story-alias" id="panel-policy"></span><h2>가격 변동 위험에 따른 재수집 순위</h2><p>가격을 자주 읽은 상품은 측정 표본에도 더 자주 나타났습니다. 하루 집계에서 Tier2 상품은 전체 카탈로그의 6.9%였지만 측정 표본에서는 59.2%를 차지했습니다.</p></section>
-<section class="story-step" id="policy-sampling"><h3>4시간·22시간 주기에 치우친 표본</h3>
-<p>조회 횟수가 정해져 있다면 가격이 어긋날 가능성이 큰 상품을 먼저 읽는 편이 유리합니다. 그런데 4시간마다 읽는 상품에는 22시간마다 읽는 상품보다 여러 번 표본에 들어올 기회가 생깁니다. 관측 건수를 그대로 세면 기존에 자주 읽던 상품에 다시 우선순위를 줄 수 있습니다.</p>
-</section>
-<section class="story-step" id="policy-direct"><span aria-hidden="true" class="story-alias" id="policy-estimation"></span><h3>두 시점 모두 직접 관측한 가격만 비교</h3>
-<p>4일간 모은 판정 64,507건에는 같은 카탈로그를 반복해서 읽은 기록도 포함됩니다. 이 중 두 시점 모두 직접 가격을 확인한 쌍을 골랐습니다.</p>
+<section class="story-step" id="policy-sampling">
+<h2>4시간마다 읽는 상품에 치우친 표본</h2>
+<p>4시간마다 읽는 상품은 22시간마다 읽는 상품보다 표본에 더 자주 들어옵니다. 하루 집계에서 Tier2 상품은 전체 카탈로그의 6.9%였지만 측정 표본에서는 59.2%를 차지했습니다.</p>
+<p id="policy-direct"><span aria-hidden="true" class="story-alias" id="policy-estimation"></span>4일 동안 두 시점 모두 가격을 직접 확인한 판정은 64,507건이었습니다. 같은 카탈로그를 여러 번 읽은 기록도 포함합니다. 뽑힐 확률이 높은 집단의 가중치를 낮추고, 관측 간격을 반영해 시간당 위험을 비교했습니다.</p>
+<figure class="paper-figure hazard-figure" id="price-seller-risk">
+<figcaption>연결 판매처 수별 가격 불일치 위험 · %/h</figcaption>
+<div class="hazard-row"><span>1개</span><div class="hazard-track"><i style="--w:15.7%"></i></div><strong>0.61</strong><small>가격 변경 0.56 · 판매처 교체 0.05</small></div>
+<div class="hazard-row"><span>2–3개</span><div class="hazard-track"><i style="--w:40.1%"></i></div><strong>1.56</strong><small>가격 변경 0.61 · 판매처 교체 0.94</small></div>
+<div class="hazard-row"><span>4개+</span><div class="hazard-track"><i style="--w:100%"></i></div><strong>3.89</strong><small>가격 변경 1.38 · 판매처 교체 2.43</small></div>
+<p class="figure-note">판매처가 4~5곳이면 시간당 3.92%, 6~7곳이면 3.89%, 8곳 이상이면 3.85%로 차이가 작았습니다.</p>
+</figure>
+<p>20시간이 지날 때까지 가격을 추적한 표본에는 4시간마다 갱신되는 상품이 거의 남지 않았습니다. 같은 카탈로그만 비교해도 예측값은 실측값의 약 1.4배였습니다. 장기 예측의 오차를 표본 구성만으로 설명하기는 어려웠습니다.</p>
+<details class="story-proof" open><summary>판매처 구성별 표본과 캐시 제외 코드</summary>
 <figure class="section-visual" id="policy-evidence">
 <picture><source height="379" media="(max-width: 690px)" srcset="/levit/assets/editorial/policy-state-matrix.svg?v=1#compact" width="340"/><img alt="최저가 경쟁 판매처 수와 혜택가 변동 판매처 연결 여부를 조합한 여섯 상태의 모집단 비중과 추정 가능 여부입니다. 1개·포함 셀은 0.9%이며 관측점이 부족합니다." decoding="async" height="281" src="/levit/assets/editorial/policy-state-matrix.svg?v=1" width="864"/></picture>
 
 <figcaption>상대 우선순위는 비교 가능한 직접 관측으로 계산했습니다.</figcaption>
 </figure>
-<p>표본에 뽑힐 확률이 높은 집단일수록 한 건의 가중치를 낮췄습니다. 또 4시간 사이의 불일치 한 건과 22시간 사이의 한 건은 가격이 바뀔 기회부터 다릅니다. 관측 간격을 반영해 시간당 위험으로 비교했습니다.</p>
-<details class="story-proof" open=""><summary>관측 간격과 추출 확률을 반영한 계산</summary>
 <div class="story-scroll" tabindex="0"><pre><code>if (ageHours &lt;= 0) continue;
 
 if (!comparison.publishedDisplayWinnerComparable) {
@@ -315,24 +336,8 @@ if (comparison.publishedDisplayRealtimeWinnerPriceBasis !== 'observed') {
 
 weightedJudged += analysisWeight;
 exposureHours += ageHours;
-if (cell !== 'stable_winner') weightedMismatch += analysisWeight;</code></pre></div></details>
-</section>
-<section class="story-step" id="policy-sellers"><h3>초기 표본의 가격 불일치 위험 6.36배</h3>
-<p>쿠팡과 네이버를 제외한 초기 표본에서 판매처가 네 곳 이상인 상품은 한 곳인 상품보다 시간당 가격 불일치 위험이 6.36배 높았습니다. 여러 판매처가 경쟁하는 상품을 먼저 읽을 근거가 생겼습니다.</p>
-<figure class="paper-figure hazard-figure" id="price-seller-risk">
-<figcaption>연결 판매처 수별 가격 불일치 위험 · %/h</figcaption>
-<div class="hazard-row"><span>1개</span><div class="hazard-track"><i style="--w:15.7%"></i></div><strong>0.61</strong><small>재가격 0.56 · 교체 0.05</small></div>
-<div class="hazard-row"><span>2–3개</span><div class="hazard-track"><i style="--w:40.1%"></i></div><strong>1.56</strong><small>재가격 0.61 · 교체 0.94</small></div>
-<div class="hazard-row"><span>4개+</span><div class="hazard-track"><i style="--w:100%"></i></div><strong>3.89</strong><small>재가격 1.38 · 교체 2.43</small></div>
-<p class="figure-note"><b>막대:</b> 그림 내 최댓값 3.89%/h = 100%. 4–5개 3.92, 6–7개 3.89, 8개+ 3.85%/h로 포화.</p>
-</figure>
-</section>
-<section class="story-step" id="policy-horizon"><h3>20시간 뒤 불일치율 예측 60%, 실측 21.7%</h3>
-<p>시간당 위험을 바탕으로 20시간 뒤를 예측하자 실제보다 훨씬 높게 나왔습니다. 4시간마다 가격을 갱신하는 상품은 같은 가격을 20시간 뒤까지 추적하기 어려워 장기 표본에서 대부분 빠졌습니다.</p>
-<p>같은 카탈로그만 남겨 비교해도 예측값이 실측값의 약 1.4배였습니다. 표본 구성만으로는 차이를 다 설명할 수 없었습니다.</p>
-</section>
-<section class="story-step" id="policy-decision"><span aria-hidden="true" class="story-alias" id="boundary"></span><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><h3>재수집 순위 조정과 기존 주기 유지</h3>
-<p>판매처 구성은 한 회차 안에서 어떤 상품을 먼저 읽을지 정하는 데 반영했습니다. 몇 시간 뒤에 다시 읽을지 정하려면 그 시점의 불일치율을 믿을 수 있어야 합니다. 갱신 간격은 기존 주기를 유지했습니다.</p>
+if (cell !== 'stable_winner') weightedMismatch += analysisWeight;</code></pre></div>
+</details>
 </section>
 <aside aria-label="참고 자료" class="story-links">
 <a href="https://arxiv.org/abs/cs/0204046" rel="noopener noreferrer">Optimal Aggregation Algorithms for Middleware</a>
