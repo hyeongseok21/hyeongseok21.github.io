@@ -1,12 +1,22 @@
 <!DOCTYPE html>
 
-<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="같은 파티션에서 101번과 102번 결과가 먼저 나왔지만 100번은 아직 처리 중이었습니다. 결과를 먼저 내보내면서도 워커가 재시작할 때 100번을 다시 읽을 수 있어야 했습니다." name="description"/><title>Kafka 결과 발행과 커밋 순서의 분리 | 서형석</title><link href="/levit/styles.css?v=levit-112" rel="stylesheet"/><link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/> <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="description" content="스마트스토어와 카페24의 첫 상품 목록을 모으니 약 1,744만 행이었습니다. 검색어 수집부터 상품 상세 조회까지 한 회차의 목표는 24시간이었지만, 카페24에 남은 상세 작업만 하루를 넘길 규모였습니다."/>
+<title>패션 신상품의 주간 증분 수집 | 서형석</title>
+<link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
-<link href="/levit/case-layout.css?v=1" rel="stylesheet">
+<link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-</link></head>
-<body class="project-two case-reading case-reading-light collection-blog case-layout-levit"><div class="progress"><span id="reading-progress"></span></div>
+<link href="/levit/project-2/fashion.css?v=1" rel="stylesheet">
+</head>
+<body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
+<div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
 <header class="site-header">
 <a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
 <nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/case-studies/coverage.html">Project 03 · 상품 보유율</a></nav>
@@ -14,53 +24,75 @@
 
 <main class="collection-main">
 <article class="article collection-article">
-<header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>결과 발행과 복구</b></div>
-<h1>Kafka 결과 발행과 커밋 순서의 분리</h1>
-<p class="dek">같은 파티션에서 101번과 102번 결과가 먼저 나왔지만 100번은 아직 처리 중이었습니다. 결과를 먼저 내보내면서도 워커가 재시작할 때 100번을 다시 읽을 수 있어야 했습니다.</p>
-<p class="case-summary"><a href="#bulk-throughput"><strong>PDP 작업 약 78 → 212건/초</strong></a><span>동일 10개 Pod · 복합 변경 배포 후 560초</span></p>
+<header class="article-header collection-header">
+<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>03 · 주간 갱신</b></div>
+<h1>패션 신상품의 주간 증분 수집</h1>
+<p class="dek">스마트스토어와 카페24의 첫 상품 목록을 모으니 약 1,744만 행이었습니다. 검색어 수집부터 상품 상세 조회까지 한 회차의 목표는 24시간이었지만, 카페24에 남은 상세 작업만 하루를 넘길 규모였습니다.</p>
 </header>
-<nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
-<a href="/levit/project-2/discovery.html">판매처 발굴</a>
-<a href="/levit/project-2/browser-runtime.html">브라우저 수집</a>
-<a aria-current="page" href="/levit/project-2/backfill.html">결과 발행과 복구</a>
-<a href="/levit/project-2/contracts.html">옵션 보정</a>
+<nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
+<a id="tab-overview" href="/levit/project-2/">개요</a>
+<a id="tab-targeting" href="/levit/project-2/targeting.html">판매처 선정</a>
+<a id="tab-discovery" href="/levit/project-2/discovery.html"><span id="tab-browser" aria-hidden="true"></span>분산 수집</a>
+<a id="tab-pipeline" aria-current="page" href="/levit/project-2/backfill.html">주간 갱신</a>
+<a id="tab-contracts" href="/levit/project-2/contracts.html">옵션 보정</a>
 </nav>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
 <a href="#seller-skew">판매처 세 곳에 몰린 첫 1,000건</a>
-<a href="#barrier">판매처를 섞어도 남은 35~45초 대기</a>
-<a href="#completion-order">완료 순서대로 발행하는 수집 결과</a>
-<a href="#publish-and-commit">첫 미발행 오프셋부터 재시작</a>
-<a href="#bulk-throughput">배포 직후 560초와 잔여 709만 건 실측</a></nav>
+<a href="#weekly">카페24 상세 784만 건에만 예상 36시간</a>
+<a href="#barrier">묶음 끝의 35~45초 대기</a>
+<a href="#completion-order">느린 100번보다 먼저 발행한 101번</a>
+<a href="#publish-and-commit">첫 미발행 작업에 멈춘 커밋 위치</a>
+<a href="#bulk-throughput">잔여 709만 건 처리에 10시간 33분</a>
+<a href="#price-history">카페24 상품의 누적 가격 확보율 95.38%</a>
+</nav>
 <div class="case-prose story-flow" id="case-story">
-<section class="story-step" id="seller-skew"><span aria-hidden="true" class="story-alias" id="canary"></span><span aria-hidden="true" class="story-alias" id="where"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><h2>판매처 세 곳에 몰린 첫 1,000건</h2>
-<p>시험 수집 1,000건은 끝났지만 전체 물량을 넣자 대기열이 길어졌습니다. 앞쪽 작업 1,000건이 판매처 세 곳에 몰렸고, 판매처 하나에 보낼 수 있는 동시 요청은 4건뿐이었습니다. 워커를 늘려도 같은 세 곳의 차례를 기다려야 했습니다.</p>
-<p>판매처를 번갈아 가며 작업을 발행했습니다. 최근 2,000건이 서로 다른 판매처에서 한 건씩 나오도록 섞자 Pod 10개에서 초당 약 61건을 처리했습니다.</p>
+<section class="story-step" id="seller-skew">
+<span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="canary" aria-hidden="true"></span><span class="story-alias" id="where" aria-hidden="true"></span><h2>판매처 세 곳에 몰린 첫 1,000건</h2>
+<p>시험 수집 1,000건은 모두 성공했습니다. 전체 물량을 넣자 앞쪽 작업 1,000건이 판매처 세 곳에 몰렸습니다. 판매처마다 동시에 보낼 수 있는 요청은 4건이라 워커를 늘려도 세 곳에 최대 12건만 보낼 수 있었습니다.</p>
+<p>판매처를 번갈아 가며 작업을 발행했습니다. 최근 2,000건이 서로 다른 판매처에서 한 건씩 나오도록 분산하자 Pod 10개에서 초당 약 61건을 처리했습니다.</p>
 </section>
-<section class="story-step" id="barrier"><h2>판매처를 섞어도 남은 35~45초 대기</h2>
-<p>이후에는 한 묶음의 가장 느린 요청이 다음 묶음을 막았습니다. 먼저 끝난 작업의 자리가 비어 있는 동안에도 워커는 응답 전체를 기다렸습니다.</p>
-<p>Pod당 동시 요청을 512개로 늘렸을 때 순간 처리량은 초당 144건까지 올랐지만 워커가 3GiB 메모리 한도를 넘어 종료됐습니다. 한 번에 더 많이 쌓아 두는 방식은 오래 유지할 수 없었습니다.</p>
-<figure class="section-visual">
-<picture><source height="377" media="(max-width: 690px)" srcset="/levit/assets/editorial/kafka-operating-points.svg?v=1#compact" width="340"/><img alt="관측 처리율은 판매처 교차 발행 61, 동시성 512에서 144, 안정 운영점 78, 배포 후 560초 동안 212.2건/초였습니다. 동시성 512에서 OOMKilled 1회가 발생했습니다." decoding="async" height="318" src="/levit/assets/editorial/kafka-operating-points.svg?v=1" width="864"/></picture>
-<figcaption>동시성 512 시도 후 메모리 여유를 확보하기 위해 78건/초 운영점으로 복귀했습니다.</figcaption>
-</figure>
+<section class="story-step" id="weekly">
+<h2>카페24 상세 784만 건에만 예상 36시간</h2>
+<p>초당 61건으로는 카페24 운영 대기열에 넣은 784만 건에만 약 36시간이 걸립니다. 첫 회차에 필요한 상세 조회와 매주 새 상품을 찾는 데 필요한 조회를 구분했습니다.</p>
+<figure class="fx fx-pairs"><figcaption>예시 · 지난주 상품 A와 B에 C가 추가된 경우</figcaption>
+<div><span>첫 수집</span><b>목록 A · B</b><em>상세 A · B</em></div>
+<div><span>다음 주</span><b>목록 A · B · C</b><em>상세 C만</em></div>
+<small>초기 수집과 주간 갱신 모두 판매처별 목록 전체를 읽습니다.</small></figure>
+<p>목록을 다시 읽어 처음 발견한 ID를 골라내면 기존 상품의 상세 조회를 매주 반복할 필요가 없습니다. 다만 이 경로만으로 기존 상품의 가격까지 매주 갱신되지는 않습니다.</p>
 </section>
-<section class="story-step" id="completion-order"><span aria-hidden="true" class="story-alias" id="interleave"></span><h2>완료 순서대로 발행하는 수집 결과</h2>
-<p>동시 요청 한도를 256개로 낮췄습니다. 요청 하나가 끝날 때마다 결과를 발행하고 빈자리에 다음 작업을 넣습니다. 100번이 느려도 101번과 102번은 먼저 발행할 수 있습니다.</p>
-<p>여기서 가장 큰 번호만 보고 다음 시작 위치를 103번으로 저장하면, 지금 워커가 멈췄을 때 100번 작업은 영영 빠집니다.</p>
+<section class="story-step" id="barrier">
+<h2>묶음 끝의 35~45초 대기</h2>
+<p>첫 회차에는 여전히 수백만 건을 읽어야 했습니다. 각 워커가 한 묶음의 응답을 전부 기다리면서 가장 느린 요청 하나가 다음 작업까지 붙잡았습니다.</p>
+<p>Pod당 동시 요청을 512개로 늘리자 순간 처리량은 초당 144건까지 올랐지만, 워커가 3GiB 메모리 한도를 넘어 종료됐습니다. 동시 요청을 256개로 낮추고 먼저 끝난 작업부터 자리를 비우도록 바꿨습니다.</p>
 </section>
-<section class="story-step" id="publish-and-commit"><span aria-hidden="true" class="story-alias" id="commit-invariants"></span><span aria-hidden="true" class="story-alias" id="commit"></span><h2>첫 미발행 오프셋부터 재시작</h2>
-<p>파티션마다 발행을 마친 오프셋을 기록하고, 앞에서부터 연속으로 완료된 구간만큼만 커밋 위치를 옮깁니다. 101번과 102번을 먼저 보냈더라도 재시작 위치는 100번입니다. 100번까지 발행되면 그제야 103번으로 옮깁니다.</p>
+<section class="story-step" id="completion-order">
+<span class="story-alias" id="interleave" aria-hidden="true"></span><h2>느린 100번보다 먼저 발행한 101번</h2>
+<p>같은 Kafka 파티션에서 100번이 느리면 먼저 끝난 101번과 102번의 결과를 발행합니다. 이때 가장 큰 번호만 보고 재시작 위치를 103번으로 저장하면 워커가 멈췄을 때 100번이 빠집니다.</p>
 <figure class="section-visual">
 <img alt="설명용 오프셋 예시. 100번이 실행 중이어도 101번과 102번의 결과는 발행됩니다. 100번까지 발행되면 다음 시작 위치는 103입니다." decoding="async" height="164" src="/levit/assets/editorial/kafka-offset-example.svg" width="340"/>
 </figure>
-<p>그사이에 재시작하면 101번과 102번이 다시 발행될 수 있습니다. 같은 회차의 같은 상품에는 같은 이벤트 ID를 사용해 중복을 걸러냅니다.</p>
 </section>
-<section class="story-step" id="bulk-throughput"><span aria-hidden="true" class="story-alias" id="recovery"></span><span aria-hidden="true" class="story-alias" id="result"></span><span aria-hidden="true" class="story-alias" id="repair-execution"></span><h2>배포 직후 560초와 잔여 709만 건 실측</h2>
-<p>Pod 10개에서 배포 직전 초당 약 78건이던 Kafka 커밋 처리량은 배포 직후 560초간 평균 약 212건이었습니다. 타임아웃과 파서도 같은 배포에서 바뀌어 각 변경의 기여도는 따로 측정하지 못했습니다.</p>
-<p>남은 작업 약 709만 건을 처리하는 데는 10시간 33분이 걸렸습니다. 이때의 속도를 카페24 전체 784만 건에 적용하면 약 11시간 40분입니다. 실제로 잰 시간은 잔여 작업 구간까지입니다.</p>
-<p>처리 순서가 안전해져도 결과 자체에서 빠진 값은 재발행으로 돌아오지 않습니다. 상품 옵션이 누락됐을 때는 원본 페이지부터 다시 읽을 대상을 골라야 했습니다.</p>
-<a class="story-next" href="contracts.html">카페24 옵션 누락과 선택적 재수집 →</a>
-<details class="story-proof" open=""><summary>발행 순서에 따른 커밋 위치 계산</summary>
+<section class="story-step" id="publish-and-commit">
+<span class="story-alias" id="commit-invariants" aria-hidden="true"></span><span class="story-alias" id="commit" aria-hidden="true"></span><h2>첫 미발행 작업에 멈춘 커밋 위치</h2>
+<p>파티션별로 발행이 끝난 작업을 기록하되, 앞에서부터 연속으로 발행을 마친 구간까지만 커밋합니다. 100번이 끝나기 전에는 100번에서 다시 시작하고, 세 건을 모두 발행한 뒤에야 103번으로 넘어갑니다.</p>
+<p>그사이에 재시작하면 101번과 102번은 다시 발행될 수 있습니다. 같은 회차에 같은 상품을 다시 처리할 때는 동일한 이벤트 ID를 부여해 저장할 때 중복을 걸렀습니다.</p>
+</section>
+<section class="story-step" id="bulk-throughput">
+<span class="story-alias" id="recovery" aria-hidden="true"></span><span class="story-alias" id="result" aria-hidden="true"></span><h2>잔여 709만 건 처리에 10시간 33분</h2>
+<p>같은 Pod 10개에서 Kafka 커밋 위치가 이동한 속도는 배포 직전 초당 약 78건에서 배포 직후 560초간 평균 212건으로 올랐습니다. 타임아웃과 파서도 함께 바뀌어 발행 방식만의 효과는 분리하기 어렵습니다.</p>
+<figure class="section-visual">
+<picture><source height="377" media="(max-width: 690px)" srcset="/levit/assets/editorial/kafka-operating-points.svg?v=1#compact" width="340"/><img alt="관측 처리율은 판매처 교차 발행 61, 동시성 512에서 144, 안정 운영점 78, 배포 후 560초 동안 212.2건/초였습니다. 동시성 512에서 OOMKilled 1회가 발생했습니다." decoding="async" height="318" src="/levit/assets/editorial/kafka-operating-points.svg?v=1" width="864"/></picture>
+<figcaption>동시성 512 시도 후 메모리 여유를 확보하기 위해 초당 78건을 처리하던 설정으로 돌아갔습니다.</figcaption>
+</figure>
+<p>장시간 실행에서 실제로 잰 구간은 <strong>카페24 잔여 작업 약 709만 건</strong>입니다. 초기 검색어 수집과 판매처별 목록 조회 시간은 빠져 있어 전체 회차의 24시간 목표 달성 여부는 확인할 수 없습니다.</p>
+</section>
+<section class="story-step" id="price-history">
+<span class="story-alias" id="repair-execution" aria-hidden="true"></span><h2>카페24 상품의 누적 가격 확보율 95.38%</h2>
+<p>차단되거나 파싱에 실패한 작업도 처리량에 잡힙니다. 가격이 실제로 남았는지 확인하려고 상품 목록과 가격 이력을 대조했습니다. 10월 26일 기준 카페24 상품 11,386,086개 중 10,859,839개에서 한 번 이상 가격을 확보했습니다.</p>
+<p>이 비율은 수집한 카페24 상품의 누적값입니다. 개요의 4.7%는 패션 검색 노출 표본에서 최근 7일 가격을 확인한 비율이라 두 값으로 개선 폭을 계산할 수 없습니다.</p>
+<p>한편 가격이 있는 상품에서도 구매 옵션이 통째로 빠진 경우를 발견했습니다.</p>
+<a class="story-next" href="/levit/project-2/contracts.html">기간할인 상품에서 사라진 구매 옵션 →</a>
+<details class="story-proof" open=""><summary>발행 중이거나 실패한 작업 앞에서 멈추는 커밋</summary>
 <div class="story-scroll" tabindex="0"><table class="paper-table"><thead><tr><th>발행 상태 예시</th><th>재시작 위치</th><th>재시작 시 영향</th></tr></thead><tbody><tr><td>101·102번만 완료</td><td>100</td><td>100번부터 재실행</td></tr><tr><td>100~102번 완료</td><td>103</td><td>앞의 세 작업은 건너뜀</td></tr></tbody></table></div>
 <div class="story-scroll" tabindex="0"><pre><code>@dataclass
 class _Partition:
@@ -83,9 +115,37 @@ async def commit(self):
     offsets = {tp: part.watermark() for tp, part in self._parts.items()}
     await self._consumer.commit({tp: mark for tp, mark in offsets.items()
                                  if mark is not None})</code></pre></div></details>
-</section></div>
-<a class="next-page" href="/levit/project-2/contracts.html"><div><span>다음</span><strong>옵션 보정과 데이터 검증</strong></div><b>→</b></a></article>
+<details class="story-proof" open=""><summary>초기 수집과 주간 갱신의 공통 저장 경로</summary>
+<figure class="system-architecture p2-system-architecture">
+<figcaption>처음 전체를 수집할 때와 이후 바뀐 대상을 갱신할 때 사용하는 공통 경로</figcaption>
+<div class="p2-trigger-row"><span>최초 전체 수집</span><i>또는</i><span>주기 갱신</span></div>
+<div class="p2-architecture-flow">
+<section class="p2-arch-boundary control-plane">
+<header><span>대상 선정</span><strong>alwayz-pmf-monorepo</strong></header>
+<div><b>수요 스냅샷 생성</b><small>검색어 범위와 실행 이력 기록</small></div>
+<div><b>판매처 작업 계획</b><small>도메인 통합 · 우선순위 · 다음 실행 시점</small></div>
+</section>
+<div class="p2-arch-edge"><span>수집할 판매처 목록 전달</span><i>→</i></div>
+<section class="p2-arch-boundary scraper-plane">
+<header><span>수집 실행</span><strong>pmf-scraper-monorepo</strong></header>
+<div><b>API Server</b><small>검색 작업 접수 · 묶음 요청 · 프록시 선택</small></div>
+<div><b>Worker Server</b><small>목록·상품 수집 · 브라우저 상태 재사용</small></div>
+</section>
+<div class="p2-arch-edge"><span>판매처별 작업과 수집 결과 전달</span><i>→</i></div>
+<section class="p2-arch-boundary data-plane">
+<header><span>보관과 분석</span><strong>Kafka → S3 → Databricks</strong></header>
+<div><b>Kafka</b><small>작업·결과 전달과 장애 후 재개 위치 관리</small></div>
+<div><b>S3 / Bronze</b><small>원본 보관 · 중복을 흡수하며 테이블 반영</small></div>
+</section>
+</div>
+</figure></details>
+<a class="story-next" href="/levit/assets/editorial/collection-workflow.svg?v=1">판매처 선정과 수집·저장 구조 한눈에 보기 →</a>
+</section>
+</div>
+</article>
 </main>
-<footer><span>Project 01 · 대량 작업 발행·복구</span><span><a href="/levit/project-2/">프로젝트 개요</a></span></footer>
-<script src="/levit/app.js?v=levit-112"></script> <script src="/levit/case-prose.js?v=levit-112"></script>
-<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body></html>
+<footer><span>Project 01 · 패션 상품 수집</span><span><a href="/levit/">Portfolio home</a></span></footer>
+<script src="/levit/app.js?v=levit-112"></script>
+<script src="/levit/case-prose.js?v=levit-112"></script>
+<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
+</html>

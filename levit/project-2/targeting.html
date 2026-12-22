@@ -1,20 +1,86 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>수집 대상 선정과 판매처 발굴 | 레브잇 포트폴리오</title>
-  <script>
-    const anchors = {};
-    const destination = new URL("/levit/project-2/discovery.html", location.origin);
-    destination.search = location.search;
-    destination.hash = anchors[location.hash.slice(1)] || "discovery-diagnosis";
-    location.replace(destination);
-  </script>
-  <noscript><meta http-equiv="refresh" content="0; url=/levit/project-2/discovery.html#discovery-diagnosis"></noscript>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="description" content="한 판매자가 자사몰과 스마트스토어에 같은 상품을 올리면 두 곳을 추가해도 새로 비교할 상품은 겹칩니다. 수집기를 하나 더 만들 때 어떤 검색 결과에 가격을 새로 채울 수 있을지부터 계산했습니다."/>
+<title>검색 수요로 고른 패션 판매처 | 서형석</title>
+<link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-layout.css?v=2" rel="stylesheet">
+
+<link href="/reading.css?v=2" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=1" rel="stylesheet">
 </head>
-<body>
-  <main><a href="/levit/project-2/discovery.html#discovery-diagnosis">수집 대상 선정과 판매처 발굴 보기</a></main>
-</body>
+<body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
+<div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
+<header class="site-header">
+<a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
+<nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/case-studies/coverage.html">Project 03 · 상품 보유율</a></nav>
+</header>
+
+<main class="collection-main">
+<article class="article collection-article">
+<header class="article-header collection-header">
+<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>01 · 판매처 선정</b></div>
+<h1>검색 수요로 고른 패션 판매처</h1>
+<p class="dek">한 판매자가 자사몰과 스마트스토어에 같은 상품을 올리면 두 곳을 추가해도 새로 비교할 상품은 겹칩니다. 수집기를 하나 더 만들 때 어떤 검색 결과에 가격을 새로 채울 수 있을지부터 계산했습니다.</p>
+</header>
+<nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
+<a id="tab-overview" href="/levit/project-2/">개요</a>
+<a id="tab-targeting" aria-current="page" href="/levit/project-2/targeting.html">판매처 선정</a>
+<a id="tab-discovery" href="/levit/project-2/discovery.html"><span id="tab-browser" aria-hidden="true"></span>분산 수집</a>
+<a id="tab-pipeline" href="/levit/project-2/backfill.html">주간 갱신</a>
+<a id="tab-contracts" href="/levit/project-2/contracts.html">옵션 보정</a>
+</nav>
+<nav aria-label="본문 목차" class="reading-index" id="reading-index">
+<a href="#keywords">인기 검색어로 찾은 쇼핑몰 10만 곳</a>
+<a href="#uncovered">겹치는 수요를 뺀 판매처 우선순위</a>
+<a href="#platforms">스마트스토어·카페24의 예상 비중 77%</a>
+</nav>
+<div class="case-prose story-flow" id="case-story">
+<section class="story-step" id="keywords">
+<h2>인기 검색어로 찾은 쇼핑몰 10만 곳</h2>
+<p>패션 의류와 잡화 422개 카테고리에서 최근 두 달간 여성의 연령대별 인기 검색어를 모았습니다. 20대부터 50대까지 네 구간을 나눠 각 조건의 상위 500개를 뽑고, 서로 다른 카테고리와 연령대에 반복해서 등장한 검색어를 한 번씩만 남겼습니다.</p>
+<figure class="fx fx-funnel">
+<figcaption>판매처를 찾은 범위와 수집 대상</figcaption>
+<ol><li>중복을 뺀 검색어<b>368,093개</b></li>
+<li>검색 결과에 등장한 쇼핑몰<b>105,570곳</b></li>
+<li>목록 수집 대상으로 분류한 판매자<b>65,754곳</b></li></ol>
+<small>자체 도메인 10,626곳과 스마트스토어 55,128곳</small></figure>
+<p>쇼핑몰 주소가 달라도 같은 판매자가 운영하면 한 곳으로 묶었습니다. 패션과 무관한 사이트, 상품 목록을 찾지 못한 몰, 이미 전용 수집기가 있는 입점형 플랫폼은 이번 개발 대상에서 뺐습니다.</p>
+</section>
+<section class="story-step" id="uncovered">
+<h2>겹치는 수요를 뺀 판매처 우선순위</h2>
+<p>인기 검색어의 상단에 노출될수록 높은 점수를 줬습니다. 한 판매처를 고를 때마다 이미 확보할 수 있는 수요를 제외하고, 남은 수요를 가장 많이 채우는 판매처를 다음 순서에 놓았습니다.</p>
+<figure class="fx fx-grid">
+<figcaption>예시 · A를 선택한 뒤 다음 판매처의 추가 수요</figcaption>
+<table><thead><tr><th>판매처</th><th>운동화<br/>5점</th><th>로퍼<br/>3점</th><th>샌들<br/>2점</th><th>추가 점수</th></tr></thead>
+<tbody><tr><th>A · 선택</th><td>5</td><td>3</td><td>–</td><td>기준</td></tr>
+<tr><th>B</th><td><s>5</s></td><td>–</td><td>–</td><td>0점</td></tr>
+<tr><th>C</th><td>–</td><td>–</td><td>2</td><td>2점</td></tr></tbody></table>
+<small>단순 합계는 B가 높아도 A와 겹친 5점을 빼면 C가 앞섭니다. 실제 계산에는 검색 수요와 노출 순위, 가격비교 가능성을 반영했습니다.</small>
+</figure>
+<p>이 순서로 누적 점수가 50%에 이르는 첫 그룹에는 판매자 284곳이 들어갔습니다. 한 곳씩 수집기를 개발하기에는 첫 그룹부터 규모가 컸습니다.</p>
+</section>
+<section class="story-step" id="platforms">
+<h2>스마트스토어·카페24의 예상 비중 77%</h2>
+<p>서로 다른 브랜드도 같은 쇼핑몰 솔루션을 쓰면 상품 목록을 읽는 코드를 공유할 수 있습니다. 같은 수집기로 지원할 수 있는 판매자들의 점수를 합쳐 개발 순서를 정했습니다.</p>
+<figure class="fx fx-split"><figcaption>수집기별 예상 기여도 · 전체 대상 점수 기준</figcaption>
+<div aria-hidden="true"><i></i><i></i><i></i></div>
+<ul><li>스마트스토어 <b>43%</b></li><li>카페24 <b>34%</b></li><li>기타 <b>23%</b></li></ul>
+<small>두 수집기로 확보할 수 있다고 추정한 점수의 합이 77%입니다. 실제 가격을 확보한 비율은 별도로 측정합니다.</small></figure>
+<p>스마트스토어와 카페24를 먼저 구현했습니다. 두 경로에서 판매자별 상품 목록을 읽으면, 검색 결과에 직접 나오지 않은 상품도 상세 조회 대상으로 보낼 수 있습니다.</p>
+<a class="story-next" href="/levit/project-2/discovery.html">인기 검색어 368,093개의 분산 수집 →</a>
+</section>
+</div>
+</article>
+</main>
+<footer><span>Project 01 · 패션 상품 수집</span><span><a href="/levit/">Portfolio home</a></span></footer>
+<script src="/levit/app.js?v=levit-112"></script>
+<script src="/levit/case-prose.js?v=levit-112"></script>
+<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
 </html>

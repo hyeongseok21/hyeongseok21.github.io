@@ -1,12 +1,22 @@
 <!DOCTYPE html>
 
-<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="모든 브라우저가 실패 후 대기 중인데도 큐에는 새 상품이 들어왔습니다. 가져갈 브라우저가 하나도 없는 요청이 상품마다 90초씩 실행 자리를 차지했습니다." name="description"/><title>브라우저 수집의 대기와 초기화 부하 | 서형석</title><link href="/levit/styles.css?v=levit-112" rel="stylesheet"/><link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/> <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="description" content="스마트스토어 일부 상품은 브라우저에서 상세 페이지를 열어야 옵션을 읽을 수 있습니다. 브라우저가 모두 멈춘 뒤에도 새 요청은 큐에 쌓였고, 워커는 상품마다 90초를 기다렸습니다."/>
+<title>실행할 브라우저가 없는 큐의 90초 대기 | 서형석</title>
+<link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/collection-blog.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-</link></head>
-<body class="project-two case-reading case-reading-light collection-blog case-layout-levit"><div class="progress"><span id="reading-progress"></span></div>
+<link href="/levit/project-2/fashion.css?v=1" rel="stylesheet">
+</head>
+<body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
+<div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
 <header class="site-header">
 <a aria-label="포트폴리오 홈" class="brand" href="/levit/"><span class="brand-mark">SH</span><span>서형석 · 레브잇 포트폴리오</span></a>
 <nav aria-label="주요 탐색" class="global-nav"><a aria-current="page" href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a href="/levit/case-studies/coverage.html">Project 03 · 상품 보유율</a></nav>
@@ -14,74 +24,77 @@
 
 <main class="collection-main">
 <article class="article collection-article">
-<header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>브라우저 수집</b></div>
-<h1>브라우저 수집의 대기와 초기화 부하</h1>
-<p class="dek">모든 브라우저가 실패 후 대기 중인데도 큐에는 새 상품이 들어왔습니다. 가져갈 브라우저가 하나도 없는 요청이 상품마다 90초씩 실행 자리를 차지했습니다.</p>
-<p class="case-summary"><a href="#partition-recovery"><strong>정체 파티션 분당 4 → 87건</strong></a><span>조회 가능한 레인이 없을 때의 90초 대기 제거</span></p>
+<header class="article-header collection-header">
+<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><a href="/levit/project-2/discovery.html">분산 수집</a><span>/</span>브라우저</div>
+<h1>실행할 브라우저가 없는 큐의 90초 대기</h1>
+<p class="dek">스마트스토어 일부 상품은 브라우저에서 상세 페이지를 열어야 옵션을 읽을 수 있습니다. 브라우저가 모두 멈춘 뒤에도 새 요청은 큐에 쌓였고, 워커는 상품마다 90초를 기다렸습니다.</p>
 </header>
-<nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
-<a href="/levit/project-2/discovery.html">판매처 발굴</a>
-<a aria-current="page" href="/levit/project-2/browser-runtime.html">브라우저 수집</a>
-<a href="/levit/project-2/backfill.html">결과 발행과 복구</a>
-<a href="/levit/project-2/contracts.html">옵션 보정</a>
+<nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
+<a id="tab-overview" href="/levit/project-2/">개요</a>
+<a id="tab-targeting" href="/levit/project-2/targeting.html">판매처 선정</a>
+<a id="tab-discovery" aria-current="location" href="/levit/project-2/discovery.html"><span id="tab-browser" aria-hidden="true"></span>분산 수집</a>
+<a id="tab-pipeline" href="/levit/project-2/backfill.html">주간 갱신</a>
+<a id="tab-contracts" href="/levit/project-2/contracts.html">옵션 보정</a>
 </nav>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
-<a href="#lane-state">브라우저 세션을 공유하는 상품 조회</a>
-<a href="#dead-lane-chapter">전체 레인 중단 시 상품당 90초 대기</a>
-<a href="#partition-recovery">실행 불가 요청의 조기 반환으로 분당 4건 → 87건</a>
-<a href="#initialization-chapter">렌더러 18개 → 14개 구간의 Chrome RSS 하락</a>
-<a href="#gate">조회 레인 8개, 동시 초기화는 2개</a></nav>
+<a href="#lane-state">상품 여러 건이 공유하는 브라우저 세션</a>
+<a href="#dead-lane-chapter">레인 전체 중단 시 요청 조기 반환</a>
+<a href="#partition-recovery">조기 반환을 포함한 분당 처리량 4건 → 87건</a>
+<a href="#initialization-chapter">렌더러 정리 후 1,512MB 줄어든 Chrome RSS</a>
+<a href="#gate">상품 조회 8개와 동시 초기화 2개</a>
+</nav>
 <div class="case-prose story-flow" id="case-story">
-<section class="story-step" id="lane-state"><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="hypothesis"></span><span aria-hidden="true" class="story-alias" id="where"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><h2>브라우저 세션을 공유하는 상품 조회</h2>
-<p>스마트스토어의 일부 상품은 브라우저에서 상세 페이지를 열어야 정보를 읽을 수 있었습니다. 상품을 바꿀 때마다 브라우저를 새로 띄우면 같은 초기화 작업이 반복됩니다.</p>
-<p>하나의 Chromium 안에서 컨텍스트와 기준 페이지를 유지하고 여러 상품을 차례로 읽도록 했습니다. 이렇게 한 번에 상품 한 건을 처리하는 단위를 레인이라고 부릅니다.</p>
-<figure class="collection-flow"><figcaption>한 lane의 브라우저 상태 수명</figcaption><ol><li>공용 큐에서 상품 할당</li><li>컨텍스트와 기준 페이지 준비</li><li>상태를 재사용해 상품 단위로 수집</li><li>시간·사용 횟수 기준 갱신</li></ol></figure>
+<section class="story-step" id="lane-state">
+<span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="evidence" aria-hidden="true"></span><span class="story-alias" id="hypothesis" aria-hidden="true"></span><span class="story-alias" id="where" aria-hidden="true"></span><h2>상품 여러 건이 공유하는 브라우저 세션</h2>
+<p>상품마다 브라우저를 띄우면 초기화 비용을 매번 치러야 합니다. Chromium 안에 여러 개의 독립된 실행 공간을 만들고, 각각 하나의 세션과 기준 페이지를 유지하면서 상품을 한 건씩 읽었습니다. 이 단위를 레인이라고 부릅니다.</p>
 </section>
-<section class="story-step" id="dead-lane-chapter"><span aria-hidden="true" class="story-alias" id="stall"></span><span aria-hidden="true" class="story-alias" id="browser-retry"></span><h2>전체 레인 중단 시 상품당 90초 대기</h2>
-<p>한 레인이 실패한 동안에는 다른 레인이 큐에서 요청을 가져갈 수 있습니다. 하지만 모든 레인이 대기 상태에 들어간 뒤에도 워커는 계속 큐에 상품을 넣었습니다. 아무도 가져갈 수 없는 요청이 타임아웃이 될 때까지 남았습니다.</p>
-<p>요청을 넣기 전에 실행 가능한 레인이 있는지 확인하도록 바꿨습니다. 모두 멈췄다면 즉시 <code>crawl_blocked</code>를 반환합니다. 성공 적재에서는 빼고, 나중에 다시 읽을 상품을 구분할 수 있게 상태를 남겼습니다.</p>
+<section class="story-step" id="dead-lane-chapter">
+<span class="story-alias" id="stall" aria-hidden="true"></span><span class="story-alias" id="browser-retry" aria-hidden="true"></span><h2>레인 전체 중단 시 요청 조기 반환</h2>
+<p>레인 하나가 실패하면 다른 레인이 큐에서 상품을 가져갑니다. 마지막 레인까지 실패한 경우에는 큐에 넣기 전에 <code>crawl_blocked</code>를 반환하도록 바꿨습니다. 해당 상품은 성공 집계에서 제외하고 재시도할 수 있도록 기록합니다.</p>
 </section>
-<section class="story-step" id="partition-recovery"><h2>실행 불가 요청의 조기 반환으로 분당 4건 → 87건</h2>
-<p>해당 파티션의 처리량은 분당 4건에서 87건으로 회복됐습니다. 시도할 수 없는 요청을 일찍 돌려보낸 결과입니다. 실제로 페이지 한 건을 여는 속도는 이 수치로 알 수 없습니다.</p>
+<section class="story-step" id="partition-recovery">
+<h2>조기 반환을 포함한 분당 처리량 4건 → 87건</h2>
 <figure class="section-visual">
 <img alt="사용할 수 없는 브라우저를 기다리던 한 Kafka 파티션은 분당 4건이었고 즉시 재시도 대상으로 반환한 뒤 분당 87건이었습니다." decoding="async" height="151" src="/levit/assets/editorial/browser-stall.svg" width="340"/>
 </figure>
-<p>Kafka에 결과를 보내지 못한 경우는 다릅니다. 이때는 발행되지 않은 위치에서 커밋을 멈추고 작업을 다시 읽습니다.</p>
+<p>한 파티션이 다시 움직인 이유는 실행할 수 없는 요청의 대기가 사라졌기 때문입니다. 실제 상품 페이지를 여는 속도는 이 수치로 판단할 수 없습니다. 차단 결과조차 Kafka에 보내지 못하면 해당 위치에서 커밋을 멈춥니다.</p>
 </section>
-<section class="story-step" id="initialization-chapter"><h2>렌더러 18개 → 14개 구간의 Chrome RSS 하락</h2>
-<p>다음 제약은 메모리였습니다. 레인 5개를 운영할 때 Chrome 프로세스의 RSS 합계가 6,185MB까지 올라 메모리 누수를 의심했습니다. 그런데 렌더러가 18개에서 14개로 줄자 RSS도 4,673MB로 내려왔습니다.</p>
-<p>이 구간만으로 누수 여부를 단정하기는 어려웠습니다. CPU 프로파일에서 반복해서 눈에 띈 순간은 여러 레인이 한꺼번에 컨텍스트를 초기화하고 기준 페이지를 열 때였습니다.</p>
-<figure id="initialization-resource-pattern" class="runtime-figure">
-  <figcaption><strong>렌더러 감소 후 Chrome RSS 하락</strong></figcaption>
-  <ul class="runtime-legend" aria-label="그래프 범례">
-    <li style="--series-color:#1f7a8c">파드 3 RSS</li>
-    <li style="--series-color:#8a5bd6">파드 7 RSS</li>
-    <li style="--series-color:#ac493d">renderer 정리</li>
-  </ul>
-  <picture>
-    <source media="(max-width: 580px)" srcset="/levit/assets/editorial/browser-rss-retire.svg#compact" width="360" height="234">
-    <img alt="운영 파드 3과 7의 Chrome RSS 실측 시계열. 파드 3의 renderer가 18개에서 14개로 줄 때 RSS는 6,185에서 4,673 MB로 하락했습니다." decoding="async" height="278" src="/levit/assets/editorial/browser-rss-retire.svg" width="880"/>
-  </picture>
-  <p class="runtime-figure-note">파드별 28개 표본 · 7분 45초. 컨테이너 working set 2.4–3.5 GiB는 별도로 관측한 범위입니다.</p>
+<section class="story-step" id="initialization-chapter">
+<h2>렌더러 정리 후 1,512MB 줄어든 Chrome RSS</h2>
+<p>레인 5개에서 Chrome 프로세스의 RSS 합계가 6,185MB까지 올라 메모리 누수를 의심했습니다. 그런데 렌더러가 18개에서 14개로 줄자 RSS도 4,673MB로 내려갔습니다. 이 관측만으로 누수 여부는 단정하기 어려웠습니다.</p>
+<figure class="runtime-figure" id="initialization-resource-pattern">
+<figcaption><strong>렌더러 감소 후 Chrome RSS 하락</strong></figcaption>
+<ul aria-label="그래프 범례" class="runtime-legend">
+<li style="--series-color:#1f7a8c">파드 3 RSS</li>
+<li style="--series-color:#8a5bd6">파드 7 RSS</li>
+<li style="--series-color:#ac493d">renderer 정리</li>
+</ul>
+<picture>
+<source height="234" media="(max-width: 580px)" srcset="/levit/assets/editorial/browser-rss-retire.svg#compact" width="360"/>
+<img alt="운영 파드 3과 7의 Chrome RSS 실측 시계열. 파드 3의 renderer가 18개에서 14개로 줄 때 RSS는 6,185에서 4,673 MB로 하락했습니다." decoding="async" height="278" src="/levit/assets/editorial/browser-rss-retire.svg" width="880"/>
+</picture>
+<p class="runtime-figure-note">파드별 28개 표본 · 7분 45초. 컨테이너 working set 2.4–3.5 GiB는 별도로 관측한 범위입니다.</p>
 </figure>
+<p>CPU 사용량이 반복해서 높아지는 구간을 보니 여러 레인이 동시에 컨텍스트를 초기화하고 기준 페이지를 열고 있었습니다.</p>
 </section>
-<section class="story-step" id="gate"><span aria-hidden="true" class="story-alias" id="limits"></span><span aria-hidden="true" class="story-alias" id="validation"></span><span aria-hidden="true" class="story-alias" id="control"></span><h2>조회 레인 8개, 동시 초기화는 2개</h2>
-<p>기존 초기화 제한을 활용해 Pod당 레인을 5개에서 8개로 늘리되, 동시에 첫 페이지를 준비하는 레인은 2개로 제한했습니다. 첫 페이지가 준비되면 초기화 슬롯을 돌려주고 이후 조회는 각 레인이 독립적으로 진행합니다.</p>
-<figure id="initialization-gate-pattern" class="runtime-figure">
-  <figcaption><strong>초기화는 동시에 2개 · 준비된 최대 8개 lane은 수집 계속</strong></figcaption>
-  <ul class="runtime-legend" aria-label="도식 범례">
-    <li style="--series-color:#cbd1dc">permit 대기</li>
-    <li style="--series-color:#bd7308">Warm / Anchor</li>
-    <li style="--series-color:#1f7a8c">상품 수집</li>
-  </ul>
-  <picture>
-    <source media="(max-width: 580px)" srcset="/levit/assets/editorial/browser-initialization-gate.svg#compact" width="360" height="205">
-    <img alt="8개 lane 중 두 개씩 초기화에 진입합니다. 초기화를 끝낸 lane은 permit을 반환하고, 다음 두 lane이 초기화되는 동안 상품을 수집합니다." decoding="async" height="249" src="/levit/assets/editorial/browser-initialization-gate.svg" width="880"/>
-  </picture>
-  <p class="runtime-figure-note">실행 경계 개념도 · Warm 4단위와 Anchor 3단위를 가정했습니다.</p>
+<section class="story-step" id="gate">
+<span class="story-alias" id="limits" aria-hidden="true"></span><span class="story-alias" id="validation" aria-hidden="true"></span><span class="story-alias" id="control" aria-hidden="true"></span><h2>상품 조회 8개와 동시 초기화 2개</h2>
+<p>이미 준비된 레인은 계속 상품을 읽을 수 있도록, 첫 페이지를 여는 동안만 기존 초기화 제한을 적용했습니다. Pod당 레인은 5개에서 8개로 늘리고 초기화는 한 번에 2개까지만 허용했습니다.</p>
+<figure class="runtime-figure" id="initialization-gate-pattern">
+<figcaption><strong>초기화는 동시에 2개 · 준비된 최대 8개 lane은 수집 계속</strong></figcaption>
+<ul aria-label="도식 범례" class="runtime-legend">
+<li style="--series-color:#cbd1dc">permit 대기</li>
+<li style="--series-color:#bd7308">Warm / Anchor</li>
+<li style="--series-color:#1f7a8c">상품 수집</li>
+</ul>
+<picture>
+<source height="205" media="(max-width: 580px)" srcset="/levit/assets/editorial/browser-initialization-gate.svg#compact" width="360"/>
+<img alt="8개 lane 중 두 개씩 초기화에 진입합니다. 초기화를 끝낸 lane은 permit을 반환하고, 다음 두 lane이 초기화되는 동안 상품을 수집합니다." decoding="async" height="249" src="/levit/assets/editorial/browser-initialization-gate.svg" width="880"/>
+</picture>
+<p class="runtime-figure-note">실행 경계 개념도 · Warm 4단위와 Anchor 3단위를 가정했습니다.</p>
 </figure>
-<p>운영 Pod 10개를 관측한 구간에서 재시작은 없었습니다. 최대 컨테이너 메모리는 한도 6,144MiB 중 4,755MiB였고 상세 정보 채움률은 97~98.6%였습니다. 이 값은 앞서 본 Chrome 프로세스의 RSS 합계와 측정 범위가 다릅니다.</p>
-<details class="story-proof" open=""><summary>초기화 슬롯 반환 시점과 로컬 대조 조건</summary>
+<p>운영 Pod 10개를 관측한 구간에서 재시작은 없었습니다. 컨테이너 메모리는 한도 6,144MiB 중 최대 4,755MiB였고, 상세 정보 채움률은 97~98.6%였습니다. 컨테이너 사용량과 앞서 본 Chrome RSS 합계는 측정 범위가 다릅니다.</p>
+<details class="story-proof" open=""><summary>첫 페이지 준비 직후의 슬롯 반환과 로컬 대조</summary>
 <div class="story-scroll" tabindex="0"><pre><code>gate = warm_anchor_concurrency
 self._nav_gate = (
     asyncio.Semaphore(gate) if 0 &lt; gate &lt; self._lanes else None
@@ -107,19 +120,24 @@ async def _lane(self, index: int) -&gt; None:
         if nav_held and self._nav_gate is not None:
             self._nav_gate.release()  # anchor established</code></pre></div>
 <div class="story-scroll" tabindex="0"><table class="evidence-table">
-    <caption>동일 로컬 환경 · Chrome 프로세스 트리 RSS</caption>
-    <thead><tr><th scope="col">Lane</th><th scope="col">Gate</th><th scope="col">Peak RSS (MB)</th><th scope="col">Renderer</th><th scope="col">성공률</th><th scope="col">p50</th><th scope="col">p95</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">5</th><td>OFF</td><td>1,938</td><td>10</td><td>98.0%</td><td>11.6초</td><td>15.5초</td></tr>
-      <tr><th scope="row">6</th><td>2</td><td>2,157</td><td>10</td><td>97.4%</td><td>13.1초</td><td>18.1초</td></tr>
-      <tr><th scope="row">7</th><td>2</td><td>2,173</td><td>10</td><td>96.7%</td><td>15.1초</td><td>21.4초</td></tr>
-      <tr><th scope="row">8</th><td>2</td><td>2,755</td><td>10</td><td>96.1%</td><td>16.6초</td><td>25.0초</td></tr>
-      <tr><th scope="row">8</th><td>OFF</td><td>2,341</td><td>10</td><td>96.1%</td><td>16.4초</td><td>25.4초</td></tr>
-    </tbody>
-  </table></div></details>
-</section></div>
-<a class="next-page" href="/levit/project-2/backfill.html"><div><span>다음</span><strong>결과 발행과 복구</strong></div><b>→</b></a></article>
+<caption>동일 로컬 환경 · Chrome 프로세스 트리 RSS</caption>
+<thead><tr><th scope="col">Lane</th><th scope="col">Gate</th><th scope="col">Peak RSS (MB)</th><th scope="col">Renderer</th><th scope="col">성공률</th><th scope="col">p50</th><th scope="col">p95</th></tr></thead>
+<tbody>
+<tr><th scope="row">5</th><td>OFF</td><td>1,938</td><td>10</td><td>98.0%</td><td>11.6초</td><td>15.5초</td></tr>
+<tr><th scope="row">6</th><td>2</td><td>2,157</td><td>10</td><td>97.4%</td><td>13.1초</td><td>18.1초</td></tr>
+<tr><th scope="row">7</th><td>2</td><td>2,173</td><td>10</td><td>96.7%</td><td>15.1초</td><td>21.4초</td></tr>
+<tr><th scope="row">8</th><td>2</td><td>2,755</td><td>10</td><td>96.1%</td><td>16.6초</td><td>25.0초</td></tr>
+<tr><th scope="row">8</th><td>OFF</td><td>2,341</td><td>10</td><td>96.1%</td><td>16.4초</td><td>25.4초</td></tr>
+</tbody>
+</table></div></details>
+<a class="story-next" href="/levit/project-2/discovery.html#browser-stall">분산 수집 본문으로 돌아가기 →</a>
+<a class="story-next" href="/levit/project-2/backfill.html">초기 수집과 주간 갱신 →</a>
+</section>
+</div>
+</article>
 </main>
-<footer><span>Project 01 · 브라우저 수집</span><span><a href="/levit/project-2/">프로젝트 개요</a></span></footer>
-<script src="/levit/app.js?v=levit-112"></script> <script src="/levit/case-prose.js?v=levit-112"></script>
-<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body></html>
+<footer><span>Project 01 · 패션 상품 수집</span><span><a href="/levit/">Portfolio home</a></span></footer>
+<script src="/levit/app.js?v=levit-112"></script>
+<script src="/levit/case-prose.js?v=levit-112"></script>
+<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
+</html>
