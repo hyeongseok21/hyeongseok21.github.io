@@ -234,3 +234,43 @@ body.case-reading .article #case-story [data-stage="policy"] [id] {scroll-margin
 }
 #winner-matrix .winner-base {margin:1rem 3px .38rem;color:#43546e;font-size:.86rem}
 #winner-matrix .winner-share {margin-top:0}
+
+/* Compare like-for-like observation windows. */
+#case-story .interval-grid th:first-child {width:41%}
+#case-story .interval-grid tbody :is(th,td) {border-bottom:1px solid #dce5f0;background:white}
+#case-story .interval-grid tbody th {text-align:left}
+#case-story .interval-grid tbody td {font-variant-numeric:tabular-nums;white-space:nowrap}
+#case-story .interval-grid tbody tr:last-child > * {background:#eef5ff;color:#183c75}
+#case-story .interval-grid strong {color:#1857a0}
+#case-story .interval-math {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));
+  gap:1px;background:#d6dfeb;border:1px solid #d6dfeb;
+  border-radius:.4rem;overflow:hidden;margin:1rem 0
+}
+#case-story .interval-math > div {
+  display:grid;align-content:space-between;gap:.3rem;background:#f6f9fd;color:#334c6c;
+  font-size:.92rem;word-break:keep-all;line-height:1.6;padding:.8rem 1rem
+}
+#case-story .interval-math b {font-size:1.09rem;color:#193d78;font-weight:650}
+#policy-adjustment sup {font-size:.75em;line-height:0}
+.window-bars {display:grid;gap:.58rem}
+.window-bars > div {display:grid;grid-template-columns:5.15rem 1fr 2.65rem;gap:.55rem;align-items:center}
+.window-bars b {text-align:right;color:#234d8f}
+.window-bars i {background:#eaf0f8;border-radius:.14rem;height:.79rem}
+.window-bars i::before {content:"";display:block;background:#366bb3;border-radius:inherit;width:var(--size);height:100%}
+#case-story .price-trace {display:grid;grid-template-columns:repeat(4,1fr);position:relative;font-size:.93rem;text-align:center}
+#case-story .price-trace > svg {position:absolute;top:1.7rem;left:0;width:100%;height:3.8rem;display:block}
+.price-trace > div {display:grid;grid-template-rows:1.7rem 3.8rem 1.7rem;align-items:center}
+.price-trace i {display:block;position:relative;height:100%}
+.price-trace i::before {
+  content:"";position:absolute;left:50%;top:var(--pos);width:.58rem;height:.58rem;
+  transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;background:#265da4
+}
+.price-trace b {font-weight:620;color:#224d8a}
+.price-trace > div:is(:first-of-type,:last-of-type) b {color:#106551}
+.price-trace > div:is(:first-of-type,:last-of-type) i::before {background:#106551}
+@container (max-width:26rem) {
+  #case-story .price-trace {font-size:.81rem;letter-spacing:-.025em}
+  #case-story .window-bars {font-size:.88rem}
+}
+#policy-adjustment .math-nowrap {white-space:nowrap}
