@@ -15,7 +15,7 @@
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=7"/>
+<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=8"/>
 </head>
 <body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -384,8 +384,8 @@
 <a class="stage-next" data-stage="contract" data-open="policy" href="#policy">03　판매처 수로 정한 재수집 순위 <span aria-hidden="true">→</span></a>
 <section class="story-step" data-stage="policy" id="policy"><span aria-hidden="true" class="story-alias" id="panel-policy"></span><span aria-hidden="true" class="story-alias" id="tab-policy"></span>
 <h2>1등 상품과 가격의 불일치율 10.87%</h2>
-<p>카탈로그 하나를 검증하는 데 평균 34.7번의 외부 요청이 필요했습니다. 같은 요청량으로 더 많은 오류를 고치려면 어떤 상품부터 다시 조회할지 정해야 했습니다.</p>
-<p>최저가가 그대로여도 그 가격에 파는 곳은 바뀔 수 있습니다. 고객 화면의 <strong>1등 SKU와 배송비 포함 가격</strong> 중 하나라도 재조회 결과와 다르면 오류로 셌습니다.</p>
+<p>카탈로그 하나를 확인하는 데 평균 34.7회의 외부 요청이 들었습니다. 같은 요청량으로 더 많은 오류를 찾으려면 무엇을 먼저 조회할지 정해야 했습니다.</p>
+<p>가격이 같아도 판매처는 바뀔 수 있습니다. <strong>1등 SKU나 배송비 포함 가격</strong>이 달라지면 오류로 셌습니다.</p>
 <figure class="price-map" id="winner-matrix">
 <figcaption>기준 시점 1등 · 11번가 121,000원<span>개요의 운동화 예시 · 가상 가격</span></figcaption>
 <table class="policy-grid winner-grid" aria-label="1등 SKU와 가격을 다시 확인한 네 가지 경우">
@@ -402,46 +402,40 @@
 <div class="winner-share" aria-hidden="true"></div>
 <div class="winner-key"><span>둘 다 유지 <b>89.13%</b></span><span>오류 세 경우 <b>10.87%</b></span></div>
 </figure>
-<p>과거 가격을 재사용한 캐시까지 포함하면 오류율은 <strong>10.87%</strong>였습니다. 재조회 때 직접 읽은 가격만 남기자 <strong>11.89%</strong>로 높아졌습니다.</p>
+<p>캐시를 빼고 재조회 때 직접 읽은 가격만 남기면 오류율은 <strong>11.89%</strong>였습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="policy-adjustment">
-<h2>4시간과 22시간의 최저가 변동률 비교</h2>
-<p>리뷰 수에 따라 가격을 4시간 또는 22시간마다 갱신했습니다. 22시간 뒤의 오류율이 더 높아도 가격이 더 자주 바뀐 건지, 그저 더 오래 기다린 건지 구분하기 어려웠습니다.</p>
-<p>그래서 상품군별로 1등이나 가격이 시간당 평균 몇 번 바뀌는지 추정했습니다. 시간당 평균 횟수가 일정하고 겹치지 않는 시간대의 변동 횟수는 서로 독립이라고 가정한 <strong>포아송 모형</strong>을 썼습니다.</p>
+<h2>4시간과 22시간의 관측 간격 보정</h2>
+<p>리뷰 수에 따라 4시간 또는 22시간마다 갱신했습니다. 22시간 뒤 오류율이 더 높은 건 단지 더 오래 기다린 탓일 수 있어, 두 그룹의 <strong>4시간 내 변동 확률</strong>을 비교했습니다.</p>
 <figure class="price-map" id="interval-example">
-<figcaption>같은 4시간으로 맞추면 뒤집히는 순서<span>가상 상품군 A와 B</span></figcaption>
+<figcaption>같은 4시간으로 맞추면 뒤집히는 순서<span>가상 예시</span></figcaption>
 <table class="policy-grid interval-grid" aria-label="관측 간격이 다른 두 상품군의 오류율과 모형으로 추정한 4시간 내 변동 확률">
 <thead><tr><th scope="col">비교 기준</th><th scope="col">상품군 A</th><th scope="col">상품군 B</th></tr></thead>
 <tbody>
 <tr><th scope="row">관측 간격</th><td>4시간</td><td>22시간</td></tr>
 <tr><th scope="row">관측 오류율</th><td>10%</td><td><strong>20%</strong></td></tr>
-<tr><th scope="row">시간당 변동률 λ</th><td>2.63%/h</td><td>1.01%/h</td></tr>
+<tr><th scope="row">시간당 예상 횟수<br>(100개 기준)</th><td>2.63회</td><td>1.01회</td></tr>
 <tr><th scope="row">4시간 내 변동 확률</th><td><strong>10.00%</strong></td><td>3.98%</td></tr>
 </tbody></table>
 </figure>
-<p>이 모형에서 시간당 변동률이 λ일 때 t시간 동안 한 번도 바뀌지 않을 확률은 e<sup>−λt</sup>입니다. <strong>바뀌었다가 원래대로 돌아오는 경우가 드물다</strong>고 보고, 두 시점의 불일치율로 한 번 이상 바뀔 확률을 근사했습니다.</p>
-<div class="interval-math" id="policy-estimation">
-<div><span>t시간 동안 한 번 이상 바뀔 확률</span><b>p = 1 − e<sup>−λt</sup></b></div>
-<div><span>관측 오류율 p로 추정한 시간당 변동률</span><b>λ = −ln(1 − p) / t</b></div>
-</div>
-<p>B의 22시간 뒤 일치율은 80%입니다. 이를 4시간으로 환산하면 변동 확률은 <strong class="math-nowrap">1 − 0.8<sup>4/22</sup> ≈ 3.98%</strong>로 A의 10%보다 낮습니다.</p>
+<p>시간당 평균 변동 횟수 λ가 일정한 포아송 모형에서 t시간 내 한 번 이상 바뀔 확률은 <strong class="math-nowrap">1 − e<sup>−λt</sup></strong>입니다. 원래 상태로 돌아오는 경우가 드물다고 가정해 두 시점의 불일치율로 이 확률을 근사했습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="policy-factors">
-<h2>리뷰 수보다 뚜렷한 연결 판매처 수별 차이</h2>
-<p id="policy-direct">4시간마다 갱신하는 상품에 표본이 쏠렸습니다. 하루 동안 전체의 6.9%인 상품군이 표본의 59.2%를 차지했습니다. 두 시점 모두 직접 확인한 가격만 남기고 추출 확률을 보정해 시간당 변동률을 비교했습니다.</p>
+<h2>연결 판매처 4곳 이상에서 최저가 변동률 6.36배</h2>
+<p id="policy-direct">전체의 6.9%인 상품군이 하루 표본의 59.2%를 차지했습니다. 두 시점 모두 직접 관측한 가격만 남기고 추출 확률을 보정했습니다.</p>
 <table class="price-example policy-factors" aria-label="재수집 기준 후보별 비교 결과">
 <thead><tr><th scope="col">후보 변수</th><th scope="col">비교 결과</th></tr></thead>
 <tbody>
-<tr><th scope="row">리뷰 수</th><td>기존 기준인 리뷰 20개 전후로는 변동률 차이가 작았습니다.</td></tr>
-<tr><th scope="row">카테고리</th><td>최저가가 자주 바뀌는 카테고리는 쇼핑몰마다 달랐습니다.</td></tr>
-<tr><th scope="row">판매처별 등급</th><td>가격이 가장 자주 바뀌는 판매처의 등급을 적용하니 45.1%가 한 등급에 몰렸고 37.5%에는 등급을 매길 수 없었습니다.</td></tr>
-<tr><th scope="row">연결 판매처 수</th><td>판매처가 4곳 이상인 상품의 변동률은 <strong>1곳인 상품의 6.36배</strong>였습니다.</td></tr>
+<tr><th scope="row">리뷰 수</th><td>1~4시간 구간에서 기존 기준인 리뷰 20개 전후의 차이가 작았습니다.</td></tr>
+<tr><th scope="row">카테고리</th><td>쇼핑몰마다 변동이 잦은 품목이 달랐습니다.</td></tr>
+<tr><th scope="row">판매처별 등급</th><td>45.1%가 한 등급에 몰렸고 37.5%는 등급을 매길 수 없었습니다.</td></tr>
+<tr><th scope="row">연결 판매처 수</th><td>1곳 대비 4곳 이상의 변동률이 <strong>6.36배</strong>였습니다.</td></tr>
 </tbody></table>
 </section>
 <section class="story-step" data-stage="policy" id="seller-count-risk">
 <span aria-hidden="true" class="story-alias" id="policy-sampling"></span><span aria-hidden="true" class="story-alias" id="reading-step-12"></span><span aria-hidden="true" class="story-alias" id="policy-deep-dive"></span>
-<h2>판매처 4곳 이상에서 최저가 상품 교체율 약 49배</h2>
-<p>6.36배의 차이가 어디서 생겼는지 보려고 기존 1등의 <strong>가격만 바뀐 경우</strong>와 <strong>다른 SKU가 1등이 된 경우</strong>를 나눠 셌습니다.</p>
+<h2>가격 변동률 약 2.5배, 1등 교체율 약 49배</h2>
+<p>카탈로그당 평균 4.1개 판매처가 연결돼 있어, 기존 1등의 가격 변경과 다른 SKU의 1등 진입을 나눠 봤습니다.</p>
 <figure class="price-map" id="price-seller-risk">
 <figcaption>연결 판매처 수별 시간당 변동률 추정치<span>쿠팡·네이버 제외 초기 표본 · 단위 %/h</span></figcaption>
 <table class="policy-grid risk-grid" aria-label="판매처 한 곳 대비 네 곳 이상에서 기존 1등의 가격 변동률은 약 2.5배, 1등 교체율은 약 49배, 전체 변동률은 6.36배">
@@ -454,14 +448,14 @@
 <tr><th scope="row">전체 변동<b>6.36배</b></th>
 <td>0.61<i style="--value:15.25%"></i></td><td>1.56<i style="--value:39%"></i></td><td>3.89<i style="--value:97.25%"></i></td></tr>
 </tbody></table>
-<div class="risk-key">판매처 1곳 대비 4곳 이상의 변동률 배수 · 막대 범위 0~4%/h</div>
+<div class="risk-key">1곳 대비 4곳 이상 · 항목별 추정치의 합은 전체와 다를 수 있습니다.</div>
 </figure>
-<p id="policy-sellers">판매처가 한 곳이면 기존 1등을 앞지를 후보가 거의 없습니다. 판매처가 늘면서 1등 교체율이 크게 높아졌지만 네 곳부터는 전체 변동률이 비슷해 <strong>1곳, 2~3곳, 4곳 이상</strong>으로 묶었습니다.</p>
-<p>판매처 수가 같아도 11번가가 연결되면 변동률이 약 3~7배로 높아졌습니다. 추가 조회 없이 알 수 있는 <strong>판매처 수와 11번가 포함 여부</strong>로 카탈로그를 여섯 그룹으로 나눴습니다.</p>
+<p id="policy-sellers">한 곳만 연결되면 1등을 앞지를 후보가 거의 없습니다. 네 곳부터는 전체 변동률이 비슷해 <strong>1곳, 2~3곳, 4곳 이상</strong>으로 묶었습니다.</p>
+<p>판매처 수가 같아도 11번가가 연결되면 변동률이 약 3~7배로 높아져 포함 여부로 한 번 더 나눴습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="refresh-decision"><span aria-hidden="true" class="story-alias" id="reading-step-13"></span>
-<h2>관측 간격에 따라 약 20배 벌어진 시간당 변동률</h2>
-<p>앞의 두 가정이 맞다면 관측 간격을 바꿔도 시간당 변동률은 비슷해야 합니다. 실제 추정치는 1시간 미만에서 5.38%/h, 12시간 이상에서 0.27%/h였습니다.</p>
+<h2>관측 간격에 따라 약 20배 벌어진 추정치</h2>
+<p>모형의 가정과 달리 관측 간격이 길수록 시간당 변동률이 낮게 추정됐습니다.</p>
 <figure class="price-map" id="interval-rates">
 <figcaption>관측 간격별 시간당 변동률 추정치<span>전체 표본 · 단위 %/h</span></figcaption>
 <div class="window-bars">
@@ -471,7 +465,7 @@
 <div><span>12시간 이상</span><i aria-hidden="true" style="--size:5.02%"></i><b>0.27</b></div>
 </div>
 </figure>
-<p>상품 구성의 차이를 줄이려고 판매처 수, 11번가 포함 여부, 리뷰 수가 비슷한 상품끼리 다시 비교했습니다. 아홉 그룹 모두 관측 간격이 길수록 추정값이 낮아졌습니다.</p>
+<p>판매처 수, 11번가 포함 여부, 리뷰 구간을 맞춘 아홉 그룹에서도 같은 경향이 나타났습니다.</p>
 <figure class="price-map" id="price-round-trip">
 <figcaption>세 번 바뀌고도 같은 최저가<span>운동화 가격 예시 · 1등 SKU 유지</span></figcaption>
 <div class="price-trace">
@@ -484,19 +478,41 @@
 <div><span>8시간 뒤</span><i style="--pos:12.07%"></i><b>123,000원</b></div>
 <div><span>12시간 뒤</span><i style="--pos:50%"></i><b>121,000원</b></div>
 </div>
-<div class="map-note">4시간마다 보면 세 번의 변동이 보입니다. 처음과 12시간 뒤에만 보면 둘 다 121,000원이어서 <b>가격이 그대로였다고 판정합니다.</b></div>
+<div class="map-note">4시간마다 보면 세 번 바뀝니다. 12시간 뒤에만 보면 <b>가격이 그대로입니다.</b></div>
 </figure>
-<p id="policy-horizon">짧은 구간의 변동률로 예측한 20시간 뒤 오류율은 <strong>약 60%</strong>였지만, 15~22시간 뒤에 다시 본 표본의 오류율은 <strong>21.7%</strong>였습니다. 같은 카탈로그끼리 비교해도 예측값은 실측값의 약 1.4배였습니다.</p>
-<p id="policy-decision"><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><span aria-hidden="true" class="story-alias" id="boundary"></span>몇 시간 뒤에 다시 볼지 정하기에는 오차가 컸지만, 관측 간격을 바꿔도 최저가가 자주 바뀌는 그룹의 순서는 같았습니다. 검증 서버에서는 <strong>연결 판매처가 많은 상품부터 조회</strong>하고, 갱신 주기는 기존 4시간·22시간으로 유지했습니다.</p>
-<details class="story-proof" open><summary>추출 확률 보정과 갱신 주기 검증</summary>
-<p>카테고리와 리뷰 수 구간별로 후보 수를 추출 수로 나눠 각 판정에 가중치를 줬습니다. 기준과 재조회 시점 모두 가격을 직접 확인했고, 1등 SKU와 결제 금액을 비교할 수 있는 판정만 포함했습니다.</p>
-<p>리뷰 수는 12개 경계를 비교했지만 리뷰 600개 부근의 차이도 판매처 단위 검정에서는 불확실했습니다(p = 0.062). 판매처 등급은 3일간 카탈로그 약 16.8만 건에 적용했습니다. 시간당 변동률은 판매처 4~5곳에서 3.92%, 6~7곳에서 3.89%, 8곳 이상에서 3.85%였습니다.</p>
-<p>세 가지 이상의 관측 간격을 비교할 수 있는 아홉 그룹에서 같은 경향을 확인한 뒤 구간별로 변동률을 따로 추정했습니다. 그래도 중간에 바뀌었다가 돌아온 가격은 확인할 수 없어 긴 갱신 주기는 별도 검증 대상으로 남겼습니다.</p>
-<p>아래 그림은 쿠팡·네이버를 제외한 초기 분석입니다. 쿠팡을 추가한 후속 분석에서는 4일간의 직접 관측 판정 64,507건을 비교했습니다. 같은 카탈로그의 반복 판정도 포함합니다. 1원 차이부터 집계할 때와 0.5% 이상 차이만 집계할 때 모두 그룹의 순서는 같았습니다.</p>
+<p id="policy-horizon">20시간 뒤 오류율은 <strong>약 60%</strong>로 예측했지만 15~22시간 뒤 실측은 <strong>21.7%</strong>였습니다. 같은 카탈로그끼리 비교해도 예측값이 약 1.4배 컸습니다.</p>
+</section>
+<section class="story-step" data-stage="policy" id="priority-order">
+<h2>재수집 우선순위 선정과 기존 갱신 주기 유지</h2>
+<p>일정한 변동률을 가정하지 않아도 같은 상품군을 먼저 볼지 확인했습니다. 같은 표본에서 <strong>변동률을 시간 구간별로 다시 추정</strong>하고, 갱신 간격이 짧은 순서로 정렬했습니다.</p>
+<figure class="price-map" id="priority-check">
+<figcaption>두 모형에서 같은 순서로 나온 다섯 그룹<span>주기 평균 오류율 5% 가정 · 짧은 간격부터</span></figcaption>
+<table class="policy-grid interval-grid rank-check" aria-label="추정 갱신 간격이 짧은 순서로 정렬한 다섯 그룹. 모형을 바꿔도 순서는 유지됩니다.">
+<thead><tr><th scope="col">판매처 수 · 11번가</th><th scope="col">변동률 고정</th><th scope="col">구간별 추정</th></tr></thead>
+<tbody>
+<tr><th scope="row">2~3곳 · 포함</th><td>2.9시간</td><td>2.2시간</td></tr>
+<tr><th scope="row">4곳 이상 · 포함</th><td>3.4시간</td><td>2.6시간</td></tr>
+<tr><th scope="row">4곳 이상 · 미포함</th><td>4.6시간</td><td>4.2시간</td></tr>
+<tr><th scope="row">2~3곳 · 미포함</th><td>7.8시간</td><td>24.3시간</td></tr>
+<tr><th scope="row">1곳 · 미포함</th><td>12.9시간</td><td>69.7시간</td></tr>
+</tbody></table>
+<div class="risk-key">11번가만 연결된 그룹은 표본 부족으로 제외했습니다. 69.7시간은 실제 관측 범위를 넘어선 추정치입니다.</div>
+</figure>
+<p>11번가가 포함된 두 그룹은 두 모형 모두 먼저 조회할 대상이었습니다. 가장 긴 추정 주기가 12.9시간에서 69.7시간으로 늘어도 <strong>다섯 그룹의 순서는 같았습니다.</strong> 다만 0.5% 이상 가격 차이만 세면 일부 그룹은 동률이었습니다.</p>
+<p id="policy-decision"><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><span aria-hidden="true" class="story-alias" id="boundary"></span>따라서 <strong>연결 판매처 수와 11번가 포함 여부</strong>는 먼저 볼 상품군을 고르는 데만 썼습니다. 추정 주기는 운영에 적용하지 않고 기존 4시간·22시간을 유지했습니다.</p>
+<details class="story-proof" open><summary>관측 간격 환산과 판정 기준별 재검증</summary>
+<div class="interval-math" id="policy-estimation">
+<div><span>t시간 동안 한 번 이상 바뀔 확률</span><b>p = 1 − e<sup>−λt</sup></b></div>
+<div><span>관측 오류율 p로 추정한 시간당 변동률</span><b>λ = −ln(1 − p) / t</b></div>
+</div>
+
+<p>포아송 모형에서는 겹치지 않는 시간대의 변동 횟수가 서로 독립이라고 가정했습니다. 예시 B의 22시간 뒤 일치율은 80%입니다. 4시간 내 변동 확률은 <strong class="math-nowrap">1 − 0.8<sup>4/22</sup> ≈ 3.98%</strong>입니다. 각 판정에는 카테고리·리뷰 구간별 후보 수를 추출 수로 나눈 가중치를 줬습니다.</p>
+<p>리뷰 그룹은 모두 관측된 1~4시간 구간에서 비교했습니다. 판매처 등급은 3일간 약 16.8만 카탈로그에서 가장 자주 바뀌는 판매처의 등급을 적용해 봤습니다. 연결 판매처 수별 시간당 변동률은 4~5곳 3.92%, 6~7곳 3.89%, 8곳 이상 3.85%였습니다. 관측 간격에 따른 차이는 세 구간 이상을 비교할 수 있는 아홉 그룹에서 확인했습니다.</p>
+<p>쿠팡을 포함한 별도 표본에서는 4일간 두 시점 모두 직접 확인한 판정 64,507건을 비교했습니다. 11번가 미포함 그룹에서 1원 차이부터 세면 4곳 이상과 2~3곳의 추정 주기는 각각 7.3시간과 8.1시간이었고, 0.5% 이상만 세면 둘 다 9.6시간이었습니다. 한 곳만 연결된 그룹은 두 기준 모두 마지막이었습니다.</p>
 <figure class="section-visual" id="policy-evidence">
 <picture><source height="379" media="(max-width: 690px)" srcset="/levit/assets/editorial/policy-state-matrix.svg?v=2#compact" width="340"/><img alt="연결 판매처 수와 11번가 포함 여부로 나눈 여섯 그룹의 모집단 비중입니다. 11번가만 연결된 그룹은 0.9%로 관측 표본이 부족합니다." decoding="async" height="281" src="/levit/assets/editorial/policy-state-matrix.svg?v=2" width="864"/></picture>
 
-<figcaption>11번가만 연결된 그룹은 관측 표본이 부족해 변동률을 추정하지 않았습니다.</figcaption>
+<figcaption>쿠팡과 네이버를 제외한 초기 표본의 분류 기준과 그룹별 모집단 비중입니다.</figcaption>
 </figure>
 <div class="story-scroll" tabindex="0"><pre><code>if (ageHours &lt;= 0) continue;
 
