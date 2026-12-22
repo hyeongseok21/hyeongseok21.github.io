@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="description" content="인기 검색어로 발견한 쇼핑몰이 10만 곳을 넘었습니다. 수집기 하나를 더 개발할 때 새로 확보할 검색 수요를 기준으로 개발 순서를 정했습니다."/>
-<title>검색 수요로 고른 두 가지 공통 수집기 | 서형석</title>
+<meta name="description" content="패션 쇼핑몰 10만여 곳 가운데 어디부터 수집할지 정하고, 선택한 판매처에서 새 상품을 계속 발견할 수 있도록 목록 조회와 상세 조회를 분리했습니다."/>
+<title>검색 수요에 맞춘 증분 수집 파이프라인 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=2" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=3" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -25,38 +25,45 @@
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header">
-<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>01 · 판매처 선정</b></div>
-<h1>검색 수요로 고른 두 가지 공통 수집기</h1>
-<p class="dek">인기 검색어로 발견한 쇼핑몰이 10만 곳을 넘었습니다. 수집기 하나를 더 개발할 때 새로 확보할 검색 수요를 기준으로 개발 순서를 정했습니다.</p>
+<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>01 · 파이프라인 설계</b></div>
+<h1>검색 수요에 맞춘 증분 수집 파이프라인</h1>
+<p class="dek">패션 쇼핑몰 10만여 곳 가운데 어디부터 수집할지 정하고, 선택한 판매처에서 새 상품을 계속 발견할 수 있도록 목록 조회와 상세 조회를 분리했습니다.</p>
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" href="/levit/project-2/">개요</a>
-<a id="tab-targeting" aria-current="page" href="/levit/project-2/targeting.html">판매처 선정</a>
+<a id="tab-targeting" aria-current="page" href="/levit/project-2/targeting.html">파이프라인 설계</a>
 <a id="tab-discovery" href="/levit/project-2/discovery.html">판매처 검색</a>
 <a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span>상품 수집</a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html">증분 갱신</a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html">운영과 검증</a>
 </nav>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
-<a href="#keywords">검색에 등장한 쇼핑몰 10만 곳</a>
-<a href="#uncovered">수요 점수의 절반을 차지한 판매자 284곳</a>
+<a href="#keywords">인기 검색어로 찾은 쇼핑몰 10만 곳</a>
+<a href="#sellers">중복을 뺀 수집 대상 판매자 65,754곳</a>
+<a href="#uncovered">남은 검색 수요로 정한 판매처 순서</a>
 <a href="#platforms">스마트스토어·카페24의 예상 기여도 77%</a>
-<a href="#isolation">기존 수집과 분리한 목록·상세 작업</a>
+<a href="#listing">상품 발견과 상세 조회의 분리</a>
+<a href="#new-only">첫 수집은 전체 ID, 주간 갱신은 신규 ID만</a>
+<a href="#isolation">기존 수집과 분리한 Kafka 작업 경로</a>
+<a href="#constraints">검색 22시간, 카페24 상세 36시간 예상</a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="keywords">
-<h2>검색에 등장한 쇼핑몰 10만 곳</h2>
-<p>패션 의류와 잡화 422개 카테고리에서 최근 두 달간 20~50대 여성의 연령대별 인기 검색어를 모았습니다. 카테고리와 연령대가 달라도 같은 검색어는 한 번만 검색했습니다.</p>
+<h2>인기 검색어로 찾은 쇼핑몰 10만 곳</h2>
+<p>패션 의류와 잡화 422개 카테고리에서 최근 두 달간의 인기 검색어를 모았습니다. 연령대와 카테고리가 달라도 같은 검색어는 한 번만 남겼습니다. 368,093개 검색어로 찾은 쇼핑몰은 105,570곳이었습니다.</p>
+</section>
+<section class="story-step" id="sellers">
+<h2>중복을 뺀 수집 대상 판매자 65,754곳</h2>
+<p>같은 브랜드가 자사몰과 스마트스토어에 같은 상품을 올리면 주소만 세었을 때 수집 효과가 부풀려집니다. 같은 판매자가 운영하는 몰을 묶고 패션과 무관한 사이트, 상품 목록을 확인하지 못한 몰, 기존 전용 수집기로 처리하는 플랫폼을 제외했습니다.</p>
 <figure class="fx fx-funnel">
 <figcaption>판매처를 찾은 범위와 수집 대상</figcaption>
 <ol><li>중복을 뺀 검색어<b>368,093개</b></li>
 <li>검색 결과에 등장한 쇼핑몰<b>105,570곳</b></li>
 <li>목록 수집 대상으로 분류한 판매자<b>65,754곳</b></li></ol>
 <small>자체 도메인 10,626곳과 스마트스토어 55,128곳</small></figure>
-<p>하나의 브랜드가 자사몰과 스마트스토어를 함께 운영할 때 두 주소를 별도 판매자로 세면 예상 효과가 부풀려집니다. 같은 판매자가 운영하는 몰을 묶고, 패션과 무관한 사이트와 상품 목록을 확인하지 못한 몰, 전용 수집기가 있는 입점형 플랫폼을 제외했습니다.</p>
 </section>
 <section class="story-step" id="uncovered">
-<h2>수요 점수의 절반을 차지한 판매자 284곳</h2>
-<p>인기 검색어 상단에 자주 노출되는 판매처에 높은 점수를 줬습니다. 판매처 하나를 고를 때마다 그곳에서 확보할 수 있는 수요를 빼고 나머지 판매처의 점수를 다시 계산했습니다.</p>
+<h2>남은 검색 수요로 정한 판매처 순서</h2>
+<p>검색량이 많은 키워드의 상단에 노출되는 판매처에 높은 점수를 줬습니다. 판매처를 한 곳 고를 때마다 그곳에서 채울 수 있는 수요를 빼고, 남은 수요를 가장 많이 채우는 곳을 다음 순서에 놓았습니다.</p>
 <figure class="fx fx-grid">
 <figcaption>예시 · A를 선택한 뒤 다음 판매처의 추가 수요</figcaption>
 <table><thead><tr><th>판매처</th><th>운동화<br/>5점</th><th>로퍼<br/>3점</th><th>샌들<br/>2점</th><th>추가 점수</th></tr></thead>
@@ -65,28 +72,75 @@
 <tr><th>C</th><td>–</td><td>–</td><td>2</td><td>2점</td></tr></tbody></table>
 <small>단순 합계는 B가 높아도 A와 겹친 5점을 빼면 C가 앞섭니다. 실제 계산에는 검색 수요와 노출 순위, 가격비교 가능성을 반영했습니다.</small>
 </figure>
-<p>이 순서대로 선택한 판매자 284곳이 수집 대상 점수의 절반을 차지했습니다. 판매처마다 따로 개발하기에는 첫 그룹부터 규모가 컸습니다.</p>
+<p>이 순서로 전체 점수의 절반에 도달하는 데 판매자 284곳이 필요했습니다. 한 곳씩 전용 수집기를 개발하기에는 첫 그룹부터 규모가 컸습니다.</p>
 </section>
 <section class="story-step" id="platforms">
 <h2>스마트스토어·카페24의 예상 기여도 77%</h2>
-<p>서로 다른 브랜드라도 같은 쇼핑몰 솔루션을 쓰면 하나의 수집기로 여러 몰을 지원할 수 있습니다. 전체 수집 대상의 점수를 솔루션별로 합쳐 개발 순서를 정했습니다.</p>
+<p>서로 다른 브랜드도 같은 쇼핑몰 솔루션을 쓰면 상품 목록을 읽는 코드를 공유할 수 있습니다. 같은 솔루션을 쓰는 판매자들의 점수를 합산해 스마트스토어와 카페24 공통 수집기를 먼저 구현했습니다.</p>
 <figure class="fx fx-split"><figcaption>수집기별 예상 기여도 · 전체 대상 점수 기준</figcaption>
 <div aria-hidden="true"><i></i><i></i><i></i></div>
 <ul><li>스마트스토어 <b>43%</b></li><li>카페24 <b>34%</b></li><li>기타 <b>23%</b></li></ul>
 <small>두 수집기로 확보할 수 있다고 추정한 점수의 합이 77%입니다. 실제 가격을 확보한 비율은 별도로 측정합니다.</small></figure>
-<p>스마트스토어와 카페24 공통 수집기를 먼저 구현했습니다. 판매처별 목록에서 상품 ID를 추출해 상세 조회 작업을 만들면 검색 결과에 직접 등장하지 않은 상품까지 수집할 수 있습니다.</p>
+</section>
+<section class="story-step" id="listing">
+<h2>상품 발견과 상세 조회의 분리</h2>
+<p>스마트스토어와 카페24에서 처음 모은 상품 목록은 약 1,744만 행이었습니다. 신상품을 찾을 때마다 기존 상품의 옵션과 배송비까지 다시 읽으면 목록이 커질수록 반복 비용도 늘어납니다.</p>
+<p>상품을 찾는 단계에서는 판매처의 전체 목록을 읽고 ID를 저장합니다. 가격과 옵션을 읽는 상세 워커에는 조회가 필요한 ID만 보냅니다.</p>
+</section>
+<section class="story-step" id="new-only">
+<h2>첫 수집은 전체 ID, 주간 갱신은 신규 ID만</h2>
+<figure class="fx fx-selection" id="increment-example">
+<figcaption>같은 판매처에 상품 C가 추가된 경우 · 예시</figcaption>
+<div class="fx-choice">
+<div><b>첫 수집</b><span>목록 전체 조회</span><div class="fx-ids"><strong>A</strong><strong>B</strong></div><i aria-hidden="true">↓</i><span>전체 ID 전달</span><div class="fx-ids"><strong>A</strong><strong>B</strong></div></div>
+<div><b>다음 주</b><span>목록 전체 조회</span><div class="fx-ids"><s>A</s><s>B</s><strong>C</strong></div><i aria-hidden="true">↓</i><span>기존 ID 제외</span><div class="fx-ids"><strong>C</strong></div></div>
+</div>
+<div class="fx-junction" aria-hidden="true"></div>
+<div class="fx-hub"><b>공통 상세 조회 작업</b>판매처 · 상품 ID · 수집 회차</div>
+<small>두 회차 모두 판매처 목록을 읽습니다. 다음 주에는 처음 발견한 C만 상세 페이지를 엽니다.</small>
+</figure>
+<p>지난 목록에 없는 상품에는 <code>kind="new"</code>를 표시합니다. 초기 물량을 넣을 때와 신상품을 넘길 때 같은 함수로 상세 작업을 생성해 상품 식별 방식과 저장 형식을 맞췄습니다.</p>
 </section>
 <section class="story-step" id="isolation">
-<h2>기존 수집과 분리한 목록·상세 작업</h2>
-<p>판매처 하나를 읽으면 수천 건의 상세 조회가 한꺼번에 생길 수 있습니다. 기존 카테고리 수집과 대기열을 공유하면 대량 작업 뒤에서 평소 수집하던 상품까지 기다리게 됩니다.</p>
-<p>판매처 목록과 상품 상세 워커를 나누고 Kafka 작업 토픽과 소비자 그룹을 분리했습니다. 상세 작업은 대기량에 따라 KEDA가 Pod를 최대 10개까지 늘리도록 구성했습니다.</p>
+<h2>기존 수집과 분리한 Kafka 작업 경로</h2>
+<p>판매처 하나에서 상품 수천 개를 발견하면 그만큼 상세 요청이 한꺼번에 생깁니다. 기존 카테고리 수집과 대기열을 공유하면 일상적인 수집 작업까지 밀릴 수 있었습니다.</p>
+<p>목록과 상세 작업에 각각 Kafka 토픽과 소비자 그룹을 할당했습니다. 각 워커가 독립적으로 재시작 위치를 기록하고, 상세 대기량에 따라 KEDA가 상세 워커를 최대 10개 Pod까지 늘리도록 구성했습니다.</p>
 <figure class="fx fx-lanes"><figcaption>작업이 쌓이는 위치에 따른 워커 분리</figcaption>
 <div><b>기존 작업</b><span>카테고리 목록</span><i>→</i><strong>기존 워커</strong></div>
 <div><b>판매처 단위</b><span>판매처 목록 토픽</span><i>→</i><strong>목록 워커</strong></div>
 <div><b>상품 단위</b><span>상품 상세 토픽</span><i>→</i><strong>상세 워커<br/>0~10개 Pod</strong></div>
 <small>목록 워커가 발견한 상품 ID를 상세 토픽에 보냅니다. 목록과 상세 작업은 각자 처리 위치를 기록합니다.</small></figure>
-<p>한 회차를 하루 안에 마치려면 첫 단계인 판매처 발굴부터 시간을 줄여야 했습니다. 초기 속도에서는 검색어를 전부 조회하는 데만 하루 가까이 걸렸습니다.</p>
-<a class="story-next" href="/levit/project-2/discovery.html">판매처 검색의 22시간 병목 →</a>
+</section>
+<section class="story-step" id="constraints">
+<h2>검색 22시간, 카페24 상세 36시간 예상</h2>
+<p>신규 ID만 보내는 설계는 다음 회차의 작업량을 줄입니다. 첫 수집 때는 수백만 건을 모두 읽어야 했고, 판매처를 찾는 검색 역시 매번 실행할 수 있어야 했습니다.</p>
+<p>제가 정한 회차당 24시간을 기준으로 초기 처리량을 살폈습니다. 검색어 368,093개에만 약 22시간, 카페24 상세 784만 건에는 약 36시간이 예상됐습니다. 먼저 검색 워커에서 동시에 몇 건이 실행되는지 확인했습니다.</p>
+<a class="story-next" href="/levit/project-2/discovery.html">판매처 검색에서 비어 있던 실행 슬롯 →</a>
+<details class="story-proof" open=""><summary>대상 선정부터 저장까지의 전체 구성</summary>
+<figure class="system-architecture p2-system-architecture">
+<figcaption>처음 전체를 수집할 때와 이후 바뀐 대상을 갱신할 때 사용하는 공통 경로</figcaption>
+<div class="p2-trigger-row"><span>최초 전체 수집</span><i>또는</i><span>주기 갱신</span></div>
+<div class="p2-architecture-flow">
+<section class="p2-arch-boundary control-plane">
+<header><span>대상 선정</span><strong>alwayz-pmf-monorepo</strong></header>
+<div><b>수요 스냅샷 생성</b><small>검색어 범위와 실행 이력 기록</small></div>
+<div><b>판매처 작업 계획</b><small>도메인 통합 · 우선순위 · 다음 실행 시점</small></div>
+</section>
+<div class="p2-arch-edge"><span>수집할 판매처 목록 전달</span><i>→</i></div>
+<section class="p2-arch-boundary scraper-plane">
+<header><span>수집 실행</span><strong>pmf-scraper-monorepo</strong></header>
+<div><b>API Server</b><small>검색 작업 접수 · 묶음 요청 · 프록시 선택</small></div>
+<div><b>Worker Server</b><small>목록·상품 수집 · 브라우저 상태 재사용</small></div>
+</section>
+<div class="p2-arch-edge"><span>판매처별 작업과 수집 결과 전달</span><i>→</i></div>
+<section class="p2-arch-boundary data-plane">
+<header><span>보관과 분석</span><strong>Kafka → S3 → Databricks</strong></header>
+<div><b>Kafka</b><small>작업·결과 전달과 장애 후 재개 위치 관리</small></div>
+<div><b>S3 / Bronze</b><small>원본 보관 · 중복을 흡수하며 테이블 반영</small></div>
+</section>
+</div>
+</figure></details>
+<a class="story-next" href="/levit/assets/editorial/collection-workflow.svg?v=1">판매처 선정과 수집·저장 구조 한눈에 보기 →</a>
 </section>
 </div>
 </article>

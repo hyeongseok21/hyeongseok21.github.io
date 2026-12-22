@@ -262,3 +262,61 @@
   .project-two.collection-blog .collection-article > .collection-nav a {font-size: .75rem;}
   .fx-destination {font-size: .8rem;}
 }
+
+/* The same catalog in two successive collection runs. */
+.fx-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .65rem;
+  text-align: center;
+}
+.fx-choice > div {
+  display: grid;
+  gap: .35rem;
+  align-items: center;
+  background: #e6edf6;
+  padding: .9rem .3rem;
+  border-radius: .55rem;
+}
+.fx-choice > div + div {background: #def2ee; color: #065f54;}
+.fx-choice span {font-size: .86rem;}
+.fx-choice i {font-style: normal; font-weight: 700;}
+.fx-ids {display: flex; justify-content: center; gap: .4rem;}
+.fx-ids > * {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2rem;
+  border-radius: .35rem;
+  background: #fff;
+  color: #184775;
+}
+.fx-ids s {color: #465c68; background: #f4faf8;}
+.fx-choice > div + div strong {background: var(--fx-mint); color: white;}
+.fx-rates > div:not(.fx-meter) {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  align-items: baseline;
+  margin-bottom: .25rem;
+}
+.fx-rates strong {white-space: nowrap;}
+.fx-meter {margin: 0 0 .9rem; background: #e0e8f1; border-radius: 3px;}
+.fx-meter > i {display: block; height: .95rem; background: #66819f; border-radius: inherit;}
+.fx-meter:last-of-type > i {background: var(--fx-mint);}
+.project-two .story-flow .story-next[id] {scroll-margin-top: 6rem;}
+@media(max-width:680px) {
+  .project-two.collection-blog .collection-article > .collection-nav {grid-template-columns: .65fr 1.49fr 1.09fr .98fr 1.09fr;}
+  .project-two.collection-blog .collection-article > .collection-nav a {
+    display: grid;
+    place-content: center;
+    min-height: 2.9rem;
+    font-size: clamp(.75rem, 3.35vw, .92rem);
+    line-height: 1.34;
+  }
+  .project-two .collection-nav #tab-browser {position: absolute;}
+  .fx-ids > * {width: 1.7rem; height: 1.7rem;}
+  .fx-choice {gap: .4rem;}
+  .fx-ids {gap: .25rem;}
+  .fx-rates > div:not(.fx-meter) {font-size: .84rem;}
+}

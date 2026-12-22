@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="description" content="쇼포트에서 우선 수집할 패션 판매처를 고르고 신상품의 가격과 옵션을 수집하는 파이프라인을 구축했습니다. 주간 갱신을 준비하며 한 회차를 24시간 안에 마치겠다는 목표를 스스로 세웠습니다."/>
+<meta name="description" content="쇼포트에서 우선 수집할 패션 판매처를 정하고, 매주 신상품을 찾아 가격과 옵션을 수집하는 파이프라인을 구축했습니다. 주간 갱신을 준비하며 한 회차를 24시간 안에 마치겠다는 목표를 스스로 세웠습니다."/>
 <title>패션 상품의 분산 수집과 증분 파이프라인 구축 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=2" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=3" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -27,26 +27,30 @@
 <header class="article-header collection-header">
 <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 01</b><span>·</span><time datetime="2026-10">2026.10</time></div>
 <h1>패션 상품의 분산 수집과 증분 파이프라인 구축</h1>
-<p class="dek">쇼포트에서 우선 수집할 패션 판매처를 고르고 신상품의 가격과 옵션을 수집하는 파이프라인을 구축했습니다. 주간 갱신을 준비하며 한 회차를 24시간 안에 마치겠다는 목표를 스스로 세웠습니다.</p>
+<p class="dek">쇼포트에서 우선 수집할 패션 판매처를 정하고, 매주 신상품을 찾아 가격과 옵션을 수집하는 파이프라인을 구축했습니다. 주간 갱신을 준비하며 한 회차를 24시간 안에 마치겠다는 목표를 스스로 세웠습니다.</p>
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" aria-current="page" href="/levit/project-2/">개요</a>
-<a id="tab-targeting" href="/levit/project-2/targeting.html">판매처 선정</a>
+<a id="tab-targeting" href="/levit/project-2/targeting.html">파이프라인 설계</a>
 <a id="tab-discovery" href="/levit/project-2/discovery.html">판매처 검색</a>
 <a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span>상품 수집</a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html">증분 갱신</a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html">운영과 검증</a>
 </nav>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
 <a href="#overview">같은 운동화, 비교에서 빠진 공식몰</a>
+<a href="#price-sample">수집기 지원 범위 38%, 최근 가격 확보율 4.7%</a>
 <a href="#missing-products">기존 목록에 없던 스마트스토어 표본 91.3%</a>
-<a href="#targeting">판매처별 전체 목록과 신규 상품 선별</a>
+<a href="#targeting">판매처별 전체 목록에서 신상품만 선별</a>
 <a href="#network-constraints">직접 세운 최적화 목표, 회차당 24시간</a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="overview">
 <span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="panel-overview" aria-hidden="true"></span><h2>같은 운동화, 비교에서 빠진 공식몰</h2>
-<p>같은 운동화를 대형 플랫폼에서 12만 원, 브랜드 공식몰에서 10만 원에 판다고 가정해 보겠습니다. 플랫폼만 수집하면 쇼포트에서 찾을 수 있는 최저가는 12만 원입니다.</p>
-<p>쇼핑몰을 지원해도 상품을 발견하지 못했거나 가격 갱신이 멈췄다면 비교에 쓸 가격이 없습니다. 검색 수요를 반영해 뽑은 키워드 2,884개의 검색 결과를 실제 가격 이력과 대조했습니다.</p>
+<p>같은 운동화를 대형 플랫폼에서 12만 원, 브랜드 공식몰에서 10만 원에 판다고 가정해 보겠습니다. 플랫폼만 수집하면 쇼포트에서 찾을 수 있는 최저가는 12만 원입니다. 패션 상품은 브랜드 자사몰과 개별 쇼핑몰에 흩어져 있어 먼저 어떤 판매처를 놓치고 있는지 살폈습니다.</p>
+</section>
+<section class="story-step" id="price-sample">
+<h2>수집기 지원 범위 38%, 최근 가격 확보율 4.7%</h2>
+<p>상품을 읽는 코드가 있는 쇼핑몰은 패션 검색 노출의 약 38%를 차지했습니다. 그중에는 상품을 발견하지 못했거나 가격 갱신이 멈춘 곳도 있었습니다. 검색 수요를 반영해 뽑은 키워드 2,884개의 검색 결과를 실제 가격 이력과 대조했습니다.</p>
 <figure class="fx fx-bars">
 <figcaption>패션 검색 결과에서 차지하는 비중 · 기준별 추정치</figcaption>
 <div><span>수집기가 있는 쇼핑몰의 상품</span><b>약 38%</b><i aria-hidden="true"></i></div>
@@ -56,53 +60,34 @@
 </section>
 <section class="story-step" id="missing-products">
 <h2>기존 목록에 없던 스마트스토어 표본 91.3%</h2>
-<p>최근 가격이 없는 이유를 찾으려고 스마트스토어 상품 데이터 약 1,297만 행을 조사했습니다. 검색에 노출된 스마트스토어 상품 표본의 <strong>91.3%는 목록에조차 없었습니다.</strong> 가격 갱신 주기를 줄여도 이 상품들은 계속 빠집니다.</p>
-<p>카테고리 검색은 조회할 수 있는 결과 수에 상한이 있었습니다. 인기 검색어로 판매처를 먼저 찾은 뒤, 그 판매처의 상품 목록 전체를 읽는 방식으로 바꿨습니다.</p>
+<p>스마트스토어 상품 데이터 약 1,297만 행을 확인하니 검색에 노출된 스마트스토어 상품 표본의 <strong>91.3%는 목록에조차 없었습니다.</strong> 저장된 상품의 가격을 아무리 자주 갱신해도 이 상품들은 계속 빠집니다.</p>
+<p>카테고리 검색에는 결과 수 상한이 있었습니다. 인기 검색어로 판매처를 찾고 그 판매처의 상품 목록 전체를 읽는 방식으로 바꿨습니다.</p>
 </section>
 <section class="story-step" id="targeting">
-<span class="story-alias" id="initial-weekly" aria-hidden="true"></span><span class="story-alias" id="panel-pipeline" aria-hidden="true"></span><span class="story-alias" id="pipeline" aria-hidden="true"></span><h2>판매처별 전체 목록과 신규 상품 선별</h2>
-<p>같은 판매자가 자사몰과 스마트스토어를 함께 운영하면 두 곳의 검색 수요가 겹칩니다. 이미 선택한 판매처가 채울 수 있는 수요를 제외하고, 새로 확보할 수요가 큰 판매처부터 수집 순서를 정했습니다.</p>
+<span class="story-alias" id="initial-weekly" aria-hidden="true"></span><span class="story-alias" id="panel-pipeline" aria-hidden="true"></span><span class="story-alias" id="pipeline" aria-hidden="true"></span><h2>판매처별 전체 목록에서 신상품만 선별</h2>
+<p>아직 가격을 확보하지 못한 검색 결과를 가장 많이 채울 수 있는 판매처부터 골랐습니다. 전체 상품 목록을 확보한 뒤에는 매주 새로 발견한 상품만 상세 조회에 보내도록 설계했습니다.</p>
 <figure class="fx fx-path">
 <figcaption>설계한 수집 경로 · 검색어부터 상품 상세까지</figcaption>
 <ol>
 <li><b>인기 검색어</b><span>중복 제거 후 368,093개</span></li>
 <li><b>판매처 발굴</b><span>쇼핑몰 105,570곳</span></li>
 <li><b>우선순위 산정</b><span>수집 대상 판매자 65,754곳</span></li>
-<li><b>상품 목록 대조</b><span>두 플랫폼에서 초기 약 1,744만 행</span></li>
+<li><b>상품 목록 대조</b><span>스마트스토어·카페24 약 1,744만 행</span></li>
 </ol>
 <div class="fx-fork"><div>기존 상품 ID<strong>상세 조회 생략</strong></div><div>신규 상품 ID<strong>가격·옵션 상세 조회</strong></div></div>
-<small>첫 수집 때는 대상 상품 전체를 상세 조회에 보냅니다. 주간 갱신에서는 목록을 다시 읽고 처음 발견한 상품만 보냅니다.</small>
+<small>마지막 분기는 주간 갱신 기준입니다. 기존 상품의 가격을 갱신하는 작업은 별도입니다.</small>
 </figure>
 </section>
 <section class="story-step" id="network-constraints">
 <span class="story-alias" id="panel-discovery" aria-hidden="true"></span><span class="story-alias" id="panel-browser" aria-hidden="true"></span><span class="story-alias" id="browser" aria-hidden="true"></span><span class="story-alias" id="pipeline-batch-test" aria-hidden="true"></span><span class="story-alias" id="pipeline-browser-validation" aria-hidden="true"></span><span class="story-alias" id="resume-point" aria-hidden="true"></span><span class="story-alias" id="pipeline-commit-example" aria-hidden="true"></span><span class="story-alias" id="option-recovery" aria-hidden="true"></span><h2>직접 세운 최적화 목표, 회차당 24시간</h2>
-<p>첫 수집에서는 필요한 상품 데이터를 확보하는 게 우선이었습니다. 주간 갱신까지 고려하니 어느 단계에서 시간을 얼마나 줄여야 할지 판단할 기준이 필요했습니다.</p>
-<p>저는 <strong>인기 검색어 수집부터 상품 상세 조회까지 하루 안에 마치는 것</strong>을 목표로 잡았습니다. 초기 처리량을 전체 물량에 적용하니 판매처 검색에만 약 22시간, 카페24 상세 조회에만 약 36시간이 걸릴 것으로 예상했습니다.</p>
-<figure class="fx fx-times" id="time-estimates">
-<figcaption>단계별 예상 소요 시간 · 각 단계의 전체 물량 기준</figcaption>
-<div class="fx-axis" aria-hidden="true"><span>0</span><span>12시간</span><b>목표 24시간</b><span>36시간</span></div>
-<div class="fx-range">
-<strong>판매처 검색 · 검색어 368,093개</strong>
-<div><span>초기</span><b>21시간 55분</b></div>
-<div class="fx-track" aria-hidden="true"><i style="width:60.862%"></i></div>
-<div><span>개선 후</span><b>55~57분</b></div>
-<div class="fx-track" aria-hidden="true"><i style="width:2.622%"></i></div>
-<small>초기 분당 280건과 후반 분당 6,500~6,700건 기준</small></div>
-<div class="fx-range">
-<strong>카페24 상품 상세 · 784만 건</strong>
-<div><span>초기</span><b>35시간 42분</b></div>
-<div class="fx-track" aria-hidden="true"><i style="width:99.170%"></i></div>
-<div><span>개선 후</span><b>11시간 40분</b></div>
-<div class="fx-track" aria-hidden="true"><i style="width:32.422%"></i></div>
-<small>초기 초당 61건과 장시간 관측 하한인 초당 186.6건 기준</small></div>
-<small>점선은 제가 정한 전체 회차 목표입니다. 막대는 따로 실행한 두 단계의 처리량을 각각 전체 물량에 적용한 추정치입니다.</small>
-</figure>
-<p>각 단계를 따로 실행해 필요한 상품 데이터를 확보하고, 증분 수집 운영은 다음 담당자에게 인계했습니다. 전체 회차의 소요 시간은 별도로 측정하지 않았습니다.</p>
+<p>초기 데이터를 확보하면서 단계별 처리량을 측정했습니다. 당시 처리량으로는 판매처 검색에만 약 22시간, 카페24 상품 상세 조회에만 약 36시간이 걸릴 것으로 예상했습니다.</p>
+<p>주간 갱신 때는 신상품 수에 따라 상세 조회량이 달라집니다. 저는 <strong>검색어 수집부터 상품 상세 조회까지 하루</strong>를 기준으로 삼고, 첫 수집에서 드러난 검색과 상품 조회 병목을 각각 줄였습니다.</p>
+<a class="story-next" id="time-estimates" href="/levit/project-2/incremental.html#time-estimates">초기 물량 기준 단계별 예상 시간 비교 →</a>
 <div class="fx-steps">
-<div><a class="story-next" href="/levit/project-2/targeting.html">스마트스토어와 카페24를 먼저 고른 근거 →</a><p>한 수집기로 지원할 수 있는 판매자들의 점수를 합치니 두 플랫폼이 전체 대상 점수의 약 77%를 차지했습니다.</p></div>
-<div id="discovery"><a class="story-next" href="/levit/project-2/discovery.html">검색 묶음 사이의 빈 슬롯 공유 →</a><p>응답 하나가 느려도 먼저 끝난 자리에 다음 묶음의 검색어를 넣었습니다.</p></div>
-<div id="measured-throughput"><a class="story-next" href="/levit/project-2/backfill.html">완료 순서 발행과 연속 오프셋 커밋 →</a><p>먼저 끝난 결과를 바로 보내면서도 재시작할 때 미발행 상품이 빠지지 않도록 했습니다.</p></div>
-<div id="completion-criteria"><a class="story-next" href="/levit/project-2/incremental.html">첫 수집과 주간 갱신의 공통 저장 경로 →</a><p>초기 물량과 매주 새로 발견하는 상품에 같은 중복 제거 규칙을 적용했습니다.</p></div>
+<div><a class="story-next" href="/levit/project-2/targeting.html">첫 수집과 주간 갱신의 공통 설계 →</a><p>판매처 목록과 상품 상세를 분리하고, 신규 상품도 첫 수집과 같은 경로에 넣었습니다.</p></div>
+<div id="discovery"><a class="story-next" href="/levit/project-2/discovery.html">검색 묶음 사이의 빈 슬롯 공유 →</a><p>다음 묶음이 빈자리를 바로 쓰도록 바꿨습니다. 후반 속도로는 검색어 36만 8천 개에 약 55~57분이 걸릴 것으로 추정했습니다.</p></div>
+<div id="measured-throughput"><a class="story-next" href="/levit/project-2/backfill.html">완료 순서 발행과 연속 오프셋 커밋 →</a><p>완료 순서대로 결과를 보내고 재시작 위치는 따로 관리했습니다. 잔여 약 709만 건의 처리를 10시간 33분 뒤 확인했습니다.</p></div>
+<div id="completion-criteria"><a class="story-next" href="/levit/project-2/incremental.html">수집 결과 검증과 운영 인계 →</a><p>처리한 작업 수와 가격이 저장된 상품 수를 구분해 검증하고, 증분 수집 운영을 인계했습니다.</p></div>
 </div>
 </section>
 </div>
