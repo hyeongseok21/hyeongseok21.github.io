@@ -23,8 +23,6 @@ body.case-reading .story-flow details.story-proof > p {line-height:1.8;word-brea
   body.case-reading .story-flow table.price-example {font-size:.9rem}
   body.case-reading .price-example :is(th,td) {padding:.56rem .42rem}
 }
-body.case-reading article.article .story-flow #price-seller-risk small {font-size:.79rem;line-height:1.6}
-body.case-reading article.article .story-flow #price-seller-risk .figure-note {font-size:.9rem;line-height:1.65;color:#43536b}
 @media (min-width:691px) {
   body.case-reading article.article .story-flow #policy-evidence,
   body.case-reading article.article .story-flow #policy-evidence :is(picture,img) {display:block;width:100%;max-width:100%;height:auto}
@@ -164,8 +162,6 @@ body.case-reading .article .price-map figcaption {
 .request-bars > div:last-child i::after {background:linear-gradient(to right,#386bb2 59.6%,#147961 59.6%)}
 .request-bars > div:last-child b {color:#106551}
 .request-bars + .map-note {margin-top:1rem}
-body.case-reading .price-example.switch-example strong {color:#106551}
-body.case-reading .price-example.switch-example :is(td,th:not(:first-child)) {text-align:right;white-space:nowrap}
 @container (max-width:36rem) {
   .sku-tree {display:block;margin-left:.85rem}
   .sku-tree::before {display:none}
@@ -181,3 +177,60 @@ body.case-reading .price-example.switch-example :is(td,th:not(:first-child)) {te
   .request-bars > div {grid-template-columns:1fr auto;gap:.18rem}
   .request-bars i {grid-column:1 / -1;grid-row:2;height:.63rem}
 }
+
+/* Use the same colors for the two kinds of mismatch in both figures. */
+body.case-reading .article #case-story [data-stage="policy"] [id] {scroll-margin-top:8rem}
+#case-story .policy-grid {
+  width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0;
+  font-size:.94rem; font-variant-numeric:tabular-nums;
+  color:#253f60; line-height:1.5; margin:0; text-align:center;
+}
+#case-story .policy-grid :is(td,th) {
+  border:0; padding:.65rem .42rem; text-align:center; vertical-align:middle;
+  font-size:inherit; word-break:keep-all; line-height:inherit; letter-spacing:-.02em;
+}
+#case-story .policy-grid th {color:#354e71; font-weight:650; background:#f1f5fb}
+#case-story .policy-grid th:first-child {width:24%}
+#case-story .policy-grid thead th {font-size:.9em}
+#case-story .winner-grid {border-spacing:3px}
+#case-story .winner-grid :is(td,th) {border-radius:.25rem}
+#case-story .winner-grid td {background:var(--tint)}
+#case-story .winner-grid b {display:block; color:var(--ink);margin-bottom:.24rem}
+#case-story .winner-grid em {font-style:normal;white-space:nowrap}
+#case-story .stable-cell {--tint:#e4f6f1;--ink:#106450}
+#case-story .reprice-cell {--tint:#fff3df;--ink:#90500b;--bar:#c47820}
+#case-story .switch-cell {--tint:#fcecee;--ink:#9d354a;--bar:#bd475d}
+#winner-matrix .winner-share {
+  background:linear-gradient(90deg,#19745e 89.13%,#983f4b 89.13%);
+  border-radius:2px;height:.58rem;margin:.95rem 3px .4rem;
+}
+#winner-matrix .winner-key {display:flex;justify-content:space-between;gap:.4rem;margin:0 3px;font-size:.9rem}
+#winner-matrix .winner-key span:first-child {color:#106450}
+#winner-matrix .winner-key span:last-child {text-align:right;color:#923146}
+#case-story table.policy-factors th:first-child {width:25%}
+#case-story .policy-factors tbody tr:last-child > * {background:#f0f5ff;color:#193d78}
+#case-story .risk-grid tbody :is(td,th) {border-bottom:1px solid #dde5ef;background:white}
+#case-story .risk-grid tbody th {text-align:left; font-size:.94em}
+#case-story .risk-grid td {font-weight:620;text-align:right;padding-inline:.8rem}
+#case-story .risk-grid b {display:block;color:var(--ink,#1e4c94)}
+#case-story .risk-grid i {display:block;border-radius:2px;background:#edf1f7;height:.58rem;margin-top:.3rem}
+#case-story .risk-grid i::before {
+  content:""; display:block; width:var(--value); min-width:1px; height:100%;
+  border-radius:2px;background:var(--bar,#3467b0)
+}
+#case-story .risk-key {font-size:.86rem;color:#52647a;line-height:1.55;margin-top:.55rem}
+@container (max-width:32rem) {
+  #case-story .policy-grid {font-size:.86rem}
+  #case-story .policy-grid :is(th,td), #case-story .risk-grid td {padding:.55rem .23rem}
+  #case-story .risk-grid th:first-child {width:29%}
+  #case-story .winner-grid em {display:block}
+  #winner-matrix .winner-key {font-size:.8rem}
+}
+@media (max-width:42rem) {
+  #case-story table.policy-factors th:first-child {width:28%}
+}
+@media print {
+  #case-story .policy-grid,#winner-matrix .winner-share {print-color-adjust:exact}
+}
+#winner-matrix .winner-base {margin:1rem 3px .38rem;color:#43546e;font-size:.86rem}
+#winner-matrix .winner-share {margin-top:0}

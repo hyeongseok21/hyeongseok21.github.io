@@ -15,7 +15,7 @@
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=5"/>
+<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=6"/>
 </head>
 <body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -383,55 +383,70 @@
 <a href="https://airbnb.tech/data/data-quality-score-the-next-chapter-of-data-quality-at-airbnb/" rel="noopener noreferrer">Airbnb · Data Quality Score</a></aside>
 <a class="stage-next" data-stage="contract" data-open="policy" href="#policy">03　판매처 수로 정한 재수집 순위 <span aria-hidden="true">→</span></a>
 <section class="story-step" data-stage="policy" id="policy"><span aria-hidden="true" class="story-alias" id="panel-policy"></span><span aria-hidden="true" class="story-alias" id="tab-policy"></span>
-<h2>4시간 주기 상품에 쏠린 관측 표본</h2>
-<p>어떤 상품을 먼저 다시 조회할지 정하려고 최저가가 달라진 횟수를 셌습니다. 그런데 4시간마다 갱신하는 상품은 22시간마다 갱신하는 상품보다 더 자주 뽑혔습니다. 하루 집계에서는 전체 카탈로그의 6.9%인 상품군이 관측 표본의 59.2%를 차지했습니다.</p>
-<p id="policy-direct"><span aria-hidden="true" class="story-alias" id="policy-estimation"></span>먼저 같은 카탈로그의 기준 시점과 재조회 시점을 짝지었습니다. 두 시점 모두 고객 화면과 같은 조건으로 최저가를 비교할 수 있고 가격을 직접 확인한 경우만 남겼습니다. 캐시로 보완한 가격과 경과 시간을 알 수 없는 기록을 빼니 <strong>4일간 판정 64,507건</strong>이 남았습니다. 같은 카탈로그를 여러 번 비교한 기록도 포함합니다.</p>
+<h2>1등 상품과 가격의 불일치율 10.87%</h2>
+<p>카탈로그 하나를 검증하는 데 평균 34.7번의 외부 요청이 필요했습니다. 같은 요청량으로 더 많은 오류를 고치려면 어떤 상품부터 다시 조회할지 정해야 했습니다.</p>
+<p>최저가가 그대로여도 그 가격에 파는 곳은 바뀔 수 있습니다. 고객 화면의 <strong>1등 SKU와 배송비 포함 가격</strong> 중 하나라도 재조회 결과와 다르면 오류로 셌습니다.</p>
+<figure class="price-map" id="winner-matrix">
+<figcaption>기준 시점 1등 · 11번가 121,000원<span>개요의 운동화 예시 · 가상 가격</span></figcaption>
+<table class="policy-grid winner-grid" aria-label="1등 SKU와 가격을 다시 확인한 네 가지 경우">
+<thead><tr><th scope="col">재조회 결과</th><th scope="col">가격 유지</th><th scope="col">가격 변경</th></tr></thead>
+<tbody>
+<tr><th scope="row">1등 SKU 유지</th>
+<td class="stable-cell"><b>정상</b><span>11번가 <em>121,000원</em></span></td>
+<td class="reprice-cell"><b>가격만 변경</b><span>11번가 <em>120,500원</em></span></td></tr>
+<tr><th scope="row">1등 SKU 교체</th>
+<td class="switch-cell"><b>1등만 교체</b><span>G마켓 <em>121,000원</em></span></td>
+<td class="switch-cell"><b>1등·가격 변경</b><span>G마켓 <em>120,500원</em></span></td></tr>
+</tbody></table>
+<div class="winner-base">12시간 관측 결과 · 캐시 포함 40,314건</div>
+<div class="winner-share" aria-hidden="true"></div>
+<div class="winner-key"><span>둘 다 유지 <b>89.13%</b></span><span>오류 세 경우 <b>10.87%</b></span></div>
+</figure>
+<p>비교 가능한 판정 중 세 오류가 차지한 비율은 <strong>10.87%</strong>였습니다. 캐시는 과거 가격을 재사용합니다. 재조회 때 직접 읽은 가격만 남기자 오류율은 <strong>11.89%</strong>로 높아졌습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="policy-adjustment">
-<h2>4시간·22시간 표본의 시간당 위험 환산</h2>
-<p>가격을 다시 확인하기까지 22시간이 지난 상품은 4시간이 지난 상품보다 가격이 바뀔 기회가 많습니다. 두 집단을 비교하려면 표본에 뽑힐 확률과 관측 간격을 모두 보정해야 합니다.</p>
-<ol class="observation-path" aria-label="표본과 시간 보정 방법">
-<li><b>추출 확률</b><span>카테고리와 리뷰 수 구간별로 각 판정에 <strong>후보 수 ÷ 추출 수</strong>를 가중치로 줬습니다. 예를 들어 후보 100개에서 10개를 뽑으면 각 판정의 가중치는 10입니다.</span></li>
-<li><b>관측 간격</b><span>같은 조건과 시간 구간에서 가중치를 반영한 불일치 비율을 구했습니다. 구간 안에서 위험이 일정하다고 가정해 시간당 위험으로 환산했습니다.</span></li>
-</ol>
-<p>두 시점 사이에 가격이 여러 번 바뀌었다가 원래대로 돌아오면 변화가 보이지 않습니다. 그래서 관측 간격별로 추정한 위험이 긴 구간에서도 유지되는지 따로 확인했습니다.</p>
-</section>
-<section class="story-step" data-stage="policy" id="policy-sampling"><span aria-hidden="true" class="story-alias" id="reading-step-12"></span><span aria-hidden="true" class="story-alias" id="policy-deep-dive"></span>
-<span class="metric-step">쿠팡·네이버 제외 초기 표본 · 판매처 2곳 이상</span>
-<h2>가격 변경보다 잦은 최저가 판매처 교체</h2>
-<p>최저가가 달라졌을 때 기존 판매처만 다시 확인해도 되는지 알아보려고 두 시점의 <strong>최저가 판매처와 배송비 포함 금액</strong>을 함께 비교했습니다.</p>
-<table class="price-example switch-example">
-<caption>개요의 운동화 예시에서 두 판매처의 최저가 비교</caption>
-<thead><tr><th scope="col">운동화 예시</th><th scope="col">11번가</th><th scope="col">G마켓</th></tr></thead>
+<h2>기존 재수집 기준의 낮은 변별력</h2>
+<p>리뷰 수에 따라 4시간 또는 22시간마다 가격을 갱신하니 표본이 4시간 주기 상품에 쏠렸습니다. 하루 집계에서 전체의 6.9%인 상품군이 관측 표본의 59.2%를 차지했습니다.</p>
+<p id="policy-direct"><span aria-hidden="true" class="story-alias" id="policy-estimation"></span>두 시점의 가격을 직접 확인한 판정만 남기고 추출 확률과 관측 간격을 보정했습니다. 재조회 전에 알 수 있는 네 가지 값으로 시간당 오류 위험을 비교했습니다.</p>
+<table class="price-example policy-factors" aria-label="재수집 기준 후보별 비교 결과">
+<thead><tr><th scope="col">후보 변수</th><th scope="col">비교 결과</th></tr></thead>
 <tbody>
-<tr><th scope="row">기준 시점</th><td><strong>121,000원</strong></td><td>123,000원</td></tr>
-<tr><th scope="row">같은 판매처의 가격 변경</th><td><strong>120,500원</strong></td><td>123,000원</td></tr>
-<tr><th scope="row">최저가 판매처 교체</th><td>121,000원</td><td><strong>120,500원</strong></td></tr>
+<tr><th scope="row">리뷰 수</th><td>기존 기준인 리뷰 20개 전후로 위험 차이가 작았습니다.</td></tr>
+<tr><th scope="row">카테고리</th><td>쇼핑몰마다 위험이 높은 카테고리가 달랐습니다.</td></tr>
+<tr><th scope="row">판매처별 등급</th><td>가장 위험한 판매처의 등급을 쓰면 45.1%가 한 등급에 몰리고 37.5%는 등급을 받지 못했습니다.</td></tr>
+<tr><th scope="row">연결 판매처 수</th><td>4곳 이상이면 <strong>1곳일 때의 6.36배</strong>였습니다.</td></tr>
 </tbody></table>
-<p>두 경우 모두 최저가는 500원 내렸습니다. 기존 최저가 판매처인 11번가만 다시 조회하면 G마켓이 더 싸진 경우를 놓칩니다.</p>
-<p>실제 표본에서 판매처가 2~3곳일 때 시간당 판매처 교체 위험은 0.94%, 같은 판매처의 가격 변경 위험은 0.61%였습니다. 4곳 이상에서도 <strong>판매처 교체(2.43%)가 가격 변경(1.38%)보다 잦았습니다.</strong></p>
-<p>다른 판매처가 역전할 가능성이 큰 상품을 미리 구분하려고, 재조회 전에 알 수 있는 <strong>연결 판매처 수</strong>로 카탈로그를 나눠 전체 불일치 위험을 비교했습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="seller-count-risk">
-<span class="metric-step">쿠팡·네이버 제외 초기 표본 · 판매처 1곳 대비</span>
-<h2>판매처 4곳 이상, 시간당 가격 불일치 위험 6.36배</h2>
-<p id="policy-sellers">기준 시점에 카탈로그에 연결된 판매처가 한 곳이면 시간당 가격 불일치 위험은 0.61%, 네 곳 이상이면 3.89%였습니다. 네 곳 이상을 더 잘게 나눠도 차이가 작아 <strong>1곳, 2~3곳, 4곳 이상</strong> 세 구간으로 묶었습니다.</p>
-<figure class="paper-figure hazard-figure" id="price-seller-risk">
-<figcaption>연결 판매처 수별 가격 불일치 위험 · %/h</figcaption>
-<div class="hazard-row"><span>1개</span><div class="hazard-track"><i style="--w:15.7%"></i></div><strong>0.61</strong><small>가격 변경 0.56 · 판매처 교체 0.05</small></div>
-<div class="hazard-row"><span>2–3개</span><div class="hazard-track"><i style="--w:40.1%"></i></div><strong>1.56</strong><small>가격 변경 0.61 · 판매처 교체 0.94</small></div>
-<div class="hazard-row"><span>4개+</span><div class="hazard-track"><i style="--w:100%"></i></div><strong>3.89</strong><small>가격 변경 1.38 · 판매처 교체 2.43</small></div>
-<p class="figure-note">판매처가 4~5곳이면 시간당 3.92%, 6~7곳이면 3.89%, 8곳 이상이면 3.85%로 차이가 작았습니다.</p>
+<span aria-hidden="true" class="story-alias" id="policy-sampling"></span><span aria-hidden="true" class="story-alias" id="reading-step-12"></span><span aria-hidden="true" class="story-alias" id="policy-deep-dive"></span>
+<h2>연결 판매처 4곳 이상, 1등 교체 위험 약 49배</h2>
+<p>6.36배의 차이를 설명하기 위해 앞의 세 오류를 두 부류로 묶었습니다. 1등이 유지되면 <strong>가격만 변경</strong>, 다른 SKU가 1등이 되면 금액에 관계없이 <strong>1등 교체</strong>로 셌습니다.</p>
+<figure class="price-map" id="price-seller-risk">
+<figcaption>연결 판매처 수별 시간당 위험<span>쿠팡·네이버 제외 초기 표본 · 단위 %/h</span></figcaption>
+<table class="policy-grid risk-grid" aria-label="판매처 한 곳 대비 네 곳 이상에서 가격 변경 위험은 약 2.5배, 1등 교체 위험은 약 49배, 전체 오류 위험은 6.36배">
+<thead><tr><th scope="col">연결 판매처</th><th scope="col">1곳</th><th scope="col">2~3곳</th><th scope="col">4곳 이상</th></tr></thead>
+<tbody>
+<tr class="reprice-cell"><th scope="row">가격만 변경<b>약 2.5배</b></th>
+<td>0.56<i style="--value:14%"></i></td><td>0.61<i style="--value:15.25%"></i></td><td>1.38<i style="--value:34.5%"></i></td></tr>
+<tr class="switch-cell"><th scope="row">1등 교체<b>약 49배</b></th>
+<td>0.05<i style="--value:1.25%"></i></td><td>0.94<i style="--value:23.5%"></i></td><td>2.43<i style="--value:60.75%"></i></td></tr>
+<tr><th scope="row">전체 오류<b>6.36배</b></th>
+<td>0.61<i style="--value:15.25%"></i></td><td>1.56<i style="--value:39%"></i></td><td>3.89<i style="--value:97.25%"></i></td></tr>
+</tbody></table>
+<div class="risk-key">1곳 대비 4곳 이상의 위험 배수 · 막대 범위 0~4%/h</div>
 </figure>
+<p id="policy-sellers">한 곳만 연결된 상품에는 기존 1등을 앞지를 후보가 거의 없습니다. 판매처가 늘수록 1등 교체 위험이 커졌지만 네 곳부터는 전체 오류 위험이 비슷해 <strong>1곳, 2~3곳, 4곳 이상</strong>으로 묶었습니다.</p>
+<p>판매처 수가 같아도 11번가가 연결된 상품의 오류 위험은 미연결 상품의 약 3~7배였습니다. 추가 조회 없이 알 수 있는 <strong>연결 판매처 수와 11번가 포함 여부</strong>로 여섯 위험군을 설계했습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="refresh-decision"><span aria-hidden="true" class="story-alias" id="reading-step-13"></span>
-<span class="metric-step">재수집 순서만 변경 · 4시간·22시간 주기 유지</span>
-<h2>20시간 뒤 불일치율 예측 약 60%, 실측 21.7%</h2>
-<p id="policy-horizon">짧은 구간에서 추정한 시간당 위험이 계속 유지된다고 가정하면 20시간 뒤 가격 불일치율은 약 60%였습니다. 실제로 20시간 뒤까지 추적한 표본에서는 <strong>21.7%</strong>였습니다.</p>
-<p>장기 관측 표본에는 4시간마다 갱신하는 상품이 거의 남지 않았습니다. 표본 구성의 영향을 줄이려고 같은 카탈로그끼리 다시 비교해도 예측값은 실측값의 약 1.4배였습니다.</p>
-<p id="policy-decision"><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><span aria-hidden="true" class="story-alias" id="boundary"></span>이 오차를 고려해 판매처 수는 재수집 순서에만 반영했습니다. 검증 서버에서는 <strong>판매처가 많은 상품을 먼저 조회</strong>하고 기존 4시간·22시간 갱신 주기는 유지했습니다.</p>
-<details class="story-proof" open><summary>시간당 위험 환산과 직접 관측 표본의 선별 기준</summary>
-<p>관측 간격이 t시간인 구간에서 가중 불일치 비율을 p라고 두고, 시간당 위험을 <strong>λ = −ln(1 − p) / t</strong>로 근사했습니다. 판매처 수 세 구간과 실시간 혜택가가 달라지는 판매처의 연결 여부를 교차해 여섯 집단을 만들었습니다. 집단별 비중은 전체 카탈로그에서 구했고, 관측이 부족한 집단은 추정에서 제외했습니다.</p>
+<h2>재수집 순위 변경과 기존 갱신 주기 유지</h2>
+<p>관측 간격을 바꿔도 위험군의 순서는 유지됐습니다. 쿠팡까지 포함한 후속 분석에서도 1원 차이부터 셀 때와 0.5% 이상 차이만 셀 때의 순서가 같았습니다.</p>
+<p id="policy-horizon">단기 관측값으로 예측한 20시간 뒤 오류율은 <strong>약 60%</strong>였지만 실측은 <strong>21.7%</strong>였습니다. 장기 표본에는 4시간 주기 상품이 거의 남지 않았습니다. 같은 카탈로그끼리 다시 비교해도 예측값은 실측의 약 1.4배였습니다.</p>
+<p id="policy-decision"><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><span aria-hidden="true" class="story-alias" id="boundary"></span>갱신 시각을 정하기에는 오차가 컸습니다. 검증 서버에서는 <strong>연결 판매처가 많은 상품부터 조회</strong>하고 기존 4시간·22시간 갱신 주기는 유지했습니다.</p>
+<details class="story-proof" open><summary>표본 보정과 여섯 위험군의 추정 범위</summary>
+<p>카테고리와 리뷰 수 구간별로 후보 수를 추출 수로 나눠 각 판정에 가중치를 줬습니다. 관측 간격이 t시간인 구간에서 가중 오류율을 p라고 두고, 구간 내 위험이 일정하다고 가정해 시간당 위험을 <strong>λ = −ln(1 − p) / t</strong>로 근사했습니다.</p>
+<p>리뷰 수는 12개 경계를 비교했지만 리뷰 600개 부근의 차이도 판매처 단위 검정에서는 불확실했습니다(p = 0.062). 판매처별 등급은 3일간 카탈로그 약 16.8만 건에 적용했습니다. 판매처 수별 위험은 4~5곳에서 시간당 3.92%, 6~7곳에서 3.89%, 8곳 이상에서 3.85%였습니다.</p>
+<p>아래 그림은 쿠팡·네이버를 제외한 초기 분석입니다. 혜택가 변동 판매처는 11번가를 뜻합니다. 후속 분석에서는 쿠팡을 추가하고 4일간 완료한 회차에서 양쪽 가격을 직접 확인한 판정 64,507건을 비교했습니다. 같은 카탈로그의 반복 판정도 포함합니다.</p>
 <figure class="section-visual" id="policy-evidence">
 <picture><source height="379" media="(max-width: 690px)" srcset="/levit/assets/editorial/policy-state-matrix.svg?v=1#compact" width="340"/><img alt="최저가 경쟁 판매처 수와 혜택가 변동 판매처 연결 여부를 조합한 여섯 상태의 모집단 비중과 추정 가능 여부입니다. 1개·포함 셀은 0.9%이며 관측점이 부족합니다." decoding="async" height="281" src="/levit/assets/editorial/policy-state-matrix.svg?v=1" width="864"/></picture>
 
