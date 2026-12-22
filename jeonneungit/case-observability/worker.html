@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#e7f2eb">
+  <meta name="description" content="상용 환경에서 알림 브로커 제거 후 남은 워커는 9대였습니다. 추가로 6대까지 줄이는 시나리오를 검토하기 위해 로컬에서 워커를 교체하고 기존 트레이스와 메트릭을 다시 읽을 수 있는지 확인했습니다. 추가 감축은 운영에 적용하지 않았습니다."/>
+  <title>단일 워커 교체 중 관측 데이터 복구 | 서형석</title>
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-8">
+  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=3">
+  <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=8">
+  <link rel="stylesheet" href="/jeonneungit/case-observability/story.css?v=7">
+
+<link href="/reading.css?v=2" rel="stylesheet">
+</link></head>
+<body class="case-reading case-reading-jeon observability-case">
+  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <header class="site-header">
+    <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+    <nav class="global-nav" aria-label="주요 탐색"><a href="/jeonneungit/#workload-right-sizing">전체 프로젝트</a><a href="/jeonneungit/case-alerts/">실시간 알림</a></nav>
+  </header>
+  <main>
+    <section class="case-hero shell">
+      <div class="breadcrumbs"><a href="/jeonneungit/">오늘상담</a><span>/</span><a href="/jeonneungit/case-observability/">관측 인프라</a></div>
+      <div class="case-hero-grid"><div><div class="case-hero-meta"><span class="case-category">퇴사 후 로컬 실험 · 비용 추정</span></div>
+      <h1>단일 워커 교체 중 관측 데이터 복구</h1><p class="lead">상용 환경에서 알림 브로커 제거 후 남은 워커는 9대였습니다. 추가로 6대까지 줄이는 시나리오를 검토하기 위해 로컬에서 워커를 교체하고 기존 트레이스와 메트릭을 다시 읽을 수 있는지 확인했습니다. 추가 감축은 운영에 적용하지 않았습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="case-layout">
+      <article class="article">
+<nav aria-label="본문 목차" class="reading-index" id="reading-index">
+<a href="#right-sizing">워커 교체 직후 트레이스 조회 공백</a>
+<a href="#rollout">Ready 직후 첫 트레이스 조회의 404</a>
+<a href="#queue-drain">전송 큐가 빈 뒤 트레이스 38건 모두 조회</a>
+<a href="#monthly-cost">같은 가용 영역에 남겨야 할 여유 용량</a>
+<a href="#mimir-reexpansion">분산 조회에서 빠진 WAL 40건</a>
+<a href="#wal-recovery">쓰기 대상 변경 전 S3 블록 확인</a></nav>
+<div class="case-prose story-flow" id="case-story">
+<section class="story-start" id="right-sizing"><span aria-hidden="true" class="story-alias" id="다시-분산형으로-전환할-조건을-정했다"></span><span aria-hidden="true" class="story-alias" id="일반-경고와-단건-긴급-알림을-검증했다"></span><span aria-hidden="true" class="story-alias" id="right-sizing-tab"></span><h2>워커 교체 직후 트레이스 조회 공백</h2><p>퇴사 후 로컬에서 워커 한 대를 교체하는 상황을 재현했습니다. 상용 관측 전용 워커 세 대의 주간 CPU 사용률은 p95 기준 약 3%였습니다. 한 대에 합치면 그 워커를 교체할 때 메트릭과 트레이스를 동시에 읽을 수 없습니다. 교체 중에도 데이터를 계속 보냈습니다.</p></section>
+<section class="story-step" id="rollout"><span aria-hidden="true" class="story-alias" id="gitops-follow-up"></span><h3>Ready 직후 첫 트레이스 조회의 404</h3>
+<p>워커를 교체한 뒤 Tempo가 Ready 상태가 되자마자 최근 트레이스를 조회했습니다. 피크 구간에서 처음 조회한 19건 중 한 건은 404였습니다. 그 시각 Collector에는 아직 보내지 못한 데이터가 남아 있었습니다.</p>
+</section>
+<section class="story-step" id="queue-drain"><span aria-hidden="true" class="story-alias" id="recovery-complete"></span><h3>전송 큐가 빈 뒤 트레이스 38건 모두 조회</h3>
+<p>Collector의 재시도가 끝나고 전송 큐가 비자 장애 중 생성한 14건을 포함해 38건을 모두 읽을 수 있었습니다. 복구 시점은 장애 전과 장애 중의 데이터를 다시 읽을 수 있을 때로 잡았습니다.</p>
+<div class="story-scroll" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">단일 구성</th>
+<th scope="col">처음 드러난 한계와 통과 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row"><strong>Mimir</strong></th>
+<td>초기 Dev 시험에서는 Mimir가 Ready로 돌아와도 Collector의 전송 시간 초과로 메트릭이 빠졌습니다. 공용 워커 시험에서 Mimir 한도 <strong>1.5 vCPU·2 GiB</strong>, Collector 연속 실행, remote-write 요청 제한 <strong>90초</strong>와 재시도 최대 경과 <strong>180초</strong>를 적용하자 조회 공백 <strong>44.73초</strong>에 보낸 <strong>88,000/88,000샘플</strong>을 복구했습니다.</td>
+</tr>
+<tr>
+<th scope="row"><strong>Tempo</strong></th>
+<td>메모리 한도 <strong>1 GiB</strong>에서 <code>GOMEMLIMIT</code> 없이 동시 조회를 최대 5건까지 올린 초기 시험은 OOM으로 끝났습니다. <strong><code>GOMEMLIMIT=640MiB</code>·조회 동시성 1·7일 보존 설정</strong>에서는 15 RPS 피크 중 <strong>28/28건</strong>을 조회했습니다. 공용 워커 교체 뒤에는 공백 중 생성된 <strong>14건</strong>을 포함해 <strong>38/38건</strong>을 조회했습니다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mimir에서는 전송 한도와 재시도를 조정한 뒤 44.73초 동안 밀린 샘플 88,000개를 회수했습니다. 일반 경고는 앱과 Ingress에 남은 같은 요청을 한 번만 세고, 두 번째 요청이 실패한 뒤 웹훅이 한 번만 오는지 확인했습니다. 한 건만으로 울려야 하는 긴급 경고는 별도로 시험했습니다.</p>
+</section>
+<section class="story-step" id="monthly-cost"><span aria-hidden="true" class="story-alias" id="resource-comparison"></span><h3>같은 가용 영역에 남겨야 할 여유 용량</h3>
+<p>반대쪽 가용 영역에만 여유 워커를 두자 기존 볼륨의 가용 영역 제약에 걸려 두 Pod 모두 뜨지 않았습니다. 같은 가용 영역의 워커를 열자 볼륨을 다시 연결하고 쓰기 전 로그(WAL)을 읽기 시작했습니다.</p>
+<p>기존 워커 한 대가 빠진 뒤에도 같은 가용 영역에 CPU 800m, 메모리 1,280MiB와 Pod 두 개가 들어갈 자리가 필요합니다. 이 조건에서 워크로드 워커를 9대에서 6대로 줄일 수 있다고 추정했습니다. 실제 gp3 연결 시간과 피크 부하는 운영 전환 전에 확인할 항목입니다.</p>
+<p>아래 표는 워커 수에 따라 월 비용이 얼마나 달라지는지 계산한 시나리오입니다. 마지막 열에는 앞선 알림 브로커 감축분까지 들어 있습니다. 실제 청구액과 비교할 때 이 감축분을 두 번 더하지 않도록 구분했습니다.</p>
+<details class="story-proof" open=""><summary>관측 워커 수에 따른 월 절감액 추정</summary>
+<div class="story-scroll" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">Mimir 전용 워커</th>
+<th scope="col" style="text-align: right;">EKS·CloudWatch·S3 월 절감</th>
+<th scope="col" style="text-align: right;">Redpanda 감축 가정 포함 월 절감</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">3→2대</th>
+<td style="text-align: right;">$302.20</td>
+<td style="text-align: right;">$512.66~$566.09</td>
+</tr>
+<tr>
+<th scope="row">3→1대</th>
+<td style="text-align: right;">$390.17</td>
+<td style="text-align: right;">$600.63~$654.06</td>
+</tr>
+<tr>
+<th scope="row">3→0대</th>
+<td style="text-align: right;"><strong>$478.13</strong></td>
+<td style="text-align: right;"><strong>$688.59~$742.02</strong></td>
+</tr>
+</tbody>
+</table></div></details>
+</section>
+<section class="story-step" id="mimir-reexpansion"><h3>분산 조회에서 빠진 WAL 40건</h3>
+<p>한 대로 합쳤다가 다시 분산 구성으로 돌아갈 때도 같은 문제가 생기는지 살폈습니다. 두 구성이 같은 S3 버킷을 읽는데도 기존 단일 경로에서는 최근 샘플 40건이, 분산 경로에서는 0건이 보였습니다. 최근 값은 아직 기존 워커의 WAL에만 남아 있었습니다.</p>
+</section>
+<section class="story-step" id="wal-recovery"><h3>쓰기 대상 변경 전 S3 블록 확인</h3>
+<p>기존 수집기의 쓰기를 멈추고 최근 샘플을 블록으로 만들어 S3에 저장했습니다. 분산 경로에서 기존 40건을 모두 읽은 뒤에 쓰기 대상을 바꿨습니다. 전환 중 밀린 전송 큐가 비었는지, 전환 이후의 새 샘플도 읽히는지 차례로 확인했습니다.</p>
+</section>
+<aside aria-label="참고 자료" class="story-links">
+<a href="https://github.com/grafana/mimir/pull/14922" rel="noopener noreferrer">업스트림 수정</a>
+</aside></div>
+<nav class="case-chapter-nav observability-references" aria-label="연관 사례">
+<a href="/jeonneungit/case-observability/">상용 Grafana 502 복구로 돌아가기</a>
+        </nav></article>
+    </div>
+  </main>
+  <footer><span>서형석 · Backend Engineer</span><a href="/jeonneungit/#workload-right-sizing">대표 프로젝트</a></footer>
+  <script src="/jeonneungit/app.js?v=20261204-4"></script>
+  <script src="/jeonneungit/case-prose.js?v=2"></script>
+<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
+</html>

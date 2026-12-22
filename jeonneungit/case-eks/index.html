@@ -32,7 +32,8 @@
 <a href="#node-migration">기존 노드가 점유한 RWO 볼륨</a>
 <a href="#workload-order">상태 없는 워크로드부터 순차 이관</a>
 <a href="#grafana-panels">복제본 부족 시 다음 노드 이관 중단</a>
-<a href="#upgrade-checks">개발 검증을 거친 상용 EKS 1.33 전환</a></nav>
+<a href="#upgrade-checks">개발 검증을 거친 상용 EKS 1.33 전환</a>
+<a href="#panel-appendix">이관 중단 신호별 Grafana 패널 8개</a></nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="problem"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="eks-evidence-title"></span><span aria-hidden="true" class="story-alias" id="eks-evidence"></span><span aria-hidden="true" class="story-alias" id="preflight"></span><span aria-hidden="true" class="story-alias" id="overview"></span><h2>EKS 1.33 전환에 앞선 AL2023 이관</h2>
 <p>업그레이드 전 점검에서 기존 Amazon Linux 2 노드의 호환성 오류가 나왔습니다. 컨트롤 플레인을 올리기 전에 노드를 Amazon Linux 2023으로 옮겨야 했습니다. 앞선 교체 때 볼륨 연결이 실패한 워크로드부터 따로 추렸습니다.</p>
@@ -49,6 +50,17 @@
 </section>
 <section class="story-step" id="grafana-panels"><span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="observability"></span><h2>복제본 부족 시 다음 노드 이관 중단</h2>
 <p>새 Pod가 Ready여도 PVC가 예상한 경로에 마운트됐는지, 기존 데이터를 실제로 읽을 수 있는지 확인했습니다. 필요한 수만큼 복제본이 돌아오지 않거나 조회가 실패하면 다음 워크로드를 옮기지 않았습니다.</p>
+
+<div class="story-scroll" tabindex="0" role="region" aria-label="다음 노드로 넘어가기 전의 중단 조건"><table class="check-table"><thead><tr><th scope="col">중단 신호</th><th scope="col">이관 재개 조건</th></tr></thead>
+<tbody><tr><th scope="row">EBS 연결 실패</th><td>이전 노드에서 연결이 해제되고 같은 가용 영역의 새 노드에 볼륨이 연결됩니다.</td></tr>
+<tr><th scope="row">Pod는 Ready, 데이터 조회 실패</th><td>마운트 경로를 확인하고 기존 데이터를 다시 읽습니다.</td></tr>
+<tr><th scope="row">필수 복제본 부족</th><td>복제본 수가 회복된 뒤 다음 노드의 작업을 시작합니다.</td></tr>
+</tbody></table></div>
+</section>
+<section class="story-step" id="upgrade-checks"><span aria-hidden="true" class="story-alias" id="upgrade"></span><span aria-hidden="true" class="story-alias" id="production-upgrade"></span><h2>개발 검증을 거친 상용 EKS 1.33 전환</h2>
+<p>AL2023으로 노드를 옮긴 뒤 개발 클러스터에서 먼저 업그레이드와 데이터 조회를 확인했습니다. 같은 순서로 상용 컨트롤 플레인을 1.32에서 1.33으로 올렸습니다.</p>
+</section>
+<section class="story-step" id="panel-appendix"><h2>이관 중단 신호별 Grafana 패널 8개</h2>
 <p>아래 그래프는 이관 중 살핀 신호를 설명하는 가상 시계열입니다. 날짜와 수치는 모의 값입니다.</p>
 <figure class="section-visual eks-grafana-replay" aria-labelledby="eks-panel-caption">
               <figcaption id="eks-panel-caption"><strong>가상 시계열</strong> · 그래프의 날짜·시각·수치는 레포 PromQL로 만든 예시입니다.</figcaption>
@@ -76,9 +88,6 @@
                       <tr><th scope="row">Tempo Health</th><td>수신 span 처리율 · 요청 5xx · scrape up</td><td>트레이스 수집과 요청 경로 이상을 확인합니다.</td></tr>
                     </tbody>
                   </table></div></details>
-</section>
-<section class="story-step" id="upgrade-checks"><span aria-hidden="true" class="story-alias" id="upgrade"></span><span aria-hidden="true" class="story-alias" id="production-upgrade"></span><h2>개발 검증을 거친 상용 EKS 1.33 전환</h2>
-<p>AL2023으로 노드를 옮긴 뒤 개발 클러스터에서 먼저 업그레이드와 데이터 조회를 확인했습니다. 같은 순서로 상용 컨트롤 플레인을 1.32에서 1.33으로 올렸습니다.</p>
 </section></div>
 <a class="next-case" href="/jeonneungit/"><div><span>전체 프로젝트</span><strong>오늘상담 운영 포트폴리오로 돌아가기</strong></div><b>→</b></a></article>
     </div>

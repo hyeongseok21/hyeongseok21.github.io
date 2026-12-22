@@ -17,7 +17,7 @@
 <header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>복구 근거</b></div>
 <h1>원본 HTML 없이 누락된 상품 옵션 복구</h1>
 <p class="dek">상품 가격은 저장됐지만 색상과 사이즈를 조합한 옵션 일부가 빠졌습니다. 파서를 고쳐도 이전에 읽은 HTML이 남아 있지 않아, 저장된 결과만으로는 누락된 조합을 복원할 수 없었습니다.</p>
-<p class="case-summary"><a href="#repair-and-cutover"><strong>영향 검토 43,871건 중 5,913건 재수집</strong></a><span>Kafka 발행과 S3 파일·표본 검증 · Bronze 확인 대기</span></p>
+<p class="case-summary"><a href="#recovery"><strong>영향 검토 43,871건 중 5,913건 재수집</strong></a><span>Kafka 발행과 S3 파일·표본 검증 · Bronze 확인 대기</span></p>
 </header>
 <nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
 <a href="/levit/project-2/discovery.html">판매처 발굴</a>
@@ -48,13 +48,14 @@
 <p>이때 건너뛴 약 1억 3,061만은 작업 오프셋의 이동량입니다. 실제 보정 대상은 앞에서 선별한 5,913건입니다.</p>
 </section>
 <section class="story-step" id="recovery"><span aria-hidden="true" class="story-alias" id="documents"></span><h2>Kafka 발행 5,913건과 S3 표본 584건</h2>
-<p>선별한 5,913건의 Kafka 발행을 확인했습니다. 이어서 S3에 도착한 파일 중 한 파티션의 584건을 열어 옵션 조합이 남았는지 확인했습니다.</p>
-<figure class="section-visual">
-<img alt="예상 변경 43,871건 중 재수집 대상 5,913건의 Kafka 발행을 확인하고 S3 파일과 표본을 확인했습니다. Bronze 반영은 해당 관측 시점에 확인 대기였습니다." decoding="async" height="239" src="/levit/assets/editorial/option-replay.svg" width="340"/>
-</figure>
-<p>이 시점에 Databricks Bronze 테이블 반영은 확인하지 못했습니다. 따라서 발행까지 확인한 전체 건수와 저장된 옵션을 직접 확인한 표본을 구분해 기록했습니다.</p>
-<details class="story-proof" open=""><summary>보정 작업의 단계별 확인 범위</summary>
-<div class="story-scroll" tabindex="0"><table class="evidence-table"><thead><tr><th>Claim</th><th>Evidence</th><th>Boundary</th></tr></thead><tbody><tr><td>월 단위 ETA → 약 1시간</td><td>후반 6,500–6,700 keyword/min</td><td>전체 최초 run이 아니라 등가 시간 + 남은 작업 실제 완료</td></tr><tr><td>Bulk crawl · short window</td><td>118,844 committed work offsets / 560s</td><td>짧은 post-deploy window · timeout/parser 포함 복합 변경</td></tr><tr><td>Bulk crawl · long drain</td><td>7,094,618 completed work offsets / 10h 33m 38s</td><td>외부 I/O backlog 소진 구간 · 단순 stream benchmark가 아님</td></tr><tr><td>Corrective replay 발행·도착</td><td>5,913 receipts · 0 failure · 10 S3 files</td><td>Bronze 이후 미포함</td></tr><tr><td>Browser 운영 검증</td><td>10 pods · max 3.806 core · 4,755MiB · restart 0</td><td>선행 lane/gate 구현 전체가 아닌 진단·production validation</td></tr><tr><td>검색 엔진 coverage</td><td>Naver full · Google 234,000/368,093</td><td>Google 전체 수집 여부 미확인</td></tr></tbody></table></div></details>
+<p>재수집을 요청한 개수와 실제로 옵션 조합을 열어 본 개수를 나눠 확인했습니다.</p>
+<div class="story-scroll" tabindex="0" role="region" aria-label="옵션 보정 실행에서 직접 확인한 범위"><table class="check-table"><thead><tr><th scope="col">단계</th><th scope="col">확인 범위</th></tr></thead>
+<tbody><tr><th scope="row">영향 후보</th><td>43,871건 중 5,913건 선별</td></tr>
+<tr><th scope="row">Kafka</th><td>선별한 5,913건 발행 확인</td></tr>
+<tr><th scope="row">S3</th><td>도착한 파일 중 한 파티션 584건의 옵션 조합 확인</td></tr>
+<tr><th scope="row">Databricks Bronze</th><td>테이블 반영 미확인</td></tr>
+</tbody></table></div>
+<p>이 실행에서 확인한 범위는 발행과 S3 표본까지입니다. 전체 5,913건의 복구를 확정하려면 대상 테이블의 옵션 조합까지 대조해야 합니다.</p>
 </section></div>
 <a class="next-page" href="/levit/project-2/"><div><span>Back to overview</span><strong>Project 01 · 수요 기반 판매처 발굴·상품 수집 및 적재 파이프라인</strong></div><b>↗</b></a></article>
 </main>

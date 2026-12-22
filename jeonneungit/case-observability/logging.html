@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#e7f2eb">
+  <meta name="description" content="요청 한 건을 추적할 때 필요한 필드와 원문이 필요한 경우를 나눴습니다. 로깅 범위와 전송 경로를 점검한 뒤 CloudWatch 일평균 유입량이 9.39GB에서 0.49GB로 줄었습니다."/>
+  <title>CloudWatch 일평균 로그 유입량 94.8% 감소 | 서형석</title>
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-8">
+  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=3">
+  <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=8">
+  <link rel="stylesheet" href="/jeonneungit/case-observability/story.css?v=7">
+
+<link href="/reading.css?v=2" rel="stylesheet">
+</link></head>
+<body class="case-reading case-reading-jeon observability-case">
+  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <header class="site-header">
+    <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+    <nav class="global-nav" aria-label="주요 탐색"><a href="/jeonneungit/#workload-right-sizing">전체 프로젝트</a><a href="/jeonneungit/case-alerts/">실시간 알림</a></nav>
+  </header>
+  <main>
+    <section class="case-hero shell">
+      <div class="breadcrumbs"><a href="/jeonneungit/">오늘상담</a><span>/</span><a href="/jeonneungit/case-observability/">관측 인프라</a></div>
+      <div class="case-hero-grid"><div><div class="case-hero-meta"><span class="case-category">상용 운영</span></div>
+      <h1>CloudWatch 일평균 로그 유입량 94.8% 감소</h1><p class="lead">요청 한 건을 추적할 때 필요한 필드와 원문이 필요한 경우를 나눴습니다. 로깅 범위와 전송 경로를 점검한 뒤 CloudWatch 일평균 유입량이 9.39GB에서 0.49GB로 줄었습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="case-layout">
+      <article class="article">
+<nav aria-label="본문 목차" class="reading-index" id="reading-index">
+<a href="#logging">요청과 함께 저장한 응답 본문</a>
+<a href="#log-body">응답 크기만큼 커지는 로그 한 건</a>
+<a href="#log-forward">두 수집기 중 실제 전송 경로 한 곳</a>
+<a href="#log-volume">상용 로그 유입량 일평균 9.39GB에서 0.49GB로</a></nav>
+<div class="case-prose story-flow" id="case-story">
+<section class="story-start" id="logging"><span aria-hidden="true" class="story-alias" id="logging-tab"></span><h2>요청과 함께 저장한 응답 본문</h2><p>API 응답이 커질수록 요청 한 건의 로그도 커졌습니다. 응답 본문 전체를 로그에 붙이고 있었습니다. 본문을 남겨야 장애를 조사할 수 있는 요청부터 골랐습니다.</p></section>
+<section class="story-step" id="log-body"><h3>응답 크기만큼 커지는 로그 한 건</h3>
+<p>요청 경로와 상태 코드만 있어도 어느 API에서 실패가 늘었는지 확인할 수 있습니다. 반면 같은 상태 코드로 다른 결과를 돌려주는 요청은 응답 내용을 봐야 구별할 수 있습니다. 경로와 HTTP 메서드를 함께 확인해 조사에 필요한 API에서만 본문을 남겼습니다.</p>
+<details class="story-proof" open=""><summary>응답 본문을 남길 경로와 메서드 선택</summary>
+<div class="story-scroll" tabindex="0"><pre tabindex="0"><code>const { originalUrl: path, method } = req;
+
+if (!shouldSkipLogging(path, method)) {
+  const body = checkFullBodyLogPath(path, method)
+    ? responseBody
+    : truncateResponseBody(responseBody);
+
+  this.logging({ message, body, activeSpan });
+}</code></pre></div></details>
+</section>
+<section class="story-step" id="log-forward"><h3>두 수집기 중 실제 전송 경로 한 곳</h3>
+<p>Fluent Bit 두 개가 같은 파일을 읽고 있었습니다. 두 번 읽었다고 전송량까지 두 배로 계산하면 실제보다 크게 잡힐 수 있습니다. 파일의 읽기 위치와 전송 버퍼를 대조해 CloudWatch로 보내는 수집기를 확인하고, 전송하지 않는 쪽을 제거했습니다.</p>
+<figure class="obs-log-flow" aria-labelledby="log-flow-title">
+              <figcaption id="log-flow-title">두 수집기에서 대조한 항목</figcaption>
+              <ol class="obs-flow" role="list">
+                <li><strong>입력</strong><span>동일한 컨테이너 로그 파일</span></li>
+                <li><strong>노드 내 상태</strong><span><code>flb_container.db</code>와 <code>flb-storage/</code></span></li>
+                <li><strong>출력</strong><span>상용 CloudWatch 로그 그룹 전송 여부</span></li>
+              </ol>
+              <p><code>amazon-cloudwatch/fluent-bit</code>는 11개, <code>fluent-bit/fluent-bit</code>는 10개 Pod로 동작했습니다.</p>
+            </figure>
+</section>
+<section class="story-step" id="log-volume"><h3>상용 로그 유입량 일평균 9.39GB에서 0.49GB로</h3>
+<figure class="obs-ingestion" aria-labelledby="ingestion-title">
+              <figcaption id="ingestion-title">
+                <span>상용 CloudWatch 일평균 로그 유입량</span>
+                <strong>9.39 → 0.49 GB/일 <small>94.8% 감소</small></strong>
+              </figcaption>
+              <img alt="6월 2일에서 7월 13일까지 일별 로그 유입량. 6월 16일에서 17일 사이에 급감한 뒤 낮은 수준으로 유지됩니다." height="220" src="/jeonneungit/case-observability/cloudwatch-daily-ingestion.svg" width="478"/>
+              <ul class="obs-chart-key" role="list">
+                <li><span class="obs-key-before"></span>비교 전 6/8–14</li>
+                <li><span class="obs-key-after"></span>비교 후 6/22–28</li>
+                <li><span class="obs-key-drop"></span>감소 관측 6/16–17</li>
+              </ul>
+              <p>2026년 42일치 일별 집계(KST)에서 같은 요일의 두 주를 비교했습니다. 일평균 이벤트는 <strong>16.8%</strong>, 건당 평균 크기는 <strong>93.8%</strong> 줄었습니다.</p>
+              <p class="obs-measurement">상용 로그 그룹 전체의 비압축 유입량입니다. 두 변경의 개별 기여도는 미집계입니다. <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Monitoring-CloudWatch-Metrics.html">CloudWatch 측정 기준</a></p>
+            </figure>
+<p>CloudWatch 로그 그룹 전체의 비압축 유입량은 일평균 약 94.8% 줄었습니다. 같은 기간에 여러 변경이 들어가 각 조치가 차지한 감소분은 따로 산출할 수 없었습니다.</p>
+</section>
+<aside aria-label="참고 자료" class="story-links">
+<a href="https://aws.amazon.com/cloudwatch/pricing/" rel="noopener noreferrer">AWS CloudWatch 요금</a>
+</aside></div>
+<nav class="case-chapter-nav observability-references" aria-label="연관 사례">
+<a href="/jeonneungit/case-observability/">상용 Grafana 502 복구로 돌아가기</a>
+        </nav></article>
+    </div>
+  </main>
+  <footer><span>서형석 · Backend Engineer</span><a href="/jeonneungit/#workload-right-sizing">대표 프로젝트</a></footer>
+  <script src="/jeonneungit/app.js?v=20261204-4"></script>
+  <script src="/jeonneungit/case-prose.js?v=2"></script>
+<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
+</html>

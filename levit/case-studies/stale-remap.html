@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta content="기존 판매처 이력으로 대체 페이지를 찾았지만 판매 종료 349건에서 가격을 복구한 사례는 없었습니다. 새 링크를 찾은 뒤에도 같은 옵션을 다시 구매할 수 있는지는 따로 확인해야 했습니다." name="description"/>
+  <meta content="기존 판매처 이력으로 대체 페이지를 찾았지만 판매 종료 349건에서 복구한 가격은 0건이었습니다. 새 링크를 찾은 뒤에도 같은 옵션을 다시 구매할 수 있는지는 따로 확인해야 했습니다." name="description"/>
   <title>판매 종료 상품의 대체 페이지 검증 | 서형석</title>
   <link rel="stylesheet" href="/levit/styles.css?v=levit-112">
   <link rel="stylesheet" href="/levit/editorial.css?v=levit-112">
@@ -27,15 +27,16 @@
         <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#case-studies">추가 사례</a></div>
         <div class="case-header-meta"><span class="case-keyword">Catalog Matching</span><span>LLM Offline Evaluation</span><time datetime="2026-09">2026.09</time></div>
         <h1>판매 종료 상품의 대체 페이지 검증</h1>
-        <p class="dek">기존 판매처 이력으로 대체 페이지를 찾았지만 판매 종료 349건에서 가격을 복구한 사례는 없었습니다. 새 링크를 찾은 뒤에도 같은 옵션을 다시 구매할 수 있는지는 따로 확인해야 했습니다.</p>
-    <p class="case-summary"><a href="#boundary"><strong>두 판정 경로의 후보 커버리지 5.48%</strong></a><span>공통 표본 23,259건 기준 추정 · 운영 반영 0건</span></p>
+        <p class="dek">기존 판매처 이력으로 대체 페이지를 찾았지만 판매 종료 349건에서 복구한 가격은 0건이었습니다. 새 링크를 찾은 뒤에도 같은 옵션을 다시 구매할 수 있는지는 따로 확인해야 했습니다.</p>
+    <p class="case-summary"><a href="#candidate-sources"><strong>두 경로의 후보 확보율 추정 5.48%</strong></a><span>공통 표본 23,259건 기준 추정 · 운영 반영 0건</span></p>
 </header>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
 <a href="#counterexample">새 링크와 동시에 판매 중인 기존 상품</a>
+<a href="#candidate-sources">모델 추가 후 후보 확보율 추정 3.97% → 5.48%</a>
 <a href="#common-criteria">같은 사진에 다른 용량과 수량</a>
 <a href="#judge">원상품별로 나눈 검수 표본</a>
-<a href="#model">단일 호출의 테스트 정밀도 99.4%</a>
-<a href="#boundary">후보 확보율 추정 5.48%, 자동 교체 보류</a></nav>
+<a href="#model">단일 호출로 유지한 테스트 정밀도 99.4%</a>
+<a href="#boundary">미검수 후보 106쌍과 자동 교체 보류</a></nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="counterexample"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="task"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="legacy-measurement"></span><span aria-hidden="true" class="story-alias" id="diagnosis"></span><h2>새 링크와 동시에 판매 중인 기존 상품</h2>
 <p>기존 페이지 A와 교체 후보 B를 함께 열어 봤습니다. B가 새로 생긴 뒤에도 A에서 상품을 살 수 있었습니다. B를 발견했다는 이유로 A를 바꾸면 유효한 판매처 하나를 잃습니다.</p>
@@ -47,6 +48,16 @@
         <li><strong>승계 판정 보류</strong><small>같은 판매처 상품의 A→B 이동 근거 필요</small></li>
       </ol>
     </figure>
+</section>
+<section class="story-step" id="candidate-sources"><h2>모델 추가 후 후보 확보율 추정 3.97% → 5.48%</h2>
+<p>같은 상품의 흔적을 규칙으로 찾을 때 놓치는 후보를 모델이 얼마나 더 찾는지 확인했습니다. 공통 카탈로그 23,259건 중 두 경로 모두에서 후보를 찾은 카탈로그는 한 번만 셌습니다.</p>
+<div class="story-scroll" tabindex="0" role="region" aria-label="후보를 찾은 원상품 비율 추정"><table class="check-table"><thead><tr><th scope="col">후보 탐색 경로</th><th scope="col">확보율 추정</th></tr></thead>
+<tbody><tr><th scope="row">규칙 단독</th><td>3.97%</td></tr>
+<tr><th scope="row">모델 경로 단독</th><td>4.23%</td></tr>
+<tr><th scope="row">두 경로의 중복</th><td>2.72%p</td></tr>
+<tr><th scope="row">두 경로의 합집합</th><td>5.48%</td></tr>
+</tbody></table></div>
+<p>규칙에 모델 경로를 더하자 검토할 후보가 있는 원상품 비율은 <strong>1.51%p</strong> 늘었습니다. 후보가 있어도 용량이나 묶음 수가 다르면 교체할 수 없습니다.</p>
 </section>
 <section class="story-step" id="common-criteria"><span aria-hidden="true" class="story-alias" id="multimodal"></span><span aria-hidden="true" class="story-alias" id="pipeline"></span><span aria-hidden="true" class="story-alias" id="successor-search"></span><h2>같은 사진에 다른 용량과 수량</h2>
 <p>같은 사진을 쓰는 500mL 한 병과 두 병 묶음은 이미지 검색에서 가까운 후보가 될 수 있습니다. 두 병 가격을 한 병 자리에 넣으면 최저가 비교가 깨집니다. 후보를 찾을 때는 이미지와 상품명을 넓게 활용하고, 교체 가능성을 판단할 때는 모델과 용량, 수량, 구성을 다시 맞췄습니다.</p>
@@ -69,8 +80,8 @@
   "reasonCodes": ["image_same_product", "name_core_match"]
 }</code></pre></div></details>
 </section>
-<section class="story-step" id="model"><span aria-hidden="true" class="story-alias" id="judge-comparison"></span><h2>단일 호출의 테스트 정밀도 99.4%</h2>
-<p>같은 상품이라고 판정한 쌍 중 실제로 일치한 비율은 Haiku v3를 한 번 호출했을 때와 이중 판정했을 때 모두 반올림해 99.4%였습니다. 추가 호출 비용을 들일 근거가 약해 오프라인 검증에는 단일 호출을 썼습니다.</p>
+<section class="story-step" id="model"><span aria-hidden="true" class="story-alias" id="judge-comparison"></span><h2>단일 호출로 유지한 테스트 정밀도 99.4%</h2>
+<p>이미지 유사도(DINOv2)가 0.90 이상인 상품 쌍에서 판정 정밀도는 Haiku v3를 한 번 호출했을 때와 이중 판정했을 때 모두 반올림해 99.4%였습니다. 추가 호출 비용을 들일 근거가 약해 오프라인 검증에는 단일 호출을 썼습니다.</p>
 <div class="story-scroll" tabindex="0"><table class="remap-handoff">
       <caption>Gold v2 · DINOv2 유사도 0.90 이상에서의 판정 정책 비교</caption>
       <thead><tr><th scope="col">판정 구성</th><th scope="col">Test 통과 정밀도</th><th scope="col">같은 상품 보존율</th></tr></thead>
@@ -82,16 +93,8 @@
       </tbody>
     </table></div>
 </section>
-<section class="story-step" id="boundary"><span aria-hidden="true" class="story-alias" id="decision"></span><span aria-hidden="true" class="story-alias" id="candidate-coverage"></span><h2>후보 확보율 추정 5.48%, 자동 교체 보류</h2>
-<p>공통 표본에서 교체를 검토할 후보가 나온 비율은 5.48%로 추정했습니다. 이 중 규칙만 통과한 106쌍에는 사람의 검수가 남아 있습니다.</p>
-<div class="story-scroll" tabindex="0"><table class="remap-handoff">
-      <caption>공통 표본 틀 23,259건 기준</caption>
-      <thead><tr><th scope="col">방식</th><th scope="col">비율</th><th scope="col">집계 조건</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">기존 방식</th><td><strong>0.57%</strong></td><td>과거 적용분의 유효 커버리지<br>정밀도 보정 후</td></tr>
-        <tr><th scope="row">신규 2단계</th><td><strong>5.48%</strong></td><td>인계 시점의 후보 커버리지 추정<br>정밀도 보정 전</td></tr>
-      </tbody>
-    </table></div>
+<section class="story-step" id="boundary"><span aria-hidden="true" class="story-alias" id="decision"></span><span aria-hidden="true" class="story-alias" id="candidate-coverage"></span><h2>미검수 후보 106쌍과 자동 교체 보류</h2>
+<p>5.48%는 인계 시점에 검수 전 후보까지 포함한 추정치입니다. 과거 실제 적용분에서 정밀도를 보정한 0.57%와는 집계 조건이 다릅니다. 규칙만 통과한 106쌍은 사람의 검수가 남아 있었습니다.</p>
 <p>실제로 가격을 복구하려면 A의 판매 종료와 B의 옵션 일치를 확인하고, B에서 다시 수집한 가격이 고객 화면에 반영되는지까지 확인해야 합니다. 운영에서 자동으로 교체한 상품은 0건입니다.</p>
 </section></div>
 <nav class="case-next-nav" aria-label="다른 사례"><a href="/levit/case-studies/coverage.html"><strong>구매 옵션별 상품 보유율</strong></a></nav></article>

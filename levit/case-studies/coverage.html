@@ -32,20 +32,22 @@
 </header>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
 <a href="#option-match">같은 모델에 빠진 사이즈</a>
-<a href="#frame">검색 수요와 신규 입고의 분리</a>
+<a href="#frame">상위 검색어에 쏠린 표본</a>
+<a href="#stratified">검색어 출처와 순위 구간별 층화</a>
+<a href="#search-count">검색어 표본 7,000개와 검색 요청 21,000건</a>
 <a href="#identity">상품과 구매 옵션을 나눈 보유 판정</a>
 <a href="#run-scope">표본이 부족한 카테고리만 중단</a>
 <a href="#result">보유 판정과 같은 회차의 분모</a>
-<a href="#crawl-impact">쿠팡에서 새 상품을 찾는 검색어 확장</a>
-<a href="#keyword-discovery">기존 검색어 밖의 상품 탐색</a>
-<a href="#keyword-expansion">자동완성에서 다음 검색어 선택</a>
-<a href="#keyword-volume">쿠팡 원본 상품 레코드 약 24배</a></nav>
+<a href="#crawl-impact">검색어 확장으로 쿠팡 원본 상품 레코드 약 24배</a></nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="option-match"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="task"></span><span aria-hidden="true" class="story-alias" id="reading-step-1"></span><h2>같은 모델에 빠진 사이즈</h2>
 <p>고객이 찾는 운동화가 270mm인데 검색 결과에는 260mm만 남아 있다고 가정해 보겠습니다. 모델명으로 집계하면 보유 상품입니다. 하지만 고객이 고른 270mm 옵션을 주문할 수 있는지 묻는다면 결과가 달라집니다.</p>
 </section>
-<section class="story-step" id="frame"><h2>검색 수요와 신규 입고의 분리</h2>
-<p>신상품을 찾는 수집기는 새로 등록된 운동화를 먼저 읽습니다. 이 목록을 그대로 보유율의 분모로 쓰면 오래전부터 꾸준히 검색되는 모델이 빠집니다. 고객이 찾는 상품을 기준으로 삼기 위해 검색어를 출처와 수요 규모로 나누고 카테고리별로 표본을 뽑았습니다.</p>
+<section class="story-step" id="frame"><h2>상위 검색어에 쏠린 표본</h2>
+<p>신규 입고 목록으로 보유율을 재면 꾸준히 팔리는 기존 모델이 빠집니다. 검색 결과 문서 수가 많은 검색어만 뽑으면 특정 사이즈나 모델을 찾는 수요를 놓치기 쉽습니다. 신상품을 찾는 수집기와 고객 수요를 측정하는 표본을 분리했습니다.</p>
+</section>
+<section class="story-step" id="stratified"><h2>검색어 출처와 순위 구간별 층화</h2>
+<p>카테고리별로 검색어를 출처에 따라 구분하고, 문서 수(<code>docCount</code>) 순위에 따라 상위·중위·하위 세 구간을 3:4:3으로 나눴습니다. 각 구간의 할당량만큼 검색어를 뽑고, 전체 후보 수와 추출 확률을 함께 남겼습니다.</p>
 <figure class="section-visual">
           <img alt="검색어를 수요 규모와 출처별로 나눠 뽑고, 원본 상품·구매 옵션·판매처 매핑을 대조해 보유를 판정했습니다." decoding="async" height="159" src="/levit/assets/editorial/coverage-sampling.svg" width="340"/>
         </figure>
@@ -60,6 +62,10 @@ return {
   cellPopulation: cell.length,
   inclusionProbability: quota / cell.length,
 };</code></pre></div></details>
+</section>
+<section class="story-step" id="search-count"><h2>검색어 표본 7,000개와 검색 요청 21,000건</h2>
+<p>쿠팡에서 카테고리 7개마다 검색어 1,000개를 뽑았습니다. 각 검색어를 관련도순, 낮은 가격순, 높은 가격순으로 조회해 <strong>7 × 1,000 × 3 = 21,000건</strong>의 검색 요청을 만들었습니다. 재시도는 이 집계에서 제외했습니다.</p>
+<p>여러 검색어에 같은 상품이 나올 수 있어 요청 수를 보유율의 분모로 쓸 수 없습니다. 검색 결과에서 중복을 걷어내고 구매 옵션을 확인했습니다.</p>
 </section>
 <section class="story-step" id="identity"><span aria-hidden="true" class="story-alias" id="lineage"></span><h2>상품과 구매 옵션을 나눈 보유 판정</h2>
 <p>270mm를 찾는 검색 결과를 내부 상품과 연결한 뒤, 해당 사이즈의 SKU까지 있는지 한 번 더 확인합니다. 모델만 있고 270mm가 없으면 해당 옵션은 미보유입니다. 원천 상품과 내부 상품의 식별자를 연결하지 못하면 미확정으로 남깁니다.</p>
@@ -85,15 +91,9 @@ return {
 <p>지난주에 확보한 270mm 옵션 수를 이번 주 검색 결과 수로 나누면 상품이 그대로여도 보유율은 달라집니다. 판정 결과와 그때의 분모를 한 회차로 저장했습니다.</p>
 <p>요청한 회차가 없으면 API가 404를 반환하는지 테스트했습니다. 운영팀은 해당 회차의 결과에서 모델이 빠졌는지, 구매 옵션이 부족했는지 확인할 수 있습니다.</p>
 </section>
-<section class="story-start" id="crawl-impact"><h2>쿠팡에서 새 상품을 찾는 검색어 확장</h2><p>이미 알고 있는 검색어만 반복하면 그 검색어로 찾을 수 있는 상품에 수집 범위가 머뭅니다. 저는 자동완성과 연관검색어에서 다음 검색어를 찾는 방식을 설계했습니다.</p></section>
-<section class="story-step" id="keyword-discovery"><h3>기존 검색어 밖의 상품 탐색</h3>
-<p>예를 들어 ‘운동화’로 한 번 더 검색하면 같은 상품을 다시 만날 가능성이 높습니다. 이때 자동완성에서 ‘러닝화’를 얻었다면 다음 검색은 ‘러닝화’로 시작합니다. 검색어가 이어지는 방식을 설명하기 위한 예시입니다.</p>
-</section>
-<section class="story-step" id="keyword-expansion"><h3>자동완성에서 다음 검색어 선택</h3>
-<p>저는 각 검색어에서 얻은 자동완성과 연관검색어를 다음 검색에 쓰도록 수집 범위를 넓히는 방식을 설계했습니다. 동료가 이 방식을 쿠팡 수집기에 적용했습니다.</p>
-</section>
-<section class="story-step" id="keyword-volume"><h3>쿠팡 원본 상품 레코드 약 24배</h3>
-<p>팀이 확보한 쿠팡 원본 상품 레코드는 약 660만 건에서 1억 5,800만 건으로 늘었습니다. 한 상품이 여러 검색어에 등장할 수 있어 고유 상품 수는 따로 세어야 합니다.</p>
+<section class="story-start" id="crawl-impact"><h2>검색어 확장으로 쿠팡 원본 상품 레코드 약 24배</h2>
+<span class="story-alias" id="keyword-discovery"></span><p>같은 검색어를 반복하면 새로 찾는 상품이 줄었습니다. 저는 검색 결과에서 얻은 자동완성과 연관검색어를 다음 조회에 쓰는 방식을 설계했습니다. 동료가 수집기에 적용한 뒤 팀이 확보한 원본 상품 레코드는 약 660만 건에서 1억 5,800만 건으로 늘었습니다.</p>
+<span class="story-alias" id="keyword-expansion"></span><span class="story-alias" id="keyword-volume"></span>
 <figure class="section-visual">
     <img alt="키워드 확장 전략 적용 후 쿠팡 원본 상품 레코드가 약 660만 건에서 약 1억 5,800만 건으로 늘었습니다." decoding="async" height="153" src="/levit/assets/editorial/coverage-growth.svg" width="340"/>
   </figure>

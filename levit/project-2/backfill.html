@@ -17,7 +17,7 @@
 <header class="article-header collection-header"><div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>결과 발행과 복구</b></div>
 <h1>Kafka 결과 발행과 커밋 순서의 분리</h1>
 <p class="dek">같은 파티션에서 101번과 102번 결과가 먼저 나왔지만 100번은 아직 처리 중이었습니다. 결과를 먼저 내보내면서도 워커가 재시작할 때 100번을 다시 읽을 수 있어야 했습니다.</p>
-<p class="case-summary"><a href="#publish-and-commit"><strong>PDP 작업 약 78 → 212건/초</strong></a><span>동일 10개 Pod · 복합 변경 배포 후 560초</span></p>
+<p class="case-summary"><a href="#bulk-throughput"><strong>PDP 작업 약 78 → 212건/초</strong></a><span>동일 10개 Pod · 복합 변경 배포 후 560초</span></p>
 </header>
 <nav aria-label="상품 수집 프로젝트" class="case-chapter-nav collection-nav"><a href="/levit/project-2/">개요</a>
 <a href="/levit/project-2/discovery.html">판매처 발굴</a>
@@ -29,8 +29,8 @@
 <a href="#seller-skew">판매처 세 곳에 몰린 첫 1,000건</a>
 <a href="#barrier">판매처를 섞어도 남은 35~45초 대기</a>
 <a href="#completion-order">완료 순서대로 발행하는 수집 결과</a>
-<a href="#publish-and-commit">첫 미발행 오프셋에 멈춘 커밋</a>
-<a href="#bulk-throughput">배포 직후와 장시간 실행의 처리량 차이</a></nav>
+<a href="#publish-and-commit">첫 미발행 오프셋부터 재시작</a>
+<a href="#bulk-throughput">배포 직후 560초와 잔여 709만 건 실측</a></nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="seller-skew"><span aria-hidden="true" class="story-alias" id="canary"></span><span aria-hidden="true" class="story-alias" id="where"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><h2>판매처 세 곳에 몰린 첫 1,000건</h2>
 <p>시험 수집 1,000건은 끝났지만 전체 물량을 넣자 대기열이 길어졌습니다. 앞쪽 작업 1,000건이 판매처 세 곳에 몰렸고, 판매처 하나에 보낼 수 있는 동시 요청은 4건뿐이었습니다. 워커를 늘려도 같은 세 곳의 차례를 기다려야 했습니다.</p>
@@ -48,14 +48,14 @@
 <p>동시 요청 한도를 256개로 낮췄습니다. 요청 하나가 끝날 때마다 결과를 발행하고 빈자리에 다음 작업을 넣습니다. 100번이 느려도 101번과 102번은 먼저 발행할 수 있습니다.</p>
 <p>여기서 가장 큰 번호만 보고 다음 시작 위치를 103번으로 저장하면, 지금 워커가 멈췄을 때 100번 작업은 영영 빠집니다.</p>
 </section>
-<section class="story-step" id="publish-and-commit"><span aria-hidden="true" class="story-alias" id="commit-invariants"></span><span aria-hidden="true" class="story-alias" id="commit"></span><h2>첫 미발행 오프셋에 멈춘 커밋</h2>
+<section class="story-step" id="publish-and-commit"><span aria-hidden="true" class="story-alias" id="commit-invariants"></span><span aria-hidden="true" class="story-alias" id="commit"></span><h2>첫 미발행 오프셋부터 재시작</h2>
 <p>파티션마다 발행을 마친 오프셋을 기록하고, 앞에서부터 연속으로 완료된 구간만큼만 커밋 위치를 옮깁니다. 101번과 102번을 먼저 보냈더라도 재시작 위치는 100번입니다. 100번까지 발행되면 그제야 103번으로 옮깁니다.</p>
 <figure class="section-visual">
 <img alt="설명용 오프셋 예시. 100번이 실행 중이어도 101번과 102번의 결과는 발행됩니다. 100번까지 발행되면 다음 시작 위치는 103입니다." decoding="async" height="164" src="/levit/assets/editorial/kafka-offset-example.svg" width="340"/>
 </figure>
 <p>그사이에 재시작하면 101번과 102번이 다시 발행될 수 있습니다. 같은 회차의 같은 상품에는 같은 이벤트 ID를 사용해 중복을 걸러냅니다.</p>
 </section>
-<section class="story-step" id="bulk-throughput"><span aria-hidden="true" class="story-alias" id="recovery"></span><span aria-hidden="true" class="story-alias" id="result"></span><span aria-hidden="true" class="story-alias" id="repair-execution"></span><h2>배포 직후와 장시간 실행의 처리량 차이</h2>
+<section class="story-step" id="bulk-throughput"><span aria-hidden="true" class="story-alias" id="recovery"></span><span aria-hidden="true" class="story-alias" id="result"></span><span aria-hidden="true" class="story-alias" id="repair-execution"></span><h2>배포 직후 560초와 잔여 709만 건 실측</h2>
 <p>Pod 10개에서 배포 직전 초당 약 78건이던 Kafka 커밋 처리량은 배포 직후 560초간 평균 약 212건이었습니다. 타임아웃과 파서도 같은 배포에서 바뀌어 각 변경의 기여도는 따로 측정하지 못했습니다.</p>
 <p>남은 작업 약 709만 건을 처리하는 데는 10시간 33분이 걸렸습니다. 이때의 속도를 카페24 전체 784만 건에 적용하면 약 11시간 40분입니다. 실제로 잰 시간은 잔여 작업 구간까지입니다.</p>
 <p>처리 순서가 안전해져도 결과 자체에서 빠진 값은 재발행으로 돌아오지 않습니다. 상품 옵션이 누락됐을 때는 원본 페이지부터 다시 읽을 대상을 골라야 했습니다.</p>

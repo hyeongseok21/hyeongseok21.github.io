@@ -87,11 +87,18 @@
           </table></div></details>
 </section>
 <section class="story-step" id="pool"><span aria-hidden="true" class="story-alias" id="services"></span><span aria-hidden="true" class="story-alias" id="pool-evidence"></span><h2>두 요청이 동시에 고른 센터 A</h2>
+<p>센터를 미리 준비하자 배정 응답은 약 1초로 줄었습니다. 대신 여러 서버가 준비된 센터를 동시에 가져가거나 같은 부족분을 중복 보충할 수 있었습니다. 충돌하는 대상별로 보호할 범위를 나눴습니다.</p>
+<div class="story-scroll" tabindex="0" role="region" aria-label="동시 요청 세 가지의 처리 기준"><table class="check-table"><thead><tr><th scope="col">겹치는 작업</th><th scope="col">보호할 대상</th><th scope="col">처리 방식</th></tr></thead>
+<tbody><tr><th scope="row">다른 요청이 같은 센터 선택</th><td>센터 한 곳</td><td>MySQL 행 잠금으로 배정 직렬화</td></tr>
+<tr><th scope="row">같은 요청 재시도</th><td>기존 배정 결과</td><td>멱등 키로 완료 응답 재사용</td></tr>
+<tr><th scope="row">여러 서버가 동시 보충</th><td>미리 준비할 수량</td><td>Redis 락 안에서 대기·실행 중인 작업까지 차감</td></tr>
+</tbody></table></div>
 <p>두 API 서버가 미배정 센터를 오래된 순으로 조회하면 둘 다 맨 앞의 A를 선택할 수 있습니다. MySQL에서 <code>FOR UPDATE SKIP LOCKED</code>로 한 요청이 잡은 행을 다음 요청이 건너뛰게 했습니다. 후보를 찾고 소유권을 바꾸는 일은 같은 트랜잭션에서 끝냅니다.</p>
 </section>
 <section class="story-step" id="idempotency"><h2>응답을 잃은 재요청에도 같은 센터 ID</h2>
 <p>A를 배정한 직후 연결이 끊기면 같은 사용자의 재요청이 다음 센터 B까지 가져갈 수 있습니다. 이때는 A의 잠금이 이미 풀려 있습니다.</p>
 <p>요청자와 작업 범위별로 <code>X-Idempotency-Key</code>를 Redis에서 선점합니다. 같은 요청이 처리 중이면 409를, 이미 끝났으면 저장한 응답을 반환합니다. 로컬 HTTP 테스트에서 같은 키로 다시 요청했을 때 처음 배정한 센터 ID가 돌아왔습니다.</p>
+<p>이 테스트에서 확인한 범위는 응답이 저장된 뒤의 재요청입니다. DB 배정 커밋 직후 응답을 기록하기 전에 프로세스가 종료되는 경우는 별도 검증이 필요합니다.</p>
 </section>
 <section class="story-step" id="replenishment"><h2>대기·실행 중인 작업을 뺀 만큼만 보충</h2>
 <p>센터 두 개가 연달아 배정되면 두 서버가 같은 부족분을 발견할 수 있습니다. Redis 잠금을 잡은 동안 준비된 센터와 대기·실행 중인 작업을 함께 세고, 모자란 수만큼만 큐에 등록합니다. 오래 걸리는 데이터 생성은 잠금을 놓은 뒤 워커가 처리합니다.</p>

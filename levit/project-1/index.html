@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="쇼포트는 상품별로 4시간 또는 22시간마다 최저가를 갱신했습니다. 다음 갱신 전까지 고객이 본 가격으로 살 수 있는지 확인하려고 판매처의 가격을 다시 읽었습니다. 저는 분산 관측 시스템과 가격 판정 기준을 설계하고, 측정 결과를 재수집 순위에 반영했습니다." name="description"/>
+<meta name="description" content="쇼포트 카탈로그 표본 788건을 대조하니 7.4%에서 저장된 최저가와 고객 화면에 표시된 가격이 달랐습니다. 구매 경로와 배송비를 화면과 같은 기준으로 맞춰 다시 비교하고, 검증 서버에서 판매처가 많은 상품부터 조회하도록 순서를 바꿨습니다."/>
 <title>고객이 본 최저가 검증과 재수집 순위 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
@@ -39,7 +39,7 @@
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="overview-page" data-stage="overview" id="overview" aria-label="프로젝트 요약"><span aria-hidden="true" class="story-alias" id="tab-overview"></span><span aria-hidden="true" class="story-alias" id="panel-overview"></span>
-<p class="project-brief">쇼포트는 상품별로 4시간 또는 22시간마다 최저가를 갱신했습니다. 다음 갱신 전까지 고객이 본 가격으로 살 수 있는지 확인하려고 판매처의 가격을 다시 읽었습니다. 저는 분산 관측 시스템과 가격 판정 기준을 설계하고, 측정 결과를 재수집 순위에 반영했습니다.</p>
+<p class="project-brief">쇼포트 카탈로그 표본 788건을 대조하니 7.4%에서 저장된 최저가와 고객 화면에 표시된 가격이 달랐습니다. 구매 경로와 배송비를 화면과 같은 기준으로 맞춰 다시 비교하고, 검증 서버에서 판매처가 많은 상품부터 조회하도록 순서를 바꿨습니다.</p>
 <ol class="overview-list" aria-label="세 단계의 핵심 결정">
 <li><a href="#execution" data-open="execution">
 <span class="step-no">01</span>
@@ -59,12 +59,12 @@
 </ol>
 </section>
 <section class="story-step" data-stage="execution" id="execution"><span aria-hidden="true" class="story-alias" id="tab-system"></span><span aria-hidden="true" class="story-alias" id="system"></span><span aria-hidden="true" class="story-alias" id="reading-step-4"></span><span aria-hidden="true" class="story-alias" id="panel-system"></span>
-<h2>시간당 10K 카탈로그 분산 관측 시스템 설계</h2>
+<h2>카탈로그 1만 건당 외부 요청 약 34.7만 회</h2>
 <p>한 시간에 카탈로그 1만 건을 다시 확인하는 게 목표였습니다. 카탈로그 하나에는 같은 옵션을 파는 여러 판매처가 있고, 한 판매처에서도 본몰·네이버·다나와를 거칠 때마다 가격이 달라집니다.</p>
 <p>12시간 동안의 평균 요청량을 카탈로그 1만 건으로 환산하면 경로별 조회는 약 20.7만 건, 재시도까지 포함한 외부 요청은 <strong>약 34.7만 회</strong>였습니다. 작업을 나누더라도 같은 판매처에 요청이 몰리면 재시도가 더 늘 수 있었습니다.</p>
 </section>
 <section class="story-step" data-stage="execution" id="price-system-architecture"><span aria-hidden="true" class="story-alias" id="system-deep-dive"></span><span aria-hidden="true" class="story-alias" id="shopport-book-caption"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span>
-<h2>운영 가격과 분리한 관측 기록</h2>
+<h2>운영 가격과 분리한 검증 기록</h2>
 <p>검증을 위해 새로 읽은 가격이 기존 최저가를 덮어쓰면 두 시점의 차이가 사라집니다. 회차를 시작할 때 비교할 카탈로그와 기준 가격을 먼저 정하고, 측정 결과는 운영 가격과 분리해 저장했습니다.</p>
 <ol class="observation-path" aria-label="분산 관측 순서">
 <li><b>표본 배분</b><span>리뷰 수와 카테고리에 따라 표본을 뽑고, 두 파드가 각각 5,000건을 맡습니다. 파드당 카탈로그 12건까지 동시에 처리합니다.</span></li>
@@ -74,12 +74,12 @@
 <p>기존 운영 워커가 Kafka를 거쳐 가격을 갱신하는 동안에도 검증 결과는 별도 컬렉션에 쌓입니다. 일부만 저장하고 작업이 끊긴 경우를 구별하려고 배치마다 마지막 실행 시각과 누적 저장 건수도 기록했습니다.</p>
 </section>
 <section class="story-step" data-stage="execution" id="common-deadline">
-<h2>카탈로그당 120초, 호출 워커는 150초</h2>
+<h2>재시도 포함 카탈로그당 120초</h2>
 <p>서버가 조회를 마쳐도 호출한 워커가 먼저 대기를 끝내면 실패로 기록됩니다. 한 카탈로그에 속한 SKU를 함께 제출하고, API의 처리 기한은 120초, 응답을 기다리는 워커의 제한 시간은 150초로 맞췄습니다.</p>
 <p>카탈로그의 마감 시각은 처음 한 번만 정합니다. 재시도가 시작돼도 남은 시간이 늘어나지 않습니다. 마감까지 도착한 결과를 저장하고 끝나지 않은 요청만 타임아웃으로 남겼습니다.</p>
 </section>
 <section class="story-step" data-stage="execution" id="price-admission-detail"><span aria-hidden="true" class="story-alias" id="price-admission-title"></span><span aria-hidden="true" class="story-alias" id="price-admission"></span>
-<h2>네이버 재시도에 묶인 다음 카탈로그</h2>
+<h2>유효 응답률 5% 이하 판매처 조회 중단</h2>
 <p>다른 판매처의 응답이 모두 도착해도 네이버 재시도가 끝나야 다음 카탈로그를 시작할 수 있었습니다. 네이버 SKU 299개 중 297개가 차단된 구간에서 재시도로 판정이 달라진 상품은 한 건뿐이었습니다.</p>
 <p>처음에는 로그인 차단 비율이 90% 이상이고 유효한 응답이 5% 이하일 때만 조회를 건너뛰었습니다. 타임아웃과 파싱 실패가 늘자 로그인 차단 비율은 66%로 떨어졌고, 유효 응답 비율이 3.2%인데도 조회가 재개됐습니다.</p>
 <p>이후에는 가격이나 판매 상태를 판정할 수 있는 응답이 <strong>5% 이하</strong>인 판매처를 건너뛰고 15분 뒤 소량의 요청으로 복구 여부를 확인했습니다. 네이버와 스마트스토어는 호출 한도가 같아 15개 슬롯을 공유하고, 한 SKU의 순차 재시도는 슬롯 하나만 쓰도록 했습니다.</p>
@@ -187,10 +187,25 @@
 </figcaption>
 </figure>
 </section>
+<section class="story-step" data-stage="execution" id="execution-record">
+<h2>한 회차 1만 건 기록에 35분 11초</h2>
+<p>9월 11일에는 작업당 동시 처리 한도를 카탈로그 12건으로 고정하고 외부 요청을 더 많은 프록시에 분산했습니다. 작업당 1,500건을 비교했을 때 SKU당 평균 요청 횟수는 3.62회에서 1.11~1.13회로, 카탈로그 응답 시간 p95는 120초에서 8.6초로 줄었습니다.</p>
+<p>이후 작업당 표본을 5,000건으로 늘렸습니다. 동시에 출발한 두 작업 중 늦게 끝난 작업까지 35분 11초가 걸렸습니다. 이 수치는 한 회차의 실행 기록입니다. 관측 목표와 실제 운영 주기는 따로 정했습니다. 재시도 시간을 확보하려고 9월 16일부터 2시간마다 한 회차를 시작하고 실행은 110분 안에 끝내도록 했습니다. 10월 13일부터는 회차당 1만 건과 마감을 유지하고 실행 주기를 6시간으로 바꿨습니다.</p>
+<details class="story-proof" open><summary>두 파드에 5천 건씩 분산</summary>
+
+<figure class="paper-figure runtime-figure">
+<figcaption>9월 11일 16시 · 작업당 5,000건으로 확대</figcaption>
+<div class="metric-compare">
+<div class="metric-title"><strong>동시에 시작한 두 작업</strong><small>합계 10,000건</small></div>
+<div class="metric-bars"><div class="metric-before" style="--w:98.3%"><span>2,075초</span></div><div class="metric-after" style="--w:100%"><span>2,111초</span></div></div></div>
+<p class="figure-note">두 작업 중 늦게 끝난 작업을 기준으로 35분 11초가 걸렸습니다. 1,500건 회차의 처리율을 그대로 환산하면 표본을 늘렸을 때의 처리량을 과대평가합니다.</p>
+</figure>
+</details>
+</section>
 <section class="story-step" data-stage="execution" id="shopport-api-execution"><span aria-hidden="true" class="story-alias" id="price-slot-order-test"></span><span aria-hidden="true" class="story-alias" id="shopport-api-execution-title"></span><span aria-hidden="true" class="story-alias" id="exec-trace-title"></span><span aria-hidden="true" class="story-alias" id="trace-before"></span><span aria-hidden="true" class="story-alias" id="trace-after"></span><span aria-hidden="true" class="story-alias" id="exec-assumptions"></span>
-<h2>같은 어댑터와 상품 ID에만 잠금</h2>
-<p>G마켓은 같은 상품을 두 번 조회할 때 불필요한 대기가 생겼습니다. 판매처와 상품 ID로 잠그면 앞선 요청이 본몰 조회를 끝내고 제휴가를 기다리는 동안 다음 요청은 본몰에도 들어갈 수 없었습니다.</p>
-<p>요청 상태는 어댑터마다 따로 관리합니다. 잠금 키도 판매처 대신 어댑터와 상품 ID의 조합으로 바꿨습니다. 이제 앞선 요청의 본몰 조회가 끝나면 뒤의 요청도 바로 본몰에 들어갑니다.</p>
+<h2>어댑터·상품 ID 단위로 잠금 범위 축소</h2>
+<p>9월 14일에는 G마켓에서 같은 상품을 연달아 조회할 때 생기는 대기를 줄였습니다. 판매처와 상품 ID로 잠그면 앞선 요청이 본몰 조회를 끝내고 제휴가를 기다리는 동안 다음 요청은 본몰에도 들어갈 수 없었습니다.</p>
+<p>요청 상태는 어댑터마다 따로 관리합니다. 잠금 키도 판매처 대신 어댑터와 상품 ID의 조합으로 바꿨습니다. 앞선 요청의 본몰 조회가 끝나면 다음 요청도 바로 본몰에 들어갑니다. 9월 11일에 측정한 35분 11초에는 이 변경이 포함되지 않았습니다.</p>
 <figure class="price-compare" id="adapter-locks">
 <div class="pc-pair">
 <div class="pc-side">
@@ -258,21 +273,6 @@
 </div>
 <figcaption>같은 G마켓 상품에 요청 A와 B가 차례로 들어온 예시입니다. 변경 후에는 A의 네이버·다나와 조회가 진행 중이어도 A의 본몰 조회가 끝나는 즉시 B가 본몰을 조회할 수 있습니다.</figcaption>
 </figure>
-</section>
-<section class="story-step" data-stage="execution" id="execution-record">
-<h2>카탈로그 1만 건 기록에 35분 11초</h2>
-<p>9월 11일에는 작업당 동시 처리 한도를 카탈로그 12건으로 고정하고 외부 요청을 더 많은 프록시에 분산했습니다. 작업당 1,500건을 비교했을 때 SKU당 평균 요청 횟수는 3.62회에서 1.11~1.13회로, 카탈로그 응답 시간 p95는 120초에서 8.6초로 줄었습니다.</p>
-<p>이후 작업당 표본을 5,000건으로 늘렸습니다. 동시에 출발한 두 작업 중 늦게 끝난 작업까지 35분 11초가 걸렸습니다. 이 수치는 한 회차의 실행 기록입니다. 관측 목표와 실제 운영 주기는 따로 정했습니다. 재시도 시간을 확보하려고 9월 16일부터 2시간마다 한 회차를 시작하고 실행은 110분 안에 끝내도록 했습니다. 10월 13일부터는 회차당 1만 건과 마감을 유지하고 실행 주기를 6시간으로 바꿨습니다.</p>
-<details class="story-proof" open><summary>9월 11일 16시 회차의 두 작업, 각 5천 건</summary>
-
-<figure class="paper-figure runtime-figure">
-<figcaption>9월 11일 16시 · 작업당 5,000건으로 확대</figcaption>
-<div class="metric-compare">
-<div class="metric-title"><strong>동시에 시작한 두 작업</strong><small>합계 10,000건</small></div>
-<div class="metric-bars"><div class="metric-before" style="--w:98.3%"><span>2,075초</span></div><div class="metric-after" style="--w:100%"><span>2,111초</span></div></div></div>
-<p class="figure-note">두 작업 중 늦게 끝난 작업을 기준으로 35분 11초가 걸렸습니다. 1,500건 회차의 처리율을 그대로 환산하면 표본을 늘렸을 때의 처리량을 과대평가합니다.</p>
-</figure>
-</details>
 <p>1만 건에는 조회에 실패한 기록도 들어 있습니다. 고객이 본 최저가를 검증할 수 있었던 건수를 알려면 응답 내용과 비교 조건을 따로 확인해야 합니다.</p>
 </section>
 <a class="stage-next" data-stage="execution" data-open="contract" href="#contract">02　HTTP 요청 성공률부터 비교 가능률까지 <span aria-hidden="true">→</span></a>

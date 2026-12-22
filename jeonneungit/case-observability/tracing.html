@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#e7f2eb">
+  <meta name="description" content="서비스 두 곳을 거친 한 요청이 서로 다른 트레이스에 남았습니다. 부모 스팬으로 호출을 복원하고 로거를 수정한 뒤, 로컬 상담 API에서 504가 발생하는 지점까지 추적했습니다."/>
+  <title>두 Trace ID로 갈라진 요청과 504 추적 | 서형석</title>
+  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-8">
+  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=3">
+  <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=8">
+  <link rel="stylesheet" href="/jeonneungit/case-observability/story.css?v=7">
+
+<link href="/reading.css?v=2" rel="stylesheet">
+</link></head>
+<body class="case-reading case-reading-jeon observability-case">
+  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <header class="site-header">
+    <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+    <nav class="global-nav" aria-label="주요 탐색"><a href="/jeonneungit/#workload-right-sizing">전체 프로젝트</a><a href="/jeonneungit/case-alerts/">실시간 알림</a></nav>
+  </header>
+  <main>
+    <section class="case-hero shell">
+      <div class="breadcrumbs"><a href="/jeonneungit/">오늘상담</a><span>/</span><a href="/jeonneungit/case-observability/">관측 인프라</a></div>
+      <div class="case-hero-grid"><div><div class="case-hero-meta"><span class="case-category">로컬 재현 실험</span></div>
+      <h1>두 Trace ID로 갈라진 요청과 504 추적</h1><p class="lead">서비스 두 곳을 거친 한 요청이 서로 다른 트레이스에 남았습니다. 부모 스팬으로 호출을 복원하고 로거를 수정한 뒤, 로컬 상담 API에서 504가 발생하는 지점까지 추적했습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="case-layout">
+      <article class="article">
+<nav aria-label="본문 목차" class="reading-index" id="reading-index">
+<a href="#trace-id-correlation">한 요청에 두 Trace ID</a>
+<a href="#parent-span">부모 스팬 ID로 찾은 두 서비스의 호출</a>
+<a href="#logger">활성 스팬의 ID를 덮어쓴 앱 로거</a>
+<a href="#trace-result">로컬에서 요청 1,500건에 Trace ID 1,500개</a>
+<a href="#trace-investigation-example">상담 API의 504와 DB 호출 기한</a>
+<a href="#consultation-span">상담 요청 한 건에 연결된 쿼리</a>
+<a href="#query-deadline">50ms 기한에서 중단된 SQLite 쿼리</a>
+<a href="#performance">메트릭 수집 중 API 지연의 로컬 재현</a>
+<a href="#series">검색 조건마다 생기는 시계열</a>
+<a href="#scrape">사이드카에서도 남은 직렬화 비용</a>
+<a href="#normalized">라우트 정규화 후 메트릭 응답 59.3MB에서 0.26MB로</a></nav>
+<div class="case-prose story-flow" id="case-story">
+<section class="story-start" id="trace-id-correlation"><h2>한 요청에 두 Trace ID</h2><p>로컬에서 서비스 두 개를 거치는 요청을 보냈습니다. 부모 스팬 ID는 이어졌지만 Tempo에서 하나의 Trace ID로 검색하면 호출한 서비스와 호출받은 서비스가 따로 나왔습니다. 두 서비스 사이에서 ID가 바뀐 지점을 따라갔습니다.</p></section>
+<section class="story-step" id="parent-span"><h3>부모 스팬 ID로 찾은 두 서비스의 호출</h3>
+<p>호출받은 서비스가 기록한 부모 스팬 ID로 호출한 쪽의 스팬을 찾았습니다. 부모와 자식의 연결은 맞았습니다. 그런데 요청 헤더 <code>traceparent</code>로 전달된 Trace ID와 자식 스팬에 저장된 값이 달랐습니다. ID를 물려받은 뒤 저장하기 전까지의 코드를 살폈습니다.</p>
+</section>
+<section class="story-step" id="logger"><span aria-hidden="true" class="story-alias" id="trace-code"></span><span aria-hidden="true" class="story-alias" id="trace-code-review"></span><h3>활성 스팬의 ID를 덮어쓴 앱 로거</h3>
+<p>OpenTelemetry SDK는 헤더에서 전달받은 값으로 스팬을 만들었습니다. 그다음 앱 로거의 <code>getTraceId()</code>가 활성 스팬에 <code>x-mac-id</code> 또는 새 값을 써 넣었습니다. 이 순간 부모 스팬 ID는 그대로인 채 두 서비스의 Trace ID만 달라졌습니다.</p>
+<div class="story-scroll" tabindex="0"><pre class="typescript" id="trace-id-rewrite-code" tabindex="0"><code>// 기존 api-logger.middleware.ts:155–161
+getTraceId(req: Request, activeSpan: api.Span) {
+  const id = req.headers['x-mac-id'];
+  const traceId = Array.isArray(id) ? id[0] : id ?? hexNanoid(32);
+
+  activeSpan.spanContext().traceId = traceId; // 159행
+  return traceId;
+}</code></pre></div>
+<p>로컬 대조에서는 SDK가 정한 ID를 끝까지 유지하고 로거가 요청 컨텍스트에서 그 값을 읽도록 바꿨습니다.</p>
+</section>
+<section class="story-step" id="trace-result"><span aria-hidden="true" class="story-alias" id="trace-id-storage-comparison"></span><h3>로컬에서 요청 1,500건에 Trace ID 1,500개</h3>
+<p>같은 요청을 두 조건에서 각각 1,500번 보냈습니다. ID를 유지하자 하나의 ID로 양쪽 서비스의 스팬을 함께 찾을 수 있었습니다. 전체 스팬은 두 조건 모두 10,500개였습니다.</p>
+<div class="story-scroll" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">업무 요청 기준 · 각 1,500건</th>
+<th scope="col" style="text-align: right;">기존 덮어쓰기</th>
+<th scope="col" style="text-align: right;">SDK trace ID 유지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">고유 trace ID · Parquet 행</th>
+<td style="text-align: right;"><strong>3,000개</strong></td>
+<td style="text-align: right;"><strong>1,500개</strong></td>
+</tr>
+<tr>
+<th scope="row">전체 스팬</th>
+<td style="text-align: right;">10,500개</td>
+<td style="text-align: right;">10,500개</td>
+</tr>
+<tr>
+<th scope="row">Tempo 완료 블록</th>
+<td style="text-align: right;">2,654,177 B</td>
+<td style="text-align: right;">2,452,012 B</td>
+</tr>
+</tbody>
+</table></div>
+<p>완료 블록 크기도 로컬에서 7.62% 줄었습니다. 당시 상용에서 요청이 갈라진 비율은 확인되지 않아 이 차이를 운영 저장량에 적용하지 않았습니다.</p>
+<details class="story-proof" open=""><summary>로컬 완료 블록 세 쌍의 파일별 크기</summary>
+<div class="story-scroll" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">완료 블록 파일 · 3쌍 합계</th>
+<th scope="col" style="text-align: right;">기존 덮어쓰기</th>
+<th scope="col" style="text-align: right;">SDK trace ID 유지</th>
+<th scope="col" style="text-align: right;">감소</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row"><code>data.parquet</code></th>
+<td style="text-align: right;">2,345,786 B</td>
+<td style="text-align: right;">2,143,630 B</td>
+<td style="text-align: right;"><strong>202,156 B</strong></td>
+</tr>
+<tr>
+<th scope="row">인덱스 <code>index</code></th>
+<td style="text-align: right;">126 B</td>
+<td style="text-align: right;">126 B</td>
+<td style="text-align: right;">0 B</td>
+</tr>
+<tr>
+<th scope="row">Bloom filter <code>bloom-0</code></th>
+<td style="text-align: right;">307,272 B</td>
+<td style="text-align: right;">307,272 B</td>
+<td style="text-align: right;">0 B</td>
+</tr>
+<tr>
+<th scope="row"><code>meta.json</code></th>
+<td style="text-align: right;">993 B</td>
+<td style="text-align: right;">984 B</td>
+<td style="text-align: right;">9 B</td>
+</tr>
+</tbody>
+</table></div></details>
+</section>
+<section class="story-start" id="trace-investigation-example"><h2>상담 API의 504와 DB 호출 기한</h2><p>상담 요청이 504로 끝났다는 기록만으로는 어느 호출에서 지연됐는지 알기 어렵습니다. 로컬에서 DB 쿼리의 실행 기한을 넘기는 요청을 만들고 HTTP 응답과 연결했습니다.</p></section>
+<section class="story-step" id="consultation-span"><h3>상담 요청 한 건에 연결된 쿼리</h3>
+<p>로컬에서 합성 요청 <code>POST /consultations</code> 한 건을 보냈습니다. 먼저 메트릭에서 5xx가 발생한 구간을 찾고, 해당 요청의 Trace ID로 API 처리와 SQLite 호출을 함께 열었습니다.</p>
+</section>
+<section class="story-step" id="query-deadline"><h3>50ms 기한에서 중단된 SQLite 쿼리</h3>
+<p>같은 요청 안에서 SQLite 쿼리가 50ms 기한에 걸려 중단된 뒤 HTTP 504가 기록됐습니다. 이 재현에서는 쿼리 실행 구간에서 기한을 소진했습니다. 실제 장애를 조사할 때도 메트릭으로 시간대를 좁힌 뒤 요청별 기록에서 어느 호출이 먼저 중단됐는지 확인합니다.</p>
+</section>
+<section class="story-start" id="performance"><span aria-hidden="true" class="story-alias" id="사이드카-분리와-라우트-정규화를-비교했다"></span><span aria-hidden="true" class="story-alias" id="원본-url-라벨과-스크레이프의-영향을-확인했다"></span><span aria-hidden="true" class="story-alias" id="performance-tab"></span><h2>메트릭 수집 중 API 지연의 로컬 재현</h2><p>같은 API를 호출하면서 메트릭 수집을 끄자 지연이 줄었습니다. 수집을 계속하면서도 같은 요청을 빠르게 처리할 수 있는지 확인하려고 시계열을 나누는 라벨을 바꿨습니다.</p></section>
+<section class="story-step" id="series"><h3>검색 조건마다 생기는 시계열</h3>
+<p>예를 들어 같은 검색 API에서 날짜만 하루 바꿔도 원본 URL을 라벨로 쓰면 새 시계열이 생깁니다. 검색어까지 달라지면 같은 라우트에 시계열이 계속 늘어납니다. 수집기가 <code>/metrics</code>를 요청할 때마다 앱은 누적된 값을 전부 문자열로 만듭니다.</p>
+</section>
+<section class="story-step" id="scrape"><h3>사이드카에서도 남은 직렬화 비용</h3>
+<p>수집기를 사이드카에 두면 읽는 프로세스는 분리됩니다. 응답을 만드는 일은 여전히 API 서버가 맡습니다. 같은 프로세스에서 수집만 멈추자 성공 응답의 p95가 14.37초에서 96.26ms로 줄었습니다. 다음에는 수집을 켠 채 앱이 만들어야 할 응답을 줄였습니다.</p>
+</section>
+<section class="story-step" id="normalized"><h3>라우트 정규화 후 메트릭 응답 59.3MB에서 0.26MB로</h3>
+<p>퇴사 후 로컬 합성 환경에서 원본 URL 키 9만 개를 누적한 조건과 라우트 템플릿으로 묶은 조건을 대조했습니다. 10초마다 수집하면서 각 조건에서 업무 API를 60번씩 호출했습니다.</p>
+<div class="story-scroll" tabindex="0"><table class="obs-table">
+<thead>
+<tr>
+<th scope="col">수집 조건</th>
+<th scope="col" style="text-align: right;">성공 응답 p95</th>
+<th scope="col" style="text-align: right;">API 타임아웃</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">원본 URL 누적 · 스크레이프 시작 전</th>
+<td style="text-align: right;">89.32 ms</td>
+<td style="text-align: right;">0/60</td>
+</tr>
+<tr>
+<th scope="row">원본 URL · 10초마다 수집</th>
+<td style="text-align: right;"><strong>14.37초</strong></td>
+<td style="text-align: right;"><strong>10/60</strong></td>
+</tr>
+<tr>
+<th scope="row">같은 프로세스에서 스크레이프 중단</th>
+<td style="text-align: right;">96.26 ms</td>
+<td style="text-align: right;">0/60</td>
+</tr>
+<tr>
+<th scope="row">라우트 템플릿 · 10초마다 수집</th>
+<td style="text-align: right;"><strong>132.41 ms</strong></td>
+<td style="text-align: right;">0/60</td>
+</tr>
+</tbody>
+</table></div>
+<p>라우트 단위로 묶자 메트릭 응답은 0.26MB로 줄었고, API 타임아웃도 60건 중 10건에서 0건으로 줄었습니다. 이 결과를 근거로 요청별 검색 조건은 로그에 남기고 시계열에는 라우트만 쓰는 방식을 택했습니다.</p>
+</section>
+<aside aria-label="참고 자료" class="story-links">
+<a href="https://opentelemetry.io/docs/concepts/context-propagation/" rel="noopener noreferrer">OpenTelemetry 컨텍스트 전파</a>
+<a href="https://grafana.com/docs/tempo/latest/operations/schema/" rel="noopener noreferrer">Tempo Parquet 스키마</a></aside></div>
+<nav class="case-chapter-nav observability-references" aria-label="연관 사례">
+<a href="/jeonneungit/case-observability/">상용 Grafana 502 복구로 돌아가기</a>
+        </nav></article>
+    </div>
+  </main>
+  <footer><span>서형석 · Backend Engineer</span><a href="/jeonneungit/#workload-right-sizing">대표 프로젝트</a></footer>
+  <script src="/jeonneungit/app.js?v=20261204-4"></script>
+  <script src="/jeonneungit/case-prose.js?v=2"></script>
+<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
+</html>

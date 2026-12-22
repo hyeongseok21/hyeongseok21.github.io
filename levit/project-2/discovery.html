@@ -26,12 +26,12 @@
 <a href="/levit/project-2/contracts.html">옵션 보정</a>
 </nav>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
-<a href="#discovery-diagnosis">연결 경로를 바꾼 뒤에도 남은 빈 슬롯</a>
+<a href="#discovery-diagnosis">동시 요청 상한 256건, 추정 평균 29건</a>
 <a href="#batch-wait">마지막 응답 하나에 묶인 199개 슬롯</a>
 <a href="#shared-slots">묶음이 달라도 함께 쓰는 실행 슬롯</a>
 <a href="#adaptive-concurrency">슬롯 공유 후 처리량 중앙값 분당 1,634건</a></nav>
 <div class="case-prose story-flow" id="case-story">
-<section class="story-step" id="discovery-diagnosis"><span aria-hidden="true" class="story-alias" id="related"></span><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="where"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><h2>연결 경로를 바꾼 뒤에도 남은 빈 슬롯</h2>
+<section class="story-step" id="discovery-diagnosis"><span aria-hidden="true" class="story-alias" id="related"></span><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="where"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><h2>동시 요청 상한 256건, 추정 평균 29건</h2>
 <p>판매처를 검색하는 워커의 외부 연결 경로를 바꾼 뒤에도 처리량은 분당 약 280건이었습니다. 요청 하나가 머문 시간은 평균 6.2초였습니다. 이 두 값에 리틀의 법칙을 적용하면 동시에 처리 중인 요청 수를 추정할 수 있습니다.</p>
 <p class="story-formula">분당 280건 ÷ 60초 × 6.2초 ≈ 29건</p>
 <p>체류 시간에 재시도나 내부 대기가 얼마나 포함됐는지 알 수 없었습니다. 그래서 29건을 실제 연결 수로 단정하지 않고, 워커가 다음 검색어를 꺼내는 시점을 확인했습니다.</p>
