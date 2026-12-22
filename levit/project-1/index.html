@@ -15,7 +15,7 @@
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=3"/>
+<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=4"/>
 </head>
 <body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -277,116 +277,58 @@
 </section>
 <a class="stage-next" data-stage="execution" data-open="contract" href="#contract">02　HTTP 요청 성공률부터 비교 가능률까지 <span aria-hidden="true">→</span></a>
 <section class="story-step" data-stage="contract" id="contract"><span aria-hidden="true" class="story-alias" id="tab-contract"></span><span aria-hidden="true" class="story-alias" id="panel-contract"></span>
-<h2>HTTP 요청 성공률 → 성공 판정률 → 비교 가능률</h2>
-<p>네이버 조회가 막혔을 때 재시도를 생략하면 최저가를 확인할 수 있는 상품의 비율이 높아질지 실험했습니다. 개발 환경에서 파드 한 대로 같은 카탈로그 200건을 한 번에 8건씩 처리했습니다. 재시도를 생략하자 시간당 환산 처리량은 1,761건에서 2,685건으로 <strong>52% 늘었지만, 비교 가능률은 두 조건 모두 21.5%</strong>였습니다.</p>
-<p>요청을 더 많이 보내면 일부 판매처에서 차단과 타임아웃이 늘어 오히려 가격을 확인하기 어려워졌습니다. 어디서 검증이 막히는지 찾기 위해 응답을 받은 요청, 가격을 판정한 상품, 최저가를 비교할 수 있는 카탈로그를 따로 셌습니다.</p>
-<dl class="metric-defs" id="metric-design">
-<div><dt>HTTP 요청 성공률</dt><dd>정상 응답 수 <span>÷</span> 재시도를 포함한 실제 HTTP 요청 수</dd></div>
-<div><dt>성공 판정률</dt><dd>가격이나 판매 상태를 판정한 건수 <span>÷</span> 관측 대상 상품 옵션(SKU)과 구매 경로의 조합 수</dd></div>
-<div><dt>비교 가능률</dt><dd>최저가 비교가 가능한 카탈로그 수 <span>÷</span> 전체 관측 대상 카탈로그 수</dd></div>
-</dl>
+<span class="metric-step">HTTP 요청 성공률 → 성공 판정률 → 비교 가능률</span>
+<h2>처리량 52% 증가, 비교 가능률 21.5% 유지</h2>
+<p>시간당 카탈로그 1만 건을 관측할 수 있게 됐지만, 실제로 최저가를 검증할 수 있는 상품은 처리량에 비례해 늘지 않았습니다.</p>
+<p>개발 환경에서 같은 카탈로그 200건을 대상으로 네이버 조회 재시도를 생략했습니다. 시간당 환산 처리량은 1,761건에서 2,685건으로 늘었지만 <strong>비교 가능률은 두 조건 모두 21.5%</strong>였습니다. 동시 요청을 늘렸을 때는 일부 판매처에서 차단과 타임아웃이 늘어 오히려 가격을 확인하기 어려워졌습니다.</p>
+<p>검증이 어디서 막히는지 찾기 위해 요청, 상품 옵션, 카탈로그별로 성공 조건을 나눴습니다.</p>
+<table class="price-example" id="metric-design">
+<caption>세 지표의 판정 단위와 성공 조건</caption>
+<thead><tr><th scope="col">지표</th><th scope="col">판정 단위</th><th scope="col">성공 조건</th></tr></thead>
+<tbody>
+<tr><th scope="row">HTTP 요청 성공률</th><td>HTTP 요청</td><td>정상 응답 수신</td></tr>
+<tr><th scope="row">성공 판정률</th><td>상품 옵션(SKU) × 구매 경로</td><td>가격 또는 판매 상태 확인</td></tr>
+<tr><th scope="row">비교 가능률</th><td>카탈로그</td><td>고객이 본 최저가와 비교 가능</td></tr>
+</tbody></table>
 </section>
 <section class="story-step" data-stage="contract" id="transport-quality">
-<span class="metric-step">HTTP 요청 성공률 → 성공 판정률</span>
-<h2>정상 응답에도 빠진 가격과 혜택</h2>
-<p>판매처에서 정상 응답을 받아도 가격이나 혜택 정보가 빠지면 고객이 낼 금액을 알 수 없습니다. 반대로 같은 상품을 세 번 요청해 마지막에만 정상 응답으로 가격을 얻었다면, HTTP 요청은 세 번 중 한 번만 성공해도 상품 한 건의 판정은 끝납니다.</p>
-<p>실패를 판매처별로 나눠 보니 같은 요청을 반복해도 해결되지 않는 경우가 있었습니다. 쿠팡에서 403이 계속 돌아올 때는 조회 경로를 바꿨습니다. 응답은 오는데 가격을 읽지 못한 판매처에는 추출 규칙을 추가했습니다. 혜택 정보가 빠진 경우는 혜택이 없다고 확인한 경우와 구분했습니다.</p>
-<p>품절·삭제·단종이 확인되면 최저가 후보에서 제외할 근거가 생깁니다. 이런 건은 판정 성공으로 세고, 차단이나 파싱 실패는 미확정으로 남겼습니다. <strong>재시도마다 요청을 세되, 판정은 SKU와 구매 경로 한 쌍에 한 번만</strong> 셌습니다.</p>
-</section>
-<section class="story-step" data-stage="contract" id="valid-observation">
-<h2>실시간 판정에서 제외한 캐시 가격</h2>
-<p>9월 16일 카탈로그 3,000건을 점검했을 때 쿠팡 가격 4,408건을 캐시로 보완했습니다. 같은 실행에서 가격을 확보한 비율은 46.6%였지만, 네이버 캐시만 허용하던 기존 기준으로는 22.9%만 인정됐습니다.</p>
-<p>허용하는 캐시를 늘리면 가격을 제공할 수 있는 건수는 늘어납니다. 그만큼 직접 조회에 실패한 판매처가 통계에서 가려집니다. 기존 지표를 남겨 전후를 비교하고, <strong>실제로 제공할 수 있는 가격과 방금 직접 확인한 가격</strong>을 따로 집계했습니다. 다른 경로로 가격을 복구해도 최초 실패 사유와 최종 출처를 함께 저장했습니다.</p>
-</section>
-<section class="story-step" data-stage="contract" id="retry-scope">
-<h2>재조회로 가격을 확인한 178건</h2>
-<p>판정을 끝내지 못한 카탈로그를 모두 다시 읽을 시간은 부족했습니다. 처음에는 SKU 하나만 더 확인하면 되는 경우부터 골랐습니다. 최근 5만 건을 살피니 실패 사례의 46%는 두 개 이상의 SKU가 문제였습니다. 여러 SKU가 빠진 카탈로그도 재조회 대상에 넣고, 누락이 적은 순서로 조회했습니다.</p>
-<p>서로 다른 시점의 가격이 한 순위표에 섞이지 않도록 카탈로그 단위로 다시 읽었습니다. 9월 21일 14시 회차에서는 1만 건 중 383건을 다시 조회해 178건에서 누락된 가격을 모두 확보했습니다. <strong>가격을 판정할 수 있는 카탈로그는 7,867건에서 8,045건으로 늘었습니다.</strong> 이 중 몇 건에서 최저가까지 확정할 수 있는지는 따로 확인해야 했습니다.</p>
+<h2>HTTP 요청 성공률과 성공 판정률의 분리</h2>
+<p>정상 응답을 받아도 가격이나 혜택 정보가 빠지면 고객이 낼 금액을 알 수 없습니다. 반대로 품절이나 단종을 확인하면 가격을 얻지 못해도 최저가 후보에서 제외할 수 있습니다.</p>
+<p>HTTP 요청은 재시도할 때마다 세고, <strong>가격이나 판매 상태는 SKU와 구매 경로 한 쌍에 한 번만</strong> 판정했습니다. 판정에 실패한 원인에 따라 대응도 달리했습니다.</p>
+<table class="price-example">
+<caption>상품 판정을 막은 원인별 대응</caption>
+<thead><tr><th scope="col">실패 원인</th><th scope="col">대응</th></tr></thead>
+<tbody>
+<tr><th scope="row">판매처 차단·타임아웃</th><td>판매처별 Circuit Breaker로 장애 격리, 조회 경로 전환</td></tr>
+<tr><th scope="row">가격·혜택 추출 실패</th><td>판매처별 추출 규칙 보완</td></tr>
+<tr id="retry-scope"><th scope="row">일부 SKU 관측 실패</th><td>누락된 SKU가 적은 카탈로그부터 선택적으로 재조회</td></tr>
+</tbody></table>
+<p id="valid-observation">캐시로 가격을 보완하면 판정 가능한 상품은 늘어나지만 직접 조회 실패가 가려집니다. 실시간으로 확인한 가격과 캐시로 보완한 가격을 따로 집계했습니다.</p>
+<p>판매처별 장애를 격리하고 조회 경로를 보완한 뒤 야간 회차에서 <strong>성공 판정률이 75~80%대로 회복됐습니다.</strong></p>
 </section>
 <section class="story-step" data-stage="contract" id="winner-gaps">
-<span class="metric-step">성공 판정률 → 비교 가능률</span>
-<h2>배송비 미확인으로 보류한 1,937건</h2>
-<p>SKU별로 판정을 마쳐도 가장 싼 판매처를 정하지 못하는 경우가 있었습니다. 9월 23일 18시 회차 9,300건을 다시 나눠 보니 2,843건은 관측이 끝나지 않았고, <strong>1,937건은 배송비에 따라 최저가가 바뀔 수 있었습니다.</strong></p>
-<p>두 경우를 같은 실패로 묶으면 가격을 이미 읽은 후보에도 재시도 예산을 씁니다. 관측이 덜 끝난 카탈로그는 다시 읽을 대상으로 분리하고, 배송비가 빠진 카탈로그는 그 값이 실제 순위를 바꿀 수 있는지부터 확인했습니다.</p>
-</section>
-<section class="story-step" data-stage="contract" id="display-basis">
-<h2>같은 상품·같은 구매 경로의 가격만 비교</h2>
-<p>개별 판매처에서 가격을 얻어도 기준 가격이 다르면 비교가 어긋납니다. 표본 788건 중 7.4%에서 저장된 최저가와 고객이 본 금액이 달랐습니다. 화면과 같은 규칙으로 품절 상품과 오래된 가격을 빼고 배송비를 더했습니다.</p>
-<p id="comparison-identity">같은 옵션도 가격 비교 사이트를 거치면 제휴 할인을 받을 수 있습니다. 어제는 제휴가를 저장하고 오늘은 쇼핑몰에 바로 접속하면 할인액만큼 가격이 오른 것처럼 보입니다. 구매 경로가 달랐던 SKU 2,779건에서 가격 차이는 평균 8.9%였습니다.</p>
-<p>판매처·상품·옵션을 맞춘 다음 저장된 구매 경로와 일치하는 응답이 하나일 때만 비교했습니다. 없거나 둘 이상이면 판정을 보류했습니다.</p>
-<figure class="section-visual"><img alt="기준 원장과 재관측 결과에서 판매처·상품·옵션 식별자를 같은 형식으로 맞췄습니다." decoding="async" height="159" src="/levit/assets/editorial/offer-identity.svg" width="340"/></figure>
-<details class="story-proof" open><summary>혜택이 불분명한 옵션은 양쪽 모두 기본가로 비교</summary>
-<div class="story-scroll" tabindex="0"><pre><code>if (!determinate(stored.path.benefitState) ||
-    !determinate(live.path.benefitState)) {
-  unfoldKeys.add(stored.path.skuKey);
-}
-
-effectivePrice = unfoldKeys.has(skuKey)
-  ? basePrice
-  : effectivePrice;</code></pre></div>
-</details>
-</section>
-<section class="story-step" data-stage="contract" id="comparison-price"><span aria-hidden="true" class="story-alias" id="price-delivery-bound"></span>
-<h2>상품가만으로 탈락한 후보</h2>
-<p>한 판매처에서 배송비까지 <strong>12,000원</strong>에 살 수 있다고 가정해 보겠습니다. 다른 판매처의 배송비가 하나라도 빠지면 최저가를 확정할 수 없다고 봤습니다. 그런데 상품가만 13,000원이라면 배송비를 더 계산할 필요가 없습니다.</p>
-<table class="price-example">
-<caption>최저 결제액 12,000원 기준 · 다른 판매처의 배송비 미확인</caption>
-<thead><tr><th scope="col">상품가</th><th scope="col">판정</th><th scope="col">이유</th></tr></thead>
-<tbody>
-<tr><th scope="row">13,000원</th><td>제외</td><td>무료 배송이어도 1,000원 더 비쌉니다.</td></tr>
-<tr><th scope="row">12,000원</th><td>보류</td><td>무료 배송이면 동률입니다.</td></tr>
-<tr><th scope="row">11,000원</th><td>보류</td><td>배송비가 1,000원 미만이면 더 쌉니다.</td></tr>
-</tbody></table>
-<p>동률이나 역전이 가능할 때만 배송비 확인을 기다렸습니다. 별도 표본 1,000건에서 최저가를 판정할 수 있는 건수가 <strong>130건에서 425건</strong>으로 늘었습니다.</p>
+<h2>성공 판정률과 비교 가능률의 분리</h2>
+<p>개별 상품의 가격을 확보해도 가장 싼 판매처를 정하지 못하는 경우가 남았습니다. 같은 상품도 구매 경로에 따라 제휴 할인이 달랐고, 배송비를 확인하지 못한 판매처가 한 곳만 있어도 최저가 판정을 보류했습니다. 한 회차에서 관측한 카탈로그 9,300건 중 <strong>1,937건</strong>은 배송비에 따라 순위가 바뀔 수 있었습니다.</p>
+<span aria-hidden="true" class="story-alias" id="display-basis"></span>
+<p id="comparison-identity">저장 가격과 재관측 가격은 판매처·상품·옵션·구매 경로가 같을 때만 비교했습니다. 배송비는 동률이나 역전이 가능할 때만 추가로 확인했습니다.</p>
+<span aria-hidden="true" class="story-alias" id="price-delivery-bound"></span>
+<p id="comparison-price">예를 들어 현재 최저 결제액이 12,000원이라면 상품가가 13,000원인 후보는 무료 배송이어도 순위를 뒤집을 수 없습니다. 이 기준을 적용한 별도 표본 1,000건에서 최저가를 판정할 수 있는 카탈로그가 <strong>130건에서 425건</strong>으로 늘었습니다.</p>
 </section>
 <section class="story-step" data-stage="contract" id="comparison-completeness"><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="comparison-events"></span>
-<h2>비교 가능한 카탈로그 730건 → 673건 → 721건</h2>
-<p>구매 가능한 상품만 남기자 비교할 수 있는 카탈로그가 오히려 줄었습니다. 9월 22~23일 같은 카탈로그 1,000건에 세 가지 기준을 적용한 기록을 대조했습니다. 최저가 상품과 가격이 각각 유지됐는지 바뀌었는지 구분할 수 있을 때만 비교 가능으로 셌습니다.</p>
+<h2>비교 가능률 50%대 → 약 70%</h2>
+<p>구매할 수 없는 상품을 제외하자 오히려 비교 가능한 카탈로그가 줄었습니다. 별도로 뽑은 카탈로그 1,000건에 세 가지 기준을 적용해 고객이 본 최저가를 재현할 수 있는지 확인했습니다.</p>
 <table class="price-example replay-table">
-<caption>동일 파일럿 표본에서 비교 기준만 바꾼 결과</caption>
-<thead><tr><th scope="col">최저가 판정 기준</th><th scope="col">비교 가능</th><th scope="col">직전 대비</th></tr></thead>
+<caption>동일한 파일럿 표본 1,000건의 재판정 결과</caption>
+<thead><tr><th scope="col">판정 기준</th><th scope="col">비교 가능</th></tr></thead>
 <tbody>
-<tr><th scope="row">기존에 표시한 최저가와 재조회 결과 비교</th><td>730건</td><td>—</td></tr>
-<tr><th scope="row">구매 가능한 상품만 남기고 상품가순으로 재선정</th><td>673건</td><td>−57건</td></tr>
-<tr><th scope="row">화면과 같은 배송비 포함 총액순, 동가면 구매 URL순</th><td>721건</td><td>+48건</td></tr>
+<tr><th scope="row">기존 최저가 기준</th><td>730건</td></tr>
+<tr><th scope="row">구매 가능한 상품만 남기고 상품가순으로 재선정</th><td>673건</td></tr>
+<tr><th scope="row">고객 화면과 동일하게 배송비 포함 총액순으로 정렬</th><td>721건</td></tr>
 </tbody></table>
-<p>기존 최저가 상품을 더는 살 수 없거나 조회하지 못한 경우 등을 구분하면서 57건을 제외했습니다. 화면의 정렬 규칙까지 맞추자 52건이 새로 들어오고 4건이 빠졌습니다. <strong>처음보다 9건 적어도 고객이 본 순위를 재현할 수 있는 기준</strong>을 택했습니다.</p>
-</section>
-<section class="story-step" data-stage="contract" id="quality-gates">
-<h2>비교 가능률 31.1% 회차의 배송비 누락</h2>
-<p>운영에서는 같은 회차에 두 기준을 따로 적용했습니다. 성공 판정률이 80%에 못 미치면 판매처별 차단과 파싱 실패를 확인했습니다. 판정은 충분한데 비교 가능률이 70%에 못 미치면 상품·옵션 연결과 배송비, 구매 경로를 다시 대조했습니다.</p>
-<p>9월 28일 오전 6시 회차에서 비교 가능률이 31.1%로 떨어졌습니다. 판매처별로 원인을 나눠 보니 쿠팡 등에서 배송비가 빠졌고 네이버 조회 실패도 섞여 있었습니다. 고객 화면은 배송비를 새로 읽지 못하면 이전 값을 사용했습니다. 검증에도 같은 규칙을 적용하되, 이전 배송비를 쓴 건은 캐시로 표시했습니다.</p>
-<p>구매 경로와 배송비 기준을 맞추고, 캐시를 허용한 경로에서는 구매 조건이 같고 수집한 지 24시간 이내인 값만 사용했습니다. 이 변경을 함께 적용한 운영 집계에서 <strong>카탈로그 비교 가능률은 50%대에서 약 70%</strong>로 올랐습니다. 앞선 1,000건 파일럿과는 별도 집계입니다.</p>
-</section>
-<section class="story-step" data-stage="contract" id="price-identity-test"><span aria-hidden="true" class="story-alias" id="contract-deep-dive"></span>
-<h2>가격 변동 분석에는 직접 조회한 값만 사용</h2>
-<p>오늘 가져온 캐시 가격이 어제 저장한 가격과 같으면, 그사이에 실제 가격이 바뀌었는지는 알 수 없습니다. 표시가를 검증할 때 허용한 캐시도 재수집 순위를 정할 때는 제외했습니다.</p>
-
-<details class="story-proof" open><summary>표시가 검증에만 허용한 캐시</summary>
-<figure class="measurement-branches">
-<figcaption><strong>관측·비교 기록</strong><span>상품·옵션 · 가격 출처 · 관측 시각 · 판정 결과</span></figcaption>
-<ul>
-<li>
-<strong>운영 품질 평가</strong>
-<p>직접 관측과 허용된 제3자 가격·기한 내 캐시를 구분해 집계합니다.</p>
-<p><b>지표</b> HTTP 요청 성공률 · 성공 판정률 · 비교 가능률</p>
-</li>
-<li>
-<strong>재관측 정책 분석</strong>
-<p>기준가와 재관측가가 모두 직접 관측된 비교 판정으로 제한합니다.</p>
-<p><b>지표</b> 경과 시간별 판매처 교체와 동일 상품의 가격 변동</p>
-</li>
-</ul>
-</figure>
-<div class="story-scroll" tabindex="0"><table class="paper-table contract-table">
-<thead><tr><th>판정 상태</th><th>성립 조건</th><th>사용 범위</th></tr></thead>
-<tbody>
-<tr><td><code>phase2Complete</code></td><td>선정된 모든 SKU가 이번 측정 시간 안에 처리 완료</td><td>실시간 지연과 현재 최저가 분석</td></tr>
-<tr><td><code>metricValid</code></td><td>모든 SKU가 직접 관측 또는 유효기간 내 캐시 가격 근거 보유</td><td>서비스 표시가 정확도 감사</td></tr>
-<tr><td><code>effectiveWinnerComparable</code></td><td>모든 SKU를 직접 조회하고 두 시점의 최저가 상품을 식별</td><td>최저가 판매처와 가격의 변동 분석</td></tr>
-</tbody>
-</table></div>
-</details>
+<p>최종 비교 가능 건수는 처음보다 9건 줄었습니다. 그래도 고객이 본 최저가를 재현할 수 있는 기준을 채택했습니다.</p>
+<p id="quality-gates">구매 경로를 맞추고 배송비 하한을 적용한 뒤, 구매 조건이 같은 경우에만 24시간 이내의 캐시로 가격을 보완했습니다. 이 변경을 함께 적용한 별도 운영 집계에서 <strong>비교 가능률은 50%대에서 약 70%</strong>로 올랐습니다.</p>
+<span aria-hidden="true" class="story-alias" id="contract-deep-dive"></span>
+<p id="price-identity-test">이후 성공 판정률 80%와 비교 가능률 70%를 독립적인 운영 기준으로 관리했습니다. 재수집 순위를 정할 때는 캐시가 실제 가격 변화를 가리지 않도록 두 시점 모두 직접 확인한 가격만 사용했습니다.</p>
 </section>
 <aside data-stage="contract" aria-label="참고 자료" class="story-links">
 <a href="https://arxiv.org/abs/cs/0204046" rel="noopener noreferrer">Optimal Aggregation Algorithms for Middleware</a>

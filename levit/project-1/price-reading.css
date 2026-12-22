@@ -13,9 +13,11 @@ body.case-reading .price-example :is(th,td) {
   font-variant-numeric:tabular-nums;vertical-align:middle;
 }
 body.case-reading .price-example thead th {background:#f1f5fc;color:#274878}
-body.case-reading .price-example tbody th {white-space:nowrap;font-weight:620}
-body.case-reading .price-example tbody td:nth-child(2) {white-space:nowrap;color:#805727;font-weight:650}
-body.case-reading .price-example tbody tr:first-child td:nth-child(2) {color:#14725b}
+body.case-reading .price-example tbody th {font-weight:620;color:#243e62}
+body.case-reading .price-example :is(td,th) {overflow-wrap:anywhere;white-space:normal}
+body.case-reading .price-example.replay-table :is(td,th):last-child {
+  text-align:right;white-space:nowrap;color:#243e62;font-weight:650;
+}
 body.case-reading .story-flow details.story-proof > p {line-height:1.8;word-break:keep-all}
 @media (max-width:42rem) {
   body.case-reading .story-flow table.price-example {font-size:.9rem}
@@ -76,29 +78,22 @@ body.case-reading .article .stage-next {
   text-decoration:none;word-break:keep-all;
 }
 body.case-reading .article .stage-next:hover {text-decoration:underline}
-body.case-reading .article .metric-defs,body.case-reading .article .observation-path {
+body.case-reading .article .observation-path {
   padding:0 1.2rem;list-style:none;margin:1.35rem 0;background:#f3f7fc;border-radius:.6rem;
 }
-body.case-reading .article :is(.metric-defs > div,.observation-path > li) {
-  display:grid;grid-template-columns:9.35rem minmax(0,1fr);gap:.65rem;padding:.86rem 0;
+body.case-reading .article .observation-path > li {
+  display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.65rem;padding:.86rem 0;
   font-size:.96rem;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;margin:0;
 }
-body.case-reading .article .observation-path > li {grid-template-columns:6rem minmax(0,1fr)}
-body.case-reading .article :is(.metric-defs > div,.observation-path > li) + :is(div,li) {border-top:1px solid #d7e2f1}
-.metric-defs dt,.observation-path b {color:#234c88;font-weight:680}
-.metric-defs dd {margin:0}
-.metric-defs dd span {font-weight:700;color:#2457a1}
-body.case-reading .article .story-flow table.replay-table tbody th {white-space:normal;font-weight:500}
-body.case-reading .article .story-flow table.replay-table :is(td,thead th) {white-space:nowrap;color:#243e62}
-body.case-reading .article .story-flow table.replay-table :is(td,th):not(:first-child) {text-align:right}
+body.case-reading .article .observation-path > li + li {border-top:1px solid #d7e2f1}
+.observation-path b {color:#234c88;font-weight:680}
 @media (max-width:700px) {
   body.case-reading .article .price-tabs a {font-size:clamp(.8rem,3.7vw,.95rem);min-height:2.8rem}
   body.case-reading .article #overview .overview-list a {grid-template-columns:1.4rem minmax(0,1fr) 1rem;gap:.4rem;padding:1.05rem 0}
   body.case-reading .article #overview .overview-list h2 {font-size:1.08rem}
   body.case-reading .article #overview .overview-list p {font-size:.94rem}
-  body.case-reading .article :is(.metric-defs > div,.observation-path > li) {grid-template-columns:1fr;gap:.16rem}
-  body.case-reading .article .metric-defs,body.case-reading .article .observation-path {padding:0 .85rem}
-  body.case-reading .article .story-flow table.replay-table :is(td,th) {font-size:.88rem;padding:.52rem .25rem}
+  body.case-reading .article .observation-path > li {grid-template-columns:1fr;gap:.16rem}
+  body.case-reading .article .observation-path {padding:0 .85rem}
 }
 @media print {
   body.case-reading .article .price-tabs,body.case-reading .article .stage-next {display:none}
@@ -118,4 +113,9 @@ body.case-reading .article .story-flow table.replay-table :is(td,th):not(:first-
   word-break: keep-all;
 }
 body.case-reading .article .metric-step {display:block;color:#2457a1;font-size:.94rem;font-weight:670;margin-bottom:.4rem}
-body.case-reading .article .metric-step + h2 {margin-top:0}
+body.case-reading .article #case-story [data-stage="contract"] [id] {scroll-margin-top:8rem}
+@media (max-width: 42rem) {
+  body.case-reading .price-example th:first-child {width:35%}
+  body.case-reading #metric-design th:first-child {width:30%}
+  body.case-reading .price-example.replay-table th:first-child {width:auto}
+}
