@@ -429,3 +429,30 @@ body.case-reading .article #case-story [id] {scroll-margin-top:8.6rem;}
   .breaker span {font-size:1em;}
   .budget-track b {font-size:.94em;}
 }
+
+/* Compare each live outcome against the same scheduled observation. */
+#case-story #winner-movements {
+  font-size:clamp(.85rem,3.65vw,.98rem);
+  font-variant-numeric:tabular-nums;
+}
+.movement-start,.movement-row {
+  display:grid;grid-template-columns:1fr 1.16fr 1.2fr;gap:.5em;
+  align-items:center;padding:.78em .7em;word-break:keep-all;
+}
+.movement-start {background:#ebf2fc;color:#224d86;border-radius:.35em;}
+.movement-row {border-bottom:1px solid #dde6f0;}
+.movement-row span {color:#4a5f78;}
+.movement-row strong,.movement-start span:last-child {text-align:right;}
+#case-story .movement-row strong {color:#1758a0;}
+#case-story .movement-row:nth-child(5) strong {color:#116558;}
+#case-story #change-share .window-bars > div {grid-template-columns:5.5rem minmax(0,1fr) 3.2rem;}
+#change-share .window-bars i::before {background:#8297b2;min-width:2px;}
+#change-share .window-bars div:nth-child(-n+2) i::before {background:#2362a9;}
+#change-share .window-bars div:nth-child(2) i::before {background:#197567;}
+@media(max-width:650px){
+  .movement-start,.movement-row {grid-template-columns:1fr auto;gap:.18em .35em;}
+  .movement-start b {grid-row:span 2;}
+  .movement-start span {text-align:right;}
+  .movement-row span {grid-column:1;grid-row:2;font-size:.94em;}
+  .movement-row strong {grid-column:2;grid-row:1/3;}
+}
