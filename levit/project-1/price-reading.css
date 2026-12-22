@@ -16,14 +16,6 @@ body.case-reading .price-example thead th {background:#f1f5fc;color:#274878}
 body.case-reading .price-example tbody th {white-space:nowrap;font-weight:620}
 body.case-reading .price-example tbody td:nth-child(2) {white-space:nowrap;color:#805727;font-weight:650}
 body.case-reading .price-example tbody tr:first-child td:nth-child(2) {color:#14725b}
-body.case-reading article.article .price-notes {
-  display:flex;flex-direction:column;gap:.45rem;align-items:flex-start;
-  border-top:2px solid #b2c5de;border-bottom:1px solid #d3dfea;
-  margin:3.25rem 0 1.2rem;padding:1.15rem 0;scroll-margin-top:6rem;
-}
-body.case-reading article.article .price-notes a {font-size:.95rem;line-height:1.65;color:#2b538a}
-.price-notes a::after {content:" ↘"}
-body.case-reading article.article .price-notes a:hover {text-decoration:underline}
 body.case-reading .story-flow details.story-proof > p {line-height:1.8;word-break:keep-all}
 @media (max-width:42rem) {
   body.case-reading .story-flow table.price-example {font-size:.9rem}
@@ -36,21 +28,6 @@ body.case-reading article.article .story-flow #price-seller-risk .figure-note {f
   body.case-reading article.article .story-flow #policy-evidence :is(picture,img) {display:block;width:100%;max-width:100%;height:auto}
 }
 
-/* Show the three decisions together, even in a single-stage view. */
-body.case-reading .collection-article .collection-header {padding-bottom:0;border:none}
-.price-overview {
-  margin:1.55rem 0 .95rem;list-style:none;padding:1.15rem 0;
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
-  border-block:1px solid var(--collection-rule);
-}
-.price-overview li {padding:0 1rem;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
-.price-overview li+li {border-left:1px solid var(--collection-rule)}
-.price-overview li:first-child {padding-left:0}
-.price-overview li:last-child {padding-right:0}
-.price-overview span,.phase-label {font-size:.82rem;font-weight:680;letter-spacing:-.01em;color:#21509f}
-.price-overview strong {display:block;margin:.4rem 0;font-size:1.04rem;letter-spacing:-.036em;line-height:1.45;color:#142e56}
-.price-overview strong b {white-space:nowrap;font-weight:inherit}
-body.case-reading .article .price-overview p {margin:0;font-size:.92rem;line-height:1.62;color:#45566d;letter-spacing:-.018em}
 body.case-reading .collection-article .price-tabs {
   position:sticky;top:var(--price-header,64px);z-index:10;
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
@@ -62,26 +39,83 @@ body.case-reading .article .price-tabs a {
   border-bottom:3px solid transparent;font-weight:600;color:#465670;
   text-decoration:none;word-break:keep-all;
 }
-body.case-reading .article .price-tabs a[aria-current="true"] {background:#f0f5ff;border-color:#204b9a;color:#153f91;font-weight:720}
+body.case-reading .article .price-tabs a[aria-current="page"] {background:#f0f5ff;border-color:#204b9a;color:#153f91;font-weight:720}
 body.case-reading .article .price-tabs a:hover {background:#f4f7fc;color:#173f87}
 .price-tabs a:focus-visible {outline:2px solid #204b9a;outline-offset:-3px}
-body.case-reading .article .phase-label {display:block;margin-bottom:.38rem}
-body.case-reading .article [data-stage][hidden] {display:none!important}
-body.case-reading .article #case-story {scroll-margin-top:4rem}
+body.case-reading .collection-article .collection-header {border:0;padding-bottom:1.65rem}
+body.case-reading .article [data-stage][hidden],
+body[data-price-view="overview"] a.reading-top {display:none!important}
 body.case-reading .article #case-story [id] {scroll-margin-top:4.5rem}
-body.case-reading .article .story-flow > section[data-stage]:has(.phase-label) {border-top:1px solid #dce4ef;padding-top:2rem}
-body.case-reading article.article .story-flow > section.story-step.stage-first {
-  border-top:none;margin-top:1.8rem;padding-top:0;
+body.case-reading .article #case-story > [tabindex="-1"]:focus {outline:none}
+body.case-reading .article .story-flow > section:is(#execution,#contract,#policy) {margin-top:2rem}
+body.case-reading .article #overview {margin:0;padding:0;border:0}
+body.case-reading .article #overview .project-brief {
+  margin:1.55rem 0 1.3rem;line-height:1.8;word-break:keep-all;color:#2b415b;
 }
-body.case-reading .article #case-story .story-alias {scroll-margin-top:4.5rem}
-@media (max-width:700px){
-  .price-overview {grid-template-columns:1fr;margin:.95rem 0 .5rem;padding:.3rem 0}
-  .price-overview li {display:grid;grid-template-columns:6.65rem 1fr;align-items:baseline;padding:.65rem 0}
-  .price-overview li+li {border-left:0;border-top:1px solid #e3eaf3}
-  .price-overview strong {margin:0;font-size:1rem}
-  body.case-reading .article .price-overview p {grid-column:1/-1;font-size:.9rem;line-height:1.5;margin-top:.28rem}
-  body.case-reading .article .price-tabs a {font-size:clamp(.79rem,3.54vw,.93rem);min-height:2.8rem}
+body.case-reading .article #overview .overview-list {list-style:none;margin:0;padding:0}
+body.case-reading .article #overview .overview-list li {padding:0;margin:0;border-top:1px solid #dbe3ef}
+body.case-reading .article #overview .overview-list a {
+  display:grid;grid-template-columns:2rem minmax(0,1fr) 1.4rem;gap:.8rem;
+  align-items:baseline;color:#19396b;padding:1.23rem 0;text-decoration:none;
 }
-@media print{
-  body.case-reading .article .price-tabs {display:none}
+body.case-reading .article #overview .overview-list a:hover,
+body.case-reading .article #overview .overview-list a:focus-visible {background:#f4f8ff}
+body.case-reading .article #overview .overview-list .step-no {font-size:.94rem;font-weight:700;color:#315ba4;font-variant-numeric:tabular-nums}
+body.case-reading .article #overview .overview-list h2 {
+  font-size:1.22rem;font-weight:720;letter-spacing:-.032em;line-height:1.5;margin:0;padding:0;
+  word-break:keep-all;color:#193561;border:0;text-wrap:balance;
 }
+body.case-reading .article #overview .overview-list p {
+  color:#43546a;margin:.4rem 0 0;font-size:1rem;letter-spacing:-.016em;
+  word-break:keep-all;overflow-wrap:anywhere;line-height:1.72;
+}
+body.case-reading .article #overview .overview-list p strong {font-weight:650;color:#233e65}
+body.case-reading .article .stage-next {
+  display:flex;align-items:center;justify-content:space-between;padding:1.25rem 0;gap:1rem;
+  border-top:1px solid #d2dce8;color:#1d4e9a;font-weight:650;margin-top:2rem;
+  text-decoration:none;word-break:keep-all;
+}
+body.case-reading .article .stage-next:hover {text-decoration:underline}
+body.case-reading .article .metric-defs,body.case-reading .article .observation-path {
+  padding:0 1.2rem;list-style:none;margin:1.35rem 0;background:#f3f7fc;border-radius:.6rem;
+}
+body.case-reading .article :is(.metric-defs > div,.observation-path > li) {
+  display:grid;grid-template-columns:9.35rem minmax(0,1fr);gap:.65rem;padding:.86rem 0;
+  font-size:.96rem;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;margin:0;
+}
+body.case-reading .article .observation-path > li {grid-template-columns:6rem minmax(0,1fr)}
+body.case-reading .article :is(.metric-defs > div,.observation-path > li) + :is(div,li) {border-top:1px solid #d7e2f1}
+.metric-defs dt,.observation-path b {color:#234c88;font-weight:680}
+.metric-defs dd {margin:0}
+.metric-defs dd span {font-weight:700;color:#2457a1}
+body.case-reading .article .story-flow table.replay-table tbody th {white-space:normal;font-weight:500}
+body.case-reading .article .story-flow table.replay-table :is(td,thead th) {white-space:nowrap;color:#243e62}
+body.case-reading .article .story-flow table.replay-table :is(td,th):not(:first-child) {text-align:right}
+@media (max-width:700px) {
+  body.case-reading .article .price-tabs a {font-size:clamp(.8rem,3.7vw,.95rem);min-height:2.8rem}
+  body.case-reading .article #overview .overview-list a {grid-template-columns:1.4rem minmax(0,1fr) 1rem;gap:.4rem;padding:1.05rem 0}
+  body.case-reading .article #overview .overview-list h2 {font-size:1.08rem}
+  body.case-reading .article #overview .overview-list p {font-size:.94rem}
+  body.case-reading .article :is(.metric-defs > div,.observation-path > li) {grid-template-columns:1fr;gap:.16rem}
+  body.case-reading .article .metric-defs,body.case-reading .article .observation-path {padding:0 .85rem}
+  body.case-reading .article .story-flow table.replay-table :is(td,th) {font-size:.88rem;padding:.52rem .25rem}
+}
+@media print {
+  body.case-reading .article .price-tabs,body.case-reading .article .stage-next {display:none}
+}
+.story-step .price-compare {
+  --pc-ink: var(--reading-title, #192632);
+  --pc-muted: var(--collection-muted, #4d5764);
+  --pc-blue: #2459a6;
+  --pc-green: #156a56;
+  --pc-line: var(--collection-rule, #d6dde8);
+  container-type: inline-size;
+  margin: 1rem 0;
+  max-width: none;
+  padding: .8rem 0;
+  border-block: 1px solid var(--pc-line);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+body.case-reading .article .metric-step {display:block;color:#2457a1;font-size:.94rem;font-weight:670;margin-bottom:.4rem}
+body.case-reading .article .metric-step + h2 {margin-top:0}

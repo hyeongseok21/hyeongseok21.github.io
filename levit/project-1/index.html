@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="쇼포트는 상품에 따라 4시간 또는 22시간마다 최저가를 갱신했습니다. 그사이 고객이 본 가격으로 살 수 없게 된 상품을 찾고, 어떤 상품부터 다시 조회할지 정했습니다." name="description"/>
+<meta content="쇼포트는 상품별로 4시간 또는 22시간마다 최저가를 갱신했습니다. 다음 갱신 전까지 고객이 본 가격으로 살 수 있는지 확인하려고 판매처의 가격을 다시 읽었습니다. 저는 분산 관측 시스템과 가격 판정 기준을 설계하고, 측정 결과를 재수집 순위에 반영했습니다." name="description"/>
 <title>고객이 본 최저가 검증과 재수집 순위 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
@@ -15,7 +15,7 @@
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=2"/>
+<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=3"/>
 </head>
 <body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -30,66 +30,59 @@
 <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 02</b><span aria-hidden="true">·</span><time datetime="2026-09">2026.09</time></div>
 
 <h1>고객이 본 최저가 검증과 재수집 순위</h1>
-<p class="dek">쇼포트는 상품에 따라 4시간 또는 22시간마다 최저가를 갱신했습니다. 그사이 고객이 본 가격으로 살 수 없게 된 상품을 찾고, 어떤 상품부터 다시 조회할지 정했습니다.</p>
-<ol class="price-overview" aria-label="가격 검증의 세 단계">
-<li><span>01　가격 재조회</span><strong>카탈로그 1만 건 · 35분 11초</strong><p>일부 판매처의 재시도 때문에 다음 카탈로그가 기다리는 시간을 줄였습니다.</p></li>
-<li><span>02　최저가 판정</span><strong>비교 가능률 <b>50%대 → 약 70%</b></strong><p>구매 경로와 배송비를 맞추고 24시간 이내의 캐시만 썼습니다.</p></li>
-<li><span>03　재수집 순위</span><strong>판매처가 많은 상품부터 조회</strong><p>20시간 뒤의 불일치율을 과대 추정해 기존 갱신 주기를 유지했습니다.</p></li>
-</ol>
 </header>
-<nav class="price-tabs" id="reading-index" aria-label="가격 검증 단계별 보기">
-<a href="#case-story" data-view="all" aria-current="true">전체 보기</a>
-<a href="#execution" data-view="execution">가격 재조회</a>
-<a href="#contract" data-view="contract">최저가 판정</a>
+<nav class="price-tabs" id="reading-index" aria-label="최저가 검증 프로젝트">
+<a href="#overview" data-view="overview" aria-current="page">개요</a>
+<a href="#execution" data-view="execution">분산 관측</a>
+<a href="#contract" data-view="contract">판정 지표</a>
 <a href="#policy" data-view="policy">재수집 순위</a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
-<section class="story-step" data-stage="execution" id="execution"><span aria-hidden="true" class="story-alias" id="overview"></span><span aria-hidden="true" class="story-alias" id="tab-overview"></span><span aria-hidden="true" class="story-alias" id="panel-overview"></span><span aria-hidden="true" class="story-alias" id="panel-system"></span><span aria-hidden="true" class="story-alias" id="system"></span><span aria-hidden="true" class="story-alias" id="price-admission"></span><span aria-hidden="true" class="story-alias" id="price-admission-title"></span><span aria-hidden="true" class="story-alias" id="reading-step-4"></span><span aria-hidden="true" class="story-alias" id="price-system-architecture"></span><span aria-hidden="true" class="story-alias" id="shopport-book-caption"></span><span aria-hidden="true" class="story-alias" id="system-deep-dive"></span><span aria-hidden="true" class="story-alias" id="price-slot-order-test"></span><span aria-hidden="true" class="story-alias" id="tab-system"></span>
-<span class="phase-label">01　가격 재조회</span><h2>네이버 재시도에 묶인 다음 카탈로그</h2>
-<p>쇼포트는 같은 상품을 파는 여러 판매처를 카탈로그 하나로 묶습니다. 최저가를 검증하려면 한 카탈로그의 판매처들을 비슷한 시점에 조회해야 합니다.</p>
-<p>다른 판매처의 응답이 모두 도착해도 네이버 재시도가 끝나야 다음 카탈로그를 시작할 수 있었습니다. 네이버 상품 옵션 299개 중 297개가 차단된 구간에서 재시도로 판정이 달라진 상품은 한 건뿐이었습니다.</p>
-<p>가격이나 품절 여부를 확인할 수 있는 응답이 <strong>5% 이하인 판매처는 조회를 건너뛰고</strong>, 서로 다른 구매 경로의 요청은 동시에 보낼 수 있도록 잠금 범위를 좁혔습니다.</p>
-<p>외부 요청을 여러 프록시에 분산한 뒤 카탈로그 1만 건을 두 작업으로 나눠 기록하는 데 35분 11초가 걸렸습니다. 이 중에는 일부 가격이 빠져 최저가를 확정할 수 없는 상품도 있었습니다.</p>
+<section class="overview-page" data-stage="overview" id="overview" aria-label="프로젝트 요약"><span aria-hidden="true" class="story-alias" id="tab-overview"></span><span aria-hidden="true" class="story-alias" id="panel-overview"></span>
+<p class="project-brief">쇼포트는 상품별로 4시간 또는 22시간마다 최저가를 갱신했습니다. 다음 갱신 전까지 고객이 본 가격으로 살 수 있는지 확인하려고 판매처의 가격을 다시 읽었습니다. 저는 분산 관측 시스템과 가격 판정 기준을 설계하고, 측정 결과를 재수집 순위에 반영했습니다.</p>
+<ol class="overview-list" aria-label="세 단계의 핵심 결정">
+<li><a href="#execution" data-open="execution">
+<span class="step-no">01</span>
+<div><h2>시간당 10K 카탈로그 분산 관측 시스템 설계</h2>
+<p>느린 판매처 한 곳의 재시도가 다음 카탈로그까지 지연시켰습니다. 두 파드에 작업을 나누고 판매처별 동시 요청을 제한해 한 회차에 <strong>1만 건을 35분 11초</strong> 만에 기록했습니다.</p></div>
+<span aria-hidden="true">→</span></a></li>
+<li><a href="#contract" data-open="contract">
+<span class="step-no">02</span>
+<div><h2>HTTP 요청 성공률 → 성공 판정률 → 비교 가능률</h2>
+<p>정상 응답에도 가격이 빠졌고, 가격을 알아도 배송비에 따라 최저가가 달라졌습니다. 판매처별로 조회 실패를 줄이고 고객 화면과 비교 기준을 맞춰 <strong>비교 가능률을 50%대에서 약 70%</strong>로 높였습니다.</p></div>
+<span aria-hidden="true">→</span></a></li>
+<li><a href="#policy" data-open="policy">
+<span class="step-no">03</span>
+<div><h2>판매처가 많은 상품부터 재수집</h2>
+<p>판매처가 많을수록 최저가 판매처가 자주 바뀌었습니다. 20시간 뒤의 가격 불일치율은 예측 60%, 실측 21.7%로 차이가 커서 <strong>조회 순서만 바꾸고 갱신 주기는 유지</strong>했습니다.</p></div>
+<span aria-hidden="true">→</span></a></li>
+</ol>
 </section>
-<section class="story-step" data-stage="contract" id="contract"><span aria-hidden="true" class="story-alias" id="tab-contract"></span><span aria-hidden="true" class="story-alias" id="panel-contract"></span>
-<span class="phase-label">02　최저가 판정</span><h2>저장 최저가와 고객 화면의 가격 차이</h2>
-<p>판매처에서 다시 읽은 가격을 무엇과 비교할지도 문제였습니다. 표본 788건 중 <strong>7.4%</strong>에서 저장된 최저가와 고객이 본 가격이 달랐습니다.</p>
-<p>화면에서는 품절 상품과 오래된 가격을 제외합니다. 검증 서버도 같은 조건으로 상품을 거르고 배송비를 더한 뒤, 고객에게 노출된 최저가와 판매처를 비교 기준으로 삼았습니다.</p>
-<p id="comparison-identity">같은 옵션도 가격 비교 사이트를 거치면 제휴 할인을 받을 수 있습니다. 어제는 할인가를 저장하고 오늘은 쇼핑몰에 바로 접속하면 할인액만큼 가격이 오른 것처럼 보입니다. 그래서 <strong>같은 경로로 조회한 가격끼리만</strong> 비교했습니다.</p>
+<section class="story-step" data-stage="execution" id="execution"><span aria-hidden="true" class="story-alias" id="tab-system"></span><span aria-hidden="true" class="story-alias" id="system"></span><span aria-hidden="true" class="story-alias" id="reading-step-4"></span><span aria-hidden="true" class="story-alias" id="panel-system"></span>
+<h2>시간당 10K 카탈로그 분산 관측 시스템 설계</h2>
+<p>한 시간에 카탈로그 1만 건을 다시 확인하는 게 목표였습니다. 카탈로그 하나에는 같은 옵션을 파는 여러 판매처가 있고, 한 판매처에서도 본몰·네이버·다나와를 거칠 때마다 가격이 달라집니다.</p>
+<p>12시간 동안의 평균 요청량을 카탈로그 1만 건으로 환산하면 경로별 조회는 약 20.7만 건, 재시도까지 포함한 외부 요청은 <strong>약 34.7만 회</strong>였습니다. 작업을 나누더라도 같은 판매처에 요청이 몰리면 재시도가 더 늘 수 있었습니다.</p>
 </section>
-<section class="story-step" data-stage="contract" id="comparison-price"><span aria-hidden="true" class="story-alias" id="price-delivery-bound"></span>
-<h2>배송비를 몰라도 제외할 수 있는 후보</h2>
-<p>한 판매처에서 배송비까지 <strong>12,000원</strong>에 살 수 있다고 가정해 보겠습니다. 다른 판매처의 배송비가 하나라도 빠지면 최저가를 확정할 수 없다고 봤습니다. 그런데 상품가만 13,000원이라면 배송비를 더 계산할 필요가 없습니다.</p>
-<table class="price-example">
-<caption>최저 결제액 12,000원 기준 · 다른 판매처의 배송비 미확인</caption>
-<thead><tr><th scope="col">상품가</th><th scope="col">판정</th><th scope="col">이유</th></tr></thead>
-<tbody>
-<tr><th scope="row">13,000원</th><td>제외</td><td>무료 배송이어도 1,000원 더 비쌉니다.</td></tr>
-<tr><th scope="row">12,000원</th><td>보류</td><td>무료 배송이면 동률입니다.</td></tr>
-<tr><th scope="row">11,000원</th><td>보류</td><td>배송비가 1,000원 미만이면 더 쌉니다.</td></tr>
-</tbody></table>
-<p>동률이나 역전이 가능할 때만 배송비 확인을 기다렸습니다. 별도 표본 1,000건에서 최저가를 판정할 수 있는 건수가 <strong>130건에서 425건</strong>으로 늘었습니다.</p>
+<section class="story-step" data-stage="execution" id="price-system-architecture"><span aria-hidden="true" class="story-alias" id="system-deep-dive"></span><span aria-hidden="true" class="story-alias" id="shopport-book-caption"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span>
+<h2>운영 가격과 분리한 관측 기록</h2>
+<p>검증을 위해 새로 읽은 가격이 기존 최저가를 덮어쓰면 두 시점의 차이가 사라집니다. 회차를 시작할 때 비교할 카탈로그와 기준 가격을 먼저 정하고, 측정 결과는 운영 가격과 분리해 저장했습니다.</p>
+<ol class="observation-path" aria-label="분산 관측 순서">
+<li><b>표본 배분</b><span>리뷰 수와 카테고리에 따라 표본을 뽑고, 두 파드가 각각 5,000건을 맡습니다. 파드당 카탈로그 12건까지 동시에 처리합니다.</span></li>
+<li><b>병렬 조회</b><span>FastAPI 서버가 카탈로그별로 판매처의 상품 옵션(SKU)을 찾고, 각 구매 경로에 가격을 요청합니다.</span></li>
+<li><b>결과 저장</b><span>워커가 100건씩 묶어 관측 시각, 가격 출처, 실패 사유와 기준가 비교 결과를 MongoDB에 남깁니다.</span></li>
+</ol>
+<p>기존 운영 워커가 Kafka를 거쳐 가격을 갱신하는 동안에도 검증 결과는 별도 컬렉션에 쌓입니다. 일부만 저장하고 작업이 끊긴 경우를 구별하려고 배치마다 마지막 실행 시각과 누적 저장 건수도 기록했습니다.</p>
 </section>
-<section class="story-step" data-stage="contract" id="comparison-completeness"><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="metric-design"></span><span aria-hidden="true" class="story-alias" id="comparison-events"></span>
-<h2>캐시로 보완한 최저가 검증</h2>
-<p>상품가조차 다시 읽을 수 없는 판매처도 있었습니다. 이때는 구매 조건이 같고 수집한 지 24시간이 지나지 않은 가격만 캐시에서 가져왔습니다. 직접 조회한 값과 구분하려고 출처와 수집 시각도 남겼습니다.</p>
-<p>쇼포트는 같은 상품을 파는 판매처들을 카탈로그 하나로 묶습니다. 구매 경로와 배송비, 캐시 기준을 함께 적용한 뒤 고객이 본 최저가와 새로 확인한 가격을 비교할 수 있는 카탈로그의 비율이 <strong>50%대에서 약 70%</strong>로 올랐습니다.</p>
+<section class="story-step" data-stage="execution" id="common-deadline">
+<h2>카탈로그당 120초, 호출 워커는 150초</h2>
+<p>서버가 조회를 마쳐도 호출한 워커가 먼저 대기를 끝내면 실패로 기록됩니다. 한 카탈로그에 속한 SKU를 함께 제출하고, API의 처리 기한은 120초, 응답을 기다리는 워커의 제한 시간은 150초로 맞췄습니다.</p>
+<p>카탈로그의 마감 시각은 처음 한 번만 정합니다. 재시도가 시작돼도 남은 시간이 늘어나지 않습니다. 마감까지 도착한 결과를 저장하고 끝나지 않은 요청만 타임아웃으로 남겼습니다.</p>
 </section>
-<section class="story-step" data-stage="policy" id="policy"><span aria-hidden="true" class="story-alias" id="panel-policy"></span><span aria-hidden="true" class="story-alias" id="reading-step-12"></span><span aria-hidden="true" class="story-alias" id="reading-step-13"></span><span aria-hidden="true" class="story-alias" id="policy-deep-dive"></span><span aria-hidden="true" class="story-alias" id="tab-policy"></span>
-<span class="phase-label">03　재수집 순위</span><h2>판매처가 많은 상품부터 재조회</h2>
-<p>어떤 상품의 최저가가 더 빨리 바뀌는지 살펴봤습니다. 캐시 가격을 포함하면 같은 값을 두 번 읽고 가격이 유지됐다고 판단할 수 있습니다. 그래서 두 시점 모두 직접 조회한 가격만 남겼습니다.</p>
-<p id="policy-sellers">쿠팡과 네이버를 제외한 초기 표본에서 판매처가 네 곳 이상인 상품은 한 곳인 상품보다 시간당 가격 불일치 위험이 <strong>6.36배</strong> 높았습니다. 주로 다른 판매처가 더 낮은 가격을 내놓으면서 최저가 판매처가 바뀐 경우였습니다.</p>
-<p id="policy-horizon">다만 시간당 위험으로 20시간 뒤의 불일치율을 예측해 보니 약 60%가 나왔습니다. 실제로 확인한 비율은 21.7%였습니다.</p>
-<p id="policy-decision"><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><span aria-hidden="true" class="story-alias" id="boundary"></span>이 정도 오차로는 갱신 간격을 정하기 어려웠습니다. 검증 서버에서는 <strong>판매처가 많은 상품을 먼저 조회</strong>하되 기존 4시간·22시간 갱신 주기는 유지했습니다.</p>
-</section>
-<nav class="price-notes" aria-label="구현과 측정 근거" id="case-evidence"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span>
-<a data-stage="execution" href="#price-admission-detail">01　차단 기준과 상품별 잠금 범위</a>
-<a data-stage="contract" href="#price-identity-test">02　구매 경로와 캐시의 판정 기준</a>
-<a data-stage="policy" href="#policy-sampling">03　4시간·22시간 주기의 표본 편향</a>
-</nav>
-<section class="story-step" data-stage="execution" id="price-admission-detail">
-<h2>로그인 차단 감소 뒤에도 조회 성공률 3.2%</h2>
-<p>처음에는 로그인 차단 비율이 90% 이상이고 가격이나 품절 여부를 확인할 수 있는 응답이 5% 이하일 때 조회를 건너뛰었습니다. 타임아웃과 파싱 실패가 늘자 로그인 차단 비율만 낮아져 성공률이 3.2%인데도 조회가 재개됐습니다. 이후에는 유효 응답 비율이 5% 이하인 판매처를 건너뛰도록 바꿨습니다.</p>
+<section class="story-step" data-stage="execution" id="price-admission-detail"><span aria-hidden="true" class="story-alias" id="price-admission-title"></span><span aria-hidden="true" class="story-alias" id="price-admission"></span>
+<h2>네이버 재시도에 묶인 다음 카탈로그</h2>
+<p>다른 판매처의 응답이 모두 도착해도 네이버 재시도가 끝나야 다음 카탈로그를 시작할 수 있었습니다. 네이버 SKU 299개 중 297개가 차단된 구간에서 재시도로 판정이 달라진 상품은 한 건뿐이었습니다.</p>
+<p>처음에는 로그인 차단 비율이 90% 이상이고 유효한 응답이 5% 이하일 때만 조회를 건너뛰었습니다. 타임아웃과 파싱 실패가 늘자 로그인 차단 비율은 66%로 떨어졌고, 유효 응답 비율이 3.2%인데도 조회가 재개됐습니다.</p>
+<p>이후에는 가격이나 판매 상태를 판정할 수 있는 응답이 <strong>5% 이하</strong>인 판매처를 건너뛰고 15분 뒤 소량의 요청으로 복구 여부를 확인했습니다. 네이버와 스마트스토어는 호출 한도가 같아 15개 슬롯을 공유하고, 한 SKU의 순차 재시도는 슬롯 하나만 쓰도록 했습니다.</p>
 <figure class="price-compare" id="price-concurrency">
 <div class="pc-pair">
 <div class="pc-side">
@@ -194,10 +187,10 @@
 </figcaption>
 </figure>
 </section>
-<section class="story-step" data-stage="execution" id="shopport-api-execution"><span aria-hidden="true" class="story-alias" id="shopport-api-execution-title"></span><span aria-hidden="true" class="story-alias" id="exec-trace-title"></span><span aria-hidden="true" class="story-alias" id="trace-before"></span><span aria-hidden="true" class="story-alias" id="trace-after"></span><span aria-hidden="true" class="story-alias" id="exec-assumptions"></span>
+<section class="story-step" data-stage="execution" id="shopport-api-execution"><span aria-hidden="true" class="story-alias" id="price-slot-order-test"></span><span aria-hidden="true" class="story-alias" id="shopport-api-execution-title"></span><span aria-hidden="true" class="story-alias" id="exec-trace-title"></span><span aria-hidden="true" class="story-alias" id="trace-before"></span><span aria-hidden="true" class="story-alias" id="trace-after"></span><span aria-hidden="true" class="story-alias" id="exec-assumptions"></span>
 <h2>같은 어댑터와 상품 ID에만 잠금</h2>
 <p>G마켓은 같은 상품을 두 번 조회할 때 불필요한 대기가 생겼습니다. 판매처와 상품 ID로 잠그면 앞선 요청이 본몰 조회를 끝내고 제휴가를 기다리는 동안 다음 요청은 본몰에도 들어갈 수 없었습니다.</p>
-<p>잠금 키에서 판매처를 각 구매 경로의 요청을 처리하는 어댑터로 바꿨습니다. 이제 앞선 요청의 본몰 조회가 끝나면 뒤의 요청도 바로 본몰에 들어갑니다.</p>
+<p>요청 상태는 어댑터마다 따로 관리합니다. 잠금 키도 판매처 대신 어댑터와 상품 ID의 조합으로 바꿨습니다. 이제 앞선 요청의 본몰 조회가 끝나면 뒤의 요청도 바로 본몰에 들어갑니다.</p>
 <figure class="price-compare" id="adapter-locks">
 <div class="pc-pair">
 <div class="pc-side">
@@ -265,8 +258,13 @@
 </div>
 <figcaption>같은 G마켓 상품에 요청 A와 B가 차례로 들어온 예시입니다. 변경 후에는 A의 네이버·다나와 조회가 진행 중이어도 A의 본몰 조회가 끝나는 즉시 B가 본몰을 조회할 수 있습니다.</figcaption>
 </figure>
-<details class="story-proof" open><summary>카탈로그 1만 건 기록에 35분 11초</summary>
-<p>각 작업은 카탈로그 5,000건을 맡았습니다. 동시에 시작했으므로 늦게 끝난 작업을 기준으로 시간을 쟀습니다.</p>
+</section>
+<section class="story-step" data-stage="execution" id="execution-record">
+<h2>카탈로그 1만 건 기록에 35분 11초</h2>
+<p>9월 11일에는 작업당 동시 처리 한도를 카탈로그 12건으로 고정하고 외부 요청을 더 많은 프록시에 분산했습니다. 작업당 1,500건을 비교했을 때 SKU당 평균 요청 횟수는 3.62회에서 1.11~1.13회로, 카탈로그 응답 시간 p95는 120초에서 8.6초로 줄었습니다.</p>
+<p>이후 작업당 표본을 5,000건으로 늘렸습니다. 동시에 출발한 두 작업 중 늦게 끝난 작업까지 35분 11초가 걸렸습니다. 이 수치는 한 회차의 실행 기록입니다. 관측 목표와 실제 운영 주기는 따로 정했습니다. 재시도 시간을 확보하려고 9월 16일부터 2시간마다 한 회차를 시작하고 실행은 110분 안에 끝내도록 했습니다. 10월 13일부터는 회차당 1만 건과 마감을 유지하고 실행 주기를 6시간으로 바꿨습니다.</p>
+<details class="story-proof" open><summary>9월 11일 16시 회차의 두 작업, 각 5천 건</summary>
+
 <figure class="paper-figure runtime-figure">
 <figcaption>9월 11일 16시 · 작업당 5,000건으로 확대</figcaption>
 <div class="metric-compare">
@@ -275,12 +273,49 @@
 <p class="figure-note">두 작업 중 늦게 끝난 작업을 기준으로 35분 11초가 걸렸습니다. 1,500건 회차의 처리율을 그대로 환산하면 표본을 늘렸을 때의 처리량을 과대평가합니다.</p>
 </figure>
 </details>
+<p>1만 건에는 조회에 실패한 기록도 들어 있습니다. 고객이 본 최저가를 검증할 수 있었던 건수를 알려면 응답 내용과 비교 조건을 따로 확인해야 합니다.</p>
 </section>
-<section class="story-step" data-stage="contract" id="price-identity-test"><span aria-hidden="true" class="story-alias" id="contract-deep-dive"></span>
-<h2>같은 옵션의 구매 경로별 가격 차이 평균 8.9%</h2>
-<p>저장된 가격과 새로 조회한 가격을 판매처·상품·옵션별로 연결했습니다. 구매 경로가 달랐던 상품 옵션 2,779건에서 두 가격은 평균 8.9% 차이가 났습니다. 저장된 경로와 일치하는 응답이 한 건일 때만 가격을 비교하고, 없거나 둘 이상이면 보류했습니다.</p>
+<a class="stage-next" data-stage="execution" data-open="contract" href="#contract">02　HTTP 요청 성공률부터 비교 가능률까지 <span aria-hidden="true">→</span></a>
+<section class="story-step" data-stage="contract" id="contract"><span aria-hidden="true" class="story-alias" id="tab-contract"></span><span aria-hidden="true" class="story-alias" id="panel-contract"></span>
+<h2>HTTP 요청 성공률 → 성공 판정률 → 비교 가능률</h2>
+<p>네이버 조회가 막혔을 때 재시도를 생략하면 최저가를 확인할 수 있는 상품의 비율이 높아질지 실험했습니다. 개발 환경에서 파드 한 대로 같은 카탈로그 200건을 한 번에 8건씩 처리했습니다. 재시도를 생략하자 시간당 환산 처리량은 1,761건에서 2,685건으로 <strong>52% 늘었지만, 비교 가능률은 두 조건 모두 21.5%</strong>였습니다.</p>
+<p>요청을 더 많이 보내면 일부 판매처에서 차단과 타임아웃이 늘어 오히려 가격을 확인하기 어려워졌습니다. 어디서 검증이 막히는지 찾기 위해 응답을 받은 요청, 가격을 판정한 상품, 최저가를 비교할 수 있는 카탈로그를 따로 셌습니다.</p>
+<dl class="metric-defs" id="metric-design">
+<div><dt>HTTP 요청 성공률</dt><dd>정상 응답 수 <span>÷</span> 재시도를 포함한 실제 HTTP 요청 수</dd></div>
+<div><dt>성공 판정률</dt><dd>가격이나 판매 상태를 판정한 건수 <span>÷</span> 관측 대상 상품 옵션(SKU)과 구매 경로의 조합 수</dd></div>
+<div><dt>비교 가능률</dt><dd>최저가 비교가 가능한 카탈로그 수 <span>÷</span> 전체 관측 대상 카탈로그 수</dd></div>
+</dl>
+</section>
+<section class="story-step" data-stage="contract" id="transport-quality">
+<span class="metric-step">HTTP 요청 성공률 → 성공 판정률</span>
+<h2>정상 응답에도 빠진 가격과 혜택</h2>
+<p>판매처에서 정상 응답을 받아도 가격이나 혜택 정보가 빠지면 고객이 낼 금액을 알 수 없습니다. 반대로 같은 상품을 세 번 요청해 마지막에만 정상 응답으로 가격을 얻었다면, HTTP 요청은 세 번 중 한 번만 성공해도 상품 한 건의 판정은 끝납니다.</p>
+<p>실패를 판매처별로 나눠 보니 같은 요청을 반복해도 해결되지 않는 경우가 있었습니다. 쿠팡에서 403이 계속 돌아올 때는 조회 경로를 바꿨습니다. 응답은 오는데 가격을 읽지 못한 판매처에는 추출 규칙을 추가했습니다. 혜택 정보가 빠진 경우는 혜택이 없다고 확인한 경우와 구분했습니다.</p>
+<p>품절·삭제·단종이 확인되면 최저가 후보에서 제외할 근거가 생깁니다. 이런 건은 판정 성공으로 세고, 차단이나 파싱 실패는 미확정으로 남겼습니다. <strong>재시도마다 요청을 세되, 판정은 SKU와 구매 경로 한 쌍에 한 번만</strong> 셌습니다.</p>
+</section>
+<section class="story-step" data-stage="contract" id="valid-observation">
+<h2>실시간 판정에서 제외한 캐시 가격</h2>
+<p>9월 16일 카탈로그 3,000건을 점검했을 때 쿠팡 가격 4,408건을 캐시로 보완했습니다. 같은 실행에서 가격을 확보한 비율은 46.6%였지만, 네이버 캐시만 허용하던 기존 기준으로는 22.9%만 인정됐습니다.</p>
+<p>허용하는 캐시를 늘리면 가격을 제공할 수 있는 건수는 늘어납니다. 그만큼 직접 조회에 실패한 판매처가 통계에서 가려집니다. 기존 지표를 남겨 전후를 비교하고, <strong>실제로 제공할 수 있는 가격과 방금 직접 확인한 가격</strong>을 따로 집계했습니다. 다른 경로로 가격을 복구해도 최초 실패 사유와 최종 출처를 함께 저장했습니다.</p>
+</section>
+<section class="story-step" data-stage="contract" id="retry-scope">
+<h2>재조회로 가격을 확인한 178건</h2>
+<p>판정을 끝내지 못한 카탈로그를 모두 다시 읽을 시간은 부족했습니다. 처음에는 SKU 하나만 더 확인하면 되는 경우부터 골랐습니다. 최근 5만 건을 살피니 실패 사례의 46%는 두 개 이상의 SKU가 문제였습니다. 여러 SKU가 빠진 카탈로그도 재조회 대상에 넣고, 누락이 적은 순서로 조회했습니다.</p>
+<p>서로 다른 시점의 가격이 한 순위표에 섞이지 않도록 카탈로그 단위로 다시 읽었습니다. 9월 21일 14시 회차에서는 1만 건 중 383건을 다시 조회해 178건에서 누락된 가격을 모두 확보했습니다. <strong>가격을 판정할 수 있는 카탈로그는 7,867건에서 8,045건으로 늘었습니다.</strong> 이 중 몇 건에서 최저가까지 확정할 수 있는지는 따로 확인해야 했습니다.</p>
+</section>
+<section class="story-step" data-stage="contract" id="winner-gaps">
+<span class="metric-step">성공 판정률 → 비교 가능률</span>
+<h2>배송비 미확인으로 보류한 1,937건</h2>
+<p>SKU별로 판정을 마쳐도 가장 싼 판매처를 정하지 못하는 경우가 있었습니다. 9월 23일 18시 회차 9,300건을 다시 나눠 보니 2,843건은 관측이 끝나지 않았고, <strong>1,937건은 배송비에 따라 최저가가 바뀔 수 있었습니다.</strong></p>
+<p>두 경우를 같은 실패로 묶으면 가격을 이미 읽은 후보에도 재시도 예산을 씁니다. 관측이 덜 끝난 카탈로그는 다시 읽을 대상으로 분리하고, 배송비가 빠진 카탈로그는 그 값이 실제 순위를 바꿀 수 있는지부터 확인했습니다.</p>
+</section>
+<section class="story-step" data-stage="contract" id="display-basis">
+<h2>같은 상품·같은 구매 경로의 가격만 비교</h2>
+<p>개별 판매처에서 가격을 얻어도 기준 가격이 다르면 비교가 어긋납니다. 표본 788건 중 7.4%에서 저장된 최저가와 고객이 본 금액이 달랐습니다. 화면과 같은 규칙으로 품절 상품과 오래된 가격을 빼고 배송비를 더했습니다.</p>
+<p id="comparison-identity">같은 옵션도 가격 비교 사이트를 거치면 제휴 할인을 받을 수 있습니다. 어제는 제휴가를 저장하고 오늘은 쇼핑몰에 바로 접속하면 할인액만큼 가격이 오른 것처럼 보입니다. 구매 경로가 달랐던 SKU 2,779건에서 가격 차이는 평균 8.9%였습니다.</p>
+<p>판매처·상품·옵션을 맞춘 다음 저장된 구매 경로와 일치하는 응답이 하나일 때만 비교했습니다. 없거나 둘 이상이면 판정을 보류했습니다.</p>
 <figure class="section-visual"><img alt="기준 원장과 재관측 결과에서 판매처·상품·옵션 식별자를 같은 형식으로 맞췄습니다." decoding="async" height="159" src="/levit/assets/editorial/offer-identity.svg" width="340"/></figure>
-<details class="story-proof" open><summary>혜택 적용 여부가 불분명한 옵션의 기본가 선택</summary>
+<details class="story-proof" open><summary>혜택이 불분명한 옵션은 양쪽 모두 기본가로 비교</summary>
 <div class="story-scroll" tabindex="0"><pre><code>if (!determinate(stored.path.benefitState) ||
     !determinate(live.path.benefitState)) {
   unfoldKeys.add(stored.path.skuKey);
@@ -290,36 +325,85 @@ effectivePrice = unfoldKeys.has(skuKey)
   ? basePrice
   : effectivePrice;</code></pre></div>
 </details>
-<details class="story-proof" open><summary>캐시를 허용한 표시가 검증과 직접 조회만 쓴 변동 분석</summary>
+</section>
+<section class="story-step" data-stage="contract" id="comparison-price"><span aria-hidden="true" class="story-alias" id="price-delivery-bound"></span>
+<h2>상품가만으로 탈락한 후보</h2>
+<p>한 판매처에서 배송비까지 <strong>12,000원</strong>에 살 수 있다고 가정해 보겠습니다. 다른 판매처의 배송비가 하나라도 빠지면 최저가를 확정할 수 없다고 봤습니다. 그런데 상품가만 13,000원이라면 배송비를 더 계산할 필요가 없습니다.</p>
+<table class="price-example">
+<caption>최저 결제액 12,000원 기준 · 다른 판매처의 배송비 미확인</caption>
+<thead><tr><th scope="col">상품가</th><th scope="col">판정</th><th scope="col">이유</th></tr></thead>
+<tbody>
+<tr><th scope="row">13,000원</th><td>제외</td><td>무료 배송이어도 1,000원 더 비쌉니다.</td></tr>
+<tr><th scope="row">12,000원</th><td>보류</td><td>무료 배송이면 동률입니다.</td></tr>
+<tr><th scope="row">11,000원</th><td>보류</td><td>배송비가 1,000원 미만이면 더 쌉니다.</td></tr>
+</tbody></table>
+<p>동률이나 역전이 가능할 때만 배송비 확인을 기다렸습니다. 별도 표본 1,000건에서 최저가를 판정할 수 있는 건수가 <strong>130건에서 425건</strong>으로 늘었습니다.</p>
+</section>
+<section class="story-step" data-stage="contract" id="comparison-completeness"><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="comparison-events"></span>
+<h2>비교 가능한 카탈로그 730건 → 673건 → 721건</h2>
+<p>구매 가능한 상품만 남기자 비교할 수 있는 카탈로그가 오히려 줄었습니다. 9월 22~23일 같은 카탈로그 1,000건에 세 가지 기준을 적용한 기록을 대조했습니다. 최저가 상품과 가격이 각각 유지됐는지 바뀌었는지 구분할 수 있을 때만 비교 가능으로 셌습니다.</p>
+<table class="price-example replay-table">
+<caption>동일 파일럿 표본에서 비교 기준만 바꾼 결과</caption>
+<thead><tr><th scope="col">최저가 판정 기준</th><th scope="col">비교 가능</th><th scope="col">직전 대비</th></tr></thead>
+<tbody>
+<tr><th scope="row">기존에 표시한 최저가와 재조회 결과 비교</th><td>730건</td><td>—</td></tr>
+<tr><th scope="row">구매 가능한 상품만 남기고 상품가순으로 재선정</th><td>673건</td><td>−57건</td></tr>
+<tr><th scope="row">화면과 같은 배송비 포함 총액순, 동가면 구매 URL순</th><td>721건</td><td>+48건</td></tr>
+</tbody></table>
+<p>기존 최저가 상품을 더는 살 수 없거나 조회하지 못한 경우 등을 구분하면서 57건을 제외했습니다. 화면의 정렬 규칙까지 맞추자 52건이 새로 들어오고 4건이 빠졌습니다. <strong>처음보다 9건 적어도 고객이 본 순위를 재현할 수 있는 기준</strong>을 택했습니다.</p>
+</section>
+<section class="story-step" data-stage="contract" id="quality-gates">
+<h2>비교 가능률 31.1% 회차의 배송비 누락</h2>
+<p>운영에서는 같은 회차에 두 기준을 따로 적용했습니다. 성공 판정률이 80%에 못 미치면 판매처별 차단과 파싱 실패를 확인했습니다. 판정은 충분한데 비교 가능률이 70%에 못 미치면 상품·옵션 연결과 배송비, 구매 경로를 다시 대조했습니다.</p>
+<p>9월 28일 오전 6시 회차에서 비교 가능률이 31.1%로 떨어졌습니다. 판매처별로 원인을 나눠 보니 쿠팡 등에서 배송비가 빠졌고 네이버 조회 실패도 섞여 있었습니다. 고객 화면은 배송비를 새로 읽지 못하면 이전 값을 사용했습니다. 검증에도 같은 규칙을 적용하되, 이전 배송비를 쓴 건은 캐시로 표시했습니다.</p>
+<p>구매 경로와 배송비 기준을 맞추고, 캐시를 허용한 경로에서는 구매 조건이 같고 수집한 지 24시간 이내인 값만 사용했습니다. 이 변경을 함께 적용한 운영 집계에서 <strong>카탈로그 비교 가능률은 50%대에서 약 70%</strong>로 올랐습니다. 앞선 1,000건 파일럿과는 별도 집계입니다.</p>
+</section>
+<section class="story-step" data-stage="contract" id="price-identity-test"><span aria-hidden="true" class="story-alias" id="contract-deep-dive"></span>
+<h2>가격 변동 분석에는 직접 조회한 값만 사용</h2>
+<p>오늘 가져온 캐시 가격이 어제 저장한 가격과 같으면, 그사이에 실제 가격이 바뀌었는지는 알 수 없습니다. 표시가를 검증할 때 허용한 캐시도 재수집 순위를 정할 때는 제외했습니다.</p>
+
+<details class="story-proof" open><summary>표시가 검증에만 허용한 캐시</summary>
 <figure class="measurement-branches">
 <figcaption><strong>관측·비교 기록</strong><span>상품·옵션 · 가격 출처 · 관측 시각 · 판정 결과</span></figcaption>
 <ul>
 <li>
 <strong>운영 품질 평가</strong>
 <p>직접 관측과 허용된 제3자 가격·기한 내 캐시를 구분해 집계합니다.</p>
-<p><b>지표</b> HTTP 성공률 · 유효 가격 판정률 · 카탈로그 비교 가능률</p>
+<p><b>지표</b> HTTP 요청 성공률 · 성공 판정률 · 비교 가능률</p>
 </li>
 <li>
 <strong>재관측 정책 분석</strong>
 <p>기준가와 재관측가가 모두 직접 관측된 비교 판정으로 제한합니다.</p>
-<p><b>지표</b> 경과 시간별 최저가 교체·동일 오퍼 가격 변경 위험</p>
+<p><b>지표</b> 경과 시간별 판매처 교체와 동일 상품의 가격 변동</p>
 </li>
 </ul>
 </figure>
 <div class="story-scroll" tabindex="0"><table class="paper-table contract-table">
 <thead><tr><th>판정 상태</th><th>성립 조건</th><th>사용 범위</th></tr></thead>
 <tbody>
-<tr><td><code>phase2Complete</code></td><td>선정된 모든 SKU가 이번 측정 창에서 종결</td><td>실시간 지연·현재 winner 분석</td></tr>
+<tr><td><code>phase2Complete</code></td><td>선정된 모든 SKU가 이번 측정 시간 안에 처리 완료</td><td>실시간 지연과 현재 최저가 분석</td></tr>
 <tr><td><code>metricValid</code></td><td>모든 SKU가 직접 관측 또는 유효기간 내 캐시 가격 근거 보유</td><td>서비스 표시가 정확도 감사</td></tr>
-<tr><td><code>effectiveWinnerComparable</code></td><td>전 SKU 실시간 완결 + 양쪽 winner 후보 존재 + 신원 판정 가능</td><td>엄격한 2×2 winner matrix</td></tr>
+<tr><td><code>effectiveWinnerComparable</code></td><td>모든 SKU를 직접 조회하고 두 시점의 최저가 상품을 식별</td><td>최저가 판매처와 가격의 변동 분석</td></tr>
 </tbody>
 </table></div>
 </details>
 </section>
-<section class="story-step" data-stage="policy" id="policy-sampling">
+<aside data-stage="contract" aria-label="참고 자료" class="story-links">
+<a href="https://arxiv.org/abs/cs/0204046" rel="noopener noreferrer">Optimal Aggregation Algorithms for Middleware</a>
+<a href="https://netflixtechblog.com/migrating-critical-traffic-at-scale-with-no-downtime-part-1-ba1c7a1c7835" rel="noopener noreferrer">Netflix · Migrating Critical Traffic At Scale</a>
+<a href="https://arxiv.org/abs/2008.04443" rel="noopener noreferrer">(Almost) All of Entity Resolution</a>
+<a href="https://netflixtechblog.com/introducing-impressions-at-netflix-e2b67c88c9fb" rel="noopener noreferrer">Netflix · Introducing Impressions</a>
+<a href="https://airbnb.tech/data/data-quality-score-the-next-chapter-of-data-quality-at-airbnb/" rel="noopener noreferrer">Airbnb · Data Quality Score</a></aside>
+<a class="stage-next" data-stage="contract" data-open="policy" href="#policy">03　판매처 수로 정한 재수집 순위 <span aria-hidden="true">→</span></a>
+<section class="story-step" data-stage="policy" id="policy"><span aria-hidden="true" class="story-alias" id="panel-policy"></span><span aria-hidden="true" class="story-alias" id="tab-policy"></span>
+<h2>판매처가 많은 상품부터 재수집</h2>
+<p>한 번에 모든 상품을 갱신할 수 없어 최저가가 자주 바뀌는 상품을 먼저 찾았습니다. 두 시점 모두 직접 읽은 가격만 남겼는데도 표본에는 이미 자주 조회하던 상품이 많았습니다.</p>
+</section>
+<section class="story-step" data-stage="policy" id="policy-sampling"><span aria-hidden="true" class="story-alias" id="reading-step-12"></span><span aria-hidden="true" class="story-alias" id="policy-deep-dive"></span>
 <h2>4시간 주기에 쏠린 측정 표본</h2>
 <p>4시간마다 읽는 상품은 22시간마다 읽는 상품보다 표본에 더 자주 들어옵니다. 하루 집계에서 Tier2 상품은 전체 카탈로그의 6.9%였지만 측정 표본에서는 59.2%를 차지했습니다.</p>
 <p id="policy-direct"><span aria-hidden="true" class="story-alias" id="policy-estimation"></span>4일 동안 두 시점 모두 가격을 직접 확인한 판정은 64,507건이었습니다. 같은 카탈로그를 여러 번 읽은 기록도 포함합니다. 뽑힐 확률이 높은 집단의 가중치를 낮추고, 관측 간격을 반영해 시간당 위험을 비교했습니다.</p>
+<p id="policy-sellers">쿠팡과 네이버를 제외한 초기 표본에서 판매처가 네 곳 이상인 상품은 한 곳인 상품보다 시간당 가격 불일치 위험이 <strong>6.36배</strong> 높았습니다. 주로 다른 판매처가 더 낮은 가격을 내놓으면서 최저가 판매처가 바뀐 경우였습니다.</p>
 <figure class="paper-figure hazard-figure" id="price-seller-risk">
 <figcaption>연결 판매처 수별 가격 불일치 위험 · %/h</figcaption>
 <div class="hazard-row"><span>1개</span><div class="hazard-track"><i style="--w:15.7%"></i></div><strong>0.61</strong><small>가격 변경 0.56 · 판매처 교체 0.05</small></div>
@@ -327,8 +411,13 @@ effectivePrice = unfoldKeys.has(skuKey)
 <div class="hazard-row"><span>4개+</span><div class="hazard-track"><i style="--w:100%"></i></div><strong>3.89</strong><small>가격 변경 1.38 · 판매처 교체 2.43</small></div>
 <p class="figure-note">판매처가 4~5곳이면 시간당 3.92%, 6~7곳이면 3.89%, 8곳 이상이면 3.85%로 차이가 작았습니다.</p>
 </figure>
+</section>
+<section class="story-step" data-stage="policy" id="refresh-decision"><span aria-hidden="true" class="story-alias" id="reading-step-13"></span>
+<h2>20시간 뒤 불일치율 예측 60%, 실측 21.7%</h2>
+<p id="policy-horizon">판매처 수에 따른 차이가 갱신 간격을 정할 때도 유효한지 확인했습니다. 시간당 위험으로 예측한 20시간 뒤의 불일치율은 실제보다 두 배 이상 높았습니다.</p>
 <p>20시간이 지날 때까지 가격을 추적한 표본에는 4시간마다 갱신되는 상품이 거의 남지 않았습니다. 같은 카탈로그만 비교해도 예측값은 실측값의 약 1.4배였습니다. 장기 예측의 오차를 표본 구성만으로 설명하기는 어려웠습니다.</p>
-<details class="story-proof" open><summary>판매처 구성별 표본과 캐시 제외 코드</summary>
+<p id="policy-decision"><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><span aria-hidden="true" class="story-alias" id="boundary"></span>검증 서버에서는 <strong>판매처가 많은 상품을 먼저 조회</strong>하되 기존 4시간·22시간 갱신 주기는 유지했습니다.</p>
+<details class="story-proof" open><summary>재수집 순위 계산에서 캐시 제외</summary>
 <figure class="section-visual" id="policy-evidence">
 <picture><source height="379" media="(max-width: 690px)" srcset="/levit/assets/editorial/policy-state-matrix.svg?v=1#compact" width="340"/><img alt="최저가 경쟁 판매처 수와 혜택가 변동 판매처 연결 여부를 조합한 여섯 상태의 모집단 비중과 추정 가능 여부입니다. 1개·포함 셀은 0.9%이며 관측점이 부족합니다." decoding="async" height="281" src="/levit/assets/editorial/policy-state-matrix.svg?v=1" width="864"/></picture>
 
@@ -350,16 +439,12 @@ exposureHours += ageHours;
 if (cell !== 'stable_winner') weightedMismatch += analysisWeight;</code></pre></div>
 </details>
 </section>
-<aside aria-label="참고 자료" class="story-links">
-<a href="https://arxiv.org/abs/cs/0204046" rel="noopener noreferrer">Optimal Aggregation Algorithms for Middleware</a>
-<a href="https://netflixtechblog.com/migrating-critical-traffic-at-scale-with-no-downtime-part-1-ba1c7a1c7835" rel="noopener noreferrer">Netflix · Migrating Critical Traffic At Scale</a>
-<a href="https://arxiv.org/abs/2008.04443" rel="noopener noreferrer">(Almost) All of Entity Resolution</a>
-<a href="https://netflixtechblog.com/introducing-impressions-at-netflix-e2b67c88c9fb" rel="noopener noreferrer">Netflix · Introducing Impressions</a>
-<a href="https://airbnb.tech/data/data-quality-score-the-next-chapter-of-data-quality-at-airbnb/" rel="noopener noreferrer">Airbnb · Data Quality Score</a></aside></div></article>
+<a class="stage-next" data-stage="policy" data-open="overview" href="#overview">프로젝트 개요로 돌아가기 <span aria-hidden="true">→</span></a>
+</div></article>
 </main>
 <footer><span>Project 02 · 최저가 검증과 재수집 우선순위</span><span><a href="/levit/">포트폴리오 홈</a></span></footer>
 <script src="/levit/app.js?v=levit-112"></script>
-<script src="/levit/project-1/price-reading.js?v=1"></script>
+<script src="/levit/project-1/price-reading.js?v=2"></script>
 <script src="/levit/case-prose.js?v=levit-113"></script>
-<a aria-label="세 단계 요약으로 돌아가기" class="reading-top" href="#price-start">↑ 요약</a></body>
+<a aria-label="페이지 처음으로 이동" class="reading-top" href="#price-start">↑ 처음</a></body>
 </html>

@@ -1,65 +1,65 @@
-// With JS off the links simply jump to the requested section in the full article.
+// Standard fragment links remain usable without this script.
 (() => {
-  const bar = document.querySelector('.price-tabs');
+  const nav = document.querySelector('.price-tabs');
   const header = document.querySelector('.site-header');
-  const choices = Array.from(bar.querySelectorAll('[data-view]'));
-  const content = document.querySelector('#case-story');
-  const parts = Array.from(content.querySelectorAll('[data-stage]'));
-  const sections = parts.filter(node => node.matches('section'));
-  const selected = () => new URL(location.href).searchParams.get('stage') || 'all';
-  const setHeight = () => bar.style.setProperty('--price-header', header.offsetHeight + 'px');
+  const tabs = Array.from(nav.querySelectorAll('[data-view]'));
+  const story = document.querySelector('#case-story');
+  const parts = Array.from(story.querySelectorAll('[data-stage]'));
+  const setHeight = () => nav.style.setProperty('--price-header', header.offsetHeight + 'px');
   setHeight();
   new ResizeObserver(setHeight).observe(header);
 
+  function urlFor(view) {
+    const url = new URL(location.href);
+    url.hash = '';
+    if (view === 'overview') url.searchParams.delete('stage');
+    else url.searchParams.set('stage', view);
+    return url;
+  }
+
   function render(view) {
-    const active = choices.some(link => link.dataset.view === view) ? view : 'all';
-    choices.forEach(link => {
-      if (link.dataset.view === active) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    });
-    for (const part of parts) part.hidden = active !== 'all' && part.dataset.stage !== active;
-    const first = sections.find(node => !node.hidden);
-    for (const section of sections) section.classList.toggle('stage-first', section === first);
+    const selected = tabs.find(link => link.dataset.view === view) || tabs[0];
+    for (const tab of tabs) {
+      if (tab === selected) tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
+    for (const part of parts) part.hidden = part.dataset.stage !== selected.dataset.view;
+    document.body.dataset.priceView = selected.dataset.view;
   }
 
   function sync() {
-    const target = location.hash && document.getElementById(location.hash.slice(1));
-    const stage = target && target.closest('[data-stage]')?.dataset.stage;
-    const view = selected();
-    if (stage && view !== 'all' && stage !== view) {
-      const url = new URL(location.href);
-      url.searchParams.set('stage', stage);
-      history.replaceState(history.state, '', url);
-    }
-    render(selected());
-    if (target && target.closest('#case-story')) {
+    const target = document.getElementById(location.hash.slice(1));
+    const stage = target?.closest('[data-stage]')?.dataset.stage;
+    render(stage || new URL(location.href).searchParams.get('stage'));
+    if (target && story.contains(target)) {
       requestAnimationFrame(() => target.scrollIntoView({behavior:'instant'}));
     }
   }
-  choices.forEach((link, index) => {
-    const url = new URL(location.href);
-    url.hash = '';
-    const view = link.dataset.view;
-    if (view === 'all') url.searchParams.delete('stage');
-    else url.searchParams.set('stage', view);
-    link.href = url;
+
+  for (const link of [...tabs, ...story.querySelectorAll('[data-open]')]) {
+    const view = link.dataset.view || link.dataset.open;
+    const target = document.getElementById(view);
+    target.tabIndex = -1;
+    link.href = urlFor(view);
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const inArticle = content.getBoundingClientRect().top <= header.offsetHeight + bar.offsetHeight + 1;
       if (location.href !== link.href) history.pushState(null, '', link.href);
       render(view);
-      if (inArticle) content.scrollIntoView({behavior:'instant',block:'start'});
+      if (link.dataset.open) target.focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:'instant'});
     });
-    link.addEventListener('keydown', event => {
-      const last = choices.length - 1;
-      const next = {ArrowRight:index === last ? 0 : index+1, ArrowLeft:index ? index-1 : last, Home:0, End:last}[event.key];
-      if (next === undefined && event.key !== ' ') return;
-      event.preventDefault();
-      const requested = choices[next ?? index];
-      requested.focus({preventScroll:true});
-      requested.click();
-    });
+  }
+
+  nav.addEventListener('keydown', event => {
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    const n = tabs.length;
+    const next = {ArrowLeft:(index+n-1)%n,ArrowRight:(index+1)%n,Home:0,End:n-1,' ':index}[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    tabs[next].focus({preventScroll:true});
+    tabs[next].click();
   });
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', sync);
