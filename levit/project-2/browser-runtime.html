@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=3" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=4" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -31,17 +31,10 @@
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" href="/levit/project-2/">개요</a>
-<a id="tab-targeting" href="/levit/project-2/targeting.html">파이프라인 설계</a>
-<a id="tab-discovery" href="/levit/project-2/discovery.html">판매처 검색</a>
-<a id="tab-pipeline" aria-current="location" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span>상품 수집</a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html">운영과 검증</a>
-</nav>
-<nav aria-label="본문 목차" class="reading-index" id="reading-index">
-<a href="#lane-state">상품 여러 건이 공유하는 브라우저 세션</a>
-<a href="#dead-lane-chapter">레인 전체 중단 시 요청 조기 반환</a>
-<a href="#partition-recovery">조기 반환을 포함한 분당 처리량 4건 → 87건</a>
-<a href="#initialization-chapter">렌더러 정리 후 1,512MB 줄어든 Chrome RSS</a>
-<a href="#gate">상품 조회 8개와 동시 초기화 2개</a>
+<a id="tab-targeting" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
+<a id="tab-discovery" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
+<a id="tab-pipeline" aria-current="location" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="lane-state">
@@ -139,5 +132,5 @@ async def _lane(self, index: int) -&gt; None:
 <footer><span>Project 01 · 패션 상품 수집</span><span><a href="/levit/">Portfolio home</a></span></footer>
 <script src="/levit/app.js?v=levit-112"></script>
 <script src="/levit/case-prose.js?v=levit-112"></script>
-<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
+</body>
 </html>

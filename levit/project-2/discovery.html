@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=3" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=4" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -31,20 +31,23 @@
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" href="/levit/project-2/">개요</a>
-<a id="tab-targeting" href="/levit/project-2/targeting.html">파이프라인 설계</a>
-<a id="tab-discovery" aria-current="page" href="/levit/project-2/discovery.html">판매처 검색</a>
-<a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span>상품 수집</a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html">운영과 검증</a>
+<a id="tab-targeting" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
+<a id="tab-discovery" aria-current="page" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
+<a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
 </nav>
-<nav aria-label="본문 목차" class="reading-index" id="reading-index">
-<a href="#keywords-batch">인기 검색어 조회 범위 42,200페이지로 축소</a>
-<a href="#discovery-diagnosis">동시 요청 상한 256건, 추정 평균 29건</a>
-<a href="#batch-wait">마지막 응답 하나에 묶인 199개 슬롯</a>
-<a href="#batch-size">묶음 크기 확대로 분당 280건 → 1,170건</a>
-<a href="#shared-slots">묶음 간 실행 슬롯 공유</a>
-<a href="#adaptive-concurrency">성공 건수와 실패율에 따른 동시 요청 제한</a>
-<a href="#search-time">후반 처리량 기준 전량 검색 예상 55~57분</a>
-</nav>
+<figure class="fx-pipeline" id="pipeline-stage">
+<figcaption>수집 파이프라인</figcaption>
+<ol>
+<li><span>검색어</span> <span>수집</span></li>
+<li aria-current="step"><span>판매처</span> <span>검색</span></li>
+<li><span>우선순위</span> <span>산정</span></li>
+<li><span>상품 목록</span> <span>대조</span></li>
+<li><span>상품 상세</span> <span>수집</span></li>
+<li><span>저장</span> <span>검증</span></li>
+</ol>
+<div class="fx-transfer"><span>인기 검색어 368,093개</span> <b aria-hidden="true">→</b> <span>쇼핑몰 105,570곳</span></div>
+</figure>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="keywords-batch">
 <h2>인기 검색어 조회 범위 42,200페이지로 축소</h2>
@@ -107,5 +110,5 @@ checkpoint.close_when(failure_rate &lt;= .02 or failures &lt;= 2)</code></pre></
 <footer><span>Project 01 · 패션 상품 수집</span><span><a href="/levit/">Portfolio home</a></span></footer>
 <script src="/levit/app.js?v=levit-112"></script>
 <script src="/levit/case-prose.js?v=levit-112"></script>
-<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
+</body>
 </html>

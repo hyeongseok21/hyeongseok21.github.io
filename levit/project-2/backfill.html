@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=3" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=4" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -26,26 +26,28 @@
 <article class="article collection-article">
 <header class="article-header collection-header">
 <div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>03 · 상품 수집</b></div>
-<h1>카페24 상세 784만 건의 분산 처리</h1>
+<h1>카페24 상세 <span class="fx-quantity">784만 건의</span> 분산 처리</h1>
 <p class="dek">주간 갱신에서는 처음 발견한 상품만 상세 조회에 보냅니다. 첫 수집에서는 카페24 대기열에 넣은 784만 건을 모두 읽어야 했습니다. 워커를 늘려도 처리량이 오르지 않아 작업이 들어가는 순서부터 살폈습니다.</p>
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" href="/levit/project-2/">개요</a>
-<a id="tab-targeting" href="/levit/project-2/targeting.html">파이프라인 설계</a>
-<a id="tab-discovery" href="/levit/project-2/discovery.html">판매처 검색</a>
-<a id="tab-pipeline" aria-current="page" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span>상품 수집</a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html">운영과 검증</a>
+<a id="tab-targeting" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
+<a id="tab-discovery" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
+<a id="tab-pipeline" aria-current="page" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
 </nav>
-<nav aria-label="본문 목차" class="reading-index" id="reading-index">
-<a href="#seller-skew">판매처 세 곳에 몰린 첫 1,000건</a>
-<a href="#weekly">판매처 교차 발행 후 초당 61건</a>
-<a href="#batch-tail">가장 느린 요청 하나로 35~45초 대기</a>
-<a href="#barrier">동시 요청 512건에서 메모리 한도 초과</a>
-<a href="#completion-order">묶음 대기를 없앤 완료 순서 발행</a>
-<a href="#publish-and-commit">첫 미발행 작업에 멈춘 커밋 위치</a>
-<a href="#bulk-throughput">같은 Pod 10개에서 초당 약 78건 → 212건</a>
-<a href="#long-run">잔여 709만 건의 처리 확인까지 10시간 33분</a>
-</nav>
+<figure class="fx-pipeline" id="pipeline-stage">
+<figcaption>수집 파이프라인</figcaption>
+<ol>
+<li><span>검색어</span> <span>수집</span></li>
+<li><span>판매처</span> <span>검색</span></li>
+<li><span>우선순위</span> <span>산정</span></li>
+<li><span>상품 목록</span> <span>대조</span></li>
+<li aria-current="step"><span>상품 상세</span> <span>수집</span></li>
+<li><span>저장</span> <span>검증</span></li>
+</ol>
+<div class="fx-transfer"><span>카페24 상세 작업 784만 건</span> <b aria-hidden="true">→</b> <span>가격·옵션 또는 실패 사유</span></div>
+</figure>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="seller-skew">
 <span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="canary" aria-hidden="true"></span><span class="story-alias" id="where" aria-hidden="true"></span><h2>판매처 세 곳에 몰린 첫 1,000건</h2>
@@ -134,5 +136,5 @@ async def commit(self):
 <footer><span>Project 01 · 패션 상품 수집</span><span><a href="/levit/">Portfolio home</a></span></footer>
 <script src="/levit/app.js?v=levit-112"></script>
 <script src="/levit/case-prose.js?v=levit-112"></script>
-<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
+</body>
 </html>
