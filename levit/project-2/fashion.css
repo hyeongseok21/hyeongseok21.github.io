@@ -440,3 +440,28 @@
   .project-two .story-flow .fx-offset :is(th,td) {font-size:clamp(.73rem,3.45vw,.86rem);}
   .project-two .story-flow .fx-pace {font-size:.86rem;}
 }
+
+/* Search concurrency, per-seller ordering and Kafka progress. */
+.project-two #case-story h2 {word-break:keep-all; text-wrap:balance;}
+.fx-control > div {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  gap:.5rem; border-top:1px solid var(--fx-rule); padding:.65rem 0;
+}
+.fx-control b,.fx-order b {color:var(--fx-blue);}
+.fx-order > div {
+  display:grid; grid-template-columns:repeat(6,1fr); gap:.28rem;
+  margin:.8rem 0;
+}
+.fx-order b {grid-column:1/-1;font-size:.92em;}
+.fx-order span {
+  background:#deebfc; color:#214e8a; text-align:center;
+  font-weight:660; padding:.45rem 0; border-radius:.3rem;
+}
+.fx-order .mall-b {background:#d9f3ea;color:#12594f;}
+.fx-order .mall-c {background:#ffefd3;color:#824907;}
+.fx-mark {margin-top:.65rem;text-align:center;}
+.project-two .fx-mark code {background:transparent;color:var(--fx-blue);padding:0;font-size:.93rem;}
+@media(max-width:540px){
+  .project-two .story-flow :is(.fx-control,.fx-order) {font-size:.85rem;}
+  .project-two .fx-mark code {font-size:clamp(.76rem,3.65vw,.92rem);}
+}

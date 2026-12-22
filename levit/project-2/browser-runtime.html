@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=5" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=6" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -34,7 +34,7 @@
 <a id="tab-targeting" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
 <a id="tab-discovery" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
 <a id="tab-pipeline" aria-current="location" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>정합성 검증</span></a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="lane-state">
@@ -42,18 +42,18 @@
 <p>상품마다 브라우저를 띄우면 초기화 비용을 매번 치러야 합니다. Chromium 안에 여러 개의 독립된 실행 공간을 만들고, 각각 하나의 세션과 기준 페이지를 유지하면서 상품을 한 건씩 읽었습니다. 이 단위를 레인이라고 부릅니다.</p>
 </section>
 <section class="story-step" id="dead-lane-chapter">
-<span class="story-alias" id="stall" aria-hidden="true"></span><span class="story-alias" id="browser-retry" aria-hidden="true"></span><h2>레인 전체 중단 시 요청 조기 반환</h2>
-<p>레인 하나가 실패하면 다른 레인이 큐에서 상품을 가져갑니다. 마지막 레인까지 실패한 경우에는 큐에 넣기 전에 <code>crawl_blocked</code>를 반환하도록 바꿨습니다. 해당 상품은 성공 집계에서 제외하고 재시도할 수 있도록 기록합니다.</p>
+<span class="story-alias" id="stall" aria-hidden="true"></span><span class="story-alias" id="browser-retry" aria-hidden="true"></span><h2>전체 레인 장애 시 Fail-fast</h2>
+<p>레인 하나가 멈춰도 다른 레인이 작업을 가져갑니다. 마지막 레인까지 멈추면 큐에 넣기 전에 <code>crawl_blocked</code>를 즉시 반환합니다. 워커가 실행할 수 없는 작업을 90초씩 기다리던 구간을 없애고 차단된 상품은 재시도 대상으로 기록했습니다.</p>
 </section>
 <section class="story-step" id="partition-recovery">
 <h2>조기 반환을 포함한 분당 처리량 4건 → 87건</h2>
 <figure class="section-visual">
 <img alt="사용할 수 없는 브라우저를 기다리던 한 Kafka 파티션은 분당 4건이었고 즉시 재시도 대상으로 반환한 뒤 분당 87건이었습니다." decoding="async" height="151" src="/levit/assets/editorial/browser-stall.svg" width="340"/>
 </figure>
-<p>한 파티션이 다시 움직인 이유는 실행할 수 없는 요청의 대기가 사라졌기 때문입니다. 실제 상품 페이지를 여는 속도는 이 수치로 판단할 수 없습니다. 차단 결과조차 Kafka에 보내지 못하면 해당 위치에서 커밋을 멈춥니다.</p>
+<p>한 파티션에서 차단 결과까지 포함한 처리량입니다. 브라우저가 실제 페이지에서 옵션을 읽은 비율은 상세 정보 채움률로 따로 확인했습니다.</p>
 </section>
 <section class="story-step" id="initialization-chapter">
-<h2>렌더러 회수 후 Chrome RSS 1,512MB 감소</h2>
+<h2>Chrome RSS와 컨테이너 워킹 세트의 격차</h2>
 <p>실행할 수 없는 요청을 빨리 돌려보내도 정상 레인이 부족하면 상품 조회는 계속 밀립니다. 레인을 늘릴 여력이 있는지 살폈습니다. 레인 5개에서 Chrome 프로세스의 RSS 합계는 6,185MB까지 올랐지만, 렌더러가 18개에서 14개로 줄자 4,673MB로 내려갔습니다.</p>
 <figure class="runtime-figure" id="initialization-resource-pattern">
 <figcaption><strong>렌더러 감소 후 Chrome RSS 하락</strong></figcaption>
@@ -66,13 +66,13 @@
 <source height="234" media="(max-width: 580px)" srcset="/levit/assets/editorial/browser-rss-retire.svg#compact" width="360"/>
 <img alt="운영 파드 3과 7의 Chrome RSS 실측 시계열. 파드 3의 renderer가 18개에서 14개로 줄 때 RSS는 6,185에서 4,673 MB로 하락했습니다." decoding="async" height="278" src="/levit/assets/editorial/browser-rss-retire.svg" width="880"/>
 </picture>
-<p class="runtime-figure-note">Chrome 프로세스별 RSS를 더하면 공유 메모리가 중복될 수 있습니다. 같은 구간에 컨테이너가 실제로 사용한 메모리는 2.4~3.5GiB였습니다. 정상 레인 하나는 CPU 약 0.36코어를 썼고, 여러 레인이 동시에 첫 페이지를 열 때 CPU가 포화됐습니다.</p>
+<p class="runtime-figure-note">Chrome 프로세스별 RSS를 더하면 공유 메모리가 중복될 수 있습니다. 같은 구간에서 관측한 컨테이너의 메모리 워킹 세트는 2.4~3.5GiB였습니다.</p>
 </figure>
-<p>CPU 사용량이 반복해서 높아지는 구간을 보니 여러 레인이 동시에 컨텍스트를 초기화하고 기준 페이지를 열고 있었습니다.</p>
+<p>정상 수집 중인 레인 하나는 CPU 약 0.36코어를 썼습니다. CPU가 포화된 시점은 여러 레인이 동시에 브라우저 컨텍스트를 초기화하고 첫 페이지를 열 때였습니다.</p>
 </section>
 <section class="story-step" id="gate">
-<span class="story-alias" id="limits" aria-hidden="true"></span><span class="story-alias" id="validation" aria-hidden="true"></span><span class="story-alias" id="control" aria-hidden="true"></span><h2>레인 8개와 동시 초기화 2개</h2>
-<p>준비된 레인은 상품을 계속 읽고, 첫 페이지를 여는 레인만 동시에 2개까지 허용하는 기존 설정을 유지했습니다. 이 조건에서 Pod당 레인을 5개에서 8개로 늘려 운영 부하를 확인했습니다.</p>
+<span class="story-alias" id="limits" aria-hidden="true"></span><span class="story-alias" id="validation" aria-hidden="true"></span><span class="story-alias" id="control" aria-hidden="true"></span><h2>레인 8개에서 초기화만 제한한 세마포어</h2>
+<p>전체 수집에 동시성 제한을 걸면 이미 준비된 레인까지 기다립니다. 첫 페이지를 여는 구간에서만 <code>asyncio.Semaphore</code>로 동시 초기화를 2개로 제한하는 기존 설정을 유지하고, Pod당 수집 레인을 5개에서 8개로 늘렸습니다.</p>
 <figure class="runtime-figure" id="initialization-gate-pattern">
 <figcaption><strong>초기화는 동시에 2개 · 준비된 최대 8개 lane은 수집 계속</strong></figcaption>
 <ul aria-label="도식 범례" class="runtime-legend">
@@ -84,10 +84,10 @@
 <source height="205" media="(max-width: 580px)" srcset="/levit/assets/editorial/browser-initialization-gate.svg#compact" width="360"/>
 <img alt="8개 lane 중 두 개씩 초기화에 진입합니다. 초기화를 끝낸 lane은 permit을 반환하고, 다음 두 lane이 초기화되는 동안 상품을 수집합니다." decoding="async" height="249" src="/levit/assets/editorial/browser-initialization-gate.svg" width="880"/>
 </picture>
-<p class="runtime-figure-note">운영 Pod 10개를 관측한 구간에서 최대 CPU 사용량은 4코어 중 3.806코어, 최대 메모리는 6,144MiB 중 4,755MiB였습니다. 재시작은 없었고 상세 정보 채움률은 97~98.6%였습니다.</p>
+<p class="runtime-figure-note">초기화 중인 레인만 세마포어를 점유합니다. 첫 페이지 준비가 끝나면 슬롯을 다음 레인에 돌려줍니다.</p>
 </figure>
-<p>운영 Pod 10개를 관측한 구간에서 재시작은 없었습니다. 컨테이너 메모리는 한도 6,144MiB 중 최대 4,755MiB였고, 상세 정보 채움률은 97~98.6%였습니다. 컨테이너 사용량과 앞서 본 Chrome RSS 합계는 측정 범위가 다릅니다.</p>
-<p>로컬에서 레인 8개로 비교한 최대 RSS는 초기화 제한을 켰을 때 2,755MB, 껐을 때 2,341MB였습니다. 메모리 절감 효과는 확인되지 않아, 초기화가 겹칠 때의 CPU 부하와 운영 중 재시작 여부를 판단 기준으로 삼았습니다.</p>
+<p>운영 Pod 10개에서 관측한 CPU 최대 사용량은 4코어 중 3.806코어, 컨테이너 메모리는 6,144MiB 중 4,755MiB였습니다. 관측 구간의 재시작은 0회, 상세 정보 채움률은 97~98.6%였습니다.</p>
+<p>같은 로컬 환경에서 레인 8개의 최대 RSS는 초기화 제한을 켰을 때 2,755MB로, 껐을 때보다 414MB 높았습니다. 이 제한을 유지한 근거는 동시 초기화 구간의 CPU 포화였습니다.</p>
 <details class="story-proof" open=""><summary>첫 페이지 준비 직후의 슬롯 반환과 로컬 대조</summary>
 <div class="story-scroll" tabindex="0"><pre><code>gate = warm_anchor_concurrency
 self._nav_gate = (
@@ -125,7 +125,7 @@ async def _lane(self, index: int) -&gt; None:
 </tbody>
 </table></div></details>
 <a class="story-next" href="/levit/project-2/backfill.html#price-history">상품 수집 본문으로 돌아가기 →</a>
-<a class="story-next" href="/levit/project-2/incremental.html">수집 결과 검증과 운영 인계 →</a>
+<a class="story-next" href="/levit/project-2/incremental.html">04 정합성 검증과 운영 인계 →</a>
 </section>
 </div>
 </article>

@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=5" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=6" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -34,7 +34,7 @@
 <a id="tab-targeting" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
 <a id="tab-discovery" aria-current="page" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
 <a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>정합성 검증</span></a>
 </nav>
 <figure class="fx-pipeline" id="pipeline-stage">
 <figcaption>수집 파이프라인</figcaption>
@@ -50,42 +50,48 @@
 </figure>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="keywords-batch">
-<h2>동시 요청 상한 256건, 추정 평균 29건</h2>
-<p>외부 연결 실패를 줄이려고 요청 경로를 바꾼 뒤에도 분당 약 280건에 머물렀습니다. 동시 요청을 256건까지 허용했는데 실제로는 몇 건이 실행 중인지, 리틀의 법칙에 따라 평균 체류 시간 6.2초와 처리량으로 추정했습니다.</p>
+<h2>동시성 상한 256건, 평균 In-flight 약 29건 추정</h2>
+<p>외부 연결 실패를 줄이려고 요청 경로를 바꾼 뒤에도 처리량은 분당 약 280건이었습니다. 동시 요청 상한을 더 높이기 전에 리틀의 법칙으로 워커가 처리 중인 평균 요청 수를 추정했습니다.</p>
 <span class="story-alias" id="discovery-diagnosis" aria-hidden="true"></span>
 <span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="related" aria-hidden="true"></span><span class="story-alias" id="evidence" aria-hidden="true"></span><span class="story-alias" id="where" aria-hidden="true"></span>
 
 <p class="story-formula">분당 280건 ÷ 60초 × 6.2초 ≈ 29건</p>
-<p>체류 시간에 재시도와 내부 대기가 섞여 실제 연결 수와는 차이가 있을 수 있습니다. 그래도 상한과의 격차가 커서 요청이 끝난 자리에 다음 검색어가 언제 들어오는지 살폈습니다.</p>
+<p>평균 체류 시간 6.2초에는 재시도와 내부 대기도 포함됩니다. 실제 연결 수와 차이가 있더라도 256건 상한에 비해 추정치가 작아, 요청 완료 후 다음 요청을 보내기까지의 대기를 추적했습니다.</p>
 </section>
 <section class="story-step" id="batch-wait">
-<span class="story-alias" id="symptom" aria-hidden="true"></span><h2>마지막 응답 하나에 묶인 199개 슬롯</h2>
-<p>워커는 검색어를 200개씩 받았습니다. 199개가 먼저 끝나도 마지막 한 건의 응답이 와야 다음 묶음을 받을 수 있었습니다. 그동안 먼저 끝난 요청의 자리는 비어 있었습니다.</p>
+<span class="story-alias" id="symptom" aria-hidden="true"></span><h2>느린 요청 하나에 묶인 199개 슬롯</h2>
+<p>실행기는 검색어 200개를 한 청크로 묶어 처리했습니다. 199개가 끝나도 가장 늦은 요청(straggler)이 남아 있으면 다음 청크를 열 수 없었습니다. 청크 전체가 끝나길 기다리는 이 지점이 <strong>배치 배리어(batch barrier)</strong>였습니다.</p>
 </section>
 <section class="story-step" id="batch-size">
-<h2>묶음 확대 후 분당 280건 → 1,170건</h2>
-<p>묶음 끝에서 기다리는 횟수를 줄이면 처리량이 늘어날지 확인했습니다. 같은 연결 경로에서 한 번에 받는 검색어 수만 200개에서 2,000개로 늘렸습니다.</p>
+<h2>청크 크기 10배 확대 후 처리량 4.2배</h2>
+<p>청크 끝에서 대기하는 횟수를 줄이면 처리량이 늘어날 것으로 봤습니다. 같은 연결 경로에서 청크 크기만 200개에서 2,000개로 늘렸습니다.</p>
 <figure class="section-visual">
 <img alt="같은 연결 경로에서 검색 묶음 크기를 200개에서 2,000개로 변경하자 분당 약 280건에서 1,170건으로 관측됐습니다." decoding="async" height="151" src="/levit/assets/editorial/search-batch-throughput.svg" width="340"/>
 </figure>
-<p>처리량은 네 배 이상으로 늘었지만 마지막 한 건이 늦으면 여전히 다음 묶음이 기다려야 했습니다.</p>
+<p>처리량은 늘었지만 마지막 응답을 기다리는 구간은 남았습니다. 청크를 더 키우면 장애가 났을 때 진행 상태를 확인할 범위도 커집니다.</p>
 </section>
 <section class="story-step" id="shared-slots">
-<span class="story-alias" id="intervention" aria-hidden="true"></span><span class="story-alias" id="slot-gate" aria-hidden="true"></span><h2>묶음 간 실행 슬롯 공유</h2>
-<p>여러 묶음이 하나의 실행 슬롯 풀을 쓰도록 바꿨습니다. 응답이 돌아오면 그 자리를 다음 묶음의 검색어도 바로 쓸 수 있습니다.</p>
+<span class="story-alias" id="intervention" aria-hidden="true"></span><span class="story-alias" id="slot-gate" aria-hidden="true"></span><h2>공유 FIFO 대기열과 청크별 체크포인트</h2>
+<p>여러 청크를 동시에 열고 모든 요청이 하나의 <code>SlotGate</code>에서 실행 권한을 받도록 바꿨습니다. 요청이 끝나면 청크에 관계없이 가장 먼저 대기한 요청에 슬롯을 넘깁니다.</p>
 <figure class="section-visual">
 <picture><source height="357" media="(max-width: 690px)" srcset="/levit/assets/editorial/discovery-scheduling.svg?v=1#compact" width="340"/><img alt="가상의 네 실행 슬롯 시간축입니다. 기존에는 가장 늦은 요청이 끝날 때까지 다음 묶음이 대기했고, 변경 후에는 다른 묶음이 빈 슬롯을 바로 사용합니다." decoding="async" height="331" src="/levit/assets/editorial/discovery-scheduling.svg?v=1" width="864"/></picture>
 </figure>
-<p>실행 순서가 섞여도 완료된 검색을 반복할 필요는 없습니다. 성공한 결과를 먼저 저장하고 진행 상태는 묶음별로 기록해 실패한 검색어만 다시 보냈습니다.</p>
+<p>복구 단위는 청크로 유지했습니다. 청크별 체크포인트에 완료 상태를 저장하고 실패한 검색어를 따로 기록해 재시도 범위를 좁혔습니다.</p>
 </section>
 <section class="story-step" id="adaptive-concurrency">
-<h2>성공 처리량과 실패율 기반 동시성 제어</h2>
-<p>같은 상한에서도 분당 성공 건수가 약 ±20% 흔들렸습니다. 상한을 높인 뒤 성공 건수가 늘지 않으면 이전 값으로 되돌리고, 실패율이 15%를 넘으면 상한을 절반으로 낮췄습니다.</p>
-<p>여러 묶음이 슬롯을 공유하고 동시성을 조절한 구간의 처리량 중앙값은 분당 1,634건이었습니다.</p>
+<h2>성공 처리량과 실패율 기반 AIMD 제어</h2>
+<p>같은 동시성에서도 분당 성공 건수가 약 ±20% 흔들렸습니다. 요청을 더 보내도 성공 건수가 늘지 않으면 재시도만 쌓일 수 있어, 성공 처리량을 기준으로 동시 요청 상한을 조절했습니다.</p>
+<p>상한을 조금씩 높이고 실패율이 치솟으면 큰 폭으로 줄이는 AIMD 방식을 적용했습니다. 슬롯 공유와 동시성 제어를 함께 적용한 구간의 처리량 중앙값은 분당 1,634건이었습니다.</p>
+<figure class="fx fx-control" id="slot-control">
+<figcaption>동시 요청 상한을 결정하는 두 신호</figcaption>
+<div><span>상한 증가 후 성공 건수 정체</span><b>이전 상한 복원</b></div>
+<div><span>실패율 15% 초과</span><b>상한을 절반으로</b></div>
+<small>이미 보낸 요청은 끝까지 처리합니다. 실행 중인 요청 수가 새 상한 아래로 내려가면 대기열에서 다시 꺼냅니다.</small>
+</figure>
 </section>
 <section class="story-step" id="search-time">
 <span class="story-alias" id="recovery" aria-hidden="true"></span><span class="story-alias" id="result" aria-hidden="true"></span><h2>판매처 검색 예상 22시간 → 55~57분</h2>
-<p>10월 19일 아침에는 분당 6,500~6,700건의 검색이 성공했습니다. 요청 경로와 재시도 범위, 동시성 설정이 함께 달라진 구간이라 슬롯 공유만으로 늘어난 건수는 분리하기 어렵습니다.</p>
+<p>요청 경로와 재시도 범위, 동시성 설정까지 함께 바꾼 10월 19일 아침에는 분당 6,500~6,700건의 검색이 성공했습니다. 이 속도를 검색어 전체에 적용해 예상 시간을 다시 계산했습니다.</p>
 <figure class="fx fx-pace"><figcaption>검색어 368,093개에 같은 속도를 적용한 예상 시간</figcaption>
 <div><span>초기 · 분당 280건</span><b>21시간 55분</b></div>
 <div><span>후반 · 분당 6,500~6,700건</span><b>55~57분</b></div>

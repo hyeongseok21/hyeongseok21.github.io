@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="description" content="패션 검색 결과에서 최근 일주일 안에 가격을 확보한 상품은 4.7%였습니다. 검색 수요에 따라 판매처를 고르고 신상품을 찾는 증분 파이프라인을 구축했습니다. 한 회차를 24시간 안에 마치겠다는 목표를 스스로 세우고 단계별로 최적화했습니다. 초기 상품 목록 약 1,744만 행을 확보한 뒤 운영을 인계했습니다."/>
+<meta name="description" content="패션 검색 결과에서 최근 일주일 안에 가격을 확보한 상품은 4.7%였습니다. 검색 수요로 판매처의 우선순위를 정하고 신상품을 찾아내는 증분 파이프라인을 구축했습니다. 한 회차를 24시간 안에 마치겠다는 목표를 스스로 세워 단계별로 최적화하고, 초기 상품 목록 약 1,744만 행을 확보한 뒤 운영을 인계했습니다."/>
 <title>패션 상품의 분산 수집과 증분 파이프라인 구축 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=5" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=6" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -27,14 +27,14 @@
 <header class="article-header collection-header">
 <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><b>Project 01</b><span>·</span><time datetime="2026-10">2026.10</time></div>
 <h1>패션 상품의 분산 수집과 증분 파이프라인 구축</h1>
-<p class="dek">패션 검색 결과에서 최근 일주일 안에 가격을 확보한 상품은 4.7%였습니다. 검색 수요에 따라 판매처를 고르고 신상품을 찾는 증분 파이프라인을 구축했습니다. 한 회차를 24시간 안에 마치겠다는 목표를 스스로 세우고 단계별로 최적화했습니다. 초기 상품 목록 약 1,744만 행을 확보한 뒤 운영을 인계했습니다.</p>
+<p class="dek">패션 검색 결과에서 최근 일주일 안에 가격을 확보한 상품은 4.7%였습니다. 검색 수요로 판매처의 우선순위를 정하고 신상품을 찾아내는 증분 파이프라인을 구축했습니다. 한 회차를 24시간 안에 마치겠다는 목표를 스스로 세워 단계별로 최적화하고, 초기 상품 목록 약 1,744만 행을 확보한 뒤 운영을 인계했습니다.</p>
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" aria-current="page" href="/levit/project-2/">개요</a>
 <a id="tab-targeting" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
 <a id="tab-discovery" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
 <a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>정합성 검증</span></a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="overview">
@@ -73,9 +73,9 @@
 </section>
 <section class="story-step" id="network-constraints">
 <span class="story-alias" id="panel-discovery" aria-hidden="true"></span><span class="story-alias" id="panel-browser" aria-hidden="true"></span><span class="story-alias" id="browser" aria-hidden="true"></span><span class="story-alias" id="pipeline-batch-test" aria-hidden="true"></span><span class="story-alias" id="pipeline-browser-validation" aria-hidden="true"></span><span class="story-alias" id="resume-point" aria-hidden="true"></span><span class="story-alias" id="pipeline-commit-example" aria-hidden="true"></span><span class="story-alias" id="option-recovery" aria-hidden="true"></span><h2>한 회차의 최적화 목표, 24시간</h2>
-<p>주간 갱신을 준비하면서 검색부터 상세 수집까지 하루 안에 마치는 것을 목표로 잡았습니다. 첫 수집 때의 속도라면 카페24 상세 조회만 약 36시간이 필요했습니다.</p>
+<p>카페24 상세 작업 784만 건을 초당 61건씩 처리하면 이 단계에만 약 36시간이 걸립니다. 주간 갱신에 대비해 판매처 검색과 카페24 상세 조회의 병목을 각각 추적했습니다.</p>
 <figure class="fx fx-times" id="time-estimates">
-<figcaption>초기 물량 기준 예상 시간 · 단계별 독립 환산</figcaption>
+<figcaption>초기 물량과 단계별 처리량으로 추정한 소요 시간</figcaption>
 <div aria-hidden="true" class="fx-axis"><span>0</span><span>12시간</span><b>목표 24시간</b><span>36시간</span></div>
 <div class="fx-range">
 <strong>판매처 검색 · 검색어 368,093개</strong>
@@ -91,14 +91,14 @@
 <div><span>개선 후</span><b>11시간 40분</b></div>
 <div aria-hidden="true" class="fx-track"><i style="width:32.422%"></i></div>
 <small>교차 발행 후 초당 61건과 장시간 처리량 하한인 초당 186.6건 기준</small></div>
-<small>점선은 제가 정한 한 회차의 목표입니다. 두 단계는 따로 실행했습니다. 상품 목록 조회와 스마트스토어 상세 수집 등은 이 계산에서 빠져 있습니다.</small>
+<small>점선은 전체 회차의 목표입니다. 막대는 판매처 검색과 카페24 상세 조회를 각각 실행해 측정한 처리량으로 계산했습니다.</small>
 </figure>
-<p>주간 갱신에서는 새 상품 수에 따라 상세 조회량이 달라집니다. <strong>24시간은 전체 회차의 목표</strong>입니다. 초기 데이터를 단계별로 확보한 뒤 전 과정을 한 회차로 묶어 다시 실행하지 않았습니다.</p>
+<p>두 단계 모두 가장 느린 요청 하나가 다음 작업을 가로막았습니다. 대기를 없애면서도 장애가 나면 어디서부터 다시 시작할지 정해야 했습니다.</p>
 <div class="fx-steps">
-<div><a class="story-next" href="/levit/project-2/targeting.html">판매처 선정과 증분 수집 설계 →</a><p>판매처마다 수집기를 만드는 비용을 줄이기 위해 스마트스토어와 카페24를 먼저 지원했습니다.</p></div>
-<div id="discovery"><a class="story-next" href="/levit/project-2/discovery.html">검색 묶음 사이의 빈 슬롯 공유 →</a><p>느린 검색어 하나를 기다리던 실행 슬롯에 다음 묶음의 검색어를 넣었습니다.</p></div>
-<div id="measured-throughput"><a class="story-next" href="/levit/project-2/backfill.html">완료 순서 발행과 연속 오프셋 커밋 →</a><p>완료 순서대로 결과를 보내고 재시작 위치는 따로 관리했습니다. 잔여 약 709만 건의 처리를 10시간 33분 뒤 확인했습니다.</p></div>
-<div id="completion-criteria"><a class="story-next" href="/levit/project-2/incremental.html">수집 결과 검증과 운영 인계 →</a><p>실패도 커밋에 포함됩니다. 상품 ID를 가격 이력과 대조해 실제 가격 확보율을 확인했습니다.</p></div>
+<div><a class="story-next" href="/levit/project-2/targeting.html">검색 수요 기반 판매처 선정 →</a><p>검색 수요가 겹치는 판매처를 구분하고 공통 수집기 두 개로 전체 대상 점수의 77%를 확보할 수 있다고 추정했습니다.</p></div>
+<div id="discovery"><a class="story-next" href="/levit/project-2/discovery.html">검색 요청의 실행과 재시작 단위 분리 →</a><p>여러 청크가 실행 슬롯을 공유하되 체크포인트는 청크별로 저장했습니다. 재시도할 때는 실패한 검색어만 다시 요청했습니다.</p></div>
+<div id="measured-throughput"><a class="story-next" href="/levit/project-2/backfill.html">완료 순서 발행과 Kafka 커밋 분리 →</a><p>먼저 끝난 결과를 바로 내보내고, 장애가 나면 미발행 작업부터 다시 읽도록 파티션별 커밋 위치를 정했습니다.</p></div>
+<div id="completion-criteria"><a class="story-next" href="/levit/project-2/incremental.html">저장 결과의 정합성 검증 →</a><p>수집 실패도 결과 이벤트를 발행하면 커밋에 포함됩니다. 상품 ID를 가격 이력과 대조했습니다. 카페24 전체 목록의 95.38%에서 가격을 한 번 이상 확보했습니다.</p></div>
 </div>
 </section>
 </div>

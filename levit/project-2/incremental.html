@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="description" content="워커가 대기열을 비워도 가격이 비어 있는 상품은 남을 수 있습니다. 같은 상품의 재시도가 중복으로 쌓이지 않는지, 처리한 상품의 가격이 실제로 저장됐는지 구분해 살폈습니다."/>
+<meta name="description" content="카페24 작업 토픽의 컨슈머 랙이 0이 된 뒤에도 가격이 비어 있는 상품이 남았습니다. 워커가 처리한 작업 수와 실제 가격을 확보한 상품 수를 나눠 검증했습니다."/>
 <title>수집 작업의 완료와 실제 가격 확보 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=5" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=6" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -25,37 +25,39 @@
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header">
-<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>04 · 운영과 검증</b></div>
+<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><b>04 · 정합성 검증</b></div>
 <h1>수집 작업의 완료와 실제 가격 확보</h1>
-<p class="dek">워커가 대기열을 비워도 가격이 비어 있는 상품은 남을 수 있습니다. 같은 상품의 재시도가 중복으로 쌓이지 않는지, 처리한 상품의 가격이 실제로 저장됐는지 구분해 살폈습니다.</p>
+<p class="dek">카페24 작업 토픽의 컨슈머 랙이 0이 된 뒤에도 가격이 비어 있는 상품이 남았습니다. 워커가 처리한 작업 수와 실제 가격을 확보한 상품 수를 나눠 검증했습니다.</p>
 </header>
 <nav class="case-chapter-nav collection-nav" aria-label="상품 수집 프로젝트">
 <a id="tab-overview" href="/levit/project-2/">개요</a>
 <a id="tab-targeting" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
 <a id="tab-discovery" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
 <a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
-<a id="tab-contracts" aria-current="page" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
+<a id="tab-contracts" aria-current="page" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>정합성 검증</span></a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="validation">
-<h2>Kafka 커밋에 포함된 차단과 파싱 실패</h2>
-<p>차단되거나 가격을 읽지 못한 상품도 실패 결과를 발행하면 커밋 위치가 앞으로 이동합니다. 커밋 처리량은 작업 속도를 보여주지만 가격이 남은 상품 수는 알려주지 않습니다.</p>
-<p>카페24에서 상품 하나를 수집했다고 판단할 기준을 정했습니다. 결과 행이 있어도 가격을 한 번도 읽지 못했다면 가격 확보 집계에서 제외했습니다.</p>
+<h2>컨슈머 랙 0에도 남은 가격 누락</h2>
+<p>워커가 판매처 차단이나 파싱 실패를 결과 이벤트로 발행하면 Kafka 오프셋은 전진합니다. 반면 이벤트 발행 자체가 실패하면 해당 오프셋에서 워터마크를 멈추고 다시 읽습니다.</p>
+<p>컨슈머 랙은 처리할 작업이 얼마나 남았는지 보여줍니다. 가격 확보 여부는 상품별로 저장된 값을 확인해야 합니다.</p>
 </section>
 <section class="story-step" id="common-builder">
-<span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="new-only" aria-hidden="true"></span><h2>재처리 중복과 저장 누락의 분리 검증</h2>
-<p>첫 수집과 주간 갱신 모두 같은 형식으로 결과를 발행하고 판매처와 상품 ID를 남겼습니다. 워커가 다시 보낸 결과는 이벤트 ID로 중복을 걸러내고, 빠진 결과는 저장 단계별로 추적했습니다.</p>
-<figure class="fx fx-path">
-<figcaption>한 상품의 수집 결과가 남는 세 지점</figcaption>
-<ol><li><b>Kafka</b><span>상품별 결과 발행과 이벤트 ID 확인</span></li>
-<li><b>S3</b><span>파일 도착과 실제 옵션 값 확인</span></li>
-<li><b>Databricks</b><span>원본 테이블 반영과 가격 이력 대조</span></li></ol>
+<span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="new-only" aria-hidden="true"></span><h2>이벤트 ID 기반 멱등성과 저장 단계별 대조</h2>
+<p>같은 상품을 재처리할 때마다 임의의 ID를 만들면 저장소가 중복 발행을 구분할 수 없습니다. 수집 경로와 상품 ID, 실행 회차로 이벤트 ID를 만들었습니다. 같은 회차의 재시도는 같은 ID로 합치고 다음 회차의 가격은 새 이력으로 남깁니다.</p>
+<figure class="fx fx-path" id="result-checks">
+<figcaption>한 상품의 결과를 따라간 검증 순서</figcaption>
+<ol><li><b>Kafka</b><span>이벤트 ID로 발행 누락과 중복 구분</span></li>
+<li><b>S3</b><span>파일 도착 후 실행 ID와 옵션 조합 대조</span></li>
+<li><b>Bronze</b><span>Databricks 원본 테이블에서 차단·파싱 실패 구분</span></li>
+<li><b>가격 이력</b><span>목록의 상품 ID별로 가격 확보 이력 확인</span></li></ol>
+<small>동일 상품의 결과 행이 여러 개여도 누적 가격 확보율에는 한 번만 반영합니다.</small>
 </figure>
 </section>
 <span class="story-alias" id="replay" aria-hidden="true"></span>
 <section class="story-step" id="price-history">
-<h2>카페24 상품의 누적 가격 확보율 95.38%</h2>
-<p>카페24의 세 번째와 네 번째 우선순위 그룹에서 약 109만 건은 이미 로컬로 처리했습니다. 나머지 784만 건을 운영 워커에 넘겼습니다. 가격 확보율을 구할 때는 <strong>우선순위와 실행 환경에 관계없이 카페24 전체 상품 목록</strong>을 가격 이력과 대조했습니다.</p>
+<h2>카페24 상품 ID 기준 누적 가격 확보율 95.38%</h2>
+<p>우선순위가 낮은 두 그룹에서 로컬로 처리한 약 109만 건을 빼고 남은 물량이 운영 워커에 보낸 784만 건입니다. 가격 확보율은 네 그룹을 모두 포함한 <strong>카페24 전체 목록</strong>을 분모로 잡고 가격을 한 번 이상 읽은 상품을 셌습니다.</p>
 <figure class="fx fx-audit"><figcaption>10월 26일 기준 · 카페24 상품 ID 대조</figcaption>
 <dl><div><dt>목록에 있는 상품</dt><dd>11,386,086개</dd></div>
 <div><dt>가격을 한 번 이상 확보한 상품</dt><dd>10,859,839개</dd></div>
@@ -65,15 +67,15 @@
 <a class="story-next" href="/levit/project-2/contracts.html">기간할인 상품의 옵션 복원과 S3 표본 검증 →</a>
 </section>
 <section class="story-step" id="estimates">
-<h2>24시간 목표와 두 단계의 예상 시간</h2>
-<p id="time-estimates">제가 정한 한 회차의 목표는 24시간이었습니다. 초기 물량에 개선 후 속도를 적용하면 판매처 검색은 55~57분, 카페24 상세 784만 건은 약 11시간 40분입니다. 주간 갱신의 상세 작업량은 새 상품 수에 따라 달라집니다.</p>
-<p>두 단계는 따로 실행했습니다. 목록 조회와 스마트스토어 상세 수집 등도 있어 이 추정치를 합쳐 전체 소요 시간을 계산할 수는 없습니다.</p>
+<h2>신규 상품 ID만 발행하는 주간 갱신</h2>
+<p id="time-estimates">첫 수집과 주간 갱신은 같은 PDP 작업 생성 코드를 사용합니다. 주간 갱신에서는 이전 목록과 대조해 새 ID에만 <code>kind="new"</code>를 붙여 상세 워커에 넘기도록 구현했습니다.</p>
+<p>목록 조회량은 전체 상품 수에, 상세 조회량은 새 상품 수에 따라 달라집니다. <a href="/levit/project-2/#time-estimates">단계별 예상 시간</a>은 첫 수집 물량을 기준으로 계산했습니다.</p>
 </section>
 <section class="story-step" id="handoff">
 <h2>초기 목록 약 1,744만 행 확보와 운영 인계</h2>
-<p>초기 목록은 스마트스토어 6,049,021행(10월 21일 기록)과 카페24 11,386,086행(10월 26일 기록)을 합쳐 약 1,744만 행입니다. 필요한 데이터를 모은 뒤여서 전 과정을 한 회차로 묶어 다시 실행하지 않았습니다.</p>
-<p id="cutover">인계 전에 별도 대량 수집 작업의 자동 확장을 멈추고 워커가 모두 종료된 뒤 파티션별 커밋 위치를 백업했습니다. 시작 위치를 대기열 끝으로 옮겼기 때문에 기존 작업을 재개하려면 백업한 위치를 먼저 복원해야 합니다.</p>
-<p>주간 갱신에서 신규 ID를 넘기는 코드와 함께 오프셋 복원 방법, 배포와 재개 순서를 다음 담당자에게 인계했습니다.</p>
+<p>스마트스토어에서 6,049,021행(10월 21일), 카페24에서 11,386,086행(10월 26일)을 확보했습니다. 이 목록을 다음 회차의 대조 기준으로 삼았습니다.</p>
+<p id="cutover">인계 전 별도 대량 작업은 KEDA의 자동 확장을 멈추고 워커가 모두 종료된 뒤 파티션별 커밋 오프셋을 백업했습니다. 이후 커밋 위치를 토픽 끝으로 옮겨 재기동 시 새 작업부터 읽도록 했습니다.</p>
+<p>신규 상품을 넘기는 코드와 함께 기존 작업을 복구할 오프셋, 배포와 재개 순서를 정리해 증분 수집 운영을 인계했습니다.</p>
 <a class="story-next" href="/levit/project-2/">패션 상품 수집 개요로 돌아가기 →</a>
 </section>
 </div>

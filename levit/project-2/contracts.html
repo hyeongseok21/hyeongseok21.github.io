@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=5" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=6" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -25,7 +25,7 @@
 <main class="collection-main">
 <article class="article collection-article">
 <header class="article-header collection-header">
-<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><a href="/levit/project-2/incremental.html">운영과 검증</a><span>/</span>상세</div>
+<div class="breadcrumbs"><a href="/levit/project-2/">Project 01</a><span>/</span><a href="/levit/project-2/incremental.html">정합성 검증</a><span>/</span>상세</div>
 <h1>기간할인 상품에서 사라진 구매 옵션</h1>
 <p class="dek">카페24 상품의 화면 가격은 저장됐는데 색상과 사이즈를 고르면 얼마에 살 수 있는지 알 수 없었습니다. 추가금이 0원인 옵션조차 화면과 다른 가격을 반환하면 기존 파서가 옵션 전체를 버렸기 때문입니다.</p>
 </header>
@@ -34,20 +34,20 @@
 <a id="tab-targeting" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
 <a id="tab-discovery" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
 <a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
-<a id="tab-contracts" aria-current="location" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
+<a id="tab-contracts" aria-current="location" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>정합성 검증</span></a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="repair-and-cutover">
-<span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><h2>할인가를 빠뜨린 옵션 계산기</h2>
-<p>일부 쇼핑몰은 상품 페이지에 기간할인가를 표시하면서 옵션 계산기에는 할인 전 가격만 보냈습니다. 화면가와 계산기 응답을 그대로 대조하면 정상적인 옵션까지 가격 오류로 분류됩니다.</p>
+<span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><h2>기간할인가와 옵션 계산기의 기준가 불일치</h2>
+<p>일부 쇼핑몰은 화면에는 기간할인가를 표시하고 옵션 계산기에는 할인 전 가격을 보냈습니다. 파서가 추가금 0원인 옵션의 계산 결과를 화면가와 대조할 때 이 차이를 오류로 보고 전체 옵션을 버렸습니다.</p>
 <figure class="fx fx-pairs"><figcaption>기간할인 예시 · 원가 10만 원, 화면가 8만 원</figcaption>
 <div><span>기본 옵션</span><b>계산기 100,000원</b><em>할인가 80,000원</em></div>
 <div><span>추가금 2만 원</span><b>계산기 120,000원</b><em>할인가 96,000원</em></div>
-<small>기간할인을 확인한 경우에만 원가와 추가금의 합에 화면가 ÷ 원가를 곱합니다.</small></figure>
-<p>화면가가 가장 저렴한 기본 옵션의 총액인 상품은 옵션 간 가격 차이를 유지했습니다. 어느 조건으로도 화면가를 설명할 수 없으면 가격을 추정하지 않고 미확정으로 남겼습니다.</p>
+<small>기간할인이 확인된 상품의 할인 비율은 80,000 ÷ 100,000 = 0.8입니다. 추가금도 같은 비율로 보정하면 120,000 × 0.8 = 96,000원입니다.</small></figure>
+<p>화면가가 가장 저렴한 기본 옵션의 총액이면 할인율을 적용하는 대신 옵션 간 가격 차이를 유지합니다. 둘 중 어느 규칙으로도 기본 옵션의 화면가를 재현할 수 없으면 미확정으로 남깁니다.</p>
 </section>
 <section class="story-step" id="corrective">
-<h2>후보 43,871건 중 옵션 복원 5,913건</h2>
+<h2>파서 재검증으로 옵션 5,913건 복원</h2>
 <p>옵션이 비어 있어도 선택지가 없는 단일 상품일 수 있습니다. 과거 후보 43,871건을 수정한 파서로 모두 다시 읽고, 운영 데이터에 쓰기 전에 결과를 분류했습니다.</p>
 <figure class="fx fx-audit">
 <figcaption>후보 전수 재조회 · 운영 발행 전</figcaption>
@@ -55,27 +55,26 @@
 <div><dt>여전히 옵션 없음 · 단일 상품 중심</dt><dd>37,691건</dd></div>
 <div><dt>오류 241건 · 차단 25건 · 품절 1건</dt><dd>267건</dd></div></dl>
 <small>복원한 5,913건 중 5,390건은 기간할인 계산으로, 504건은 할인 외 경로로, 19건은 최저가 기본 옵션 기준으로 확인했습니다.</small></figure>
-<p>추가금이 음수인 615건은 기본 옵션보다 저렴한 선택지였습니다. 추가금의 부호만으로 제외하지 않고 최종 구매가를 확인했습니다. 5,913건 중 최종가가 0원 이하인 상품은 없었습니다.</p>
+<p>추가금이 음수인 615건은 기본 옵션보다 저렴한 선택지였습니다. 유효성은 추가금을 반영한 최종 구매가로 판정했습니다. 복원한 5,913건 모두 최종가가 0원보다 컸습니다.</p>
 </section>
 <section class="story-step" id="recovery">
 <span class="story-alias" id="documents" aria-hidden="true"></span><h2>Kafka 발행 5,913건과 S3 내용 검증 584건</h2>
-<p>옵션을 복원한 결과만 Kafka에 발행했습니다. 재전송으로 같은 결과가 중복되는지 식별자를 대조하고, 실제 저장 파일을 열어 옵션 조합까지 남았는지 확인했습니다.</p>
+<p>옵션을 복원한 결과만 Kafka에 발행했습니다. 이벤트 ID로 중복을 검사한 뒤 S3 파일을 열어 실행 ID와 옵션 조합을 대조했습니다.</p>
 <figure class="fx fx-funnel">
 <figcaption>10월 28일 · 저장 단계별 확인 범위</figcaption>
 <ol><li>Kafka 발행 성공 · 중복 0건<b>5,913건</b></li>
 <li>S3 파일 도착<b>10개 파티션</b></li>
 <li>한 파일의 실행 ID와 옵션 조합 일치<b>584 / 584건</b></li>
 <li class="fx-pending">Databricks Bronze 반영<b>미확인</b></li></ol></figure>
-<p>제가 직접 확인한 범위는 Kafka 발행 전수와 S3 파일 한 개의 내용까지입니다.</p>
 </section>
 <section class="story-step" id="identity-and-storage">
-<span class="story-alias" id="identity" aria-hidden="true"></span><span class="story-alias" id="ledger" aria-hidden="true"></span><h2>다축 옵션 누락 9건 중 6건 복원</h2>
+<span class="story-alias" id="identity" aria-hidden="true"></span><span class="story-alias" id="ledger" aria-hidden="true"></span><h2>옵션 값 코드로 누락 조합 9건 중 6건 복원</h2>
 <p>11월에는 기간할인과 별개로 색상과 사이즈를 함께 선택하는 상품을 점검했습니다. 운영 표본 1,200건 중 유효한 페이지 1,130건을 다시 읽자 9건에서 옵션 조합이 빠졌습니다.</p>
 <p>선택지의 값 코드를 키로 삼아 각 축의 추가금과 재고 상태를 연결했습니다. 이 유형에서는 선택한 값의 추가금을 합하고 하나라도 품절이면 해당 조합을 품절로 기록했습니다. 6건은 복원했고, 조합이 지나치게 많거나 축이 중복된 3건은 미확정으로 남겼습니다.</p>
 </section>
 <span class="story-alias" id="cutover" aria-hidden="true"></span>
 <a class="story-next" href="/levit/project-2/incremental.html#cutover">대량 작업 중단과 재개 위치 인계 →</a>
-<a class="story-next" href="/levit/project-2/incremental.html">운영 검증 본문으로 돌아가기 →</a>
+<a class="story-next" href="/levit/project-2/incremental.html">정합성 검증으로 돌아가기 →</a>
 </div>
 </article>
 </main>

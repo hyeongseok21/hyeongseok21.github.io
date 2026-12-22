@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=5" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=6" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -34,7 +34,7 @@
 <a id="tab-targeting" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
 <a id="tab-discovery" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
 <a id="tab-pipeline" aria-current="page" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>정합성 검증</span></a>
 </nav>
 <figure class="fx-pipeline" id="pipeline-stage">
 <figcaption>수집 파이프라인</figcaption>
@@ -51,47 +51,52 @@
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="seller-skew">
 <span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="canary" aria-hidden="true"></span><span class="story-alias" id="where" aria-hidden="true"></span><h2>판매처 세 곳에 몰린 첫 1,000건</h2>
-<p>시험 수집 1,000건은 모두 성공했습니다. 전체 물량을 넣자 대기열 앞쪽 1,000건이 판매처 세 곳에 몰렸습니다. 판매처당 동시 요청 상한이 4건이라 세 곳에 보낼 수 있는 요청은 아무리 많아도 12건이었습니다.</p>
+<p>시험 수집 1,000건은 모두 성공했습니다. 전체 물량을 넣자 Kafka 대기열 앞쪽 1,000건이 판매처 세 곳에 몰렸습니다. 워커 한 대의 동시 요청 상한은 판매처당 4건입니다. 이 구간에서는 슬롯이 아무리 많아도 세 곳에 최대 12건만 보낼 수 있었습니다.</p>
 </section>
 <section class="story-step" id="weekly">
-<h2>판매처별 요청 한도를 고려한 교차 발행</h2>
-<p>서로 다른 판매처의 상품을 한 건씩 번갈아 발행했습니다. 변경 후 최근 2,000건은 모두 다른 판매처의 상품이었습니다. Pod 10개에서 초당 약 61건을 처리했습니다.</p>
-<p>이 속도로도 784만 건을 처리하려면 약 35시간 42분이 필요했습니다. 판매처가 고르게 섞인 뒤에는 워커 안에서 요청이 멈추는 구간을 살폈습니다.</p>
+<h2>판매처별 라운드 로빈 발행</h2>
+<p>워커가 여러 판매처의 슬롯을 동시에 쓸 수 있도록 발행 순서를 바꿨습니다. 판매처를 한 바퀴 돌 때마다 각 판매처의 상품을 하나씩 꺼내는 라운드 로빈(round-robin) 방식을 썼습니다.</p>
+<figure class="fx fx-order" id="seller-order">
+<figcaption>Kafka에 넣는 상품 순서 · 판매처 3곳 예시</figcaption>
+<div><b>판매처별 일괄 발행</b><span>A1</span><span>A2</span><span>A3</span><span class="mall-b">B1</span><span class="mall-b">B2</span><span class="mall-b">B3</span></div>
+<div><b>라운드 로빈</b><span>A1</span><span class="mall-b">B1</span><span class="mall-c">C1</span><span>A2</span><span class="mall-b">B2</span><span class="mall-c">C2</span></div>
+<small>문자는 판매처, 숫자는 해당 판매처의 상품 번호입니다.</small></figure>
+<p>변경 후 최근 2,000건은 모두 다른 판매처의 상품이었습니다. 그래도 Pod 10개의 처리량은 초당 약 61건으로, 784만 건에 약 35시간 42분이 필요했습니다. 다음으로 워커 내부의 대기를 추적했습니다.</p>
 </section>
 <section class="story-step" id="batch-tail">
-<h2>35~45초의 묶음 대기와 3GiB 메모리 한도</h2>
-<p>워커는 Kafka에서 한 번에 읽어 온 상품의 처리가 모두 끝나야 다음 묶음을 받았습니다. 마지막 응답이 늦어지면 먼저 끝난 작업의 자리가 35~45초씩 비었습니다.</p>
+<h2>배치마다 35~45초 대기, 동시성 확대의 한계</h2>
+<p>컨슈머가 한 번에 가져온 256건을 모두 처리해야 다음 <code>poll()</code>을 호출했습니다. 마지막 요청이 타임아웃과 재시도를 거치면 먼저 끝난 슬롯은 35~45초씩 비었습니다. 판매처 검색에서 본 배치 배리어가 여기에도 있었습니다.</p>
 <span class="story-alias" id="barrier" aria-hidden="true"></span>
 
-<p>한 번 기다리는 동안 더 많은 상품을 처리하려고 Pod당 동시 요청을 64건에서 512건으로 늘렸습니다. 순간 처리량은 초당 144건까지 올랐지만 워커가 3GiB 한도를 넘어 종료됐습니다.</p>
-<p>동시 요청을 256건으로 낮췄습니다. 이 한도에서 처리량을 높이려면 먼저 끝난 작업의 자리를 바로 채워야 했습니다.</p>
+<p>대기 한 번에 더 많은 상품을 처리하려고 Pod당 동시 요청을 64건에서 512건으로 늘렸습니다. 순간 처리량은 초당 144건까지 올랐지만 워커가 3GiB 메모리 한도를 넘어 종료됐습니다.</p>
+<p>동시 요청을 256건으로 낮추고, 요청이 끝날 때마다 다음 상품을 받아 빈 슬롯을 채우도록 바꿨습니다.</p>
 </section>
 <section class="story-step" id="completion-order">
-<span class="story-alias" id="interleave" aria-hidden="true"></span><h2>완료 순서 발행과 연속 구간 커밋</h2>
-<p>요청 하나가 끝날 때마다 결과를 발행하고 다음 상품을 받도록 바꿨습니다. 같은 파티션에서 100번이 느리면 101번과 102번이 먼저 나갑니다.</p>
-<p>이때 마지막으로 보낸 번호만 보고 다음 재시작 위치를 103번으로 저장하면, 워커가 멈췄을 때 100번을 건너뜁니다.</p>
+<span class="story-alias" id="interleave" aria-hidden="true"></span><h2>완료 순서 발행과 파티션별 커밋 워터마크</h2>
+<p>결과는 먼저 끝난 순서대로 발행합니다. 같은 파티션에서 오프셋 100이 지연되면 101과 102가 먼저 나갑니다. 이때 103을 커밋하면 워커가 재시작할 때 100번 작업을 건너뜁니다.</p>
+<p>파티션마다 안전하게 커밋할 수 있는 오프셋의 상한을 <strong>워터마크(watermark)</strong>로 관리했습니다. 진행 중이거나 결과 발행에 실패한 작업 중 가장 작은 오프셋에서 멈추고, 모두 발행하면 마지막으로 배정한 오프셋의 다음 번호까지 전진합니다.</p>
 <span class="story-alias" id="publish-and-commit" aria-hidden="true"></span>
 <span class="story-alias" id="commit-invariants" aria-hidden="true"></span><span class="story-alias" id="commit" aria-hidden="true"></span>
-<p>파티션마다 결과를 발행한 작업을 기록하고, 앞에서부터 빠짐없이 발행한 구간까지만 커밋했습니다.</p>
-<figure class="fx fx-offset"><figcaption>같은 파티션의 결과 발행과 재시작 위치 · 예시</figcaption>
+
+<figure class="fx fx-offset"><figcaption>파티션 하나의 커밋 워터마크 · 예시</figcaption>
 <table><thead><tr><th scope="col">오프셋</th><th scope="col">100</th><th scope="col">101</th><th scope="col">102</th><th scope="col">103</th></tr></thead>
 <tbody><tr><th scope="row">100 대기</th><td class="pending">실행 중</td><td>발행</td><td>발행</td><td>—</td></tr>
 <tr><th scope="row">재시작</th><td class="resume">↑ 100</td><td colspan="3">101·102 재처리 가능</td></tr>
 <tr><th scope="row">100 완료</th><td>발행</td><td>발행</td><td>발행</td><td>—</td></tr>
 <tr><th scope="row">재시작</th><td colspan="3">100~102 건너뜀</td><td class="resume">↑ 103</td></tr></tbody></table>
-<small>결과 발행을 마치지 못한 작업이 있으면 그 위치에서 커밋을 멈춥니다.</small></figure>
-<p>100번이 끝나기 전에 멈추면 101번과 102번이 다시 발행될 수 있습니다. 같은 회차의 같은 상품에는 동일한 이벤트 ID를 부여해 저장 단계에서 중복을 걸러냈습니다.</p>
+<div class="fx-mark"><code>watermark = min(103, 100) = 100</code><small>100번 실행 중 · 103은 마지막으로 배정한 102의 다음 오프셋입니다.</small></div></figure>
+<p>100번이 끝나기 전에 워커가 멈추면 101번과 102번도 다시 발행될 수 있습니다. 이 <strong>at-least-once</strong> 전달 방식에서 생기는 중복은 같은 회차·같은 상품에 동일한 이벤트 ID를 부여해 저장 단계에서 제거했습니다.</p>
 </section>
 <section class="story-step" id="bulk-throughput">
-<span class="story-alias" id="recovery" aria-hidden="true"></span><span class="story-alias" id="result" aria-hidden="true"></span><h2>Pod 10개에서 커밋 처리량 약 78 → 212건/초</h2>
-<p>배포 전후에 같은 수의 Pod를 두고 카페24 작업 토픽의 커밋 위치가 이동한 속도를 비교했습니다. 배포 직후 560초 동안 118,844건을 커밋했습니다.</p><figure class="fx fx-pace"><figcaption>카페24 처리량 · 측정 조건별 구분</figcaption>
+<span class="story-alias" id="recovery" aria-hidden="true"></span><span class="story-alias" id="result" aria-hidden="true"></span><h2>복합 배포 직후 커밋 처리량 78 → 212건/초</h2>
+<p>배포 전후 모두 Pod 10개로 카페24 작업 토픽의 커밋 위치가 이동한 속도를 비교했습니다. 배포 직후 560초 동안 118,844건을 커밋했습니다.</p><figure class="fx fx-pace"><figcaption>카페24 처리량 · 측정 조건별 구분</figcaption>
 <div><span>판매처 교차 발행 후</span><b>약 61건/초</b></div>
 <div><span>동시 요청 512건 · 순간값</span><b>144건/초</b></div>
 <div><span><strong>배포 직전 · Pod 10개</strong></span><b>약 78건/초</b></div>
 <div><span><strong>배포 직후 560초 · Pod 10개</strong></span><b>212.2건/초</b></div>
 <div><span>잔여 709만 건 · 장시간 평균 하한</span><b>186.6건/초</b></div>
 <small>배포 전후 비교 구간의 동시 요청은 Pod당 256건입니다. 같은 배포에 타임아웃과 파서 변경도 포함됐습니다.</small></figure>
-<p>560초 동안의 속도가 수백만 건을 처리하는 동안에도 유지되는지 확인하려고 작업 토픽의 남은 건수를 다시 확인했습니다.</p>
+<p>560초간의 속도가 장시간에도 유지되는지 확인하려고 토픽 끝과 커밋 위치 사이에 남은 작업 수(consumer lag)를 추적했습니다.</p>
 </section>
 <section class="story-step" id="long-run">
 <span class="story-alias" id="repair-execution" aria-hidden="true"></span><h2>잔여 709만 건의 처리 확인까지 10시간 33분</h2>

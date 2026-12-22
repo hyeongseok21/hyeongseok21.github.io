@@ -41,14 +41,14 @@
           <article class="levit-work-card" data-capabilities="distributed browser">
             <p class="levit-work-label">Project 01 <span>분산 실행 · 브라우저 런타임</span> <time datetime="2026-10">2026.10</time></p>
             <h3><a href="/levit/project-2/">패션 상품의 분산 수집과 증분 파이프라인 구축</a></h3>
-            <p>판매처별 목록을 대조해 신상품만 수집하는 파이프라인을 구축했습니다. 한 회차를 하루 안에 끝내겠다는 목표를 스스로 세우고 검색과 상품 조회를 각각 최적화한 뒤 운영을 인계했습니다.</p>
+            <p>검색 수요로 판매처 순위를 정하고 새 상품만 상세 조회하는 증분 파이프라인을 구축했습니다. 한 회차의 목표를 스스로 24시간으로 잡고, 검색 워커와 Kafka 컨슈머가 배치 끝에서 기다리는 시간을 줄였습니다.</p>
             <p class="levit-card-result"><strong>약 78 → 212건/초</strong><span>카페24 Kafka 커밋 · 동일 10개 Pod · 복합 변경 직후 560초</span></p>
             <a class="read-link" href="/levit/project-2/">증분 수집 설계와 단계별 최적화 <span aria-hidden="true">→</span></a>
           </article>
           <article class="levit-work-card" data-capabilities="distributed validation">
             <p class="levit-work-label">Project 02 <span>분산 실행 · 데이터 검증</span> <time datetime="2026-09">2026.09</time></p>
             <h3><a href="/levit/project-1/">고객이 본 최저가 검증과 재수집 순위</a></h3>
-            <p>표본 788건 중 7.4%에서 저장 가격과 고객 화면의 가격이 달랐습니다. 같은 구매 조건에서 최저가를 다시 확인하는 시스템을 구축하고, 판매처 구성에 따라 재수집 순위를 설계했습니다.</p>
+            <p>표본 788건 중 7.4%에서 저장 가격과 고객 화면의 가격이 달랐습니다. 구매 경로와 배송비를 맞춰 카탈로그 1만 건의 최저가를 다시 검증했습니다. 상품군별 변동률과 조회 비용을 기준으로 재수집 순위를 설계했습니다.</p>
             <p class="levit-card-result"><strong>7,014 / 10,000건</strong><span>9월 23일 0시 운영 회차 · 1등 상품과 가격 비교 가능</span></p>
             <a class="read-link" href="/levit/project-1/">배송비와 구매 경로에 따른 판정 <span aria-hidden="true">→</span></a>
           </article>

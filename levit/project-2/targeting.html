@@ -13,7 +13,7 @@
 <link href="/levit/case-layout.css?v=2" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link href="/levit/project-2/fashion.css?v=5" rel="stylesheet">
+<link href="/levit/project-2/fashion.css?v=6" rel="stylesheet">
 </head>
 <body class="project-two case-reading case-reading-light collection-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -34,7 +34,7 @@
 <a id="tab-targeting" aria-current="page" href="/levit/project-2/targeting.html"><span class="fx-tab-no">01</span> <span>파이프라인 설계</span></a>
 <a id="tab-discovery" href="/levit/project-2/discovery.html"><span class="fx-tab-no">02</span> <span>판매처 검색</span></a>
 <a id="tab-pipeline" href="/levit/project-2/backfill.html"><span id="tab-browser" aria-hidden="true"></span><span class="fx-tab-no">03</span> <span>상품 수집</span></a>
-<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>운영과 검증</span></a>
+<a id="tab-contracts" href="/levit/project-2/incremental.html"><span class="fx-tab-no">04</span> <span>정합성 검증</span></a>
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="design">
@@ -44,29 +44,30 @@
 <li><b>목록 워커</b><span>판매처별 전체 목록 → 기존 ID와 대조</span></li>
 <li><b>상세 워커</b><span>대상 ID → 가격·옵션 또는 실패 사유</span></li>
 <li><b>결과 검증</b><span>Kafka → S3 → Databricks</span></li></ol>
-<small>목록 조회는 판매처 한 곳이 작업 단위입니다. 상세 조회는 상품 ID마다 별도 작업을 만듭니다.</small></figure>
+<small>상품 목록 페이지(PLP)는 판매처 단위로 읽고, 상품 상세 페이지(PDP)는 상품 ID별로 조회합니다.</small></figure>
 </section>
 <section class="story-step" id="keywords">
-<h2>쇼핑몰 10만 곳 중 수집 대상 판매자 65,754곳</h2>
-<p>422개 카테고리에서 날짜와 필터를 모두 조합하면 인기 검색어를 모으는 데만 약 2억 4천만 페이지를 읽어야 했습니다. 최근 수요를 파악할 수 있도록 두 달을 한 구간으로 묶고 20~50대 여성의 연령대 네 구간으로 좁혔습니다.</p>
+<h2>쇼핑몰 10만 곳에서 추린 판매자 65,754곳</h2>
+<p>인기 검색어를 모으는 초기안은 422개 카테고리에 365일과 필터 63개를 조합해 약 2억 4천만 페이지를 읽어야 했습니다. 최근 수요에 집중해 두 달을 한 구간으로 묶고 20~50대 여성의 연령대 네 구간으로 좁혔습니다.</p>
 <p>1,688개 조건에서 상위 500위까지 25페이지씩, 총 42,200페이지를 읽었습니다. 중복을 제외한 검색어 368,093개로 쇼핑몰 105,570곳을 찾았습니다.</p>
 <span class="story-alias" id="sellers" aria-hidden="true"></span>
 
-<p>같은 브랜드가 자사몰과 스마트스토어에 같은 상품을 올리면 주소만 세었을 때 수집 효과가 부풀려집니다. 같은 판매자가 운영하는 몰을 묶고 패션과 무관한 사이트, 상품 목록을 확인하지 못한 몰, 기존 전용 수집기로 처리하는 플랫폼을 제외했습니다. 자체 도메인 10,626곳과 스마트스토어 55,128곳이 남았습니다.</p>
+<p>같은 브랜드가 자사몰과 스마트스토어를 함께 운영하면 주소가 둘이어도 수집 대상은 하나입니다. 판매자 단위로 통합하고 패션과 무관하거나 목록을 읽기 어려운 몰, 이미 전용 수집기가 있는 플랫폼을 제외했습니다.</p>
 
 </section>
 <section class="story-step" id="uncovered">
-<h2>중복 수요를 뺀 판매처별 추가 기여도</h2>
-<p>검색량이 많은 키워드의 상단에 노출되는 판매처에 높은 점수를 줬습니다. 판매처를 한 곳 고를 때마다 그곳에서 채울 수 있는 수요를 빼고, 남은 수요를 가장 많이 채우는 곳을 다음 순서에 놓았습니다.</p>
+<h2>한계 기여도 기반 판매처 순위</h2>
+<p>검색량으로만 정렬하면 비슷한 상품을 파는 쇼핑몰이 상위에 몰립니다. 판매처 한 곳을 더 수집했을 때 <strong>새로 확보할 수 있는 검색 수요</strong>를 점수로 삼았습니다.</p>
+<p>같은 검색어가 여러 카테고리에 등장하면 연령대별 최고 점수만 남겨 합산했습니다. 검색 결과 상단에 더 큰 가중치를 주고, 이미 선택한 판매처와 겹치는 수요를 뺀 뒤 한계 기여도가 가장 큰 판매처를 하나씩 고르는 탐욕 알고리즘을 썼습니다.</p>
 <figure class="fx fx-grid">
 <figcaption>예시 · A를 선택한 뒤 다음 판매처의 추가 수요</figcaption>
 <table><thead><tr><th>판매처</th><th>운동화<br/>5점</th><th>로퍼<br/>3점</th><th>샌들<br/>2점</th><th>추가 점수</th></tr></thead>
 <tbody><tr><th>A · 선택</th><td>5</td><td>3</td><td>–</td><td>기준</td></tr>
 <tr><th>B</th><td><s>5</s></td><td>–</td><td>–</td><td>0점</td></tr>
 <tr><th>C</th><td>–</td><td>–</td><td>2</td><td>2점</td></tr></tbody></table>
-<small>단순 합계는 B가 높아도 A와 겹친 5점을 빼면 C가 앞섭니다. 실제 계산에는 검색 수요와 노출 순위, 가격비교 가능성을 반영했습니다.</small>
+<small>A를 고르면 B의 5점은 모두 중복입니다. 다음 순서는 샌들 수요를 추가하는 C입니다. 실제 점수에는 검색 엔진별 비중과 가격 비교 가능성도 반영했습니다.</small>
 </figure>
-<p>누적 점수 50%, 80%, 95%를 경계로 판매처를 네 그룹으로 나눴습니다. 첫 그룹만 해도 284곳이라 판매처마다 수집기를 따로 개발하기 어려웠습니다.</p>
+<p>선택한 판매처의 누적 점수가 50%, 80%, 95%에 도달할 때마다 그룹을 나눴습니다. 첫 그룹만 284곳이어서 쇼핑몰마다 전용 수집기를 개발하기에는 비용이 컸습니다.</p>
 </section>
 <section class="story-step" id="platforms">
 <h2>공통 수집기 두 개의 예상 기여도 77%</h2>
@@ -77,9 +78,9 @@
 <small>두 수집기로 확보할 수 있다고 추정한 점수의 합이 77%입니다. 실제 가격을 확보한 비율은 별도로 측정합니다.</small></figure>
 </section>
 <section class="story-step" id="listing">
-<h2>전체 목록 대조와 신규 상품 상세 조회</h2>
-<p>한 판매처에 신상품이 하나만 추가돼도 전체 상품의 옵션과 배송비를 다시 읽으면 실행 시간이 기존 상품 수에 비례해 늘어납니다.</p>
-<p>상품을 찾는 단계에서는 판매처의 전체 목록을 읽고 ID를 저장합니다. 가격과 옵션을 읽는 상세 워커에는 조회가 필요한 ID만 보냅니다.</p>
+<h2>PLP 전체 스캔과 PDP 증분 수집</h2>
+<p>신상품 하나를 찾을 때마다 기존 상품 수천 개의 옵션과 배송비까지 다시 읽으면 상세 요청 수는 계속 늘어납니다. 어떤 상품이 추가됐는지는 목록의 ID만으로 알 수 있습니다.</p>
+<p>매주 PLP 전체를 읽고 이전 회차의 상품 ID 집합과 차집합을 구합니다. 첫 수집에서는 모든 ID가, 이후에는 새 ID만 PDP 조회 대상입니다.</p>
 <span class="story-alias" id="new-only" aria-hidden="true"></span>
 
 <figure class="fx fx-selection" id="increment-example">
@@ -92,17 +93,17 @@
 <div class="fx-hub"><b>공통 상세 조회 작업</b>판매처 · 상품 ID · 수집 회차</div>
 <small>두 회차 모두 판매처 목록을 읽습니다. 다음 주에는 처음 발견한 C만 상세 페이지를 엽니다.</small>
 </figure>
-<p>지난 목록에 없는 상품에는 <code>kind="new"</code>를 표시합니다. 초기 물량을 넣을 때와 신상품을 넘길 때 같은 함수로 상세 작업을 생성해 상품 식별 방식과 저장 형식을 맞췄습니다.</p>
+<p>첫 수집과 주간 갱신에서 같은 함수로 PDP 작업을 생성했습니다. 신규 ID에 <code>kind="new"</code>를 표시하되 상품 식별자와 결과 이벤트 형식은 그대로 유지했습니다.</p>
 </section>
 <section class="story-step" id="isolation">
-<h2>기존 수집과 분리한 Kafka 작업 경로</h2>
-<p>판매처 하나에서 상품 수천 개를 발견하면 그만큼 상세 요청이 한꺼번에 생깁니다. 기존 카테고리 수집과 대기열을 공유하면 일상적인 수집 작업까지 밀릴 수 있었습니다.</p>
-<p>목록과 상세 작업에 각각 Kafka 토픽과 소비자 그룹을 할당했습니다. 각 워커가 독립적으로 재시작 위치를 기록하고, 상세 대기량에 따라 KEDA가 상세 워커를 최대 10개 Pod까지 늘리도록 구성했습니다.</p>
+<h2>Kafka 토픽과 컨슈머 그룹으로 수집 부하 격리</h2>
+<p>판매처 하나에서 상품 수천 개가 나오면 PLP 작업 하나가 수천 건의 PDP 작업으로 늘어납니다. 같은 대기열을 쓰면 대형 판매처 하나 때문에 기존 카테고리 수집까지 밀릴 수 있었습니다.</p>
+<p>판매처 목록과 상품 상세에 별도 Kafka 토픽과 컨슈머 그룹을 할당했습니다. 각 그룹이 독립적으로 오프셋을 커밋하고, 상세 토픽에 미처리 작업이 쌓이면 KEDA가 상세 워커만 최대 10개 Pod까지 늘립니다.</p>
 <figure class="fx fx-lanes"><figcaption>작업이 쌓이는 위치에 따른 워커 분리</figcaption>
 <div><b>기존 작업</b><span>카테고리 목록</span><i>→</i><strong>기존 워커</strong></div>
 <div><b>판매처 단위</b><span>판매처 목록 토픽</span><i>→</i><strong>목록 워커</strong></div>
 <div><b>상품 단위</b><span>상품 상세 토픽</span><i>→</i><strong>상세 워커<br/>0~10개 Pod</strong></div>
-<small>목록 워커가 발견한 상품 ID를 상세 토픽에 보냅니다. 목록과 상세 작업은 각자 처리 위치를 기록합니다.</small></figure>
+</figure>
 </section>
 <section class="story-step" id="constraints">
 <h2>초기 예상 시간, 검색 22시간·카페24 상세 36시간</h2>
