@@ -1,15 +1,3 @@
-.case-reading.case-agreement {
-  --reading-width: 46rem;
-}
-
-.case-agreement > main {
-  background: none;
-}
-
-.case-agreement .case-hero h1 {
-  margin-block: .4rem 0;
-}
-
 .case-agreement .case-prose h3 {
   margin: 1.65rem 0 .45rem;
   color: var(--reading-title);
