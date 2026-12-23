@@ -15,7 +15,7 @@
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=11"/>
+<link rel="stylesheet" href="/levit/project-1/price-reading.css?v=12"/>
 </head>
 <body class="project-one-page p1-paper case-reading case-reading-light collection-blog freshness-blog case-layout-levit">
 <div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
@@ -80,7 +80,7 @@
 <li><a href="#contract" data-open="contract">
 <span class="step-no">02</span>
 <div><h2>HTTP 요청 성공률 → 성공 판정률 → 비교 가능률</h2>
-<p>주기 수집과 실시간 수집의 경로가·혜택가를 같은 기준으로 맞추고, 판매처 교체와 기존 1등의 가격 변동을 구분했습니다. 9월 23일 0시에는 <strong>1만 건 중 7,014건</strong>을 비교할 수 있었습니다.</p></div>
+<p id="quality-gates">9월 23일 0시에는 <strong id="operating-sample">1만 건 중 7,014건(70.14%)</strong>의 1등 상품과 가격을 비교할 수 있었습니다. 이후 구매 경로와 쿠폰 적용 기준을 맞춰 실제 순위 변동과 수집 조건의 차이를 구분했습니다.</p></div>
 <span aria-hidden="true">→</span></a></li>
 <li><a href="#policy" data-open="policy">
 <span class="step-no">03</span>
@@ -231,23 +231,23 @@
 <div class="stage-map" data-stage="contract" aria-label="현재 구간 상품 판정부터 최저가 비교까지" role="group"><ol><li>기준가 <span>확보</span></li><li>분산 <span>관측</span></li><li class="active">상품 <span>판정</span></li><li class="active">최저가 <span>비교</span></li><li>오류 <span>분석</span></li><li>순위 <span>설계</span></li></ol></div>
 <section class="story-step" data-stage="contract" id="contract"><span aria-hidden="true" class="story-alias" id="tab-contract"></span><span aria-hidden="true" class="story-alias" id="panel-contract"></span>
 <h2>처리량 52% 증가, 비교 가능률 21.5% 유지</h2>
-<p>개발 환경에서 파드 한 개와 동시 처리 한도 8건을 고정하고 같은 카탈로그 200건을 두 번 조회했습니다. 네이버 재시도를 생략하자 시간당 환산 처리량이 1,761건에서 2,685건으로 늘었지만, <strong>최저가를 비교할 수 있는 카탈로그는 두 번 모두 43건</strong>이었습니다.</p>
-<p>동시 요청을 늘렸더니 일부 판매처에서는 차단과 타임아웃으로 확보한 가격이 오히려 줄었습니다. 어디서 비교가 막히는지 찾으려고 성공 기준을 두 번 나눴습니다.</p>
+<p>개발 환경에서 파드 한 개의 동시 처리 한도를 8건으로 고정하고 같은 카탈로그 200건을 두 번 조회했습니다. 네이버 재시도를 생략하자 시간당 환산 처리량은 1,761건에서 2,685건으로 늘었습니다. <strong>최저가를 비교할 수 있는 카탈로그는 두 번 모두 43건</strong>이었습니다.</p>
+<p>동시 요청을 늘리자 일부 판매처에서는 차단과 타임아웃으로 확보한 가격이 줄었습니다. 비교가 막히는 지점을 찾으려고 성공 기준을 두 번 나눴습니다.</p>
 <figure class="price-map" id="metric-design">
 <figcaption>세 지표의 분모와 다음 판정을 막는 조건</figcaption>
 <ol class="metric-path">
 <li><b>HTTP 요청 성공률</b><span>재시도를 포함한 요청 중 정상 응답 비율</span></li>
-<li class="gap">응답은 정상이어도 가격과 혜택이 비어 있습니다.</li>
+<li class="gap">HTTP 200 응답에도 상품가가 빠질 수 있습니다.</li>
 <li><b>성공 판정률</b><span>SKU와 경로의 조합 중 가격이나 판매 상태를 확인한 비율</span></li>
-<li class="gap">한쪽에만 쿠폰을 적용하면 같은 상품의 순위도 뒤집힙니다.</li>
+<li class="gap">후보 하나의 가격만 빠져도 1등이 달라질 수 있습니다.</li>
 <li><b>비교 가능률</b><span>카탈로그 중 두 시점의 1등 상품과 금액을 비교할 수 있는 비율</span></li>
 </ol></figure>
 </section>
 <section class="story-step" data-stage="contract" id="transport-quality">
 <span class="metric-step">HTTP 요청 성공률 → 성공 판정률</span>
-<h2>HTTP 요청과 SKU 판정의 집계 단위 분리</h2>
-<p>HTTP 200을 받아도 상품가가 비면 얼마에 살 수 있는지 알 수 없습니다. 반면 품절이나 단종을 확인하면 가격이 없어도 해당 SKU를 최저가 후보에서 제외할 수 있습니다.</p>
-<p>같은 경로를 세 번 호출해 마지막에 가격을 얻었다면 요청은 세 건, 판정은 한 건입니다. 재시도 횟수가 달라져도 판정률의 분모를 유지하도록 <strong>SKU와 구매 경로 한 쌍</strong>을 집계 단위로 삼았습니다.</p>
+<h2>HTTP 응답과 SKU 판정의 분리</h2>
+<p>판매 중인 상품의 가격이 비어 있으면 판정을 보류했습니다. 품절·단종은 가격이 없어도 최저가 후보에서 제외할 근거가 되므로 판정 성공으로 셌습니다.</p>
+<p>같은 상품을 같은 경로로 세 번 요청해 마지막에 가격을 얻었다면 판정은 한 건입니다. 재시도 횟수에 따라 분모가 달라지지 않도록 <strong>SKU와 구매 경로 한 쌍</strong>을 한 번씩만 셌습니다.</p>
 <table class="price-example">
 <caption>상품 판정을 막은 원인별 대응</caption>
 <thead><tr><th scope="col">실패 원인</th><th scope="col">대응</th></tr></thead>
@@ -259,23 +259,38 @@
 <p id="valid-observation">캐시가 장애를 가리지 않도록 직접 관측과 캐시 보완을 따로 집계했습니다. 판매처별로 장애를 격리하고 조회 경로를 보완하자 야간 회차의 <strong>성공 판정률이 75~80%대로 회복됐습니다.</strong></p>
 </section>
 <section class="story-step" data-stage="contract" id="winner-gaps">
-<span class="metric-step">성공 판정률 → 비교 가능률</span>
-<h2>판매처 교체와 1등 가격 변동의 분리</h2>
-<p>기존 1등이 500원을 더 할인해도, 2등이 1등보다 500원 싸져도 최저가는 똑같이 500원 내려갑니다. 두 번째 경우에는 고객이 클릭할 구매 링크도 바뀝니다.</p>
-<p>그래서 주기 수집과 실시간 수집 양쪽에서 <strong>1등 SKU와 결제 총액</strong>을 모두 확정할 수 있어야 비교 가능으로 집계했습니다.</p>
+<span class="metric-step">성공 판정률 → 비교 가능률 · 가상 예시</span>
+<h2>SKU 판정률 90%, 최저가 미확정</h2>
+<p>구매 경로가 하나씩인 SKU 10개 중 9개의 가격을 확인해도 남은 한 개가 가장 저렴할 수 있습니다. 개별 상품의 판정률만으로는 고객에게 보여줄 1등을 확정하기 어렵습니다.</p>
+<figure class="price-map" id="missing-sku">
+<figcaption>마지막 SKU의 가격에 따른 순위<span>모두 무료 배송</span></figcaption>
+<div class="quote-strip" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>?</i></div>
+<div class="quote-label"><b>9개 확인 · 최저 121,000원</b><span>1개 미확인</span></div>
+<div class="quote-fork">
+<div><span>남은 상품이 123,000원</span><b>기존 1등 유지</b></div>
+<div><span>남은 상품이 120,500원</span><b>마지막 SKU가 1등</b></div>
+</div>
+</figure>
+<p>주기 수집과 실시간 수집에서 각각 1등 SKU와 결제 총액을 확정할 수 있는 카탈로그의 비율을 <strong>비교 가능률</strong>로 정의했습니다.</p>
+</section>
+<section class="story-step" data-stage="contract" id="rank-changes">
+<h2>기존 1등의 가격 변동과 2등의 역전</h2>
+<p>최저가가 똑같이 500원 내려가도 기존 1등의 할인 폭이 커지면 표시 가격만, 2등이 역전하면 구매 링크까지 바뀝니다.</p>
 <figure class="price-map" id="winner-movements">
 <figcaption>주기 수집 순위와 실시간 재판정<span>개요의 운동화 · 가상 예시</span></figcaption>
 <div class="movement-start"><b>주기 수집</b><span>1등 11번가 121,000원</span><span>2등 G마켓 123,000원</span></div>
-<div class="movement-row"><b>판매처 변동</b><span>11번가 품절</span><strong>G마켓 123,000원</strong></div>
+<div class="movement-row retained"><b>1등 가격 하락</b><span>11번가 할인 확대</span><strong>11번가 120,500원</strong></div>
 <div class="movement-row"><b>2등 역전</b><span>G마켓 쿠폰 추가</span><strong>G마켓 120,500원</strong></div>
-<div class="movement-row"><b>1등 가격 감소</b><span>11번가 할인 확대</span><strong>11번가 120,500원</strong></div>
-<div class="risk-key">세 행은 같은 기준가에서 출발한 예시입니다. 2등이 역전하면 판매처도 바뀝니다.</div>
+<div class="movement-row"><b>1등 가격 인상</b><span>11번가 125,000원</span><strong>G마켓 123,000원</strong></div>
+<div class="movement-row"><b>1등 판매 중단</b><span>11번가 품절</span><strong>G마켓 123,000원</strong></div>
+<div class="risk-key">첫 행만 1등 판매처가 유지됩니다. 나머지 세 행은 모두 G마켓이 1등입니다.</div>
 </figure>
-<p>실제 1등 교체 14,561건 중 <strong>37.2%는 직전 2등이 새 1등</strong>이 됐습니다. 어떤 상품이 순위를 바꿨는지 가리기 위해 기존 1등의 가격 인상과 새 1등의 가격 인하를 각각 추적했습니다.</p>
+<p>실제 1등 교체 14,561건 중 <strong>37.2%는 직전 2등이 새 1등</strong>이 된 경우였습니다. 기존 1등이 밀린 이유를 찾으려고 두 상품의 전후 가격과 판매 상태를 대조했습니다.</p>
+<p>가격 인하와 인상은 더 자주 조회하면 빨리 발견할 수 있습니다. 품절·단종은 재고 확인이 필요하고, 새 판매처가 1등이면 수집 대상에 들어 있는지부터 확인해야 합니다.</p>
 </section>
 <section class="story-step" data-stage="contract" id="price-causes">
-<h2>가격 변동 487건 중 경로가·혜택가 78.1%</h2>
-<p>본몰·네이버·다나와 등 진입 경로별 판매가를 <strong>경로가</strong>, 여기에 쿠폰 등 할인을 반영한 금액을 <strong>혜택가</strong>로 구분했습니다.</p>
+<h2>가격 변동 표본 487건 중 경로가·혜택가 78.1%</h2>
+<p>같은 SKU의 가격 차이를 항목별로 나눴습니다. 본몰·네이버·다나와 등 진입 경로별 판매가를 <strong>경로가</strong>, 여기에 쿠폰 등 할인을 반영한 금액을 <strong>혜택가</strong>로 구분했습니다.</p>
 <figure class="price-map" id="change-share">
 <figcaption>가격 변동 사유별 비중<span>변동이 잦은 판매처의 분석 표본 487건</span></figcaption>
 <div class="window-bars">
@@ -287,41 +302,47 @@
 </div>
 <div class="risk-key">가격이 바뀐 건 중 관측 정보가 부족한 60.2%를 제외한 표본입니다. 반올림으로 합계가 100%를 넘습니다.</div>
 </figure>
-<p>정가와 배송비는 드물게 바뀌었습니다. 순위가 뒤집힌 이유를 찾으려면 경유 할인과 쿠폰이 실제로 바뀌었는지, 한쪽 수집에서만 빠졌는지 구분해야 했습니다.</p>
-</section>
-<section class="story-step" data-stage="contract" id="paired-prices">
+<p>정가와 배송비의 변동은 드물었습니다. 문제는 진입 경로가 다르거나 한쪽만 쿠폰을 적용해도 실제 가격이 바뀐 것처럼 보인다는 점입니다.</p>
+<div id="paired-prices">
 <span aria-hidden="true" class="story-alias" id="display-basis"></span>
-<h2>동일 경로 매칭과 양쪽 할인 기준 통일</h2>
-<p id="comparison-identity">9월 23일 10시, 1등과 가격이 모두 달라진 829건 중 <strong>69.2%는 주기 수집에만 혜택을 적용</strong>한 경우였습니다. 실시간 응답에 혜택 관측 시각이 빠져 쿠폰이 유효한지 확인할 수 없었습니다.</p>
+<figure class="price-map" id="comparison-identity">
+<figcaption>두 수집 결과의 비교 조건 불일치<span>9월 23일 · 서로 다른 표본</span></figcaption>
+<div class="pair-evidence">
+<div><b>구매 경로 불일치</b><strong>평균 8.9% 차이</strong><span>동일 SKU 2,779건 · 최대 33.5% 차이</span></div>
+<div><b>주기 수집에만 혜택 적용</b><strong>69.2%</strong><span>10시 회차 · 1등과 가격이 모두 바뀐 829건 중</span></div>
+</div>
+</figure>
+</div>
+<p>실시간 응답에 혜택 관측 시각이 빠지면 쿠폰이 만료됐는지 알 수 없습니다. <strong>혜택 미확인과 혜택 없음을 구분</strong>하고, 상품별로 두 시점의 비교 조건을 맞췄습니다.</p>
 <table class="price-example" id="pairing-rules">
 <caption>같은 SKU의 두 시점 비교 기준</caption>
 <thead><tr><th scope="col">관측 조건</th><th scope="col">가격 판정</th></tr></thead>
 <tbody>
-<tr><th scope="row">진입 경로 불일치</th><td>네이버 경유가는 네이버 경유가끼리 비교합니다. 해당 경로가 빠지면 그 쌍은 대조에서 제외합니다.</td></tr>
-<tr><th scope="row">양쪽 혜택 확인</th><td>각 시점의 혜택을 적용합니다. 쿠폰 만료도 실제 가격 변동에 포함합니다.</td></tr>
-<tr><th scope="row">한쪽 혜택 미확인</th><td>‘혜택 없음’과 구분해 양쪽 모두 할인 전 경로가로 비교합니다. 혜택 변동 여부는 미정으로 둡니다.</td></tr>
+<tr><th scope="row">진입 경로 불일치</th><td>네이버 경유가는 네이버 경유가끼리 비교합니다. 같은 경로의 값이 없으면 해당 쌍을 대조에서 제외합니다.</td></tr>
+<tr><th scope="row">양쪽 혜택 확인</th><td>각 시점에 유효한 혜택을 적용합니다. 쿠폰 만료가 확인되면 실제 가격 변동에 반영합니다.</td></tr>
+<tr><th scope="row">한쪽 혜택 미확인</th><td>양쪽 모두 할인 전 경로가로 비교합니다. 혜택 변동 여부는 미정으로 둡니다.</td></tr>
 </tbody></table>
 </section>
 <section class="story-step" data-stage="contract" id="delivery-only">
 <h2>배송비 누락에만 적용한 하한 판정</h2>
-<p>A의 결제 총액은 12,000원, B의 상품가는 13,000원입니다. B의 배송비만 모른다면 무료 배송이어도 A가 더 쌉니다. 하지만 B가 무료 배송이고 2,000원짜리 경유 쿠폰을 놓쳤다면 실제로는 B가 11,000원으로 더 쌉니다.</p>
-<p><strong>배송비는 0원 이상이므로 할인을 모두 반영한 상품가가 결제 총액의 하한입니다.</strong> 경로가·혜택가가 빠진 경우는 하한 판정에서 제외했습니다.</p>
+<p>할인 전 경로가끼리 비교할 수 있어도 그 가격으로 후보를 탈락시키면 최저가를 놓칠 수 있습니다. 13,000원짜리 상품에 2,000원 쿠폰이 있으면 무료 배송 기준 11,000원으로 현재 1등인 12,000원을 역전합니다. <strong>경로가·혜택가가 빠진 경우는 하한 판정에서 제외했습니다.</strong></p>
+<p>배송비는 0원 이상이므로 할인을 모두 반영한 상품가가 결제 총액의 하한입니다. 배송비만 빠졌을 때는 이 하한이 현재 최저 총액보다 크면 후보에서 제외했습니다.</p>
 <span aria-hidden="true" class="story-alias" id="price-delivery-bound"></span>
 <figure class="price-map" id="delivery-bound">
-<figcaption>배송비가 빠진 B의 상품가별 판정<span>A의 확정 총액 12,000원</span></figcaption>
+<figcaption>배송비 미확인 후보의 총액 범위<span>현재 최저 총액 12,000원</span></figcaption>
 <div class="bound-plot">
 <div class="bound-axis"><span>11,000원</span><b>12,000원</b><span>13,000원</span></div>
 <div class="bound-row" style="--start:12.5%"><b>11,000원</b><span>역전 가능</span></div>
 <div class="bound-row" style="--start:50%"><b>12,000원</b><span>동률 가능</span></div>
 <div class="bound-row clear" style="--start:87.5%"><b>13,000원</b><span>후보 제외</span></div>
 </div>
-<div class="risk-key">화살표는 배송비가 더해질 때 B의 총액이 움직일 수 있는 범위입니다. 12,000원에서는 무료 배송이면 동률이어서 정렬 기준까지 확인합니다.</div>
+<div class="risk-key">화살표는 배송비를 더한 총액의 범위입니다. 12,000원에서는 무료 배송이면 동률이므로 배송비를 확인할 때까지 판정을 보류합니다.</div>
 </figure>
-<p id="comparison-price">한 회차의 카탈로그 9,300건 중 1,937건에서 배송비가 순위를 바꿀 수 있었습니다. 별도 표본 1,000건에서 동률이나 역전이 가능한 후보에만 배송비 확인을 요구하자 최저가를 확정할 수 있는 카탈로그가 <strong>130건에서 425건</strong>으로 늘었습니다.</p>
+<p id="comparison-price">동률이나 역전이 가능한 후보에만 배송비 확인을 요구하자 표본 1,000건 중 최저가를 확정할 수 있는 카탈로그가 <strong>130건에서 425건</strong>으로 늘었습니다.</p>
 </section>
 <section class="story-step" data-stage="contract" id="comparison-completeness"><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="comparison-events"></span>
-<h2>고객 화면과 같은 배송비 포함 총액순 정렬</h2>
-<p>배송비 실험과 다른 표본 1,000건으로 구매 가능 여부와 정렬 기준의 영향을 확인했습니다.</p>
+<h2>고객 화면과 동일한 최저가 판정 기준</h2>
+<p>최저가를 확정해도 품절 상품이 남거나 동률 처리 순서가 다르면 고객이 본 1등과 어긋납니다. 하한 판정 실험과 별도로 뽑은 카탈로그 1,000건에 고객 화면의 정렬 규칙을 적용했습니다.</p>
 <table class="price-example replay-table">
 <caption>동일한 파일럿 표본 1,000건의 재판정 결과</caption>
 <thead><tr><th scope="col">판정 기준</th><th scope="col">비교 가능</th></tr></thead>
@@ -330,13 +351,9 @@
 <tr><th scope="row">구매 가능한 상품만 남기고 상품가순으로 재선정</th><td>673건</td></tr>
 <tr><th scope="row">고객 화면과 동일하게 배송비 포함 총액순으로 정렬</th><td>721건</td></tr>
 </tbody></table>
-<p>구매 불가 상품을 제외한 뒤 배송비와 동률 처리까지 고객 화면에 맞추자 52건이 들어오고 4건이 빠졌습니다. 기존보다 9건 적어도 <strong>고객이 본 1등을 재현한 721건</strong>을 택했습니다.</p>
-</section>
-<section class="story-step" data-stage="contract" id="operating-sample">
-<h2>운영 회차의 카탈로그 비교 가능률 70.14%</h2>
-<p id="quality-gates">9월 23일 0시 회차에서 카탈로그 1만 건 중 7,014건의 1등 상품과 가격을 비교했습니다. 경로와 혜택 적용 기준을 보완하기 전의 수치입니다.</p>
+<p>배송비와 동률 처리를 고객 화면에 맞추자 상품가순으로 매긴 결과에서 52건이 추가되고 4건이 빠졌습니다. 기존 기준보다 9건 적어도 <strong>고객이 본 1등과 총액을 재현한 721건</strong>을 택했습니다.</p>
 <span aria-hidden="true" class="story-alias" id="contract-deep-dive"></span>
-<p id="price-identity-test">운영에서는 구매 조건이 같으면 24시간 이내의 캐시로 누락 가격을 보완했습니다. 이전 가격을 다시 쓰면 실제 변동을 놓칠 수 있어, <strong>재수집 우선순위 분석에는 두 시점 모두 직접 확인한 가격만</strong> 사용했습니다.</p>
+<p id="price-identity-test">운영에서는 구매 조건이 같으면 24시간 이내의 캐시로 누락된 값을 보완했습니다. 이전 가격을 다시 쓰면 변동을 놓칠 수 있어 <strong>재수집 순위를 정할 때는 두 시점 모두 직접 관측한 가격만</strong> 사용했습니다.</p>
 </section>
 
 <a class="stage-next" data-stage="contract" data-open="policy" href="#policy">03　판매처 구성에 따른 재수집 순위 <span aria-hidden="true">→</span></a>

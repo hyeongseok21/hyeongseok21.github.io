@@ -444,7 +444,7 @@ body.case-reading .article #case-story [id] {scroll-margin-top:8.6rem;}
 .movement-row span {color:#4a5f78;}
 .movement-row strong,.movement-start span:last-child {text-align:right;}
 #case-story .movement-row strong {color:#1758a0;}
-#case-story .movement-row:nth-child(5) strong {color:#116558;}
+#case-story .movement-row.retained strong {color:#116558;}
 #case-story #change-share .window-bars > div {grid-template-columns:5.5rem minmax(0,1fr) 3.2rem;}
 #change-share .window-bars i::before {background:#8297b2;min-width:2px;}
 #change-share .window-bars div:nth-child(-n+2) i::before {background:#2362a9;}
@@ -455,4 +455,41 @@ body.case-reading .article #case-story [id] {scroll-margin-top:8.6rem;}
   .movement-start span {text-align:right;}
   .movement-row span {grid-column:1;grid-row:2;font-size:.94em;}
   .movement-row strong {grid-column:2;grid-row:1/3;}
+}
+
+/* One missing SKU can change the winner even when the other nine are priced. */
+#case-story .quote-strip {
+  display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.28rem;
+}
+.quote-strip i {
+  text-align:center;border-radius:.27em;padding:.48em 0;
+  background:#e1edfc;color:#224c84;font-weight:650;font-style:normal;
+}
+.quote-strip i:last-child {background:#fff1d9;color:#814911;}
+.quote-label {
+  display:flex;justify-content:space-between;gap:.4rem;margin:.42em 0 .9em;
+  font-size:.94em;color:#244d87;
+}
+.quote-label span {color:#814911;font-weight:650;}
+.quote-fork,.pair-evidence {
+  display:grid;grid-template-columns:1fr 1fr;gap:.6em;text-align:center;
+}
+.quote-fork > div,.pair-evidence > div {
+  display:grid;align-content:start;gap:.35em;padding:.85em .5em;
+  border-radius:.35em;line-height:1.5;color:#105f56;background:#e4f5ef;
+}
+.quote-fork > div+div,.pair-evidence > div {background:#eef4fc;color:#204b84;}
+.quote-fork b {font-size:1.08em;}
+.pair-evidence > div {text-align:left;padding:.95em;}
+.pair-evidence > div+div {background:#e6f5f1;color:#125e52;}
+#case-story .pair-evidence strong {color:inherit;font-size:1.32em;}
+.pair-evidence span {color:#405673;font-size:.95em;}
+@container (max-width:520px) {
+  #case-story .quote-strip {gap:.18rem;}
+  .quote-strip,.quote-label,.quote-fork,.pair-evidence {font-size:.88rem;}
+  .quote-fork span {font-size:.94em;text-wrap:balance;}
+  .pair-evidence {grid-template-columns:1fr;}
+  .pair-evidence > div {grid-template-columns:1fr auto;align-items:center;padding:.75em;}
+  .pair-evidence span {grid-column:1/-1;}
+  #case-story .pair-evidence strong {font-size:1.06em;}
 }
