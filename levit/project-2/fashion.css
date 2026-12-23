@@ -465,3 +465,34 @@
   .project-two .story-flow :is(.fx-control,.fx-order) {font-size:.85rem;}
   .project-two .fx-mark code {font-size:clamp(.76rem,3.65vw,.92rem);}
 }
+
+/* 상품 목록과 Kafka 처리 예시 */
+.project-two .story-flow .fq-rows table {
+  width:100%; min-width:0; margin:0; table-layout:fixed;
+  border-collapse:separate; border-spacing:3px; border:0;
+}
+.project-two .story-flow .fq-rows :is(th,td) {
+  font-size:clamp(.73rem,3.3vw,.91rem); line-height:1.45; text-align:center;
+  padding:.6em .1em; border:0; background:white; color:var(--fx-ink); border-radius:5px;
+}
+.project-two .story-flow .fq-rows th {background:#e6effb}
+.project-two .story-flow .fq-rows .fq-hit {background:#1456a1; color:white; font-weight:700}
+.project-two .story-flow .fq-rows .fq-pending {background:#ffebc8; color:#784309}
+#increment-example th:last-child {width:30%}
+.project-two .fq-commit th:first-child {width:22%}
+.fq-tickets,.fq-parts {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.4em; text-align:center}
+.fq-parts {grid-template-columns:repeat(3,minmax(0,1fr)); font-size:clamp(.75rem,3.4vw,.94rem)}
+.fq-parts b {display:block}
+.fq-route-label {text-align:center; color:#536884; padding:.6em 0; font-size:.91em}
+:is(.fq-parts,.fq-tickets) > * {border-radius:6px; padding:.55em 0; background:#e0edff; color:#154888}
+:is(.fq-parts,.fq-tickets) > :nth-child(3n+2) {background:#dcf3ee; color:#09584a}
+:is(.fq-parts,.fq-tickets) > :nth-child(3n) {background:#fff0d4; color:#774209}
+.fq-history > div {
+  display:grid; grid-template-columns:7.8em minmax(0,1fr) 4.6em; align-items:center;
+  font-size:clamp(.74rem,3.4vw,.94rem); gap:.45em; padding:.35em 0;
+}
+.fq-history i {height:.8em; background:#e0e8f2; border-radius:3px}
+.fq-history i::before {content:""; display:block; width:var(--pct); height:100%; background:#286cbd; border-radius:inherit}
+.fq-history b {text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+.fq-history .fq-sum {border-top:1px solid #ccd8e8; padding-top:.8em; margin-top:.4em; font-weight:700}
+.fq-history > div:last-child i::before {background:#098170}

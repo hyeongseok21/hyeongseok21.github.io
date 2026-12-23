@@ -493,3 +493,20 @@ body.case-reading .article #case-story [id] {scroll-margin-top:8.6rem;}
   .pair-evidence span {grid-column:1/-1;}
   #case-story .pair-evidence strong {font-size:1.06em;}
 }
+
+/* 회차별 표본 분배와 결과 저장 */
+#run-record .run-split {display:grid; grid-template-columns:1fr 1fr; gap:.55em}
+#run-record .run-split b {padding:.65em .2em; background:#e5f0ff; border-radius:6px; text-align:center; color:#164d8a}
+#case-story .run-record-steps {list-style:none; margin:.55em 0; padding:0}
+#case-story .run-record-steps li {
+  display:grid; grid-template-columns:5.7em 1fr; gap:.6em; align-items:center;
+  padding:.65em .4em; line-height:1.5; margin:0;
+}
+#case-story .run-record-steps li + li {border-top:1px solid #dce6f0}
+#case-story .run-record-steps b {color:#164d8a}
+#run-record .run-key {background:#def5ec; color:#105943; text-align:center; padding:.7em; border-radius:6px}
+#run-record .run-key code {white-space:nowrap; color:inherit; background:none}
+@container (max-width:360px) {
+  #run-record :is(.run-key,.run-split,.run-record-steps) {font-size:.82rem}
+  #run-record .run-key code {display:block}
+}

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="description" content="저장된 최저가와 고객 화면의 가격이 표본 788건 중 7.4%에서 달랐습니다. 주기 수집과 실시간 수집의 구매 경로와 쿠폰 적용 기준을 맞춰 1등 상품과 결제 총액의 변동을 분석했습니다."/>
+<meta name="description" content="표본 788건 중 7.4%에서 저장된 대표 최저가와 고객 화면의 계산값이 달랐습니다. 서비스는 구매 가능한 상품을 다시 선별해 배송비 포함 총액으로 1등을 정했습니다."/>
 <title>고객이 본 최저가 검증과 재수집 순위 | 서형석</title>
 <link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
 <link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
@@ -39,10 +39,10 @@
 </nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="overview-page" data-stage="overview" id="overview" aria-label="프로젝트 요약"><span aria-hidden="true" class="story-alias" id="tab-overview"></span><span aria-hidden="true" class="story-alias" id="panel-overview"></span>
-<p class="project-brief">저장된 최저가와 고객 화면의 가격이 표본 788건 중 7.4%에서 달랐습니다. 쿠폰이 만료돼도, 같은 상품을 서로 다른 경로로 조회해도 이런 차이가 생깁니다.</p>
-<p>고객과 같은 조건에서 최저가를 다시 계산하기 위해 카탈로그 1만 건을 분산 조회하는 시스템을 구축했습니다. 두 시점의 가격과 1등 상품을 대조해 변동이 잦은 상품군을 찾고, 조회 비용을 반영한 재수집 정책을 설계했습니다.</p>
+<p class="project-brief">표본 788건 중 7.4%에서 저장된 대표 최저가와 고객 화면의 계산값이 달랐습니다. 서비스는 구매 가능한 상품을 다시 선별해 배송비 포함 총액으로 1등을 정했습니다.</p>
+<p>고객이 본 1등을 같은 규칙으로 재현하고, 카탈로그 1만 건을 분산 조회하는 시스템을 구축했습니다. 가격과 순위가 바뀌는 빈도, 조회 비용을 기준으로 재수집 순위를 설계했습니다.</p>
 <h2>같은 운동화 한 켤레에 여섯 가지 가격</h2>
-<p>쇼포트는 판매처별 상품 옵션(<strong>SKU</strong>)을 모아 같은 옵션끼리 하나의 <strong>카탈로그</strong>로 묶습니다. 운동화라면 모델과 색상, 사이즈가 모두 같아야 합니다. 같은 SKU도 네이버나 다나와를 거치면 제휴 할인이 붙을 수 있습니다.</p>
+<p>쇼포트는 판매처별 상품 옵션(<strong>SKU</strong>)을 같은 모델·색상·사이즈끼리 하나의 <strong>카탈로그</strong>로 묶습니다. 같은 SKU도 가격 비교 사이트를 거치면 제휴 할인이 붙을 수 있습니다.</p>
 <figure class="price-map" id="sku-map">
 <figcaption>카탈로그 1개 → SKU 3개 → 구매 경로 6개<span>가상 예시 · 모두 무료 배송</span></figcaption>
 <div class="sku-root">에어포스 1 · 화이트 · 270mm</div>
@@ -80,7 +80,7 @@
 <li><a href="#contract" data-open="contract">
 <span class="step-no">02</span>
 <div><h2>HTTP 요청 성공률 → 성공 판정률 → 비교 가능률</h2>
-<p id="quality-gates">9월 23일 0시에는 <strong id="operating-sample">1만 건 중 7,014건(70.14%)</strong>의 1등 상품과 가격을 비교할 수 있었습니다. 이후 구매 경로와 쿠폰 적용 기준을 맞춰 실제 순위 변동과 수집 조건의 차이를 구분했습니다.</p></div>
+<p id="quality-gates">9월 23일 0시에는 <strong id="operating-sample">1만 건 중 7,014건(70.14%)</strong>을 비교했습니다. 이후 구매 경로와 쿠폰 적용 기준을 맞춰 실제 순위 변동을 가려냈습니다.</p></div>
 <span aria-hidden="true">→</span></a></li>
 <li><a href="#policy" data-open="policy">
 <span class="step-no">03</span>
@@ -92,7 +92,7 @@
 <div class="stage-map" data-stage="execution" aria-label="현재 구간 기준가 확보부터 분산 관측까지" role="group"><ol><li class="active">기준가 <span>확보</span></li><li class="active">분산 <span>관측</span></li><li>상품 <span>판정</span></li><li>최저가 <span>비교</span></li><li>오류 <span>분석</span></li><li>순위 <span>설계</span></li></ol></div>
 <section class="story-step" data-stage="execution" id="execution"><span aria-hidden="true" class="story-alias" id="tab-system"></span><span aria-hidden="true" class="story-alias" id="system"></span><span aria-hidden="true" class="story-alias" id="reading-step-4"></span><span aria-hidden="true" class="story-alias" id="panel-system"></span>
 <h2>카탈로그 1만 건의 팬아웃, HTTP 요청 34.7만 회</h2>
-<p>시간당 카탈로그 1만 건이 목표였습니다. 운동화 한 켤레에 연결된 세 SKU가 각각 3개, 2개, 1개의 구매 경로를 지원하면 한 카탈로그가 여섯 개의 조회로 갈라집니다. 이 팬아웃(fan-out)에 차단과 타임아웃에 따른 재시도가 더해집니다.</p>
+<p>시간당 카탈로그 1만 건이 목표였습니다. 개요의 운동화는 SKU 3개에서 6개 경로로 요청이 갈라집니다. 이 팬아웃(fan-out)에 차단과 타임아웃에 따른 재시도가 더해집니다.</p>
 <figure class="price-map" id="request-fanout">
 <figcaption>카탈로그당 평균 외부 요청 34.7회<span>12시간 평균을 1만 건 기준으로 환산</span></figcaption>
 <div class="request-bars">
@@ -104,25 +104,25 @@
 <div class="map-note">구매 경로 하나를 한 번씩 조회하는 데 약 20.7만 회, 차단이나 타임아웃 등으로 <b>다시 요청하는 데 약 14만 회</b>가 들었습니다.</div>
 </figure>
 </section>
-<section class="story-step" data-stage="execution" id="price-system-architecture"><span aria-hidden="true" class="story-alias" id="system-deep-dive"></span><span aria-hidden="true" class="story-alias" id="shopport-book-caption"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span>
-<h2>운영 가격과 분리한 기준가 스냅샷</h2>
-<p>측정 중에도 운영 워커는 가격을 갱신합니다. 뒤늦게 비교 기준을 읽으면 방금 수집한 가격과 같은 값을 비교할 수 있습니다. 회차 시작 시 주기 수집으로 저장해 둔 가격을 스냅샷으로 고정하고, 실시간 수집 결과는 별도 컬렉션에 저장했습니다.</p>
-<ol class="observation-path" aria-label="분산 관측 순서">
-<li><b>표본 배분</b><span>리뷰 수와 카테고리에 따라 표본을 뽑고, 두 파드가 각각 5,000건을 맡습니다. 파드당 카탈로그 12건까지 동시에 처리합니다.</span></li>
-<li><b>병렬 조회</b><span>FastAPI 서버가 각 SKU의 구매 경로를 병렬로 조회하고 카탈로그별로 결과를 모읍니다.</span></li>
-<li><b>결과 저장</b><span>워커가 100건씩 묶어 관측 시각, 가격 출처, 실패 사유와 기준가 비교 결과를 MongoDB에 남깁니다.</span></li>
+<section class="story-step" data-stage="execution" id="price-system-architecture"><span class="story-alias" id="system-deep-dive" aria-hidden="true"></span><span class="story-alias" id="shopport-book-caption" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-evidence" aria-hidden="true"></span>
+<h2>배치 시작 시점의 기준가 고정</h2>
+<p>실시간 조회가 끝나기를 기다리는 동안에도 운영 가격은 갱신됩니다. 비교 기준이 달라지지 않도록 배치마다 주기 수집 결과를 먼저 읽었습니다.</p>
+<figure class="price-map" id="run-record">
+<figcaption>한 회차의 관측 데이터 흐름<span>두 파드 · 파드당 동시 처리 12건</span></figcaption>
+<div class="run-split"><b>샤드 0 · 5,000건</b><b>샤드 1 · 5,000건</b></div>
+<ol class="run-record-steps">
+<li><b>기준가 조회</b><span>리뷰 수와 카테고리별 표본의 가격 요약</span></li>
+<li><b>실시간 관측</b><span>FastAPI에서 SKU별 구매 경로를 병렬 조회</span></li>
+<li><b>측정 기록</b><span>기준가 · 관측값 · 시각 · 출처 · 판정 근거</span></li>
 </ol>
-<p>배치마다 마지막 실행 시각과 누적 저장 건수를 기록해 실행 도중 중단된 회차를 구분했습니다.</p>
+<div class="run-key">MongoDB 복합 고유 인덱스 <code>(runId, catalogId)</code></div>
+</figure>
+<p>워커는 100건씩 결과를 별도 컬렉션에 저장합니다. 같은 회차에서 같은 카탈로그를 재시도하면 <code>upsert</code>로 기존 측정 레코드를 갱신합니다.</p>
 </section>
 <section class="story-step" data-stage="execution" id="catalog-wait">
-<h2>순차 재시도로 길어진 꼬리 지연</h2>
-<p>여섯 경로 중 11번가의 네이버 경유 가격만 늦게 도착한다고 가정해 보겠습니다. 다섯 가격만으로 순위를 매기면 가장 저렴한 121,000원을 놓칩니다. 병렬로 보낸 요청을 다시 모으는 시점에는 가장 느린 경로의 재시도까지 기다려야 합니다.</p>
-<p>이 꼬리 지연(tail latency) 동안 카탈로그는 처리 슬롯을 점유합니다. 동시성을 높이자 같은 판매처에 요청이 더 몰려 차단과 재시도가 늘었습니다. 카탈로그 단위로는 대기 시간을, 판매처 단위로는 요청 수를 제한했습니다.</p>
-</section>
-<section class="story-step" data-stage="execution" id="common-deadline">
 <h2>첫 시도와 재시도를 합친 120초 제한</h2>
-<p>시도마다 타임아웃을 새로 부여하면 재시도 횟수에 따라 대기 시간이 늘어납니다. API가 카탈로그를 받는 시점에 마감 시각(deadline)을 한 번만 정하고 모든 SKU와 재시도가 남은 시간을 공유하게 했습니다.</p>
-<p>API는 120초까지 받은 결과를 반환하고 미완료 요청만 타임아웃으로 표시합니다. 호출 워커는 API의 부분 결과를 받을 수 있도록 150초까지 기다립니다.</p>
+<p>여섯 경로 중 가장 싼 11번가의 네이버 경유 가격이 늦게 오면 나머지 다섯 건만으로 1등을 정하기 어렵습니다. 재시도할 때마다 타임아웃을 새로 주면 그만큼 카탈로그가 슬롯을 오래 점유합니다.</p>
+<p id="common-deadline">API에서 카탈로그별 마감 시각을 한 번만 정했습니다. 모든 SKU와 재시도가 120초를 공유하고, 시간이 다 되면 미완료 요청만 타임아웃으로 표시해 부분 결과를 반환합니다.</p>
 <figure class="price-map" id="time-budget">
 <figcaption>한 경로의 재시도 예시<span>첫 시도에 90초 소요</span></figcaption>
 <div class="budget-axis"><span>0초</span><span>90초</span><span>120초</span><span>150초</span></div>
@@ -132,9 +132,9 @@
 </section>
 <section class="story-step" data-stage="execution" id="price-admission-detail"><span aria-hidden="true" class="story-alias" id="price-admission-title"></span><span aria-hidden="true" class="story-alias" id="price-admission"></span>
 <h2>유효 응답률 기반 서킷 브레이커</h2>
-<p>네이버 SKU 299개 중 297개가 차단된 구간에서 재시도로 판정이 달라진 상품은 한 건뿐이었습니다. 이런 구간에서는 일반 요청을 잠시 중단하도록 서킷 브레이커(Circuit Breaker)를 적용했습니다.</p>
-<p>처음에는 로그인 차단률 90% 이상과 유효 응답률 5% 이하를 동시에 요구했습니다. 부하가 커지자 타임아웃과 파싱 실패가 늘면서 로그인 차단 비중이 66%로 내려갔습니다. 유효 응답률이 <strong>3.2%에 불과한데도 요청이 재개</strong>됐습니다.</p>
-<p>차단 조건에서 실패 유형을 빼고, 가격이나 품절·단종을 확인할 수 있는 응답의 비율만 봤습니다. 품절도 후보를 제외할 수 있는 유효한 판정입니다.</p>
+<p>네이버 SKU 299개 중 297개가 차단된 구간에서 재시도로 판정이 바뀐 상품은 한 건뿐이었습니다. 이때 일반 요청을 잠시 중단하는 서킷 브레이커를 도입했습니다.</p>
+<p>처음에는 로그인 차단률 90% 이상과 유효 응답률 5% 이하를 모두 요구했습니다. 타임아웃과 파싱 실패가 늘자 로그인 차단 비중이 66%로 내려가 <strong>유효 응답률 3.2%에도 요청이 재개</strong>됐습니다.</p>
+<p>실패 유형에 따라 차단이 풀리는 문제를 막기 위해 가격·품절·단종을 확인한 응답의 비율만 기준으로 남겼습니다.</p>
 <figure class="price-map" id="price-concurrency">
 <figcaption>네이버 조회 중단과 단계별 복구<span>최근 최대 20건 · 최소 10건부터 평가</span></figcaption>
 <div class="breaker">
@@ -145,13 +145,18 @@
 </div>
 <div class="breaker-outcome"><span>두 단계 통과 → 정상 조회</span><span>기준 미달 → 15분 중단</span></div>
 </figure>
-<p>네이버와 스마트스토어는 동시 요청 슬롯 15개를 공유합니다. 같은 SKU를 여러 번 순차 재시도해도 슬롯은 하나만 점유하므로, 재시도 횟수만큼 슬롯을 미리 예약하면 다른 SKU가 불필요하게 대기합니다.</p>
+<p>네이버와 스마트스토어는 동시 요청 슬롯 15개를 공유합니다. 같은 SKU의 순차 재시도는 슬롯 하나만 점유합니다.</p>
+</section>
+<section class="story-step" data-stage="execution" id="run-lifecycle">
+<h2>같은 샤드에 남은 이전 실행 기록</h2>
+<p>파드가 강제 종료되면 마지막 상태를 저장할 수 없어 실행 기록이 <code>running</code>에 머뭅니다. 배치 적재 직후마다 마지막 저장 시각과 누적 건수를 기록했습니다.</p>
+<p>같은 샤드의 중복 실행을 막는 CronJob 설정(<code>Forbid</code>)을 이용했습니다. 새 실행이 시작될 때 이전 실행이 여전히 <code>running</code>이면 <code>abandoned</code>로 분류했습니다.</p>
+<p>9월 29일부터 사흘간 실행 107개 중 37개가 중단됐습니다. 중단 전 저장한 52,500건은 재시작으로 인한 중복을 포함할 수 있어 운영 진행량으로 따로 집계했습니다.</p>
 </section>
 <section class="story-step" data-stage="execution" id="execution-record">
 <h2>카탈로그 1만 건 기록에 35분 11초</h2>
-<p>9월 11일에는 작업당 동시 처리 한도를 카탈로그 12건으로 고정하고 외부 요청을 더 많은 프록시에 분산했습니다. 작업당 1,500건을 비교했을 때 SKU당 평균 요청 횟수는 3.62회에서 1.11~1.13회로, 카탈로그 응답 시간 p95는 120초에서 8.6초로 줄었습니다.</p>
-<p>9월 11일 16시에는 표본을 파드당 5,000건으로 늘렸습니다. 동시에 시작한 두 작업은 각각 2,075초와 2,111초가 걸렸습니다. <strong>한 회차의 기록에는 조회 실패도 포함됩니다.</strong></p>
-<p>1만 건을 관측한 시간과 정기 실행 주기는 구분했습니다. 재시도 여유를 두고 9월 16일부터 2시간마다, 10월 13일부터 6시간마다 관측했습니다. 상품별 가격을 갱신하는 주기는 별도로 관리했습니다.</p>
+<p>9월 11일 파드당 동시 처리 한도를 12건으로 고정하고 요청을 더 많은 프록시에 분산했습니다. 파드당 1,500건 실험에서 SKU당 요청은 3.62회에서 1.11~1.13회로, 카탈로그 응답 시간 p95는 120초에서 8.6초로 줄었습니다.</p>
+<p>같은 날 16시 두 파드에 5,000건씩 맡기자 각각 2,075초와 2,111초가 걸렸습니다. <strong>1만 건에는 조회 실패도 포함됩니다.</strong> 정기 측정은 9월 16일부터 2시간마다, 10월 13일부터 6시간마다 실행했습니다.</p>
 <a class="related-proof" href="#shopport-api-execution">후속 개선 · G마켓 상품의 어댑터별 잠금 →</a>
 </section>
 <section class="story-step" data-stage="locking" id="shopport-api-execution"><span aria-hidden="true" class="story-alias" id="price-slot-order-test"></span><span aria-hidden="true" class="story-alias" id="shopport-api-execution-title"></span><span aria-hidden="true" class="story-alias" id="exec-trace-title"></span><span aria-hidden="true" class="story-alias" id="trace-before"></span><span aria-hidden="true" class="story-alias" id="trace-after"></span><span aria-hidden="true" class="story-alias" id="exec-assumptions"></span>
@@ -229,53 +234,28 @@
 </section>
 <a class="stage-next" data-stage="execution" data-open="contract" href="#contract">02　HTTP 요청 성공률부터 비교 가능률까지 <span aria-hidden="true">→</span></a>
 <div class="stage-map" data-stage="contract" aria-label="현재 구간 상품 판정부터 최저가 비교까지" role="group"><ol><li>기준가 <span>확보</span></li><li>분산 <span>관측</span></li><li class="active">상품 <span>판정</span></li><li class="active">최저가 <span>비교</span></li><li>오류 <span>분석</span></li><li>순위 <span>설계</span></li></ol></div>
-<section class="story-step" data-stage="contract" id="contract"><span aria-hidden="true" class="story-alias" id="tab-contract"></span><span aria-hidden="true" class="story-alias" id="panel-contract"></span>
+<section class="story-step" data-stage="contract" id="contract"><span class="story-alias" id="tab-contract" aria-hidden="true"></span><span class="story-alias" id="panel-contract" aria-hidden="true"></span>
 <h2>처리량 52% 증가, 비교 가능률 21.5% 유지</h2>
-<p>개발 환경에서 파드 한 개의 동시 처리 한도를 8건으로 고정하고 같은 카탈로그 200건을 두 번 조회했습니다. 네이버 재시도를 생략하자 시간당 환산 처리량은 1,761건에서 2,685건으로 늘었습니다. <strong>최저가를 비교할 수 있는 카탈로그는 두 번 모두 43건</strong>이었습니다.</p>
-<p>동시 요청을 늘리자 일부 판매처에서는 차단과 타임아웃으로 확보한 가격이 줄었습니다. 비교가 막히는 지점을 찾으려고 성공 기준을 두 번 나눴습니다.</p>
-<figure class="price-map" id="metric-design">
-<figcaption>세 지표의 분모와 다음 판정을 막는 조건</figcaption>
-<ol class="metric-path">
-<li><b>HTTP 요청 성공률</b><span>재시도를 포함한 요청 중 정상 응답 비율</span></li>
-<li class="gap">HTTP 200 응답에도 상품가가 빠질 수 있습니다.</li>
-<li><b>성공 판정률</b><span>SKU와 경로의 조합 중 가격이나 판매 상태를 확인한 비율</span></li>
-<li class="gap">후보 하나의 가격만 빠져도 1등이 달라질 수 있습니다.</li>
-<li><b>비교 가능률</b><span>카탈로그 중 두 시점의 1등 상품과 금액을 비교할 수 있는 비율</span></li>
-</ol></figure>
+<p>개발 환경에서 파드 한 개와 동시 처리 한도 8건을 고정하고 카탈로그 200건을 두 번 조회했습니다. 네이버 재시도를 생략하자 시간당 환산 처리량은 1,761건에서 2,685건으로 늘었지만 <strong>최저가를 비교할 수 있는 카탈로그는 두 번 모두 43건</strong>이었습니다.</p>
+<p>동시 요청을 늘리자 차단과 타임아웃으로 확보한 가격이 줄기도 했습니다. 관측이 어디서 막히는지 찾기 위해 성공 기준을 두 번 나눴습니다.</p>
 </section>
 <section class="story-step" data-stage="contract" id="transport-quality">
-<span class="metric-step">HTTP 요청 성공률 → 성공 판정률</span>
-<h2>HTTP 응답과 SKU 판정의 분리</h2>
-<p>판매 중인 상품의 가격이 비어 있으면 판정을 보류했습니다. 품절·단종은 가격이 없어도 최저가 후보에서 제외할 근거가 되므로 판정 성공으로 셌습니다.</p>
-<p>같은 상품을 같은 경로로 세 번 요청해 마지막에 가격을 얻었다면 판정은 한 건입니다. 재시도 횟수에 따라 분모가 달라지지 않도록 <strong>SKU와 구매 경로 한 쌍</strong>을 한 번씩만 셌습니다.</p>
-<table class="price-example">
-<caption>상품 판정을 막은 원인별 대응</caption>
-<thead><tr><th scope="col">실패 원인</th><th scope="col">대응</th></tr></thead>
-<tbody>
-<tr><th scope="row">판매처 차단·타임아웃</th><td>판매처별 Circuit Breaker로 장애 격리, 조회 경로 전환</td></tr>
-<tr><th scope="row">가격·혜택 추출 실패</th><td>판매처별 추출 규칙 보완</td></tr>
-<tr id="retry-scope"><th scope="row">일부 SKU 관측 실패</th><td>누락된 SKU가 적은 카탈로그부터 선택적으로 재조회</td></tr>
-</tbody></table>
-<p id="valid-observation">캐시가 장애를 가리지 않도록 직접 관측과 캐시 보완을 따로 집계했습니다. 판매처별로 장애를 격리하고 조회 경로를 보완하자 야간 회차의 <strong>성공 판정률이 75~80%대로 회복됐습니다.</strong></p>
-</section>
-<section class="story-step" data-stage="contract" id="winner-gaps">
-<span class="metric-step">성공 판정률 → 비교 가능률 · 가상 예시</span>
-<h2>SKU 판정률 90%, 최저가 미확정</h2>
-<p>구매 경로가 하나씩인 SKU 10개 중 9개의 가격을 확인해도 남은 한 개가 가장 저렴할 수 있습니다. 개별 상품의 판정률만으로는 고객에게 보여줄 1등을 확정하기 어렵습니다.</p>
-<figure class="price-map" id="missing-sku">
-<figcaption>마지막 SKU의 가격에 따른 순위<span>모두 무료 배송</span></figcaption>
-<div class="quote-strip" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>?</i></div>
-<div class="quote-label"><b>9개 확인 · 최저 121,000원</b><span>1개 미확인</span></div>
-<div class="quote-fork">
-<div><span>남은 상품이 123,000원</span><b>기존 1등 유지</b></div>
-<div><span>남은 상품이 120,500원</span><b>마지막 SKU가 1등</b></div>
-</div>
-</figure>
-<p>주기 수집과 실시간 수집에서 각각 1등 SKU와 결제 총액을 확정할 수 있는 카탈로그의 비율을 <strong>비교 가능률</strong>로 정의했습니다.</p>
+<h2>HTTP 요청·SKU 판정·카탈로그 비교의 분리</h2>
+<p>같은 경로를 세 번 호출해 마지막에 가격을 얻으면 요청은 세 건, 판정은 한 건입니다. 품절·단종도 후보에서 제외할 근거가 되므로 판정 성공으로 셌습니다.</p>
+<figure class="price-map" id="metric-design">
+<figcaption>세 지표의 분모와 판정 조건</figcaption>
+<ol class="metric-path">
+<li><b>HTTP 요청 성공률</b><span>재시도를 포함한 요청 중 정상 응답 비율</span></li>
+<li class="gap" id="retry-scope">HTTP 200이어도 판매 중인 상품의 가격이 비면 판정 보류</li>
+<li><b>성공 판정률</b><span>SKU와 구매 경로 쌍 중 가격이나 판매 상태를 확인한 비율</span></li>
+<li class="gap" id="missing-sku">후보 10개 중 9개를 확인해도 남은 하나가 최저가일 수 있습니다.</li>
+<li id="winner-gaps"><b>비교 가능률</b><span>주기·실시간 수집 모두에서 1등 SKU와 결제 총액을 확정한 카탈로그 비율</span></li>
+</ol></figure>
+<p id="valid-observation">판매처별 장애를 격리하고 조회 경로를 보완하자 야간 성공 판정률이 75~80%대로 회복됐습니다. 캐시가 장애를 가리지 않도록 직접 관측과 캐시 보완은 따로 집계했습니다.</p>
 </section>
 <section class="story-step" data-stage="contract" id="rank-changes">
-<h2>기존 1등의 가격 변동과 2등의 역전</h2>
-<p>최저가가 똑같이 500원 내려가도 기존 1등의 할인 폭이 커지면 표시 가격만, 2등이 역전하면 구매 링크까지 바뀝니다.</p>
+<h2>기존 1등의 가격 변동과 하위 상품의 역전</h2>
+<p>최저가가 500원 내려가도 기존 1등의 할인이 커지면 표시 가격만, 2등이 역전하면 구매 링크까지 바뀝니다. 1등 교체 14,561건 중 37.2%는 직전 2등이 새 1등이 된 경우였습니다.</p>
 <figure class="price-map" id="winner-movements">
 <figcaption>주기 수집 순위와 실시간 재판정<span>개요의 운동화 · 가상 예시</span></figcaption>
 <div class="movement-start"><b>주기 수집</b><span>1등 11번가 121,000원</span><span>2등 G마켓 123,000원</span></div>
@@ -283,13 +263,12 @@
 <div class="movement-row"><b>2등 역전</b><span>G마켓 쿠폰 추가</span><strong>G마켓 120,500원</strong></div>
 <div class="movement-row"><b>1등 가격 인상</b><span>11번가 125,000원</span><strong>G마켓 123,000원</strong></div>
 <div class="movement-row"><b>1등 판매 중단</b><span>11번가 품절</span><strong>G마켓 123,000원</strong></div>
-<div class="risk-key">첫 행만 1등 판매처가 유지됩니다. 나머지 세 행은 모두 G마켓이 1등입니다.</div>
+<div class="risk-key">같은 기준에서 출발한 예시입니다. 두 상품의 전후 가격과 판매 상태를 각각 대조합니다.</div>
 </figure>
-<p>실제 1등 교체 14,561건 중 <strong>37.2%는 직전 2등이 새 1등</strong>이 된 경우였습니다. 기존 1등이 밀린 이유를 찾으려고 두 상품의 전후 가격과 판매 상태를 대조했습니다.</p>
-<p>가격 인하와 인상은 더 자주 조회하면 빨리 발견할 수 있습니다. 품절·단종은 재고 확인이 필요하고, 새 판매처가 1등이면 수집 대상에 들어 있는지부터 확인해야 합니다.</p>
+<p>같은 상품에 식별자가 두 개면 식별자만 바뀌어도 1등 교체로 잡힙니다. 반대로 같은 판매처라는 이유로 동일 상품으로 묶은 236건을 재검증하니 <strong>101건은 실제로 다른 상품</strong>이었습니다. 판매처가 같고 공백과 대소문자를 정규화한 상품명도 일치할 때만 같은 상품으로 묶었습니다.</p>
 </section>
 <section class="story-step" data-stage="contract" id="price-causes">
-<h2>가격 변동 표본 487건 중 경로가·혜택가 78.1%</h2>
+<h2>가격 변동 표본의 78.1%를 차지한 경로가·혜택가</h2>
 <p>같은 SKU의 가격 차이를 항목별로 나눴습니다. 본몰·네이버·다나와 등 진입 경로별 판매가를 <strong>경로가</strong>, 여기에 쿠폰 등 할인을 반영한 금액을 <strong>혜택가</strong>로 구분했습니다.</p>
 <figure class="price-map" id="change-share">
 <figcaption>가격 변동 사유별 비중<span>변동이 잦은 판매처의 분석 표본 487건</span></figcaption>
@@ -302,18 +281,8 @@
 </div>
 <div class="risk-key">가격이 바뀐 건 중 관측 정보가 부족한 60.2%를 제외한 표본입니다. 반올림으로 합계가 100%를 넘습니다.</div>
 </figure>
-<p>정가와 배송비의 변동은 드물었습니다. 문제는 진입 경로가 다르거나 한쪽만 쿠폰을 적용해도 실제 가격이 바뀐 것처럼 보인다는 점입니다.</p>
-<div id="paired-prices">
-<span aria-hidden="true" class="story-alias" id="display-basis"></span>
-<figure class="price-map" id="comparison-identity">
-<figcaption>두 수집 결과의 비교 조건 불일치<span>9월 23일 · 서로 다른 표본</span></figcaption>
-<div class="pair-evidence">
-<div><b>구매 경로 불일치</b><strong>평균 8.9% 차이</strong><span>동일 SKU 2,779건 · 최대 33.5% 차이</span></div>
-<div><b>주기 수집에만 혜택 적용</b><strong>69.2%</strong><span>10시 회차 · 1등과 가격이 모두 바뀐 829건 중</span></div>
-</div>
-</figure>
-</div>
-<p>실시간 응답에 혜택 관측 시각이 빠지면 쿠폰이 만료됐는지 알 수 없습니다. <strong>혜택 미확인과 혜택 없음을 구분</strong>하고, 상품별로 두 시점의 비교 조건을 맞췄습니다.</p>
+<p id="paired-prices">정가와 배송비는 거의 그대로였습니다. 같은 SKU도 진입 경로에 따라 가격이 달랐습니다. 9월 23일 경로가 달랐던 2,779건의 차이는 평균 <strong>8.9%</strong>였습니다.</p>
+<p id="comparison-identity"><span aria-hidden="true" class="story-alias" id="display-basis"></span>같은 날 10시, 1등과 가격이 함께 바뀐 829건 중 <strong>69.2%는 주기 수집에만 혜택을 적용</strong>했습니다. 실시간 응답에 관측 시각이 빠지면 쿠폰 만료와 수집 누락을 구분하기 어려워 두 시점의 적용 조건을 맞췄습니다.</p>
 <table class="price-example" id="pairing-rules">
 <caption>같은 SKU의 두 시점 비교 기준</caption>
 <thead><tr><th scope="col">관측 조건</th><th scope="col">가격 판정</th></tr></thead>
@@ -325,8 +294,8 @@
 </section>
 <section class="story-step" data-stage="contract" id="delivery-only">
 <h2>배송비 누락에만 적용한 하한 판정</h2>
-<p>할인 전 경로가끼리 비교할 수 있어도 그 가격으로 후보를 탈락시키면 최저가를 놓칠 수 있습니다. 13,000원짜리 상품에 2,000원 쿠폰이 있으면 무료 배송 기준 11,000원으로 현재 1등인 12,000원을 역전합니다. <strong>경로가·혜택가가 빠진 경우는 하한 판정에서 제외했습니다.</strong></p>
-<p>배송비는 0원 이상이므로 할인을 모두 반영한 상품가가 결제 총액의 하한입니다. 배송비만 빠졌을 때는 이 하한이 현재 최저 총액보다 크면 후보에서 제외했습니다.</p>
+<p>13,000원짜리 상품에 2,000원 할인이 빠졌다면 실제 결제액은 무료 배송 기준 11,000원입니다. 현재 1등인 12,000원보다 쌉니다. <strong>경로가·혜택가가 빠진 후보에는 하한 판정을 적용할 수 없습니다.</strong></p>
+<p>배송비는 0원 이상이므로 할인을 반영한 상품가가 총액의 하한입니다. 배송비만 빠졌다면 이 하한이 최저 총액보다 클 때 후보에서 제외했습니다.</p>
 <span aria-hidden="true" class="story-alias" id="price-delivery-bound"></span>
 <figure class="price-map" id="delivery-bound">
 <figcaption>배송비 미확인 후보의 총액 범위<span>현재 최저 총액 12,000원</span></figcaption>
@@ -342,7 +311,7 @@
 </section>
 <section class="story-step" data-stage="contract" id="comparison-completeness"><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="comparison-events"></span>
 <h2>고객 화면과 동일한 최저가 판정 기준</h2>
-<p>최저가를 확정해도 품절 상품이 남거나 동률 처리 순서가 다르면 고객이 본 1등과 어긋납니다. 하한 판정 실험과 별도로 뽑은 카탈로그 1,000건에 고객 화면의 정렬 규칙을 적용했습니다.</p>
+<p>품절 상품이 남거나 동률 처리 순서가 다르면 고객이 본 1등과 어긋납니다. 앞선 실험과 다른 표본 1,000건에 화면의 정렬 규칙을 적용했습니다.</p>
 <table class="price-example replay-table">
 <caption>동일한 파일럿 표본 1,000건의 재판정 결과</caption>
 <thead><tr><th scope="col">판정 기준</th><th scope="col">비교 가능</th></tr></thead>
@@ -351,17 +320,17 @@
 <tr><th scope="row">구매 가능한 상품만 남기고 상품가순으로 재선정</th><td>673건</td></tr>
 <tr><th scope="row">고객 화면과 동일하게 배송비 포함 총액순으로 정렬</th><td>721건</td></tr>
 </tbody></table>
-<p>배송비와 동률 처리를 고객 화면에 맞추자 상품가순으로 매긴 결과에서 52건이 추가되고 4건이 빠졌습니다. 기존 기준보다 9건 적어도 <strong>고객이 본 1등과 총액을 재현한 721건</strong>을 택했습니다.</p>
+<p>총액이 같으면 구매 URL 순으로 정렬했습니다. 비교 가능한 카탈로그가 730건에서 721건으로 줄어도 <strong>고객이 본 1등을 재현하는 기준</strong>을 택했습니다.</p>
 <span aria-hidden="true" class="story-alias" id="contract-deep-dive"></span>
-<p id="price-identity-test">운영에서는 구매 조건이 같으면 24시간 이내의 캐시로 누락된 값을 보완했습니다. 이전 가격을 다시 쓰면 변동을 놓칠 수 있어 <strong>재수집 순위를 정할 때는 두 시점 모두 직접 관측한 가격만</strong> 사용했습니다.</p>
+<p id="price-identity-test">운영에서는 구매 조건이 같으면 24시간 이내의 캐시로 보완했습니다. 재수집 순위 분석에는 변동을 놓치지 않도록 양쪽 모두 직접 관측한 값만 썼습니다.</p>
 </section>
 
 <a class="stage-next" data-stage="contract" data-open="policy" href="#policy">03　판매처 구성에 따른 재수집 순위 <span aria-hidden="true">→</span></a>
 <div class="stage-map" data-stage="policy" aria-label="현재 구간 오류 분석부터 순위 설계까지" role="group"><ol><li>기준가 <span>확보</span></li><li>분산 <span>관측</span></li><li>상품 <span>판정</span></li><li>최저가 <span>비교</span></li><li class="active">오류 <span>분석</span></li><li class="active">순위 <span>설계</span></li></ol></div>
 <section class="story-step" data-stage="policy" id="policy"><span aria-hidden="true" class="story-alias" id="panel-policy"></span><span aria-hidden="true" class="story-alias" id="tab-policy"></span>
 <h2>1등 SKU와 결제 총액 기준 오류율 10.87%</h2>
-<p>2등의 역전과 기존 1등의 가격 하락은 모두 표시 금액을 바꿉니다. 금액이 같아도 1등 판매처가 바뀌면 구매 링크를 갱신해야 합니다.</p>
-<p>두 시점의 1등 SKU와 배송비 포함 총액을 2×2로 나눠, <strong>둘 중 하나라도 달라진 세 경우</strong>를 가격 오류로 집계했습니다.</p>
+<p>1등 상품이 그대로여도 결제 총액이 바뀌면 가격을, 총액이 같아도 1등이 바뀌면 구매 링크를 갱신해야 합니다.</p>
+<p>두 시점의 1등 SKU와 결제 총액을 대조해 <strong>둘 중 하나라도 달라진 세 경우</strong>를 가격 오류로 집계했습니다.</p>
 <figure class="price-map" id="winner-matrix">
 <figcaption>기준 시점 1등 · 11번가 121,000원<span>개요의 운동화 예시 · 가상 가격</span></figcaption>
 <table class="policy-grid winner-grid" aria-label="1등 SKU와 가격을 다시 확인한 네 가지 경우">
@@ -378,40 +347,23 @@
 <div class="winner-share" aria-hidden="true"></div>
 <div class="winner-key"><span>둘 다 유지 <b>89.13%</b></span><span>오류 세 경우 <b>10.87%</b></span></div>
 </figure>
-<p>실시간 수집에서 직접 읽은 가격만 남기면 오류율은 11.89%였습니다. 이 중 기존 후보의 가격 인상이나 경쟁 상품의 할인은 재수집 간격을 줄이면 더 빨리 발견할 수 있습니다. 반면 새 판매처가 후보 목록에서 빠져 있다면 수집 대상부터 넓혀야 합니다.</p>
+<p>실시간 수집에서 직접 읽은 가격만 남기면 오류율은 11.89%였습니다. 캐시가 이전 가격을 그대로 보여주는 경우가 있기 때문입니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="policy-adjustment">
-<h2>포아송 모형으로 맞춘 4시간 관측창</h2>
-<p>기존 정책은 리뷰 수에 따라 상품을 4시간 또는 22시간마다 갱신했습니다. 변동 빈도가 같아도 22시간을 기다린 그룹에서 더 많은 변화가 관측될 수 있습니다. 두 그룹의 오류율을 같은 4시간 기준으로 환산했습니다.</p>
-<figure class="price-map" id="interval-example">
-<figcaption>같은 4시간으로 맞추면 뒤집히는 순서<span>가상 예시</span></figcaption>
-<table class="policy-grid interval-grid" aria-label="관측 간격이 다른 두 상품군의 오류율과 모형으로 추정한 4시간 내 변동 확률">
-<thead><tr><th scope="col">비교 기준</th><th scope="col">상품군 A</th><th scope="col">상품군 B</th></tr></thead>
-<tbody>
-<tr><th scope="row">관측 간격</th><td>4시간</td><td>22시간</td></tr>
-<tr><th scope="row">관측 오류율</th><td>10%</td><td><strong>20%</strong></td></tr>
-<tr><th scope="row">시간당 예상 횟수<br>(100개 기준)</th><td>2.63회</td><td>1.01회</td></tr>
-<tr><th scope="row">4시간 내 변동 확률</th><td><strong>10.00%</strong></td><td>3.98%</td></tr>
-</tbody></table>
-</figure>
-<p>시간당 평균 변동 횟수 λ가 일정하고 겹치지 않는 구간의 변동 횟수가 독립인 포아송 과정을 가정했습니다. t시간 안에 한 번 이상 바뀔 확률은 <strong class="math-nowrap">1 − e<sup>−λt</sup></strong>입니다. 중간에 원래 상태로 돌아오는 경우가 드물다고 보고 두 시점의 불일치율로 이 확률을 근사했습니다.</p>
+<h2>중단된 회차까지 더한 판정률 179.2%</h2>
+<p>최근 7일간 측정한 47개 시간대 중 5개에서 고객 표시 가격의 판정률이 100%를 넘었습니다. 9월 30일 12시에는 중단된 실행의 기록 4,700건이 분자에만 들어가 판정률이 179.2%로 집계됐습니다.</p>
+<p>운영 진행량에는 중단 전 기록도 포함합니다. 재수집 정책 분석에서는 분자와 분모를 <strong>완료된 실행의 직접 관측 표본</strong>으로 맞추고 분석 구간마다 카탈로그별 최신 유효 판정 한 건만 남겼습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="policy-factors">
-<h2>기존 갱신 정책에 따른 표본 선택 편향</h2>
-<p id="policy-direct">관측창을 맞춰도 자주 갱신하는 상품이 표본에 더 많이 등장합니다. 전체의 6.9%인 상품군이 하루 표본의 59.2%를 차지했습니다. 두 시점 모두 직접 관측한 가격만 남기고 카테고리·리뷰 구간별 추출 확률의 역수로 가중치를 줬습니다.</p>
-<table class="price-example policy-factors" aria-label="재수집 기준 후보별 비교 결과">
-<thead><tr><th scope="col">후보 변수</th><th scope="col">비교 결과</th></tr></thead>
-<tbody>
-<tr><th scope="row">리뷰 수</th><td>1~4시간 구간에서 기존 기준인 리뷰 20개 전후의 차이가 작았습니다.</td></tr>
-<tr><th scope="row">카테고리</th><td>쇼핑몰마다 변동이 잦은 품목이 달랐습니다.</td></tr>
-<tr><th scope="row">판매처별 등급</th><td>45.1%가 한 등급에 몰렸고 37.5%는 등급을 매길 수 없었습니다.</td></tr>
-<tr><th scope="row">연결 판매처 수</th><td>1곳 대비 4곳 이상의 변동률이 <strong>6.36배</strong>였습니다.</td></tr>
-</tbody></table>
+<h2>관측 간격과 표본 편향의 보정</h2>
+<p>기존 정책은 리뷰 수에 따라 상품을 4시간 또는 22시간마다 갱신했습니다. 가격이 같은 빈도로 바뀌어도 22시간 뒤에 비교하면 변동을 발견할 확률이 더 높습니다.</p>
+<p>시간당 평균 변동 횟수 λ가 일정하고 겹치지 않는 구간의 변동 횟수가 독립인 포아송 과정을 가정했습니다. 중간에 가격이 바뀌었다가 돌아오는 경우가 드물다고 보고 두 시점의 불일치율을 <strong>4시간 내 변동 확률</strong>로 환산했습니다.</p>
+<p id="policy-direct">전체의 6.9%인 상품군이 하루 표본의 59.2%를 차지했습니다. 자주 갱신하는 상품에 결과가 쏠리지 않도록 카테고리·리뷰 구간별 추출 확률의 역수로 가중치를 줬습니다.</p>
 </section>
 <section class="story-step" data-stage="policy" id="seller-count-risk">
 <span aria-hidden="true" class="story-alias" id="policy-sampling"></span><span aria-hidden="true" class="story-alias" id="reading-step-12"></span><span aria-hidden="true" class="story-alias" id="policy-deep-dive"></span>
 <h2>판매처 4곳 이상에서 약 49배 높은 1등 교체율</h2>
-<p>판매처가 4곳 이상인 그룹의 시간당 변동률은 1곳인 그룹의 6.36배였습니다. 기존 1등의 가격이 바뀐 경우와 다른 SKU가 1등이 된 경우를 나누자 <strong>가격 변경은 약 2.5배, 1등 교체는 약 49배</strong>로 차이가 났습니다.</p>
+<p>리뷰 20개 전후의 변동률 차이는 작았고 변동이 잦은 카테고리도 몰마다 달랐습니다. 반면 판매처 4곳 이상인 상품은 1곳인 상품보다 시간당 변동률이 6.36배 높았습니다.</p>
 <figure class="price-map" id="price-seller-risk">
 <figcaption>연결 판매처 수별 시간당 변동률 추정치<span>쿠팡·네이버 제외 초기 표본 · 단위 %/h</span></figcaption>
 <table class="policy-grid risk-grid" aria-label="판매처 한 곳 대비 네 곳 이상에서 기존 1등의 가격 변동률은 약 2.5배, 1등 교체율은 약 49배, 전체 변동률은 6.36배">
@@ -426,12 +378,66 @@
 </tbody></table>
 <div class="risk-key">1곳 대비 4곳 이상 · 항목별 추정치의 합은 전체와 다를 수 있습니다.</div>
 </figure>
-<p id="policy-sellers">판매처가 한 곳이면 경쟁 상품이 1등을 추월할 기회 자체가 적습니다. 판매처 수를 가격을 바꾸는 원인으로 해석하기보다 1등 교체 가능성을 구분하는 기준으로 썼습니다. 4~5곳, 6~7곳, 8곳 이상의 시간당 변동률은 3.92%, 3.89%, 3.85%로 비슷해 한 그룹으로 묶었습니다.</p>
-<p>판매처 수가 같아도 11번가가 연결되면 변동률이 약 3~7배로 높아져 포함 여부로 한 번 더 나눴습니다.</p>
+<p id="policy-sellers">가격만 바뀌는 빈도는 약 2.5배, <strong>1등 교체 빈도는 약 49배</strong> 차이 났습니다. 판매처가 많을수록 경쟁 후보가 늘지만 4곳부터는 변동률이 비슷해 한 그룹으로 묶었습니다.</p>
+<p>판매처 수가 같아도 11번가가 포함되면 변동률이 약 3~7배 높아 포함 여부로 다시 나눴습니다.</p>
 </section>
-<section class="story-step" data-stage="policy" id="refresh-decision"><span aria-hidden="true" class="story-alias" id="reading-step-13"></span>
-<h2>관측창별 20배 차이와 고정 변동률의 한계</h2>
-<p>모형의 가정과 달리 관측 간격이 길수록 시간당 변동률이 낮게 추정됐습니다.</p>
+<section class="story-step" data-stage="policy" id="refresh-decision"><span class="story-alias" id="reading-step-13" aria-hidden="true"></span>
+<h2>두 변동률 모형에서 일치한 다섯 그룹의 순위</h2>
+<p>시간당 변동률 추정치는 1시간 미만 관측창에서 5.38%, 12시간 이상에서 0.27%로 약 20배 차이가 났습니다. 같은 상품도 중간에 가격이 바뀌었다가 돌아오면 두 시점의 비교로는 변화를 놓칩니다.</p>
+<p id="policy-horizon">고정 변동률로 예측한 20시간 뒤 오류율은 약 60%였지만 15~22시간 뒤 실측은 21.7%였습니다. 같은 카탈로그만 짝지어도 예측값이 실측의 약 1.4배였습니다.</p>
+<p id="priority-order">예측 오차가 상품군의 우선순위까지 바꾸는지 확인했습니다. 같은 표본에 고정 변동률과 구간별 변동률을 각각 적용해 갱신 간격이 짧은 순서로 정렬했습니다.</p>
+<figure class="price-map" id="priority-check">
+<figcaption>상품군별 추정 갱신 간격<span>주기 평균 오류율 5% 가정 · 그룹별 조회 비용 미반영</span></figcaption>
+<table class="policy-grid interval-grid rank-check" aria-label="추정 갱신 간격이 짧은 순서로 정렬한 다섯 그룹. 모형을 바꿔도 순서는 유지됩니다.">
+<thead><tr><th scope="col">판매처 수 · 11번가</th><th scope="col">변동률 고정</th><th scope="col">구간별 추정</th></tr></thead>
+<tbody>
+<tr><th scope="row">2~3곳 · 포함</th><td>2.9시간</td><td>2.2시간</td></tr>
+<tr><th scope="row">4곳 이상 · 포함</th><td>3.4시간</td><td>2.6시간</td></tr>
+<tr><th scope="row">4곳 이상 · 미포함</th><td>4.6시간</td><td>4.2시간</td></tr>
+<tr><th scope="row">2~3곳 · 미포함</th><td>7.8시간</td><td>24.3시간</td></tr>
+<tr><th scope="row">1곳 · 미포함</th><td>12.9시간</td><td>69.7시간</td></tr>
+</tbody></table>
+<div class="risk-key">11번가만 연결된 그룹은 표본 부족으로 제외했습니다. 69.7시간은 실제 관측 범위를 넘어선 추정치입니다.</div>
+</figure>
+<p>가장 긴 주기가 12.9시간에서 69.7시간으로 달라져도 <strong>다섯 그룹의 순위는 같았습니다.</strong> 두 모형 모두 11번가를 포함한 두 그룹이 앞섰습니다. 다만 0.5% 이상의 가격 차이만 세면 일부 그룹은 동률이었습니다.</p>
+</section>
+<section class="story-step" data-stage="policy" id="policy-budget">
+<h2>조회 비용을 반영한 재수집 예산 배분</h2>
+<p>한 번에 조회할 판매처 수는 그룹 평균 1~6.85곳이었습니다. 이를 회당 비용으로 근사하고, 추가 비용당 오류 감소폭이 그룹마다 같아지는 갱신 간격을 구했습니다.</p>
+<figure class="price-map" id="interval-allocation">
+<figcaption>상품군별 갱신 간격의 근사식<span>λᵢTᵢ가 작을 때</span></figcaption>
+<div class="cost-equation" aria-label="갱신 간격 T는 조회 비용 c를 시간당 변동률 람다로 나눈 값의 제곱근에 비례합니다">T<sub>i</sub> ∝ √(c<sub>i</sub> / λ<sub>i</sub>)</div>
+<div class="cost-directions"><div><b>비용 c가 4배</b><span>변동률이 같으면</span><strong>갱신 간격 2배</strong></div>
+<div><b>변동률 λ가 4배</b><span>조회 비용이 같으면</span><strong>갱신 간격 절반</strong></div></div>
+<div class="risk-key">T는 갱신 간격, c는 회당 조회 비용, λ는 시간당 변동률입니다. 두 상품군에 같은 배분 원칙을 적용한 예시입니다.</div>
+</figure>
+<p>판매처 한 곳만 조회하면 되는 상품은 변동이 적어도 자주 확인하는 편이 유리했습니다. 같은 예산으로 시뮬레이션한 평균 오류율은 균등 주기 8.90%, 비용을 반영한 주기 8.74%였습니다.</p>
+</section>
+<section class="story-step" data-stage="policy" id="holdout"><span class="story-alias" id="keep-refresh-window" aria-hidden="true"></span><span class="story-alias" id="boundary" aria-hidden="true"></span>
+<h2>홀드아웃 검증 전까지 기존 주기 유지</h2>
+<p id="policy-decision">판매처 수와 11번가 포함 여부를 우선순위 기준으로 채택했습니다. 다만 4시간 주기로 관측한 데이터로는 69.7시간 뒤의 오류율을 검증하기 어렵습니다.</p>
+<p>상품군별 무작위 표본을 따로 두고 긴 간격의 오류율을 직접 확인하는 홀드아웃 검증을 적용 조건으로 정했습니다. 운영에서는 <strong>기존 4시간·22시간 주기</strong>를 유지했습니다.</p>
+<a class="related-proof" href="#policy-method">분석 상세 · 관측 간격 보정과 예상 작업량 →</a>
+</section>
+<section class="story-step" data-stage="method" id="policy-method">
+<h2>관측 간격을 보정한 4시간 내 변동 확률</h2>
+<figure class="price-map" id="interval-example">
+<figcaption>4시간 기준으로 환산한 두 상품군의 순위 역전<span>가상 예시</span></figcaption>
+<table class="policy-grid interval-grid" aria-label="관측 간격이 다른 두 상품군의 오류율과 모형으로 추정한 4시간 내 변동 확률">
+<thead><tr><th scope="col">비교 기준</th><th scope="col">상품군 A</th><th scope="col">상품군 B</th></tr></thead>
+<tbody>
+<tr><th scope="row">관측 간격</th><td>4시간</td><td>22시간</td></tr>
+<tr><th scope="row">관측 오류율</th><td>10%</td><td><strong>20%</strong></td></tr>
+<tr><th scope="row">시간당 예상 횟수<br>(100개 기준)</th><td>2.63회</td><td>1.01회</td></tr>
+<tr><th scope="row">4시간 내 변동 확률</th><td><strong>10.00%</strong></td><td>3.98%</td></tr>
+</tbody></table>
+</figure>
+<div class="interval-math" id="policy-estimation">
+<div><span>t시간 동안 한 번 이상 바뀔 확률</span><b>p = 1 − e<sup>−λt</sup></b></div>
+<div><span>관측 오류율 p로 추정한 시간당 변동률</span><b>λ = −ln(1 − p) / t</b></div>
+</div>
+
+<p>상품군 B의 22시간 뒤 일치율이 80%라고 가정하면 4시간 내 변동 확률은 <strong class="math-nowrap">1 − 0.8<sup>4/22</sup> ≈ 3.98%</strong>입니다. 각 판정에는 카테고리·리뷰 구간별 후보 수를 추출 수로 나눈 가중치를 줬습니다.</p>
 <figure class="price-map" id="interval-rates">
 <figcaption>관측 간격별 시간당 변동률 추정치<span>전체 표본 · 단위 %/h</span></figcaption>
 <div class="window-bars">
@@ -441,7 +447,6 @@
 <div><span>12시간 이상</span><i aria-hidden="true" style="--size:5.02%"></i><b>0.27</b></div>
 </div>
 </figure>
-<p>판매처 수, 11번가 포함 여부, 리뷰 구간을 맞춘 아홉 그룹에서도 같은 경향이 나타났습니다.</p>
 <figure class="price-map" id="price-round-trip">
 <figcaption>세 번 바뀌고도 같은 최저가<span>운동화 가격 예시 · 1등 SKU 유지</span></figcaption>
 <div class="price-trace">
@@ -456,61 +461,17 @@
 </div>
 <div class="map-note">4시간마다 보면 세 번 바뀝니다. 12시간 뒤에만 보면 <b>가격이 그대로입니다.</b></div>
 </figure>
-<p id="policy-horizon">20시간 뒤 오류율 예측은 약 60%, 15~22시간 뒤 실측은 21.7%였습니다. 기존 정책이 자주 갱신하는 상품은 긴 관측창에 드물게 등장합니다. 표본 구성의 영향을 줄이기 위해 같은 카탈로그만 짝지어도 예측값은 실측의 약 1.4배였습니다.</p>
-</section>
-<section class="story-step" data-stage="policy" id="priority-order">
-<h2>고정·구간별 변동률 모형에서 일치한 순위</h2>
-<p>주기를 정확히 예측하기 어려워도 자주 바뀌는 상품군은 구별할 수 있을지 검증했습니다. 같은 초기 표본에서 시간당 변동률을 고정한 모형과 관측 구간별로 다시 추정한 모형을 비교했습니다. 각 모형에서 평균 오류율 5%를 가정하고 갱신 간격이 짧은 순서로 정렬했습니다.</p>
-<figure class="price-map" id="priority-check">
-<figcaption>상품군별 추정 갱신 간격<span>주기 평균 오류율 5% 가정 · 그룹별 조회 비용 미반영</span></figcaption>
-<table class="policy-grid interval-grid rank-check" aria-label="추정 갱신 간격이 짧은 순서로 정렬한 다섯 그룹. 모형을 바꿔도 순서는 유지됩니다.">
-<thead><tr><th scope="col">판매처 수 · 11번가</th><th scope="col">변동률 고정</th><th scope="col">구간별 추정</th></tr></thead>
-<tbody>
-<tr><th scope="row">2~3곳 · 포함</th><td>2.9시간</td><td>2.2시간</td></tr>
-<tr><th scope="row">4곳 이상 · 포함</th><td>3.4시간</td><td>2.6시간</td></tr>
-<tr><th scope="row">4곳 이상 · 미포함</th><td>4.6시간</td><td>4.2시간</td></tr>
-<tr><th scope="row">2~3곳 · 미포함</th><td>7.8시간</td><td>24.3시간</td></tr>
-<tr><th scope="row">1곳 · 미포함</th><td>12.9시간</td><td>69.7시간</td></tr>
-</tbody></table>
-<div class="risk-key">11번가만 연결된 그룹은 표본 부족으로 제외했습니다. 69.7시간은 실제 관측 범위를 넘어선 추정치입니다.</div>
-</figure>
-<p>가장 긴 추정 주기가 12.9시간에서 69.7시간으로 바뀌어도 다섯 그룹의 순서는 같았습니다. 두 모형 모두 <strong>11번가가 포함된 두 그룹</strong>이 앞섰습니다. 다만 가격 차이가 0.5% 이상인 경우만 세면 일부 그룹은 동률이었습니다.</p>
-</section>
-<section class="story-step" data-stage="policy" id="policy-budget">
-<h2>조회 비용을 반영한 재수집 예산 배분</h2>
-<p>변동이 잦은 그룹에 예산을 집중하면 조회 비용도 커집니다. 그룹별 평균 판매처 수는 1곳에서 6.85곳까지 차이가 났습니다. 이 값을 카탈로그 한 건의 재수집 비용으로 근사했습니다.</p>
-<p>같은 비용으로 한 그룹에서 더 많은 오류를 줄일 수 있다면 그쪽으로 예산을 옮기는 편이 유리합니다. 그룹마다 추가 비용 대비 오류 감소폭이 같아지는 갱신 간격을 수치 계산으로 구했습니다.</p>
-<figure class="price-map" id="interval-allocation">
-<figcaption>상품군별 갱신 간격의 근사식<span>λᵢTᵢ가 작을 때</span></figcaption>
-<div class="cost-equation" aria-label="갱신 간격 T는 조회 비용 c를 시간당 변동률 람다로 나눈 값의 제곱근에 비례합니다">T<sub>i</sub> ∝ √(c<sub>i</sub> / λ<sub>i</sub>)</div>
-<div class="cost-directions"><div><b>비용 c가 4배</b><span>변동률이 같으면</span><strong>갱신 간격 2배</strong></div>
-<div><b>변동률 λ가 4배</b><span>조회 비용이 같으면</span><strong>갱신 간격 절반</strong></div></div>
-<div class="risk-key">T는 갱신 간격, c는 회당 조회 비용, λ는 시간당 변동률입니다. 두 상품군에 같은 배분 원칙을 적용한 예시입니다.</div>
-</figure>
-<figure class="price-map" id="allocation-effect"><figcaption>균등 주기 대비 예상 오류 감소율<span>동일 예산 배분 시뮬레이션 · 상대 감소율</span></figcaption>
-<div class="window-bars">
-<div><span>비용 동일 가정</span><i aria-hidden="true" style="--size:100%"></i><b>4.17%</b></div>
-<div><span>판매처 수 반영</span><i aria-hidden="true" style="--size:42.45%"></i><b>1.77%</b></div>
-</div><div class="risk-key">평균 오류율 추정치는 균등 주기 8.90%, 주기 조정안 8.74%입니다. 비용 추정에는 그룹별 평균 판매처 수만 사용했습니다.</div></figure>
-<p>비용까지 고려하자 한 곳만 조회해도 되는 상품은 변동이 적어도 더 자주 확인하는 편이 유리했습니다. 이처럼 <strong>변동이 잦은 순서와 같은 예산으로 오류를 더 많이 줄이는 순서</strong>는 달랐습니다.</p>
-</section>
-<section class="story-step" data-stage="policy" id="holdout">
-<h2>새 주기 적용 조건, 홀드아웃 검증</h2>
-<p id="policy-decision"><span aria-hidden="true" class="story-alias" id="keep-refresh-window"></span><span aria-hidden="true" class="story-alias" id="boundary"></span>두 모형에서 순위가 유지돼 판매처 수와 11번가 포함 여부를 상품군 분류 기준으로 채택했습니다. 다만 가장 긴 추정 주기인 69.7시간은 실제 관측 범위를 벗어납니다. 4시간마다 갱신하는 상품은 같은 정책으로 표본을 늘려도 69시간 뒤의 오류율을 확인하기 어렵습니다.</p>
-<p>상품군마다 무작위로 뽑은 표본을 별도로 두고 긴 간격의 오류율을 직접 재는 홀드아웃 검증을 적용 조건으로 정했습니다. 운영에서는 <strong>기존 4시간·22시간 갱신 주기를 유지</strong>했습니다.</p>
-<a class="related-proof" href="#policy-method">분석 상세 · 관측 간격 보정과 예상 작업량 →</a>
-</section>
-<section class="story-step" data-stage="method" id="policy-method">
-<h2>관측 간격을 보정한 4시간 내 변동 확률</h2>
-<div class="interval-math" id="policy-estimation">
-<div><span>t시간 동안 한 번 이상 바뀔 확률</span><b>p = 1 − e<sup>−λt</sup></b></div>
-<div><span>관측 오류율 p로 추정한 시간당 변동률</span><b>λ = −ln(1 − p) / t</b></div>
-</div>
-
-<p>상품군 B의 22시간 뒤 일치율이 80%라고 가정하면 4시간 내 변동 확률은 <strong class="math-nowrap">1 − 0.8<sup>4/22</sup> ≈ 3.98%</strong>입니다. 각 판정에는 카테고리·리뷰 구간별 후보 수를 추출 수로 나눈 가중치를 줬습니다.</p>
 <p>모든 리뷰 그룹에 관측값이 있는 1~4시간 구간에서 리뷰 수에 따른 차이를 비교했습니다. 판매처 등급은 3일간 약 16.8만 카탈로그에서 가장 자주 바뀌는 판매처의 등급을 적용해 봤습니다. 연결 판매처 수별 시간당 변동률은 4~5곳 3.92%, 6~7곳 3.89%, 8곳 이상 3.85%였습니다. 관측 간격에 따른 차이는 세 구간 이상을 비교할 수 있는 아홉 그룹에서 확인했습니다.</p>
 <p>쿠팡을 포함한 별도 표본에서는 4일간 두 시점 모두 직접 확인한 판정 64,507건을 비교했습니다. 11번가 미포함 그룹에서 1원 차이부터 세면 4곳 이상과 2~3곳의 추정 주기는 각각 7.3시간과 8.1시간이었고, 0.5% 이상만 세면 둘 다 9.6시간이었습니다. 한 곳만 연결된 그룹은 두 기준 모두 마지막이었습니다.</p>
 <h2>평가 표본에서 앞선 판매처 수와 11번가 포함 여부</h2>
+<table class="price-example policy-factors" aria-label="재수집 기준 후보별 비교 결과">
+<thead><tr><th scope="col">후보 변수</th><th scope="col">비교 결과</th></tr></thead>
+<tbody>
+<tr><th scope="row">리뷰 수</th><td>1~4시간 구간에서 기존 기준인 리뷰 20개 전후의 차이가 작았습니다.</td></tr>
+<tr><th scope="row">카테고리</th><td>쇼핑몰마다 변동이 잦은 품목이 달랐습니다.</td></tr>
+<tr><th scope="row">판매처별 등급</th><td>45.1%가 한 등급에 몰렸고 37.5%는 등급을 매길 수 없었습니다.</td></tr>
+<tr><th scope="row">연결 판매처 수</th><td>1곳 대비 4곳 이상의 변동률이 <strong>6.36배</strong>였습니다.</td></tr>
+</tbody></table>
 <p>자료를 절반씩 나눠 한쪽으로 상품군별 주기를 계산하고 나머지로 균등 주기 대비 예상 오류 감소율을 비교했습니다. 판매처 수만 쓰면 2.07%, 11번가 포함 여부를 더하면 3.67%, 카테고리까지 나누면 2.06%였습니다. 세분할수록 그룹별 표본이 줄어 두 기준만 남겼습니다.</p>
 <figure class="section-visual" id="policy-evidence">
 <picture><source height="379" media="(max-width: 690px)" srcset="/levit/assets/editorial/policy-state-matrix.svg?v=2#compact" width="340"/><img alt="연결 판매처 수와 11번가 포함 여부로 나눈 여섯 그룹의 모집단 비중입니다. 11번가만 연결된 그룹은 0.9%로 관측 표본이 부족합니다." decoding="async" height="281" src="/levit/assets/editorial/policy-state-matrix.svg?v=2" width="864"/></picture>
@@ -520,6 +481,11 @@
 </section>
 <section class="story-step" data-stage="method" id="cost-scenarios">
 <h2>가격 차이 허용 범위별 예상 작업량</h2>
+<figure class="price-map" id="allocation-effect"><figcaption>균등 주기 대비 예상 오류 감소율<span>동일 예산 배분 시뮬레이션 · 상대 감소율</span></figcaption>
+<div class="window-bars">
+<div><span>비용 동일 가정</span><i aria-hidden="true" style="--size:100%"></i><b>4.17%</b></div>
+<div><span>판매처 수 반영</span><i aria-hidden="true" style="--size:42.45%"></i><b>1.77%</b></div>
+</div><div class="risk-key">평균 오류율 추정치는 균등 주기 8.90%, 주기 조정안 8.74%입니다. 비용 추정에는 그룹별 평균 판매처 수만 사용했습니다.</div></figure>
 <p>9월 28일부터 10월 14일까지 약 60만 건의 판정을 다시 집계해, 가격 차이를 어디까지 오류로 볼 때 얼마만큼의 작업이 필요한지 추정했습니다.</p>
 <figure class="price-map" id="policy-workload"><figcaption>오류 기준에 따른 예상 작업량<span>주기 평균 오류율 5% 가정 · 네이버 제외</span></figcaption>
 <div class="window-bars">
