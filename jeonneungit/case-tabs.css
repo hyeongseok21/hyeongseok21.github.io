@@ -1,0 +1,114 @@
+.case-reading.case-reading-jeon {--reading-width:46rem}
+.case-reading .case-hero h1 {margin-block:.58rem 0;text-wrap:balance}
+@media screen {
+  .case-reading .case-hero {padding-top:clamp(1.65rem,4.8vw,3.3rem)}
+}
+body.case-reading article.article .case-panel details.story-proof p {
+  margin:.65rem 0 0;font-size:.95rem;line-height:1.75;color:#34475e;
+}
+body.case-reading .case-panel #api-measurement table {min-width:0}
+#api-measurement td:first-of-type {white-space:nowrap}
+@media (max-width:560px) {
+  body.case-reading .case-panel #api-measurement :is(th,td) {min-width:0;padding:.5rem .35rem;font-size:.8rem}
+  #api-measurement th:first-child {width:25%}
+}
+.case-reading .article .case-tabs {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin:1rem 0 2rem;
+  padding:.24rem;
+  background:var(--reading-surface);
+  border:1px solid var(--reading-divider);
+  border-radius:.65rem;
+  scroll-margin-top:1rem;
+}
+.case-reading .article .case-tabs a {
+  display:flex;
+  gap:.55rem;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:.7rem .2rem;
+  min-height:3rem;
+  border:1px solid transparent;
+  border-radius:.45rem;
+  text-decoration:none;
+  font-size:1.03rem;
+  font-weight:600;
+  letter-spacing:-.035em;
+  color:#455e56;
+  line-height:1.4;
+  word-break:keep-all;
+}
+.case-tabs span {font:600 .8rem system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.case-reading .article .case-tabs a:hover {background:#ffffff80}
+.case-reading .article .case-tabs a[aria-selected=true] {
+  background:white;
+  color:var(--reading-accent);
+  border-color:var(--reading-divider);
+  font-weight:750;
+  box-shadow:0 1px 3px #1838310d;
+}
+.case-reading .article :is(.case-tabs a,.case-panel,.case-continue):focus-visible {
+  outline:2px solid var(--reading-accent);
+  outline-offset:2px;
+}
+body.case-reading article.article .case-panel.story-flow > section.story-step:first-child {
+  border:0;
+  margin-top:0;
+  padding-top:0;
+}
+.case-reading .article .case-continue {
+  display:block;
+  text-align:right;
+  margin:2rem 0;
+  color:var(--reading-accent);
+  font-weight:650;
+  text-decoration:none;
+}
+.case-reading .article .case-continue:hover {text-decoration:underline}
+@media (max-width:600px) {
+  .case-reading .article .case-tabs a {font-size:.92rem;gap:.25rem}
+  .case-tabs span {display:none}
+}
+@media screen {
+  .case-panel[hidden] {display:none!important}
+}
+body.case-reading .case-panel details .story-links {
+  margin: .6rem 0;
+  padding: 0;
+  border: 0;
+  gap: .25rem;
+}
+@media print {
+  @page {size:A4; margin:14mm}
+  .case-reading .article :is(.case-tabs,.case-continue) {display:none}
+  .case-panel[hidden] {display:block!important}
+  .case-panel + .case-panel {break-before:page}
+  .case-reading .case-layout {width:100%;padding-bottom:0}
+  .case-reading .case-hero {width:100%}
+  .case-reading :is(.agreement-chart,.case-category,.demo-result) {
+    print-color-adjust:exact;
+    -webkit-print-color-adjust:exact;
+  }
+  body.case-reading article.article .case-panel details.story-proof {padding:.45rem 0;margin:.7rem 0}
+  body.case-reading .case-panel .story-scroll :is(th,td) {padding:.4rem .5rem}
+  body.case-reading .case-panel .story-links {margin:.8rem 0;padding-top:.4rem}
+  body.case-reading .case-panel :is(.story-scroll,.agreement-timing) {margin:.45rem 0}
+  body.case-reading .case-panel figure {margin-block:.8rem}
+  body.case-reading .case-panel .story-scroll tr {break-inside:avoid}
+  .case-panel p {orphans:2;widows:2}
+  .case-reading footer {padding-block:1rem}
+
+  .case-reading :is(.site-header, .progress, .agreement-flow-controls, .agreement-flow-token, .next-case, .agreement-next, .reading-top) {display:none!important}
+  .case-panel :is(h2, summary, figcaption) {break-after:avoid}
+  .case-panel :is(figure, details, tr, .demo-fallback) {break-inside:avoid}
+  body.case-reading .case-panel .story-scroll {overflow:visible}
+  body.case-reading .case-panel .story-scroll table {min-width:0;font-size:9pt}
+  body.case-reading article.article .case-panel .story-scroll pre {white-space:pre-wrap;overflow-wrap:anywhere;color:#182536;background:white;font-size:9pt;padding:.65rem}
+  body.case-reading article.article .case-panel > section > p {font-size:10.5pt;line-height:1.58;margin:.6rem 0}
+  body.case-reading article.article .case-panel > section.story-step {margin-top:1.4rem}
+  body.case-reading article.article .case-panel > section.story-step > h2 {font-size:14pt}
+  .case-reading .case-hero {padding-block:1rem}
+  .case-reading .case-hero h1 {font-size:22pt}
+}

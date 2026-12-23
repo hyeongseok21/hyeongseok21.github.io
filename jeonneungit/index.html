@@ -96,20 +96,20 @@
               <a class="case-card reveal" href="/jeonneungit/case-agreement/" data-capabilities="async distributed">
                 <div class="case-no">04</div>
                 <div class="case-card-main">
-                  <div class="case-meta-row"><span class="case-category">비동기 프로세싱 · 실패 복구</span><time class="case-period" datetime="2026-06">2026.06</time></div>
+                  <div class="case-meta-row"><span class="case-category">비동기 처리 · 서명본 복구</span><time class="case-period" datetime="2026-06">2026.06</time></div>
                   <h3>서명본 저장 전 다음 동의서 접수</h3>
-                  <p>상담사는 Lambda가 요청을 받으면 다음 문서로 이동합니다. 서명본을 바로 확인하는 고객은 S3 저장이 끝난 뒤에 결과를 받습니다.</p>
-                  <p class="case-result-line"><strong>약 2.5초 → 0.6초</strong><span>상담사 API 첫 응답 시간 · 전환 후 접수까지</span></p>
+                  <p>모든 페이지의 이미지 생성 요청이 접수되고 동의 내용이 저장되면 상담사는 다음 문서를 시작합니다. 서명본은 S3 저장이 끝난 뒤 열 수 있습니다.</p>
+                  <p class="case-result-line"><strong>약 2.5초 → 0.6초</strong><span>상담사 화면 첫 API 호출 · 변경 후 접수와 DB 저장까지</span></p>
                 </div>
               </a>
 
               <a class="case-card reveal" href="/jeonneungit/case-demo/" data-capabilities="async distributed data">
                 <div class="case-no">05</div>
                 <div class="case-card-main">
-                  <div class="case-meta-row"><span class="case-category">분산 작업 · 데모 데이터 프로비저닝</span><time class="case-period" datetime="2025-10">2025.10</time></div>
-                  <h3>데모 센터 사전 생성과 중복 배정 방지</h3>
-                  <p>시연 중 다음 화면에서 기다리지 않도록 상담과 청구까지 미리 생성합니다. 두 요청이 겹치면 MySQL 행 잠금으로 서로 다른 센터를 배정합니다.</p>
-                  <p class="case-result-line"><strong>개설 응답 약 1초</strong><span>사전 생성 Pool에서 준비된 센터를 할당한 요청 기준</span></p>
+                  <div class="case-meta-row"><span class="case-category">분산 작업 · 데모 데이터</span><time class="case-period" datetime="2025-10">2025.10 · 2026.04</time></div>
+                  <h3>데모 센터 사전 생성과 동시 배정</h3>
+                  <p>시연 중 다음 화면에서 기다리지 않도록 상담과 청구까지 미리 생성합니다. 요청이 겹치면 MySQL에서 잠긴 행을 건너뛰고 배정 가능한 센터를 찾습니다.</p>
+                  <p class="case-result-line"><strong>개설 응답 약 1초</strong><span>미리 준비한 센터를 배정한 요청 기준</span></p>
                 </div>
               </a>
 
@@ -159,8 +159,8 @@
           <a href="/jeonneungit/case-observability/worker.html#monthly-cost"><span>Observability</span><strong>로컬 실험 · 동일 가용 영역의 여유 용량</strong></a>
           <a href="/jeonneungit/case-alerts/#decision"><span>실시간 알림</span><strong>신호 재처리가 필요한 조건</strong></a>
           <a href="/jeonneungit/case-crm/#crm-batch-reuse"><span>고객 데이터 이관</span><strong>고객 이관의 오류 행 재검증</strong></a>
-          <a href="/jeonneungit/case-agreement/#decision"><span>동의서 이미지</span><strong>서명본 완료율과 복구 적체</strong></a>
-          <a href="/jeonneungit/case-demo/#operations"><span>데모 센터</span><strong>센터 보충 속도와 준비 물량</strong></a>
+          <a href="/jeonneungit/case-agreement/#page-audit"><span>동의서 이미지</span><strong>서명본 완료율과 복구 적체</strong></a>
+          <a href="/jeonneungit/case-demo/#operations"><span>데모 센터</span><strong>준비된 센터 소진 시 직접 생성 기준</strong></a>
           <a href="/jeonneungit/case-api-design/#reading-step-4"><span>다중 소스 API</span><strong>외부 호출 비용과 조회 기간</strong></a>
           <a href="/jeonneungit/case-eks/#grafana-panels"><span>Kubernetes 운영</span><strong>복제본 부족과 이관 중단 기준</strong></a>
         </div>

@@ -179,6 +179,16 @@ if (agreementFlow) {
     render();
   });
 
+  const panel = agreementFlow.closest('.case-panel');
+  if (panel) {
+    new MutationObserver(() => {
+      if (panel.hidden && timer) {
+        stop();
+        render();
+      }
+    }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  }
+
   changeScenario(controls.querySelector('[aria-pressed="true"]'));
   controls.hidden = false;
 }

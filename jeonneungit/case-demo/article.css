@@ -1,11 +1,3 @@
-.case-reading.case-demo .case-hero {
-  padding-top: clamp(1.65rem, 4.8vw, 3.3rem);
-}
-
-.case-demo .case-hero h1 {
-  margin-block: .58rem 0;
-}
-
 .demo-result,
 .demo-stages {
   display: grid;
