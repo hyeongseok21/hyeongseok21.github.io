@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/jeonneungit/case-agreement/article.css?v=4">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=1">
+<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=2">
 </head>
 <body class="case-reading case-reading-jeon case-agreement">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -33,11 +33,11 @@
   <a href="#recovery" id="tab-recovery"><span aria-hidden="true">02</span>서명본 저장과 복구</a>
 </nav>
 <div class="case-panel case-prose story-flow" id="response" aria-labelledby="tab-response">
-<section class="story-step" id="first-call"><span aria-hidden="true" class="story-alias" id="agreement-coverage-caption"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="parallel"></span><span aria-hidden="true" class="story-alias" id="bottleneck"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="first-call-evidence"></span><h2>JPEG 전환 후에도 S3 입출력에 약 521ms</h2>
+<section class="story-step" id="first-call"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="parallel"></span><span aria-hidden="true" class="story-alias" id="bottleneck"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="first-call-evidence"></span><h2>JPEG 처리 시간의 약 80%는 S3 입출력</h2>
 <p>각 페이지는 이미 Lambda에서 병렬로 처리하고 있었습니다. 그래도 마지막 한 장이 끝날 때까지 API는 응답을 보낼 수 없었습니다. 초기화가 끝난 Lambda에서 같은 이미지 5장을 형식별로 각각 5회씩 처리하며 단계별 시간을 쟀습니다.</p>
-<p>PNG를 JPEG로 바꾸니 인코딩 시간은 평균 386ms에서 24ms로 줄었습니다. 그래도 한 장에 걸린 648ms 중 약 80%는 S3에서 원본을 읽고 결과를 쓰는 시간이었습니다.</p>
+<p>PNG를 JPEG로 바꾸니 인코딩 시간은 평균 386ms에서 24ms로 줄었습니다. 그래도 한 장을 처리하는 데 걸린 평균 648ms 중 약 521ms는 S3에서 원본을 읽고 결과를 쓰는 데 들었습니다.</p>
 <figure class="agreement-chart" aria-labelledby="agreement-timing-caption">
-            <figcaption id="agreement-timing-caption">인코딩은 <strong>386 → 24ms</strong>, JPEG 처리 시간의 <strong>80%는 S3 입출력</strong></figcaption>
+            <figcaption id="agreement-timing-caption">초기화가 끝난 Lambda의 이미지 한 장당 평균 처리 시간 · 형식별 25회</figcaption>
             <div class="agreement-chart-legend" aria-hidden="true">
               <span class="agreement-chart-s3">S3 읽기·쓰기</span>
               <span class="agreement-chart-encoding">인코딩</span>
@@ -79,28 +79,38 @@
             </tbody>
           </table></div></details>
 </section>
-<section class="story-step" id="provisioned-concurrency"><h2>초기화 이후의 S3 저장 대기</h2>
-<p>30일간의 운영 로그 775건에서 실행이 겹치는 시간을 대조했습니다. 실행 환경 두 개를 상시 준비하면 503건(64.9%)을 그 안에서 처리할 수 있다는 추정이 나왔습니다. 당시 서울 리전에서 1,600MB x86 환경 두 개를 730시간 유지하는 비용은 실행료와 요청료를 제외하고 월 약 42달러로 추산했습니다.</p>
-<p>초기화 대기를 줄여도 마지막 페이지를 S3에 쓰는 시간은 남습니다. 그래서 다음 화면을 열려면 어디까지 끝나 있어야 하는지 사용자별로 확인했습니다.</p>
+<section class="story-step" id="provisioned-concurrency"><span aria-hidden="true" class="story-alias" id="agreement-coverage-caption"></span><h2>실행 환경 2개로 처리 가능한 요청 약 65%</h2>
+<p>Lambda 초기화 대기를 줄이기 위해 실행 환경 두 개를 상시 준비하는 방안을 검토했습니다. 운영 로그 30일치에서 실행이 겹친 시간을 대조해 보니, 전체 775건 중 503건(64.9%)을 두 환경에서 처리할 수 있을 것으로 추정했습니다.</p>
+<p>실행 환경을 유지하는 비용은 당시 월 약 42달러로 추산했습니다. 초기화 대기를 줄여도 마지막 페이지의 S3 입출력은 남습니다. 그래서 실행 환경을 늘리는 대신 다음 화면을 열 때 서명본이 필요한지부터 확인했습니다.</p>
+<details class="story-proof"><summary>실행 환경과 월 준비 비용 추정 근거</summary>
+<p>64.9%는 준비한 두 환경에서 처리할 수 있는 요청의 비율입니다. 응답 시간 단축률은 이 로그로 추정할 수 없습니다. 비용은 당시 서울 리전의 Provisioned Concurrency 단가로 계산했습니다. 1,600MB x86 실행 환경 두 개를 730시간 유지하는 조건이며 실행료와 요청료는 별도입니다.</p>
+<aside class="story-links" aria-label="실행 환경과 요금 참고 자료">
+<a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html" rel="noopener noreferrer">AWS Lambda 동시 실행 모델</a>
+<a href="https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html" rel="noopener noreferrer">AWS Provisioned Concurrency</a>
+<a href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20260521184754/ap-northeast-2/index.json" rel="noopener noreferrer">2026년 5월 AWS 서울 리전 단가표</a>
+</aside></details>
 </section>
-<section class="story-step" id="async"><span aria-hidden="true" class="story-alias" id="async-evidence"></span><span aria-hidden="true" class="story-alias" id="scope"></span><h2>다음 문서 작성에 필요한 접수 확인</h2>
-<p>고객이 방금 서명한 문서를 다시 열려면 S3에 파일이 있어야 합니다. 상담사가 다음 동의서를 시작할 때는 앞 문서의 동의 내용과 각 페이지의 생성 요청이 접수됐는지만 확인하면 됩니다.</p>
+<section class="story-step" id="async"><span aria-hidden="true" class="story-alias" id="async-evidence"></span><span aria-hidden="true" class="story-alias" id="scope"></span><h2>다음 동의서 작성에 필요한 접수 확인</h2>
+<p>고객이 방금 서명한 문서를 다시 열려면 S3에 파일이 있어야 합니다. 상담사는 앞 문서의 동의 내용이 저장되고 각 페이지의 생성 요청이 접수되면 다음 동의서를 시작할 수 있습니다.</p>
 <p>상담사 API에서 모든 페이지의 Lambda 접수 응답 <code>202</code>를 확인한 뒤 예정된 S3 키와 동의 내용을 MySQL에 저장하고 응답하도록 바꿨습니다. <strong>상담사 API의 첫 응답 시간은 약 2.5초에서 0.6초로 줄었습니다.</strong> 서명본을 열 수 있는 시점은 마지막 페이지가 저장된 뒤입니다.</p>
 </section>
+<aside aria-label="Lambda 호출 참고 자료" class="story-links">
+<a href="https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html" rel="noopener noreferrer">AWS Lambda Invoke API</a>
+</aside>
 <a class="case-continue" href="#recovery">다음 · 서명본 저장과 복구 →</a>
 </div>
 <div class="case-panel case-prose story-flow" id="recovery" aria-labelledby="tab-recovery">
-<section class="story-step" id="decision"><span aria-hidden="true" class="story-alias" id="consistency-evidence"></span><span aria-hidden="true" class="story-alias" id="talk-evidence"></span><span aria-hidden="true" class="story-alias" id="agreement-transition-caption"></span><span aria-hidden="true" class="story-alias" id="recovery-transition"></span><span aria-hidden="true" class="story-alias" id="decision-evidence"></span><span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="recovery-code"></span><span aria-hidden="true" class="story-alias" id="consistency"></span><h2>부분 접수 뒤 동의 기록 없이 남는 파일</h2>
-<p>두 페이지 중 첫 번째 요청만 접수되고 두 번째 요청이 거절되면 API는 동의 기록을 저장하지 않습니다. 첫 번째 페이지의 결과 키를 삭제해도 이미 접수된 Lambda가 나중에 파일을 쓰면 연결할 기록이 없는 이미지가 남습니다.</p>
-<p>반대로 모든 페이지가 접수돼 동의 기록을 저장한 뒤 렌더링이 실패하면, 기록에는 키가 있지만 그 키로 열 수 있는 파일이 없습니다. 이 경우에는 실패한 페이지의 입력이 있어야 다시 만들 수 있습니다.</p>
+<section class="story-step" id="decision"><span aria-hidden="true" class="story-alias" id="consistency-evidence"></span><span aria-hidden="true" class="story-alias" id="consistency"></span><h2>부분 접수 뒤 동의 기록 없이 남는 파일</h2>
+<p>첫 페이지 요청은 접수됐지만 두 번째 요청이 거절되면 API는 동의 기록을 저장하지 않습니다. 이때 API가 첫 페이지의 결과 키를 삭제해도 이미 요청을 받은 Lambda가 뒤늦게 파일을 쓰면 S3에 이미지만 남습니다.</p>
+<p><strong>후속 설계</strong>에서는 호출 전에 작업별로 예정된 S3 키를 남깁니다. 처리 기한이 지난 뒤에도 파일에 연결된 동의 기록이 없으면 진행 중인 재시도가 있는지 확인하고, 더 이상 쓰지 않는 파일만 정리 대상으로 분류합니다.</p>
 </section>
-<section class="story-step" id="page-retry"><h2>미배포 · 재시도 한도를 넘긴 페이지만 복구</h2>
-<p>전환 전 1년 동안 운영 Lambda 실행 6,797회 중 함수 오류가 13건 있었습니다. 같은 페이지의 재시도도 실행 횟수에 들어가므로, 이 기록만으로 최종 누락된 문서 수를 알 수는 없습니다.</p>
-<p>자동 재시도까지 실패한 페이지의 입력을 Redis에 임시로 보관하고 그 페이지만 동기로 다시 생성하는 경로를 구현했습니다. S3 저장을 확인한 뒤 입력을 지우도록 했습니다. 이 코드는 아직 병합하거나 배포하지 않았습니다.</p>
+<section class="story-step" id="page-retry"><span aria-hidden="true" class="story-alias" id="recovery-code"></span><span aria-hidden="true" class="story-alias" id="recovery-transition"></span><span aria-hidden="true" class="story-alias" id="agreement-transition-caption"></span><h2>미배포 · 저장에 실패한 페이지만 다시 생성</h2>
+<p>반대로 모든 요청이 접수된 뒤 렌더링이 실패하면 동의 기록에 키는 있지만 파일을 열 수 없습니다. 전환 전 1년간 운영 Lambda 실행 6,797회 중 함수 오류는 13건이었습니다. 재시도도 실행 횟수에 포함되므로 이 숫자만으로 최종 누락된 문서 수는 알 수 없습니다.</p>
+<p>자동 재시도까지 실패한 페이지의 입력을 Redis에 임시 보관하고 해당 페이지만 동기로 다시 생성하는 경로를 구현했습니다. S3 저장을 확인하면 입력을 삭제합니다. 이 코드는 병합하거나 배포하지 않았습니다.</p>
 </section>
-<section class="story-step" id="page-audit"><h2>후속 설계 · 페이지별 작업 기록과 S3 대조</h2>
-<p>실패 알림이 오지 않아도 누락을 찾으려면 접수 시점에 페이지 작업과 발행할 이벤트를 하나의 MySQL 트랜잭션에 남겨야 합니다. 워커가 파일을 쓴 직후 중단되면 점검 작업이 현재 시도의 키로 S3를 조회합니다. 시도가 일치할 때만 완료로 바꾸면 이전 작업이 늦게 끝나도 그 결과를 새 서명본으로 잘못 표시하지 않습니다.</p>
-<p>완료율은 기한이 지난 접수 문서 중 기한 안에 필수 페이지를 모두 열 수 있었던 문서의 비율로 봅니다. 마지막 페이지 저장까지 걸린 시간과 가장 오래된 미완료 페이지의 대기 시간도 함께 확인하는 방식입니다.</p>
+<section class="story-step" id="page-audit"><span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="talk-evidence"></span><span aria-hidden="true" class="story-alias" id="decision-evidence"></span><h2>후속 설계 · 기한 내 서명본 완료율과 복구 적체</h2>
+<p>문서 한 건이 완료되려면 필수 페이지를 모두 열 수 있어야 합니다. 완료 기한이 지난 접수 문서 중 기한 안에 이 조건을 충족한 비율을 완료율로 삼고, 접수부터 마지막 페이지 저장까지 걸린 시간과 가장 오래된 미완료 페이지의 대기 시간을 함께 봅니다.</p>
+<p>실패 알림이 오지 않은 페이지까지 추적하려면 페이지 작업과 발행할 이벤트를 하나의 MySQL 트랜잭션에 기록해야 합니다. 워커가 파일을 쓴 직후 중단되면 점검 작업이 현재 시도의 S3 키를 조회합니다. 시도가 일치하고 파일이 있을 때만 완료로 처리해 이전 작업의 결과가 새 서명본으로 표시되는 일을 막습니다.</p>
 <figure class="agreement-flow" id="agreement-flow-title" aria-labelledby="agreement-flow-caption" data-agreement-flow>
             <figcaption id="agreement-flow-caption">동의서 이미지 요청과 실패 복구</figcaption>
             <div class="agreement-flow-controls" data-flow-controls hidden>
@@ -171,20 +181,18 @@
             <span class="agreement-flow-token" data-flow-token aria-hidden="true"></span>
           </figure>
 </section>
-<aside aria-label="참고 자료" class="story-links">
-<a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html" rel="noopener noreferrer">AWS Lambda 동시 실행 모델</a>
-<a href="https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html" rel="noopener noreferrer">AWS Lambda Invoke API</a>
+<aside aria-label="비동기 호출 참고 자료" class="story-links">
 <a href="https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html" rel="noopener noreferrer">AWS 비동기 호출의 오류와 재시도</a>
-<a href="https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html" rel="noopener noreferrer">AWS Provisioned Concurrency</a>
-<a href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20260521184754/ap-northeast-2/index.json" rel="noopener noreferrer">2026년 5월 AWS 서울 리전 단가표</a></aside></div>
+</aside></div>
 <nav class="agreement-next" aria-label="다음 프로젝트"><a href="/jeonneungit/case-demo/">다음 프로젝트 · 영업 데모 센터 생성</a></nav></article>
     </div>
   </main>
 
   <footer><span>서형석 · Backend Engineer</span></footer>
-  <script src="/jeonneungit/case-tabs.js?v=1"></script>
+  <a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a>
+  <script src="/jeonneungit/case-tabs.js?v=2"></script>
   <script src="/jeonneungit/app.js?v=20261203-3"></script>
   <script src="/jeonneungit/case-prose.js?v=2"></script>
   <script src="/jeonneungit/case-agreement/flow.js?v=tabs1" type="module"></script>
-<a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a></body>
+</body>
 </html>

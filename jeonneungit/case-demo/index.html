@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/jeonneungit/case-demo/article.css?v=1">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=1">
+<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=2">
 </head>
 <body class="case-reading case-reading-jeon case-demo">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -87,41 +87,46 @@
             </tbody>
           </table></div></details>
 </section>
+<section class="story-step" id="replenishment"><h2>대기·실행 작업을 포함한 보충 목표 3개</h2>
+<p>준비된 센터만 세면 이미 큐에 넣은 작업까지 중복으로 등록할 수 있습니다. 그래서 준비된 센터와 대기·실행 중인 작업을 합쳐 3개를 유지하도록 했습니다.</p>
+<p>여러 서버가 같은 부족분을 중복 등록하지 않도록 Redis 잠금을 잡은 동안 세 수량을 합산하고 부족한 만큼만 큐에 넣습니다. 예를 들어 준비 1개, 대기 1개, 실행 1개면 추가 등록은 0건입니다. 이때 바로 배정할 수 있는 센터는 1개뿐입니다.</p>
+</section>
+<section class="story-step" id="operations"><span aria-hidden="true" class="story-alias" id="talk-evidence"></span><span aria-hidden="true" class="story-alias" id="operations-evidence"></span><span aria-hidden="true" class="story-alias" id="talk"></span><h2>배정 후보가 없을 때의 직접 생성 기준</h2>
+<p>미리 만든 센터가 모두 배정됐거나 다른 요청에 잠겨 있으면 개설 API는 큐 상태를 확인합니다. 이때는 대기·실행 중인 작업 수로 재시도를 안내할지, 요청 안에서 센터를 직접 만들지 결정합니다.</p>
+<dl class="demo-fallback">
+      <div><dt>큐 정상 · 대기와 실행 합계 5개 미만</dt><dd>사용자에게 재시도 안내</dd></div>
+      <div><dt>큐 조회 불가 또는 대기·실행 합계 5개 이상</dt><dd>요청에서 직접 생성 · 전환 이유와 결과를 Slack에 알림</dd></div>
+    </dl>
+<p>준비된 센터와 대기·실행 작업이 모두 0개여도 재시도를 안내합니다. 이때는 실제로 보충 작업이 시작되는지 확인해야 합니다. DB나 S3 지연으로 작업이 쌓였다면 직접 생성이 부하를 더할 수 있어 가장 오래 기다린 작업과 생성 단계별 지연도 함께 살펴야 합니다.</p>
+</section>
 <a class="case-continue" href="#allocation">다음 · 동시 배정과 재시도 →</a>
 </div>
 <div class="case-panel case-prose story-flow" id="allocation" aria-labelledby="tab-allocation">
-<section class="story-step" id="pool"><span aria-hidden="true" class="story-alias" id="services"></span><span aria-hidden="true" class="story-alias" id="pool-evidence"></span><h2>두 요청의 중복 배정 방지</h2>
+<section class="story-step" id="pool"><span aria-hidden="true" class="story-alias" id="services"></span><span aria-hidden="true" class="story-alias" id="pool-evidence"></span><h2>동시 요청에서 잠긴 센터 제외</h2>
 <p>준비된 센터 A와 B 중 가장 오래된 A를 두 서버가 동시에 조회하면 한 센터를 두 사용자에게 배정할 위험이 있습니다. 반대로 A의 배정 응답을 받지 못한 사용자가 다시 요청하면 그 사용자에게 B까지 배정될 수 있습니다.</p>
-<div class="story-scroll" tabindex="0" role="region" aria-label="동시 요청 세 가지의 처리 기준"><table class="check-table"><thead><tr><th scope="col">겹치는 작업</th><th scope="col">보호할 대상</th><th scope="col">처리 방식</th></tr></thead>
+<div class="story-scroll" tabindex="0" role="region" aria-label="동시 요청과 재요청의 처리 기준"><table class="check-table"><thead><tr><th scope="col">겹치는 작업</th><th scope="col">보호할 대상</th><th scope="col">처리 방식</th></tr></thead>
 <tbody><tr><th scope="row">다른 요청이 같은 센터 선택</th><td>센터 한 곳</td><td>잠긴 행을 건너뛰고 같은 트랜잭션에서 소유자 변경</td></tr>
 <tr><th scope="row">같은 요청 재시도</th><td>기존 배정 결과</td><td>같은 멱등 키에 저장된 성공 응답 재사용</td></tr>
-<tr><th scope="row">여러 서버가 동시 보충</th><td>미리 준비할 수량</td><td>Redis 락 안에서 대기·실행 중인 작업까지 차감</td></tr>
 </tbody></table></div>
-<p>첫 요청이 A를 잠그면 다음 요청은 MySQL의 <code>FOR UPDATE SKIP LOCKED</code>로 A를 건너뛰고 B를 고릅니다. 잠기지 않은 센터 중 가장 오래된 행을 선택해 같은 트랜잭션에서 소유자를 바꾸도록 했습니다.</p>
+<p>첫 요청이 A를 잠그면 다음 요청은 MySQL의 <code>FOR UPDATE SKIP LOCKED</code>로 A를 건너뜁니다. B가 다음으로 오래된 배정 후보라면 B를 선택하고 같은 트랜잭션에서 소유자를 바꿉니다.</p>
 </section>
 <section class="story-step" id="idempotency"><h2>멱등 키별 성공 응답 24시간 보관</h2>
-<p>A의 소유자가 확정된 뒤에는 행 잠금이 풀립니다. 같은 사용자가 다시 요청할 때 A를 돌려주기 위해 2026년 4월에 <code>X-Idempotency-Key</code>가 있는 요청에 한해 요청자·작업별로 Redis에 키를 선점하도록 했습니다.</p>
-<p>처리 중인 키는 180초 동안 유지하고 중복 요청에 409를 반환합니다. 성공 응답은 24시간 보관합니다. 로컬 HTTP 테스트에서 성공 응답을 저장한 뒤 같은 키로 재요청하자 처음 배정한 센터 ID가 돌아왔습니다.</p>
-<p>MySQL에서 A의 배정이 끝난 뒤 Redis에 성공 응답을 쓰지 못하고 키가 해제되면 같은 키로도 B가 배정될 수 있습니다. 이 경우까지 막으려면 요청자·작업·멱등 키 조합에 유일 제약을 두고, 센터 ID와 소유권 변경을 같은 DB 트랜잭션에 기록해야 합니다. 이 방식은 후속 설계입니다.</p>
+<p>A의 배정이 끝나면 행 잠금도 풀립니다. 이후 같은 요청이 다시 들어왔을 때 A를 돌려주려면 앞선 배정 결과를 찾아야 합니다.</p>
+<p>2026년 4월에 <code>X-Idempotency-Key</code> 헤더가 있는 요청에 멱등성 검사를 추가했습니다. 요청자와 작업별로 Redis에서 키를 선점합니다. 처리 중인 키는 최대 180초 동안 유지하며, 그동안 중복 요청에는 409를 반환합니다. 성공 응답은 24시간 보관합니다.</p>
+<p>로컬 HTTP 테스트에서 성공 응답을 저장한 뒤 같은 키로 다시 요청하자 처음 배정한 센터 ID가 돌아왔습니다. 헤더가 없으면 이 검사를 건너뜁니다.</p>
 </section>
-<section class="story-step" id="replenishment"><h2>보충 목표 3개 중 즉시 배정 가능한 센터 1개</h2>
-<p>예를 들어 준비된 센터가 1개, 대기 작업이 1개, 실행 작업이 1개라면 합계가 3이므로 새 작업을 등록하지 않습니다. 당장 배정할 수 있는 센터는 1개뿐입니다.</p>
-<p>여러 서버가 같은 부족분을 중복 등록하지 않도록 Redis 잠금을 잡은 동안 세 수량을 합산하고 목표에 모자란 만큼만 큐에 넣습니다. 시간이 오래 걸리는 생성 작업은 잠금을 놓은 뒤 워커가 처리합니다.</p>
+<section class="story-step" id="result-gap"><h2>MySQL 배정 확정과 Redis 기록 사이의 중복 위험</h2>
+<p>MySQL에서 A의 소유권 변경을 커밋한 뒤 Redis에 성공 응답을 쓰지 못하고 키가 해제되면, 같은 키로 재요청해도 B까지 배정될 수 있습니다. A의 소유권은 이미 바뀌었지만 그 요청에 A를 배정했다는 기록을 찾을 수 없기 때문입니다.</p>
+<p><strong>후속 설계</strong>에서는 요청자·작업·멱등 키 조합에 유일 제약을 두고 배정한 센터 ID를 소유권 변경과 같은 MySQL 트랜잭션에 기록합니다. 이 조합으로 다시 요청하면 저장된 센터 ID를 반환합니다.</p>
 </section>
-<section class="story-step" id="operations"><span aria-hidden="true" class="story-alias" id="talk-evidence"></span><span aria-hidden="true" class="story-alias" id="operations-evidence"></span><span aria-hidden="true" class="story-alias" id="talk"></span><h2>배정 후보가 없을 때의 직접 생성 기준</h2>
-<p>잠기지 않은 후보가 없으면 큐 상태를 확인합니다. 보충 목표인 3개와 별개로, 요청 안에서 직접 생성할지는 대기·실행 작업의 합계 5개를 기준으로 정했습니다.</p>
-<dl class="demo-fallback">
-      <div><dt>큐 정상 · 대기와 실행 합계 5개 미만</dt><dd>사용자에게 재시도 안내</dd></div>
-      <div><dt>큐 사용 불가 또는 작업 5개 이상</dt><dd>요청에서 직접 생성 · 전환 이유와 결과를 Slack에 알림</dd></div>
-    </dl>
-<p>준비된 센터와 대기·실행 작업이 모두 0개여도 재시도를 안내합니다. 이때는 실제로 보충 작업이 시작되는지 확인해야 합니다. DB나 S3 지연으로 작업이 쌓였다면 직접 생성이 부하를 더할 수 있어 가장 오래 기다린 작업과 생성 단계별 지연도 함께 살펴야 합니다.</p>
-</section></div>
+</div>
 </div>
 <a class="next-case" href="/jeonneungit/case-api-design/"><div><span>다음 프로젝트</span><strong>수신·발신 메시지 조회 API의 합성 커서 설계</strong></div><b>→</b></a></article>
     </div>
   </main>
   <footer><span>05 · 데모 센터 프로비저닝</span><span>BullMQ 생성 · MySQL 행 잠금</span></footer>
-  <script src="/jeonneungit/case-tabs.js?v=1"></script>
+  <a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a>
+  <script src="/jeonneungit/case-tabs.js?v=2"></script>
   <script src="/jeonneungit/app.js?v=20261204-4"></script>
   <script src="/jeonneungit/case-prose.js?v=2"></script>
-<a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a></body></html>
+</body></html>

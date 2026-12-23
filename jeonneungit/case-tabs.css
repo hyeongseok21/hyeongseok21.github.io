@@ -61,8 +61,41 @@ body.case-reading article.article .case-panel.story-flow > section.story-step:fi
 @media screen {
   .case-panel[hidden] {display:none!important}
 }
+body.case-reading .case-panel details .story-links {
+  margin: .6rem 0;
+  padding: 0;
+  border: 0;
+  gap: .25rem;
+}
 @media print {
+  @page {size:A4; margin:14mm}
   .case-reading .article :is(.case-tabs,.case-continue) {display:none}
   .case-panel[hidden] {display:block!important}
   .case-panel + .case-panel {break-before:page}
+  .case-reading .case-layout {width:100%;padding-bottom:0}
+  .case-reading .case-hero {width:100%}
+  .case-reading :is(.agreement-chart,.case-category,.demo-result) {
+    print-color-adjust:exact;
+    -webkit-print-color-adjust:exact;
+  }
+  body.case-reading article.article .case-panel details.story-proof {padding:.45rem 0;margin:.7rem 0}
+  body.case-reading .case-panel .story-scroll :is(th,td) {padding:.4rem .5rem}
+  body.case-reading .case-panel .story-links {margin:.8rem 0;padding-top:.4rem}
+  body.case-reading .case-panel :is(.story-scroll,.agreement-timing) {margin:.45rem 0}
+  body.case-reading .case-panel figure {margin-block:.8rem}
+  body.case-reading .case-panel .story-scroll tr {break-inside:avoid}
+  .case-panel p {orphans:2;widows:2}
+  .case-reading footer {padding-block:1rem}
+
+  .case-reading :is(.site-header, .progress, .agreement-flow-controls, .agreement-flow-token, .next-case, .agreement-next, .reading-top) {display:none!important}
+  .case-panel :is(h2, summary, figcaption) {break-after:avoid}
+  .case-panel :is(figure, details, tr, .demo-fallback) {break-inside:avoid}
+  body.case-reading .case-panel .story-scroll {overflow:visible}
+  body.case-reading .case-panel .story-scroll table {min-width:0;font-size:9pt}
+  body.case-reading article.article .case-panel .story-scroll pre {white-space:pre-wrap;overflow-wrap:anywhere;color:#182536;background:white;font-size:9pt;padding:.65rem}
+  body.case-reading article.article .case-panel > section > p {font-size:10.5pt;line-height:1.58;margin:.6rem 0}
+  body.case-reading article.article .case-panel > section.story-step {margin-top:1.4rem}
+  body.case-reading article.article .case-panel > section.story-step > h2 {font-size:14pt}
+  .case-reading .case-hero {padding-block:1rem}
+  .case-reading .case-hero h1 {font-size:22pt}
 }

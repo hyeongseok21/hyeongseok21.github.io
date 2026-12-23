@@ -1,5 +1,6 @@
 (() => {
   const list = document.querySelector('.case-tabs');
+  const backToTabs = document.querySelector('.reading-top');
   const tabs = [...list.querySelectorAll('a')];
   const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
   list.setAttribute('role', 'tablist');
@@ -11,12 +12,15 @@
   });
 
   function select(index) {
+    // Keep the active panel in the URL even when returning from a deep link.
+    backToTabs.hash = tabs[index].hash;
     tabs.forEach((tab, i) => {
       const active = i === index;
       tab.tabIndex = active ? 0 : -1;
       tab.setAttribute('aria-selected', String(active));
       panels[i].hidden = !active;
     });
+    if (tabs.includes(document.activeElement)) tabs[index].focus({preventScroll: true});
   }
 
   function restore() {
@@ -41,7 +45,7 @@
     if (returnToTabs) list.scrollIntoView();
   }
 
-  document.querySelectorAll('.case-tabs a, .case-continue').forEach(link => {
+  document.querySelectorAll('.case-tabs a, .case-continue, .reading-top').forEach(link => {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -58,4 +62,17 @@
   });
   window.addEventListener('hashchange', restore);
   restore();
+
+  // Print the evidence in both panels, then restore the reader's choices.
+  const folded = new Set();
+  window.addEventListener('beforeprint', () => {
+    for (const detail of document.querySelectorAll('.case-panel details:not([open])')) {
+      folded.add(detail);
+      detail.open = true;
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    for (const detail of folded) detail.open = false;
+    folded.clear();
+  });
 })();
