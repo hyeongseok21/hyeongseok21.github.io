@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
-  <meta content="영업팀은 데모 센터를 열자마자 고객 목록에서 상담과 청구 화면으로 이동합니다. 첫 화면에 필요한 데이터만 준비하면 기다리는 순간이 다음 화면으로 옮겨갑니다." name="description"/>
-  <title>데모 센터 사전 생성과 중복 배정 방지 | 서형석</title>
+  <meta content="영업팀은 센터를 열자마자 고객 목록에서 상담과 청구 화면까지 보여 줘야 했습니다. 개설할 때마다 10초 넘게 걸리던 시연 데이터 생성을 요청 전에 끝내고, 개설 시점에는 준비된 센터를 배정하도록 바꿨습니다." name="description"/>
+  <title>데모 센터 사전 생성으로 개설 응답 약 1초 | 서형석</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-4">
   <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
   <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=7">
   <link rel="stylesheet" href="/jeonneungit/case-demo/article.css?v=1">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-</link></head>
+<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=1">
+</head>
 <body class="case-reading case-reading-jeon case-demo">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
@@ -21,9 +22,9 @@
 
   <main>
     <header class="case-hero shell">
-      <div class="case-hero-meta"><span class="case-category">분산 작업 · 데이터 프로비저닝</span><time class="case-project-period" datetime="2025-10">수행 기간 · 2025.10</time></div>
-      <h1>데모 센터 사전 생성과 중복 배정 방지</h1>
-      <p class="lead">영업팀은 데모 센터를 열자마자 고객 목록에서 상담과 청구 화면으로 이동합니다. 첫 화면에 필요한 데이터만 준비하면 기다리는 순간이 다음 화면으로 옮겨갑니다.</p>
+      <div class="case-hero-meta"><span class="case-category">분산 작업 · 데이터 프로비저닝</span><time class="case-project-period" datetime="2025-10">2025.10 구축 · 2026.04 재요청 처리 보강</time></div>
+      <h1>데모 센터 사전 생성으로 개설 응답 약 1초</h1>
+      <p class="lead">영업팀은 센터를 열자마자 고객 목록에서 상담과 청구 화면까지 보여 줘야 했습니다. 개설할 때마다 10초 넘게 걸리던 시연 데이터 생성을 요청 전에 끝내고, 개설 시점에는 준비된 센터를 배정하도록 바꿨습니다.</p>
       <ol class="demo-result" aria-label="개설 요청 경로의 세 가지 변화" role="list">
         <li><strong>10초 초과</strong><span>요청에서 전체 데이터 생성</span></li>
         <li><strong>약 5초</strong><span>Prisma 일괄 삽입 · S3 작업 분리</span></li>
@@ -33,30 +34,30 @@
 
     <div class="case-layout">
       <article class="article">
-<nav aria-label="본문 목차" class="reading-index" id="reading-index">
-<a href="#growth">일괄 삽입 후에도 남은 개설 대기 5초</a>
-<a href="#alternatives">시연 전에 채워 둔 상담·청구 데이터</a>
-<a href="#pool">두 요청이 동시에 고른 센터 A</a>
-<a href="#idempotency">응답을 잃은 재요청에도 같은 센터 ID</a>
-<a href="#replenishment">대기·실행 중인 작업을 뺀 만큼만 보충</a>
-<a href="#operations">준비된 센터가 없을 때의 동기 생성 조건</a></nav>
-<div class="case-prose story-flow" id="case-story">
-<section class="story-step" id="growth"><span aria-hidden="true" class="story-alias" id="refactor"></span><span aria-hidden="true" class="story-alias" id="pipeline"></span><span aria-hidden="true" class="story-alias" id="growth-evidence"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="demo-generation-caption"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="generation"></span><h2>일괄 삽입 후에도 남은 개설 대기 5초</h2>
-<p>시연용 데이터가 늘자 센터 개설에 10초 넘게 걸렸습니다. 여러 행을 한꺼번에 넣어도 약 5초가 남았습니다. 일정 하나를 만들려면 앞서 생성한 고객과 담당자의 ID가 필요합니다. 같은 테이블의 행은 묶을 수 있어도 테이블 사이의 순서는 그대로였습니다.</p>
-<details class="story-proof" open=""><summary>일정 생성에 필요한 선행 데이터</summary>
+<nav aria-label="사례 읽기" class="case-tabs" id="reading-index">
+  <a href="#preparation" id="tab-preparation"><span aria-hidden="true">01</span>센터 사전 생성</a>
+  <a href="#allocation" id="tab-allocation"><span aria-hidden="true">02</span>동시 배정과 재시도</a>
+</nav><div id="case-story">
+<div class="case-panel case-prose story-flow" id="preparation" aria-labelledby="tab-preparation">
+<section class="story-step" id="growth"><span aria-hidden="true" class="story-alias" id="refactor"></span><span aria-hidden="true" class="story-alias" id="pipeline"></span><span aria-hidden="true" class="story-alias" id="growth-evidence"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="demo-generation-caption"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="generation"></span><h2>일괄 삽입 후에도 남은 약 5초</h2>
+<p>초기에는 센터마다 약 40개 레코드만 만들었습니다. 상담·청구·설문·파일까지 시연 범위가 넓어지자 개설에 10초 넘게 걸렸습니다. 같은 테이블에 들어갈 행을 한꺼번에 넣고 파일 복사를 개설 요청에서 분리해 약 5초까지 줄였습니다.</p>
+<p>고객을 만들어야 상담과 청구에 고객 ID를 넣을 수 있고, 그 결과가 있어야 일정에 상담과 청구를 연결할 수 있습니다. 한 번에 삽입하는 행을 늘려도 이 순서는 그대로였습니다.</p>
+<details class="story-proof"><summary>일정 생성에 필요한 선행 데이터</summary>
 <div class="story-scroll" tabindex="0"><pre><code>const scheduleMemos = await createDemoSchedule(
   fullContext, counselResults.idMap, invoiceResults.idMap
 );</code></pre></div></details>
 </section>
-<section class="story-step" id="alternatives"><span aria-hidden="true" class="story-alias" id="alternatives-evidence"></span><h2>시연 전에 채워 둔 상담·청구 데이터</h2>
-<p>고객 목록만 먼저 만들면 상담 화면을 눌렀을 때 다시 기다려야 합니다. 시연 도중 끊기지 않도록 BullMQ 워커에서 고객부터 상담과 청구까지 미리 생성해 뒀습니다. 개설 API는 준비된 센터를 찾아 배정하고 날짜를 맞춥니다. 이 경로에서 개설까지 약 1초가 걸렸습니다.</p>
+<section class="story-step" id="alternatives"><span aria-hidden="true" class="story-alias" id="alternatives-evidence"></span><h2>첫 시연 전에 준비한 상담·청구 데이터</h2>
+<p>고객 목록을 먼저 만들고 각 화면을 열 때 나머지를 생성하는 방법도 검토했습니다. 그러면 상담 화면으로 이동할 때 다시 기다려야 하고, 화면마다 선행 데이터가 준비됐는지 확인해야 합니다.</p>
+<p>시연 데이터 대부분은 누가 센터를 열든 같았습니다. BullMQ 워커가 미배정 센터를 만들고 관련 파일까지 미리 복사하도록 생성 로직을 옮겼습니다. 워커가 파일 복사를 기다리는 동안에는 생성 트랜잭션이 열려 있습니다.</p>
+<p><strong>준비된 센터가 있을 때 이름과 소유자를 확정하고 센터 ID를 반환하기까지 약 1초</strong>가 걸렸습니다. 날짜 보정과 보충 확인은 응답과 별도로 진행합니다. 준비분이 없어 직접 생성하는 시간도 이 수치에서 제외했습니다.</p>
 <figure class="demo-pool" aria-labelledby="demo-flow-title">
       <figcaption id="demo-flow-title">준비 센터를 쓰는 요청과 채우는 워커</figcaption>
       <div class="demo-pool-paths">
         <div class="demo-pool-request">
           <strong>개설 요청 · 동기 배정</strong>
           <ol role="list">
-            <li>같은 멱등 키의 중복 요청 확인</li>
+            <li>멱등 키가 있으면 중복 요청 확인</li>
             <li>MySQL에서 잠기지 않은 가장 오래된 센터를 골라 같은 트랜잭션에서 배정</li>
             <li>센터 ID 응답 · 날짜 보정과 보충 확인은 비동기</li>
           </ol>
@@ -75,7 +76,7 @@
         </div>
       </div>
     </figure>
-<details class="story-proof" open=""><summary>생성 방식별 데이터 범위와 측정 기준</summary>
+<details class="story-proof"><summary>생성 방식별 데이터 범위와 측정 기준</summary>
 <div class="story-scroll" tabindex="0"><table class="evidence-table">
             <thead><tr><th>시점</th><th>데이터 범위</th><th>실행 방식</th><th>측정 기준과 시간</th></tr></thead>
             <tbody>
@@ -86,35 +87,41 @@
             </tbody>
           </table></div></details>
 </section>
-<section class="story-step" id="pool"><span aria-hidden="true" class="story-alias" id="services"></span><span aria-hidden="true" class="story-alias" id="pool-evidence"></span><h2>두 요청이 동시에 고른 센터 A</h2>
-<p>센터를 미리 준비하자 배정 응답은 약 1초로 줄었습니다. 대신 여러 서버가 준비된 센터를 동시에 가져가거나 같은 부족분을 중복 보충할 수 있었습니다. 충돌하는 대상별로 보호할 범위를 나눴습니다.</p>
+<a class="case-continue" href="#allocation">다음 · 동시 배정과 재시도 →</a>
+</div>
+<div class="case-panel case-prose story-flow" id="allocation" aria-labelledby="tab-allocation">
+<section class="story-step" id="pool"><span aria-hidden="true" class="story-alias" id="services"></span><span aria-hidden="true" class="story-alias" id="pool-evidence"></span><h2>두 요청의 중복 배정 방지</h2>
+<p>준비된 센터 A와 B 중 가장 오래된 A를 두 서버가 동시에 조회하면 한 센터를 두 사용자에게 배정할 위험이 있습니다. 반대로 A의 배정 응답을 받지 못한 사용자가 다시 요청하면 그 사용자에게 B까지 배정될 수 있습니다.</p>
 <div class="story-scroll" tabindex="0" role="region" aria-label="동시 요청 세 가지의 처리 기준"><table class="check-table"><thead><tr><th scope="col">겹치는 작업</th><th scope="col">보호할 대상</th><th scope="col">처리 방식</th></tr></thead>
-<tbody><tr><th scope="row">다른 요청이 같은 센터 선택</th><td>센터 한 곳</td><td>MySQL 행 잠금으로 배정 직렬화</td></tr>
-<tr><th scope="row">같은 요청 재시도</th><td>기존 배정 결과</td><td>멱등 키로 완료 응답 재사용</td></tr>
+<tbody><tr><th scope="row">다른 요청이 같은 센터 선택</th><td>센터 한 곳</td><td>잠긴 행을 건너뛰고 같은 트랜잭션에서 소유자 변경</td></tr>
+<tr><th scope="row">같은 요청 재시도</th><td>기존 배정 결과</td><td>같은 멱등 키에 저장된 성공 응답 재사용</td></tr>
 <tr><th scope="row">여러 서버가 동시 보충</th><td>미리 준비할 수량</td><td>Redis 락 안에서 대기·실행 중인 작업까지 차감</td></tr>
 </tbody></table></div>
-<p>두 API 서버가 미배정 센터를 오래된 순으로 조회하면 둘 다 맨 앞의 A를 선택할 수 있습니다. MySQL에서 <code>FOR UPDATE SKIP LOCKED</code>로 한 요청이 잡은 행을 다음 요청이 건너뛰게 했습니다. 후보를 찾고 소유권을 바꾸는 일은 같은 트랜잭션에서 끝냅니다.</p>
+<p>첫 요청이 A를 잠그면 다음 요청은 MySQL의 <code>FOR UPDATE SKIP LOCKED</code>로 A를 건너뛰고 B를 고릅니다. 잠기지 않은 센터 중 가장 오래된 행을 선택해 같은 트랜잭션에서 소유자를 바꾸도록 했습니다.</p>
 </section>
-<section class="story-step" id="idempotency"><h2>응답을 잃은 재요청에도 같은 센터 ID</h2>
-<p>A를 배정한 직후 연결이 끊기면 같은 사용자의 재요청이 다음 센터 B까지 가져갈 수 있습니다. 이때는 A의 잠금이 이미 풀려 있습니다.</p>
-<p>요청자와 작업 범위별로 <code>X-Idempotency-Key</code>를 Redis에서 선점합니다. 같은 요청이 처리 중이면 409를, 이미 끝났으면 저장한 응답을 반환합니다. 로컬 HTTP 테스트에서 같은 키로 다시 요청했을 때 처음 배정한 센터 ID가 돌아왔습니다.</p>
-<p>이 테스트에서 확인한 범위는 응답이 저장된 뒤의 재요청입니다. DB 배정 커밋 직후 응답을 기록하기 전에 프로세스가 종료되는 경우는 별도 검증이 필요합니다.</p>
+<section class="story-step" id="idempotency"><h2>멱등 키별 성공 응답 24시간 보관</h2>
+<p>A의 소유자가 확정된 뒤에는 행 잠금이 풀립니다. 같은 사용자가 다시 요청할 때 A를 돌려주기 위해 2026년 4월에 <code>X-Idempotency-Key</code>가 있는 요청에 한해 요청자·작업별로 Redis에 키를 선점하도록 했습니다.</p>
+<p>처리 중인 키는 180초 동안 유지하고 중복 요청에 409를 반환합니다. 성공 응답은 24시간 보관합니다. 로컬 HTTP 테스트에서 성공 응답을 저장한 뒤 같은 키로 재요청하자 처음 배정한 센터 ID가 돌아왔습니다.</p>
+<p>MySQL에서 A의 배정이 끝난 뒤 Redis에 성공 응답을 쓰지 못하고 키가 해제되면 같은 키로도 B가 배정될 수 있습니다. 이 경우까지 막으려면 요청자·작업·멱등 키 조합에 유일 제약을 두고, 센터 ID와 소유권 변경을 같은 DB 트랜잭션에 기록해야 합니다. 이 방식은 후속 설계입니다.</p>
 </section>
-<section class="story-step" id="replenishment"><h2>대기·실행 중인 작업을 뺀 만큼만 보충</h2>
-<p>센터 두 개가 연달아 배정되면 두 서버가 같은 부족분을 발견할 수 있습니다. Redis 잠금을 잡은 동안 준비된 센터와 대기·실행 중인 작업을 함께 세고, 모자란 수만큼만 큐에 등록합니다. 오래 걸리는 데이터 생성은 잠금을 놓은 뒤 워커가 처리합니다.</p>
+<section class="story-step" id="replenishment"><h2>보충 목표 3개 중 즉시 배정 가능한 센터 1개</h2>
+<p>예를 들어 준비된 센터가 1개, 대기 작업이 1개, 실행 작업이 1개라면 합계가 3이므로 새 작업을 등록하지 않습니다. 당장 배정할 수 있는 센터는 1개뿐입니다.</p>
+<p>여러 서버가 같은 부족분을 중복 등록하지 않도록 Redis 잠금을 잡은 동안 세 수량을 합산하고 목표에 모자란 만큼만 큐에 넣습니다. 시간이 오래 걸리는 생성 작업은 잠금을 놓은 뒤 워커가 처리합니다.</p>
 </section>
-<section class="story-step" id="operations"><span aria-hidden="true" class="story-alias" id="talk-evidence"></span><span aria-hidden="true" class="story-alias" id="operations-evidence"></span><span aria-hidden="true" class="story-alias" id="talk"></span><h2>준비된 센터가 없을 때의 동기 생성 조건</h2>
-<p>준비된 센터가 소진되면 큐가 곧 보충할 수 있는지 먼저 봅니다. 큐 상태를 읽지 못하거나 대기·실행 작업이 합쳐서 5개 이상이면 요청에서 직접 생성합니다. 그 외에는 재시도를 안내합니다.</p>
+<section class="story-step" id="operations"><span aria-hidden="true" class="story-alias" id="talk-evidence"></span><span aria-hidden="true" class="story-alias" id="operations-evidence"></span><span aria-hidden="true" class="story-alias" id="talk"></span><h2>배정 후보가 없을 때의 직접 생성 기준</h2>
+<p>잠기지 않은 후보가 없으면 큐 상태를 확인합니다. 보충 목표인 3개와 별개로, 요청 안에서 직접 생성할지는 대기·실행 작업의 합계 5개를 기준으로 정했습니다.</p>
 <dl class="demo-fallback">
       <div><dt>큐 정상 · 대기와 실행 합계 5개 미만</dt><dd>사용자에게 재시도 안내</dd></div>
       <div><dt>큐 사용 불가 또는 작업 5개 이상</dt><dd>요청에서 직접 생성 · 전환 이유와 결과를 Slack에 알림</dd></div>
     </dl>
-<p>동기 생성이 반복되면 요청마다 긴 대기가 되살아납니다. 이때는 일시적으로 준비분이 소진됐는지, 워커의 생성 속도가 계속 배정 속도를 따라가지 못하는지 나눠 봐야 합니다.</p>
+<p>준비된 센터와 대기·실행 작업이 모두 0개여도 재시도를 안내합니다. 이때는 실제로 보충 작업이 시작되는지 확인해야 합니다. DB나 S3 지연으로 작업이 쌓였다면 직접 생성이 부하를 더할 수 있어 가장 오래 기다린 작업과 생성 단계별 지연도 함께 살펴야 합니다.</p>
 </section></div>
+</div>
 <a class="next-case" href="/jeonneungit/case-api-design/"><div><span>다음 프로젝트</span><strong>수신·발신 메시지 조회 API의 합성 커서 설계</strong></div><b>→</b></a></article>
     </div>
   </main>
-  <footer><span>05 · 데모 센터 프로비저닝</span><span>BullMQ 생성 · MySQL FIFO 할당</span></footer>
+  <footer><span>05 · 데모 센터 프로비저닝</span><span>BullMQ 생성 · MySQL 행 잠금</span></footer>
+  <script src="/jeonneungit/case-tabs.js?v=1"></script>
   <script src="/jeonneungit/app.js?v=20261204-4"></script>
   <script src="/jeonneungit/case-prose.js?v=2"></script>
-<a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body></html>
+<a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a></body></html>

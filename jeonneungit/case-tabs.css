@@ -1,0 +1,68 @@
+.case-reading .article .case-tabs {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin:1rem 0 2rem;
+  padding:.24rem;
+  background:var(--reading-surface);
+  border:1px solid var(--reading-divider);
+  border-radius:.65rem;
+  scroll-margin-top:1rem;
+}
+.case-reading .article .case-tabs a {
+  display:flex;
+  gap:.55rem;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:.7rem .2rem;
+  min-height:3rem;
+  border:1px solid transparent;
+  border-radius:.45rem;
+  text-decoration:none;
+  font-size:1.03rem;
+  font-weight:600;
+  letter-spacing:-.035em;
+  color:#455e56;
+  line-height:1.4;
+  word-break:keep-all;
+}
+.case-tabs span {font:600 .8rem system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.case-reading .article .case-tabs a:hover {background:#ffffff80}
+.case-reading .article .case-tabs a[aria-selected=true] {
+  background:white;
+  color:var(--reading-accent);
+  border-color:var(--reading-divider);
+  font-weight:750;
+  box-shadow:0 1px 3px #1838310d;
+}
+.case-reading .article :is(.case-tabs a,.case-panel,.case-continue):focus-visible {
+  outline:2px solid var(--reading-accent);
+  outline-offset:2px;
+}
+body.case-reading article.article .case-panel.story-flow > section.story-step:first-child {
+  border:0;
+  margin-top:0;
+  padding-top:0;
+}
+.case-reading .article .case-continue {
+  display:block;
+  text-align:right;
+  margin:2rem 0;
+  color:var(--reading-accent);
+  font-weight:650;
+  text-decoration:none;
+}
+.case-reading .article .case-continue:hover {text-decoration:underline}
+.case-reading .case-hero h1 {text-wrap:balance}
+@media (max-width:600px) {
+  .case-reading .article .case-tabs a {font-size:.92rem;gap:.25rem}
+  .case-tabs span {display:none}
+}
+@media screen {
+  .case-panel[hidden] {display:none!important}
+}
+@media print {
+  .case-reading .article :is(.case-tabs,.case-continue) {display:none}
+  .case-panel[hidden] {display:block!important}
+  .case-panel + .case-panel {break-before:page}
+}
