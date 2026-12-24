@@ -31,7 +31,9 @@
       if (!id || !list.querySelector('[aria-selected=true]')) select(0);
       return;
     }
-    const reveal = panels[index].hidden || !location.hash;
+    const evidence = target.closest('details');
+    const reveal = panels[index].hidden || !location.hash || (evidence && !evidence.open);
+    if (evidence) evidence.open = true;
     select(index);
     if (target === panels[index]) list.scrollIntoView();
     else if (reveal) target.scrollIntoView();
