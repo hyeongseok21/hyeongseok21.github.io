@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
-  <meta content="상담사가 서명본 저장을 기다리지 않고 다음 동의서를 작성할 수 있도록 API 응답 시점을 바꿨습니다." name="description"/>
-  <title>동의서 API 첫 응답 약 2.5초 → 0.6초 | 서형석</title>
+  <meta content="동의서 이미지 생성 요청을 접수하고 동의 내용을 저장한 뒤 응답하도록 바꿔 상담사 화면의 첫 응답을 약 2.5초에서 0.6초로 줄였습니다." name="description"/>
+  <title>서명본 저장과 분리한 동의서 API 응답 | 서형석</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261203-3">
   <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
   <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=6">
   <link rel="stylesheet" href="/jeonneungit/case-agreement/article.css?v=5">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=6">
+<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=7">
 </head>
 <body class="case-reading case-reading-jeon case-agreement">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -23,8 +23,9 @@
   <main>
     <header class="case-hero shell">
       <div class="case-hero-meta"><span class="case-category">비동기 처리 · 서명본 복구</span><time class="case-project-period" datetime="2026-06">2026.06</time></div>
-      <h1>동의서 API 첫 응답 약 2.5초 → 0.6초</h1>
-      <p class="lead">상담사가 서명본 저장을 기다리지 않고 다음 동의서를 작성할 수 있도록 API 응답 시점을 바꿨습니다.</p>
+      <h1>서명본 저장과 분리한 동의서 API 응답</h1>
+      <p class="case-metric">상담사 화면 첫 응답 <strong>약 2.5초 → 0.6초</strong></p>
+      <p class="lead">이미지 처리 시간을 측정한 뒤, 접수와 DB 저장이 끝나면 다음 문서를 작성할 수 있도록 API를 바꿨습니다.</p>
     </header>
 
     <div class="case-layout">
@@ -35,10 +36,10 @@
 </nav>
 <div class="case-panel case-prose story-flow" id="response" aria-labelledby="tab-response">
 <section class="story-step" id="async" data-short="응답 시점"><span aria-hidden="true" class="story-alias" id="async-evidence"></span><span aria-hidden="true" class="story-alias" id="scope"></span>
-<h2>서명본 저장과 분리한 API 응답</h2>
-<p>고객이 서명본을 다시 열려면 모든 페이지가 S3에 있어야 합니다. 다음 문서를 작성할 때는 앞 문서의 접수 여부만 확인하면 됐습니다.</p>
+<h2>다음 문서 작성에 필요한 접수 확인</h2>
+<p>상담사는 다음 동의서를 작성하기 전에 앞 문서의 마지막 이미지까지 기다렸습니다. 모든 페이지가 S3에 있어야 하는 시점은 고객이 서명본을 다시 열 때였습니다.</p>
 <figure id="api-measurement" class="response-path">
-  <figcaption>상담사 화면에서 관측한 첫 API 응답</figcaption>
+  <figcaption>API 응답 전까지 기다린 작업</figcaption>
   <div><strong>변경 전 <b>약 2.5초</b></strong>
     <span>페이지별 Lambda 병렬 실행 → <em>모든 페이지 S3 저장</em> → API 응답</span>
   </div>
@@ -47,11 +48,11 @@
   </div>
 </figure>
 <p>이미지를 저장할 S3 키를 페이지별로 미리 정하고 Lambda를 <code>Event</code> 방식으로 호출했습니다. 각 요청의 <code>202</code> 응답은 접수를 뜻합니다. 모든 페이지의 접수를 확인하면 동의 내용과 예정된 키를 MySQL에 저장하고 응답합니다.</p>
-<p class="evidence-note">첫 호출에는 Lambda 초기화 대기가 포함될 수 있습니다. API 표본 수와 문서당 페이지 수는 기록에 없어 두 값은 첫 호출의 관측값으로만 제시했습니다. 변경 후 서명본이 열리는 시점은 마지막 페이지의 S3 저장이 끝날 때입니다.</p>
+<p class="evidence-note">두 값은 상담사 화면의 첫 호출 관측값입니다. Lambda 초기화 대기가 포함될 수 있으며 API 표본 수와 문서당 페이지 수는 기록에 남아 있지 않습니다.</p>
 </section>
 <section class="story-step" id="first-call" data-short="이미지 처리"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span>
 <h2 id="bottleneck">JPEG 한 장당 S3 입출력 약 521ms</h2>
-<p>기존 API는 <code>Promise.all</code>로 페이지를 병렬 처리해도 가장 늦은 한 장을 기다렸습니다. 한 장의 처리 시간을 확인하려고 초기화가 끝난 Lambda에서 같은 이미지 5장을 형식별로 각각 5회 처리했습니다.</p>
+<p>기존 API에서는 가장 늦은 한 장이 문서 전체의 대기 시간을 결정했습니다. 초기화가 끝난 Lambda에서 같은 이미지 5장을 PNG와 JPEG로 각각 5회씩 처리했습니다.</p>
 <p>PNG를 JPEG로 바꾸자 인코딩은 평균 386ms에서 24ms로 줄었습니다. 그래도 한 장당 평균 648ms 중 <strong>약 521ms(80%)</strong>가 원본 읽기와 결과 쓰기에 들었습니다.</p>
 <figure class="agreement-chart" aria-labelledby="agreement-timing-caption">
             <figcaption id="agreement-timing-caption">초기화가 끝난 Lambda의 이미지 한 장당 평균 처리 시간 · 형식별 25회</figcaption>
@@ -97,14 +98,9 @@
           </table></div>
 <p class="evidence-note">미분류 시간은 함수 전체 시간에서 위 다섯 항목의 합을 뺀 값입니다. 각 항목은 이미지 한 장 기준이며 API 요청 전체의 대기 시간과 측정 구간이 다릅니다.</p>
 <h3 id="parallel">배치보다 빨랐던 페이지별 병렬 호출</h3>
-<p>호출 횟수를 줄이기 위해 두 곳에서 페이지를 묶어 봤습니다. 어느 쪽도 페이지마다 필요한 S3 읽기와 쓰기를 줄이지 못해 기존 병렬 호출을 유지했습니다.</p>
-<div class="story-scroll narrow-evidence" role="region" aria-label="페이지 묶음 처리와 기존 호출 비교"><table><thead><tr><th scope="col">호출 단위</th><th scope="col">처리 순서와 관측 결과</th></tr></thead>
-<tbody>
-<tr><th scope="row">기존 · 한 페이지</th><td>API가 페이지별로 Lambda를 병렬 호출합니다. 각 함수는 원본 한 장을 읽고 서명을 합성해 예정된 키에 씁니다.</td></tr>
-<tr><th scope="row">API에서 묶음 처리</th><td>호출부에서 페이지 작업을 묶어 실행했습니다. 기존 페이지별 병렬 호출보다 느렸습니다.</td></tr>
-<tr><th scope="row">Lambda 안에서 묶음 처리</th><td>한 핸들러가 여러 페이지를 처리하도록 바꿨습니다. 이 방식도 기존보다 느렸습니다.</td></tr>
-</tbody></table></div>
-<p class="evidence-note">별도 동시 호출 로그에서 3쪽 묶음은 1건, 4쪽 묶음은 4건의 타임아웃이 있었습니다. 단일 호출에서도 타임아웃과 연결 초기화 오류가 있었습니다. 시도 횟수와 입력 조건이 일치하는 비교 자료가 없어 이 건수만으로 배치가 느려진 원인을 특정하지 않았습니다.</p>
+<p>기존 API는 <code>Promise.all</code>로 페이지별 <code>createAgreementImage</code>를 병렬로 호출했습니다. 각 Lambda는 원본 키와 결과 키를 한 쌍씩 받아 원본을 읽고 서명을 합성한 뒤 저장했습니다.</p>
+<p>호출 횟수를 줄이려고 API 호출부에서 페이지 작업을 묶어 보고, Lambda 핸들러 하나가 여러 장을 처리하는 방식도 시험했습니다. 두 경우 모두 기존보다 느려 페이지별 병렬 호출을 유지했습니다.</p>
+<p class="evidence-note">남아 있는 자료에서는 두 방식의 소요 시간을 확인할 수 없습니다. 별도 로그에서 3쪽 묶음은 1건, 4쪽 묶음은 4건이 타임아웃됐고 단일 호출에도 타임아웃과 연결 초기화 오류가 있었습니다. 시도 횟수와 입력 조건이 같은지 확인할 수 없어 이 건수로 성능 차이의 원인을 판단하기는 어렵습니다.</p>
 </section>
 <section class="story-step" id="provisioned-concurrency" data-short="초기화">
 <h2>실행 환경 2개의 예상 처리 비율 64.9%</h2>
@@ -115,7 +111,7 @@
 <div><span>환경 2개</span><span class="coverage-track" aria-hidden="true"><i style="width:64.9%"></i></span><strong>503건 · 64.9%</strong></div>
 </figure>
 <p>환경 두 개에 배정할 수 있는 503건 중 실제로 <code>Init Duration</code>이 기록된 270건의 초기화 시간 중앙값은 약 0.54초였습니다. 두 환경의 월 준비 비용은 약 42달러로 추산했습니다.</p>
-<p><strong>초기화를 줄인 페이지보다 다른 페이지가 늦게 끝나면 문서 전체의 대기 시간은 그대로입니다.</strong> 64.9%는 호출을 배정할 수 있는 비율로, 이 값만으로는 문서의 응답 시간 단축 폭을 알 수 없습니다. </p>
+<p><strong>초기화를 줄인 페이지보다 다른 페이지가 늦게 끝나면 문서 전체의 대기 시간은 그대로입니다.</strong> 64.9%는 호출 배정 비율의 추정치입니다. 이 값으로 문서의 응답 시간 단축 폭을 알 수는 없습니다.</p>
 <div class="method" id="coverage-model">
 <p><strong>호출 구간 추정</strong> 2026년 4월 28일~5월 27일 UTC 기준 Lambda <code>REPORT</code>의 종료 시각, 실행 시간, 초기화 시간을 사용했습니다. 환경을 바꿔도 실행 시간은 같다고 가정했습니다.</p>
 <p><strong>비용 추정</strong> 서울 리전의 당시 Provisioned Concurrency 단가에 1,600MB x86 환경 두 개를 730시간 유지하는 조건을 적용했습니다. 실행료와 요청료는 별도입니다.</p>
@@ -124,15 +120,15 @@
 <section class="story-step" id="response-choice" data-short="비동기 선택">
 <h2>마지막 페이지 대기를 없앤 비동기 호출</h2>
 <div class="story-scroll narrow-evidence choice-comparison">
-<table aria-label="응답 시간을 줄이기 위해 검토한 네 가지 방법">
-<thead><tr><th scope="col">접근</th><th scope="col">줄이려던 비용과 남은 제약</th></tr></thead>
+<table aria-label="처리 방식별 판단과 남은 제약">
+<thead><tr><th scope="col">선택지</th><th scope="col">판단 근거</th></tr></thead>
 <tbody>
-<tr><th scope="row">JPEG 변환</th><td>인코딩은 빨라졌지만 매번 원본을 읽고 결과를 써야 했습니다.</td></tr>
-<tr><th scope="row">페이지 배치</th><td>호출 횟수를 줄여도 개별 이미지 처리는 남았고 두 방식 모두 병렬 호출보다 느렸습니다.</td></tr>
-<tr><th scope="row">실행 환경 사전 준비</th><td>초기화 대기를 줄여도 마지막 페이지 저장까지 기다려야 합니다.</td></tr>
-<tr><th scope="row">비동기 호출</th><td>접수와 DB 저장 후 다음 문서를 시작할 수 있습니다. 이후 실패한 페이지를 따로 찾아야 합니다.</td></tr>
+<tr><th scope="row">JPEG 변환</th><td>인코딩 단축 후에도 한 장당 평균 648ms 소요</td></tr>
+<tr><th scope="row">페이지 배치</th><td>두 실험 모두 기존 병렬 호출보다 지연 증가</td></tr>
+<tr><th scope="row">환경 사전 준비</th><td>초기화 대기를 줄여도 이미지 저장까지 대기</td></tr>
+<tr><th scope="row">비동기 호출</th><td>모든 페이지 접수와 동의 내용 저장 후 다음 문서 작성 가능</td></tr>
 </tbody></table></div>
-<p class="takeaway">상담사가 다음 문서를 작성하는 시점과 고객이 서명본을 열 수 있는 시점을 분리했습니다. 이제 API가 성공해도 모든 서명 이미지가 저장됐다고 판단할 수 없습니다.</p>
+<p class="takeaway">API 성공으로 확인할 수 있는 범위가 달라졌습니다. 접수 이후에 렌더링이 실패하면 동의 기록이 있어도 서명본을 열 수 없습니다.</p>
 <aside class="story-links" aria-label="Lambda 호출과 비용 참고 자료"><a href="https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html" rel="noopener noreferrer">AWS Lambda Invoke API</a>
 
 <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html" rel="noopener noreferrer">AWS Lambda 동시 실행 모델</a>
@@ -146,7 +142,7 @@
 <div class="case-panel case-prose story-flow" id="recovery" aria-labelledby="tab-recovery">
 <section class="story-step" id="decision" data-short="운영 경로"><span aria-hidden="true" class="story-alias" id="consistency"></span>
 <h2>접수와 저장 사이의 두 가지 실패</h2>
-<p>접수 후 MySQL 저장에 실패하면 이미지만 남을 수 있습니다. 반대로 렌더링이 실패하면 동의 기록은 있어도 서명본을 열 수 없습니다.</p>
+<p>Lambda 접수 후 MySQL 저장에 실패하면 이미지만 남을 수 있습니다. 반대로 렌더링이 실패하면 동의 기록은 있어도 서명본을 열 수 없습니다.</p>
 <div class="story-scroll narrow-evidence" id="delivery-scope">
 <table aria-label="서명본 처리와 복구의 적용 범위">
 <thead><tr><th scope="col">적용 범위</th><th scope="col">처리 경로</th></tr></thead>
@@ -261,17 +257,26 @@ return saveAgreement(
 </section>
 <section class="story-step" id="page-retry" data-short="미배포 복구"><span aria-hidden="true" class="story-alias" id="recovery-code"></span>
 <h2><span class="phase">미배포</span>최종 실패한 페이지만 재생성</h2>
-<p>동의 기록은 저장됐지만 파일이 없을 때는 해당 페이지의 입력이 있어야 복구할 수 있습니다.  전환 전 운영 로그에서 1년간 Lambda 실행 6,797회 중 함수 오류는 13건이었습니다. <strong>30초 타임아웃 12건과 연결 초기화 오류(<code>ECONNRESET</code>) 1건</strong>이었습니다.</p>
-<p>매 페이지의 진행 상태를 관리하려면 중복 실행을 제어하고 멈춘 작업까지 점검해야 합니다. 당시 관측한 오류 빈도와 구현 비용을 고려해, Lambda가 함수 오류를 최대 두 번 재시도한 뒤에도 실패한 페이지만 동기로 다시 만드는 경로를 구현했습니다.</p>
+<p>전환 전 1년간 Lambda 실행 6,797회 중 함수 오류는 13건이었습니다. <strong>30초 타임아웃 12건과 연결 초기화 오류(<code>ECONNRESET</code>) 1건</strong>입니다.</p>
+<p class="evidence-note" id="decision-evidence">2025.05.28~2026.05.28 운영 로그입니다. 실행 횟수에 재시도가 포함돼 이 집계로 최종 누락 문서 수를 알 수는 없습니다.</p>
+<p>모든 페이지를 추적하면 중복 실행을 막고 중단된 작업도 점검해야 합니다. 관측한 오류 빈도와 구현 비용을 고려해 Lambda가 함수 오류를 최대 두 번 재시도한 뒤에도 실패한 페이지만 동기로 재생성하도록 구현했습니다.</p>
 <p>최종 실패 콜백으로 받은 서명 입력은 Redis에 임시 보관합니다. 다시 호출한 Lambda가 예정된 S3 키에 저장을 마치면 입력을 삭제하고, 실패하면 다음 시도를 위해 남깁니다. <strong>이 복구 코드는 병합하거나 배포하지 않았습니다.</strong></p>
-<p class="evidence-note" id="decision-evidence">2025.05.28~2026.05.28 운영 기록 · 재시도도 실행 횟수에 포함됩니다. 이 집계만으로 최종 누락된 문서 수는 알 수 없습니다.</p>
 </section>
 <section class="story-step" id="page-audit" data-short="후속 설계"><span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="talk-evidence"></span>
-<h2><span class="phase">후속 설계</span>실패 콜백 없이도 가능한 누락 탐지</h2>
-<p>실패 콜백만으로는 기한 안에 모든 필수 페이지를 열 수 있었는지 확인하기 어렵습니다. 문서 완료율을 관리하거나 복구가 밀리기 시작하면 페이지별 작업 상태와 완료 기한을 MySQL에 남기는 방안을 검토합니다.</p>
-<p id="agreement-transition-caption"><strong>기한 내 서명본 완료율</strong>은 완료 기한이 지난 접수 문서 중 기한 안에 모든 필수 페이지를 열 수 있었던 비율입니다. 접수부터 마지막 페이지 저장까지 걸린 시간과 가장 오래된 미완료 페이지의 대기 시간도 함께 확인합니다.</p>
+<h2><span class="phase">후속 설계 · 미적용</span>동의 기록과 작업의 동시 커밋</h2>
+<p>운영 경로에서는 Lambda가 작업을 접수한 뒤 DB 저장이 실패해도 렌더링이 계속됩니다. 실패 콜백만으로는 기한 안에 저장되지 않은 페이지도 모두 찾기 어렵습니다.</p>
+<div class="story-scroll" id="outbox-comparison">
+<table aria-label="운영 경로와 미적용 Outbox 설계의 처리 순서">
+<thead><tr><th scope="col">구분</th><th scope="col">운영 경로</th><th scope="col">Outbox 후속 설계</th></tr></thead>
+<tbody>
+<tr><th scope="row">처리 순서</th><td>Lambda 접수 후 동의 내용과 S3 키 저장</td><td>동의 기록·페이지 작업·이벤트를 함께 커밋한 뒤 발행</td></tr>
+<tr><th scope="row">DB 저장 실패</th><td>이미 접수된 작업이 파일을 쓸 수 있음</td><td>트랜잭션이 롤백되면 발행할 이벤트도 남지 않음</td></tr>
+<tr><th scope="row">누락 확인</th><td>접수 응답만으로는 파일 저장 여부를 알 수 없음</td><td>미완료 작업과 기한을 조회하고 S3 결과와 대조</td></tr>
+</tbody></table>
+</div>
+<p id="agreement-transition-caption">문서 완료율을 관리해야 한다면, 완료 기한이 지난 접수 문서 중 기한 안에 모든 필수 페이지를 열 수 있었던 비율을 봅니다. 접수부터 마지막 페이지 저장까지의 시간과 가장 오래된 미완료 페이지의 대기 시간도 함께 확인합니다.</p>
 <h3 id="recovery-transition">S3 저장 직후 중단된 작업의 완료 판정</h3>
-<p>실패 콜백이 오지 않아도 누락을 찾으려면 접수 시점에 동의 기록, 페이지 작업, 발행할 이벤트를 한 MySQL 트랜잭션에 남기는 방안을 검토합니다. 커밋한 이벤트만 Outbox에서 전달하고, 재실행할 때마다 시도별로 다른 S3 키를 씁니다.</p>
+<p>워커가 파일을 쓴 직후 종료될 수 있어 시도별로 다른 S3 키를 씁니다. 실행권이 만료되면 점검 워커가 현재 시도의 키를 조회해 결과가 있을 때만 완료로 처리합니다.</p>
 <div class="story-scroll narrow-evidence" role="region" aria-label="페이지 상태와 전환 조건"><table><thead><tr><th scope="col">상태 전환</th><th scope="col">전환 조건</th></tr></thead>
 <tbody>
 <tr><th scope="row">PENDING → RUNNING</th><td>워커가 실행권을 얻고 이번 시도의 결과 키를 정합니다.</td></tr>
@@ -280,7 +285,7 @@ return saveAgreement(
 <tr><th scope="row">RETRY_WAIT → RUNNING</th><td>재시도 시각이 되면 새 워커가 실행권을 얻고 시도 번호를 올립니다.</td></tr>
 <tr><th scope="row">RUNNING → FAILED</th><td>입력 오류를 복구할 수 없거나 재시도 횟수 또는 기한을 소진하면 실패 상태와 작업 ID를 같은 트랜잭션에 기록하고 Outbox를 통해 DLQ로 보냅니다.</td></tr>
 </tbody></table></div>
-<p>워커가 파일을 쓴 직후 종료되면 실행권 만료 뒤 점검 워커가 현재 시도의 S3 키를 조회합니다. 결과가 있으면 다시 생성하지 않고 완료로 처리합니다. 이전 시도가 늦게 끝나도 현재 시도의 완료 기록을 바꿀 수 없도록 갱신 조건에 시도 번호를 넣습니다.</p>
+<p>상태 갱신 조건에 시도 번호를 넣어 이전 작업이 뒤늦게 끝나도 현재 시도의 완료 기록을 바꾸지 못하게 합니다.</p>
 </section>
 
 <aside aria-label="비동기 호출 참고 자료" class="story-links">
