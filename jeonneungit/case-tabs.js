@@ -11,6 +11,45 @@
     panels[i].tabIndex = 0;
   });
 
+  // Use the same section targets for the desktop outline and compact jump links.
+  const outlines = panels.map(panel => {
+    const nav = document.createElement('nav');
+    nav.className = 'case-outline';
+    nav.setAttribute('aria-label', '현재 탭 목차');
+    const items = document.createElement('ol');
+    nav.append(items);
+    const sections = [...panel.querySelectorAll(':scope > section[data-short]')];
+    const links = sections.map(section => {
+      const link = document.createElement('a');
+      link.href = '#' + section.id;
+      const title = section.querySelector('h2').innerText.trim();
+      link.setAttribute('aria-label', section.dataset.short + ' · ' + title);
+      link.textContent = section.dataset.short;
+      const item = document.createElement('li');
+      item.append(link);
+      items.append(item);
+      return link;
+    });
+    panel.prepend(nav);
+    return { sections, links };
+  });
+
+  let activePanel = 0;
+  let currentLink;
+  function markSection() {
+    const { sections, links } = outlines[activePanel];
+    // Keep the last heading active even if it cannot reach the top of a tall viewport.
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const index = atEnd ? sections.length - 1 : sections.findLastIndex(
+      section => section.getBoundingClientRect().top <= 152
+    );
+    const next = links[Math.max(0, index)];
+    if (next === currentLink) return;
+    currentLink?.removeAttribute('aria-current');
+    next.setAttribute('aria-current', 'location');
+    currentLink = next;
+  }
+
   function select(index) {
     // Keep the active panel in the URL even when returning from a deep link.
     backToTabs.hash = tabs[index].hash;
@@ -20,6 +59,8 @@
       tab.setAttribute('aria-selected', String(active));
       panels[i].hidden = !active;
     });
+    activePanel = index;
+    markSection();
     if (tabs.includes(document.activeElement)) tabs[index].focus({preventScroll: true});
   }
 
@@ -31,9 +72,7 @@
       if (!id || !list.querySelector('[aria-selected=true]')) select(0);
       return;
     }
-    const evidence = target.closest('details');
-    const reveal = panels[index].hidden || !location.hash || (evidence && !evidence.open);
-    if (evidence) evidence.open = true;
+    const reveal = panels[index].hidden || !location.hash;
     select(index);
     if (target === panels[index]) list.scrollIntoView();
     else if (reveal) target.scrollIntoView();
@@ -63,18 +102,7 @@
     navigate(keys[event.key], false);
   });
   window.addEventListener('hashchange', restore);
+  window.addEventListener('scroll', markSection, {passive: true});
+  window.addEventListener('resize', markSection);
   restore();
-
-  // Print the evidence in both panels, then restore the reader's choices.
-  const folded = new Set();
-  window.addEventListener('beforeprint', () => {
-    for (const detail of document.querySelectorAll('.case-panel details:not([open])')) {
-      folded.add(detail);
-      detail.open = true;
-    }
-  });
-  window.addEventListener('afterprint', () => {
-    for (const detail of folded) detail.open = false;
-    folded.clear();
-  });
 })();

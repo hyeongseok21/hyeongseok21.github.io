@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
-  <meta content="영업팀은 센터를 열자마자 고객 목록부터 상담과 청구까지 시연해야 했습니다. 10초 넘게 걸리던 데이터 생성을 워커로 옮기고, 준비된 센터가 있으면 개설 요청에서 이름과 소유자만 확정해 센터 ID를 반환했습니다." name="description"/>
+  <meta content="BullMQ 워커가 시연 데이터를 미리 만듭니다. 약 1초는 준비된 센터를 배정한 경우의 응답 시간입니다." name="description"/>
   <title>데모 센터 사전 생성으로 개설 응답 약 1초 | 서형석</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-4">
   <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/jeonneungit/case-demo/article.css?v=2">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=5">
+<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=6">
 </head>
 <body class="case-reading case-reading-jeon case-demo">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -22,9 +22,9 @@
 
   <main>
     <header class="case-hero shell">
-      <div class="case-hero-meta"><span class="case-category">분산 작업 · 데모 데이터</span><time class="case-project-period" datetime="2025-10">2025.10 구축 · 2026.04 재요청 처리 보강</time></div>
+      <div class="case-hero-meta"><span class="case-category">분산 작업 · 데모 데이터</span><time class="case-project-period" datetime="2025-10">2025.10 구축 · 2026.04 재요청 보강</time></div>
       <h1>데모 센터 사전 생성으로 개설 응답 약 1초</h1>
-      <p class="lead">영업팀은 센터를 열자마자 고객 목록부터 상담과 청구까지 시연해야 했습니다. 10초 넘게 걸리던 데이터 생성을 워커로 옮기고, 준비된 센터가 있으면 개설 요청에서 이름과 소유자만 확정해 센터 ID를 반환했습니다.</p>
+      <p class="lead">BullMQ 워커가 시연 데이터를 미리 만듭니다. 약 1초는 준비된 센터를 배정한 경우의 응답 시간입니다.</p>
     </header>
 
     <div class="case-layout">
@@ -34,8 +34,9 @@
   <a href="#allocation" id="tab-allocation"><span aria-hidden="true">02</span>센터 배정과 보충</a>
 </nav><div id="case-story">
 <div class="case-panel case-prose story-flow" id="preparation" aria-labelledby="tab-preparation">
-<section class="story-step" id="growth"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><h2>일괄 삽입 후에도 남은 약 5초</h2>
-<p>초기에는 사용자·EAP·고객·일정 등 약 40개 레코드를 한 트랜잭션에서 만들 수 있었습니다. 상담·청구·설문·전화·파일까지 시연 범위가 넓어지자 같은 방식으로 센터를 열기에는 너무 오래 걸렸습니다.</p>
+<section class="story-step" id="growth" data-short="병목"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span>
+<h2>일괄 삽입 후에도 남은 약 5초</h2>
+<p>초기에는 센터마다 사용자·EAP·고객·일정 등 약 40개 레코드를 만들었습니다. 상담·청구·설문·전화·파일까지 시연 범위가 넓어지자 개설에 10초 넘게 걸렸습니다.</p>
 <div class="story-scroll" id="growth-evidence">
 <table class="milestones" aria-label="같은 시연 범위에서 개설 요청이 기다린 작업">
 <thead><tr><th scope="col">관측 시간</th><th scope="col">개설 요청에서 기다린 작업</th></tr></thead>
@@ -47,18 +48,19 @@
 </div>
 <p class="evidence-note">시연 데이터 범위는 세 단계에서 동일합니다. 약 1초는 준비된 센터를 배정한 API 응답 시간입니다. 날짜 보정과 보충 확인은 별도로 진행하며, 준비분이 없어 직접 생성하는 시간은 제외했습니다.</p>
 <p>일괄 삽입으로 쿼리 횟수를 줄여도 테이블 사이의 순서는 남았습니다. 고객을 만든 뒤 상담과 청구에 고객 ID를 넣고, 두 작업이 돌려준 ID로 일정을 연결해야 했습니다.</p>
-<figure class="data-path" aria-labelledby="demo-generation-caption">
-<figcaption id="demo-generation-caption">일정 한 건에 연결할 부모 ID</figcaption>
-<ol>
-<li><strong>고객</strong><span>고객별 ID 생성</span></li>
-<li><strong>상담 · 청구</strong><span>고객 ID 참조<br>업무별 ID 맵 반환</span></li>
-<li><strong>일정</strong><span>상담 ID와 청구 ID를<br>일정에 연결</span></li>
-</ol>
-</figure>
 </section>
-<section class="story-step" id="alternatives"><span aria-hidden="true" class="story-alias" id="alternatives-evidence"></span><h2>화면별 지연 생성 대신 센터 사전 생성</h2>
-<p>고객 목록만 먼저 만들면 첫 화면은 빨리 열립니다. 하지만 영업팀이 바로 상담을 열면 그때 다시 기다려야 합니다. 화면이 늘어날 때마다 선행 데이터 확인과 중복 생성 방지, 부분 실패 복구도 추가해야 합니다.</p>
-<p>시연 데이터 대부분은 누가 센터를 열든 같았습니다. 기존 Redis를 사용하는 BullMQ 워커로 생성 로직을 옮기면 새 시연 항목은 생성 단계에만 추가할 수 있었습니다. 대신 미배정 센터의 수량과 소유권을 관리해야 했습니다.</p>
+<section class="story-step" id="alternatives" data-short="사전 생성"><span aria-hidden="true" class="story-alias" id="alternatives-evidence"></span>
+<h2>시연 전 상담·청구 데이터 일괄 준비</h2>
+<p>영업팀은 고객 목록을 연 직후 상담과 청구까지 시연했습니다. 첫 화면만 빨라지면 다음 화면에서 다시 기다려야 했습니다.</p>
+<div class="story-scroll narrow-evidence choice-comparison" id="creation-options">
+<table aria-label="센터 생성 시점에 따른 설계 대안 비교">
+<thead><tr><th scope="col">생성 시점</th><th scope="col">시연 중 대기와 관리할 작업</th></tr></thead>
+<tbody>
+<tr><th scope="row">개설 요청</th><td>모든 화면에 쓸 데이터를 준비할 때까지 개설 요청이 끝나지 않습니다.</td></tr>
+<tr><th scope="row">화면 진입</th><td>첫 화면은 빨리 열리지만 다음 화면마다 선행 데이터 확인, 중복 방지, 부분 실패 복구가 필요합니다.</td></tr>
+<tr><th scope="row">개설 전</th><td>준비된 센터를 배정하면 상담과 청구까지 바로 시연할 수 있습니다. 미배정 센터의 수량과 소유권을 관리해야 합니다.</td></tr>
+</tbody></table></div>
+<p class="takeaway">시연 데이터 대부분은 개설자와 무관해 기존 Redis를 사용하는 BullMQ 워커에서 미리 생성했습니다. 새 시연 항목도 워커의 생성 단계에만 추가하면 됩니다.</p>
 <figure class="demo-pool" aria-labelledby="demo-flow-title">
       <figcaption id="demo-flow-title">개설 요청의 센터 배정과 워커의 사전 생성</figcaption>
       <div class="demo-pool-paths">
@@ -85,8 +87,16 @@
       </div>
     </figure>
 </section>
-<section class="story-step" id="generation">
+<section class="story-step" id="generation" data-short="ID 연결">
 <h2 id="pipeline">상담·청구 ID를 참조하는 일정</h2>
+<figure class="data-path" aria-labelledby="demo-generation-caption">
+<figcaption id="demo-generation-caption">일정 한 건에 연결할 부모 ID</figcaption>
+<ol>
+<li><strong>고객</strong><span>고객별 ID 생성</span></li>
+<li><strong>상담 · 청구</strong><span>고객 ID 참조<br>업무별 ID 맵 반환</span></li>
+<li><strong>일정</strong><span>상담 ID와 청구 ID를<br>일정에 연결</span></li>
+</ol>
+</figure>
 <p>권한·인센티브 그룹을 먼저 만들고 그룹별 ID로 사용자를 생성합니다. 이 사용자를 기준으로 부서와 상담 주제 등을 만든 뒤 고객을 연결합니다. 생성 순서를 <code>createDemoDataCore</code>에 직접 적어 어떤 단계에서 어느 ID를 넘기는지 추적할 수 있게 했습니다. 고객부터 일정까지의 호출을 축약했습니다.</p>
 <div class="story-scroll source-example"><pre><code>const clients =
   await createDemoClient(context)
@@ -101,7 +111,21 @@ const schedules = await createDemoSchedule(
 )</code></pre></div>
 <p>같은 고객이라도 상담과 청구는 서로 다른 행입니다. 각 생성 함수가 돌려준 ID 맵으로 일정이 참조할 행을 찾습니다. 설문 양식과 샘플을 만든 뒤 고객·상담·청구·기록·일정에서 모은 메모를 합쳐 한 번에 저장합니다.</p>
 
-<h3 id="refactor">세 생성 함수의 공통 ID 처리</h3>
+</section>
+<section class="story-step" id="file-copy" data-short="파일 누락">
+<h2>파일이 빠져도 배정 가능한 센터</h2>
+<p>약 5초까지 줄인 단계에서는 파일 복사를 개설 요청에서 분리했습니다. 사전 생성으로 전환한 뒤에는 워커의 <code>createTemplateCenter</code>가 관계 데이터를 만들고 <code>copyDemoFiles</code>를 기다립니다. 시연용 동의서와 고객 파일을 병렬로 복사하는 동안 DB 트랜잭션이 열려 있습니다.</p>
+<div id="file-boundary" class="story-scroll narrow-evidence"><table aria-label="예외 처리에 따른 BullMQ 재시도 여부">
+<thead><tr><th scope="col">실패 지점</th><th scope="col">워커가 확인하는 결과</th></tr></thead>
+<tbody>
+<tr><th scope="row">센터 생성</th><td>생성 예외가 워커까지 전달되면 BullMQ가 작업을 <a href="#worker-limit">최대 3회 시도</a>할 수 있습니다.</td></tr>
+<tr><th scope="row">파일 복사</th><td>두 복사 중 하나가 실패해도 함수가 로그를 남기고 반환합니다. 이 예외만으로는 DB 롤백이나 큐 재시도가 보장되지 않습니다.</td></tr>
+</tbody></table></div>
+<p>배정 쿼리는 파일을 검사하지 않으므로 일부 파일이 빠진 센터도 배정될 수 있습니다. 운영에서 실제로 누락됐는지는 확인되지 않았습니다.</p>
+<p class="proposal"><strong>후속 설계</strong> 필수 파일 목록과 복사 결과를 대조한 뒤 준비 완료 상태를 기록하고, 배정과 보충 수량 조회에 같은 조건을 적용합니다.</p>
+</section>
+<section class="story-step" id="refactor" data-short="빌더">
+<h2>세 생성 함수의 ID 주입 공통화</h2>
 <p>통화 기록·노트·증명서의 콜백은 모두 UUID와 센터 ID를 붙였습니다. 두 필드를 공통 빌더로 옮기고, 업무에 따라 달라지는 필드만 콜백에 남겼습니다.</p>
 <div class="story-scroll narrow-evidence"><table aria-label="공통 코드와 업무별 콜백의 책임">
 <thead><tr><th scope="col">처리 위치</th><th scope="col">맡은 작업</th></tr></thead>
@@ -144,18 +168,6 @@ const schedules = await createDemoSchedule(
   }))
 }</code></pre></div>
 </section>
-<section class="story-step" id="file-copy">
-<h2>필수 파일 누락 가능성</h2>
-<p>약 5초까지 줄인 단계에서는 파일 복사를 개설 요청에서 분리했습니다. 사전 생성으로 전환한 뒤에는 워커의 <code>createTemplateCenter</code>가 관계 데이터를 만들고 <code>copyDemoFiles</code>를 기다립니다. 시연용 동의서와 고객 파일을 병렬로 복사하는 동안 DB 트랜잭션이 열려 있습니다.</p>
-<div id="file-boundary" class="story-scroll narrow-evidence"><table aria-label="예외 처리에 따른 BullMQ 재시도 여부">
-<thead><tr><th scope="col">실패 지점</th><th scope="col">워커가 확인하는 결과</th></tr></thead>
-<tbody>
-<tr><th scope="row">센터 생성</th><td>생성 예외가 워커까지 전달되면 BullMQ가 작업을 <a href="#worker-limit">최대 3회 시도</a>할 수 있습니다.</td></tr>
-<tr><th scope="row">파일 복사</th><td>두 복사 중 하나가 실패해도 함수가 로그를 남기고 반환합니다. 이 예외만으로는 DB 롤백이나 큐 재시도가 보장되지 않습니다.</td></tr>
-</tbody></table></div>
-<p>배정 쿼리는 파일을 검사하지 않으므로 일부 파일이 빠진 센터도 배정될 수 있습니다. 운영에서 실제로 누락됐는지는 확인되지 않았습니다.</p>
-<p class="proposal"><strong>후속 설계</strong> 필수 파일 목록과 복사 결과를 대조한 뒤 준비 완료 상태를 기록하고, 배정과 보충 수량 조회에 같은 조건을 적용합니다.</p>
-</section>
 <a class="case-continue" href="#allocation">다음 · 센터 배정과 보충 →</a>
 </div>
 <div class="case-panel case-prose story-flow" id="allocation" aria-labelledby="tab-allocation">
@@ -167,9 +179,9 @@ const schedules = await createDemoSchedule(
 <tr><th scope="row"><a href="#idempotency">재요청</a></th><td>기존 배정 결과</td><td>Redis 멱등 키</td></tr>
 <tr><th scope="row"><a href="#replenishment">준비분 고갈</a></th><td>배정 가능 수량</td><td>Redis 잠금과 BullMQ 보충</td></tr>
 </tbody></table></div>
-<section class="story-step" id="pool">
-<h2>동시 배정에서 잠긴 센터 제외</h2>
-<p>두 서버가 가장 오래된 센터 A를 동시에 선택하면 한 센터가 두 사용자에게 배정될 수 있습니다. 첫 요청이 A를 잠그면 다음 요청은 <code>FOR UPDATE SKIP LOCKED</code>로 A를 건너뛰고 다음 후보 B를 선택합니다.</p>
+<section class="story-step" id="pool" data-short="동시 배정">
+<h2>중복 배정을 막는 MySQL 행 잠금</h2>
+<p>두 서버가 가장 오래된 센터 A를 동시에 선택하면 한 센터가 두 사용자에게 배정될 수 있습니다. 후보 조회와 소유권 변경을 한 트랜잭션에 묶었습니다. 첫 요청이 A를 잠그면 다음 요청은 <code>FOR UPDATE SKIP LOCKED</code>로 A를 건너뛰고 다음 후보 B를 선택합니다.</p>
 <p class="evidence-note" id="pool-evidence">소유자가 없고 삭제되지 않은 템플릿을 찾는 기본 배정 쿼리입니다. 조건은 축약했습니다.</p>
 <div class="story-scroll source-example"><pre><code>SELECT c.id FROM Center c
 WHERE c.name LIKE :templatePattern
@@ -181,7 +193,7 @@ WHERE c.name LIKE :templatePattern
   )
 ORDER BY c.createdAt ASC
 LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
-<p>같은 트랜잭션에서 센터 이름과 소유자를 바꿉니다. 보충 수량 조회는 잠긴 행을 건너뛰지 않으므로 집계가 1개여도 즉시 배정할 후보는 0개일 수 있습니다. 직접 생성으로 전환한 경우에는 생성 후 최신 후보부터 다시 조회합니다.</p>
+<p>보충 수량 조회는 잠긴 행을 건너뛰지 않으므로 집계가 1개여도 즉시 배정할 후보는 0개일 수 있습니다. 직접 생성으로 전환한 경우에는 생성 후 최신 후보부터 다시 조회합니다.</p>
 
 <h3 id="services">센터 ID 반환과 분리한 날짜 보정·보충</h3>
 <div class="story-scroll narrow-evidence call-order" role="region" aria-label="호출 순서와 실행 범위"><table><thead><tr><th scope="col">실행 구간</th><th scope="col">서비스와 호출 순서</th></tr></thead>
@@ -191,12 +203,12 @@ LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
 <tr><th scope="row">다음 센터 준비</th><td><code>TemplateQueueService</code> → BullMQ 워커 → <code>createTemplateCenter</code> → <code>createDemoDataCore</code> → <code>copyDemoFiles</code></td></tr>
 </tbody></table></div>
 </section>
-<section class="story-step" id="idempotency">
-<h2>멱등 키별 성공 응답 24시간 보관</h2>
+<section class="story-step" id="idempotency" data-short="재요청">
+<h2>같은 멱등 키로 24시간 동안 결과 재사용</h2>
 <p>A의 배정이 끝나면 행 잠금도 풀립니다. 이후 같은 요청이 다시 들어왔을 때 A를 돌려주려면 앞선 배정 결과를 찾아야 합니다.</p>
 <p>2026년 4월에 <code>X-Idempotency-Key</code> 헤더가 있는 요청에 멱등성 검사를 추가했습니다. 요청자·작업·헤더 값을 조합한 키를 Redis의 <code>SET … NX EX 180</code>으로 선점합니다. 처리 중인 키는 최대 180초 동안 유지하며, 그동안 중복 요청에는 409를 반환합니다. 성공 응답은 24시간 보관합니다.</p>
 <p>로컬 HTTP 테스트에서 성공 응답을 저장한 뒤 같은 키로 다시 요청하자 처음 배정한 센터 ID가 돌아왔습니다. 헤더가 없으면 이 검사를 건너뜁니다.</p>
-<h3 id="result-gap">키 만료와 결과 저장 실패 시 중복 배정</h3>
+<h3 id="result-gap">키 만료와 결과 저장 실패 시 중복 배정 위험</h3>
 <p>MySQL에서 A의 소유권 변경을 커밋한 뒤 Redis에 결과를 쓰지 못하고 키가 해제되면, 재요청은 A를 찾지 못합니다. 처리 중인 키의 유효 시간 180초가 지나도 같은 키를 다시 선점할 수 있습니다.</p>
 <div class="story-scroll narrow-evidence" id="retry-runs"><table aria-label="멱등 키와 완료 시점에 따른 모의 배정 결과">
 <thead><tr><th scope="col">모의 실행 조건</th><th scope="col">관측 결과</th></tr></thead>
@@ -204,14 +216,23 @@ LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
 <tr><th scope="row">같은 키로 재전송</th><td>처리 중에는 409, 완료 후에는 A를 반환했습니다. 배정 함수는 한 번 호출됐습니다.</td></tr>
 <tr><th scope="row">헤더 없이 두 번 요청</th><td>첫 요청에 A, 다음 요청에 B를 배정했습니다.</td></tr>
 <tr><th scope="row">결과 저장 실패</th><td>A 배정 후 Redis 기록에 실패하고 키가 해제되자 같은 키의 재요청에 B까지 배정했습니다.</td></tr>
-<tr><th scope="row">첫 요청을 181초 지연</th><td>재요청이 B를 기록한 뒤 첫 요청이 A로 덮어썼습니다. 재조회 결과는 A였습니다.</td></tr>
 </tbody></table></div>
 <p class="evidence-note">2026년 6월 초 소스의 TypeScript 메서드를 Node.js 24에서 실행한 모의 실험입니다. Redis와 시간 경과를 모의 처리하고, 실제 배정 쿼리 대신 호출마다 다른 ID를 반환하는 함수를 사용했습니다.</p>
-<p>마지막 실행에서 첫 요청이 뒤늦게 B를 덮어쓴 이유는 응답을 기록할 때 현재 키를 누가 선점했는지 확인하지 않기 때문입니다.</p>
+<figure class="retry-sequence" id="key-expiry">
+<figcaption>181초 지연 후 뒤바뀐 Redis 값 · 모의 실행</figcaption>
+<ol>
+  <li><b>0초</b><span>첫 요청이 키를 선점한 뒤 처리가 지연됩니다.</span><strong>처리 중</strong></li>
+  <li><b>180초</b><span>첫 요청이 끝나기 전에 키가 만료됩니다.</span><strong>키 없음</strong></li>
+  <li><b>181초</b><span>재요청이 같은 키를 다시 선점합니다.</span><strong>처리 중</strong></li>
+  <li><b>재요청 완료</b><span>두 번째 요청이 센터 B를 기록합니다.</span><strong>B</strong></li>
+  <li><b>첫 요청 완료</b><span>늦게 끝난 첫 요청이 B를 A로 덮어씁니다.</span><strong>A</strong></li>
+</ol>
+</figure>
+<p>재조회 결과는 A였습니다. 응답을 저장할 때 어느 요청이 키를 선점했는지 확인하지 않아 첫 요청이 재요청의 결과를 덮어쓸 수 있었습니다.</p>
 <p class="proposal"><strong>후속 설계</strong> 요청자·작업·멱등 키 조합에 유일 제약을 두고, 배정 결과를 소유권 변경과 같은 MySQL 트랜잭션에 기록합니다. 같은 키로 다시 요청하면 MySQL에 남은 센터 ID를 반환합니다.</p>
 </section>
-<section class="story-step" id="replenishment">
-<h2>중복 등록을 막는 30초 보충 잠금</h2>
+<section class="story-step" id="replenishment" data-short="보충·고갈">
+<h2>준비분 고갈에 대비한 센터 보충</h2>
 <p>여러 서버가 동시에 부족분을 계산하면 같은 수량을 두 번 등록할 수 있습니다. Redis 잠금 안에서 준비된 센터와 대기·실행 작업 수를 합산하고, 목표 3개에 모자란 만큼만 BullMQ에 등록했습니다.</p>
 <div class="story-scroll" id="stock"><table aria-label="잠긴 후보가 없다고 가정한 보충량 계산 예시">
 <thead><tr><th scope="col">준비</th><th scope="col">대기</th><th scope="col">실행</th><th scope="col">추가 등록</th><th scope="col">즉시 배정</th></tr></thead>
@@ -221,7 +242,8 @@ LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
 <tr><td>0</td><td>2</td><td>0</td><td>1</td><td>0</td></tr>
 </tbody></table></div>
 <p class="evidence-note">다른 요청이 잠근 센터가 없을 때의 계산 예시입니다. 준비 1개, 대기 1개, 실행 1개면 보충 목표를 채워도 지금 배정할 수 있는 센터는 한 곳입니다.</p>
-<p id="worker-limit">잠금은 수량 조회부터 큐 등록까지 최대 30초간 유지됩니다. 생성 작업은 잠금 밖에서 실행되므로 세 수량을 조회하는 사이에도 워커의 상태가 바뀔 수 있습니다. 아래는 당시 설정을 반영한 의사 코드입니다.</p>
+<h3 id="worker-limit">큐 등록까지 유지하는 30초 잠금</h3>
+<p>잠금은 수량 조회부터 큐 등록까지 최대 30초간 유지됩니다. 생성 작업은 잠금 밖에서 실행되므로 세 수량을 조회하는 사이에도 워커의 상태가 바뀔 수 있습니다. 아래는 당시 설정을 반영한 의사 코드입니다.</p>
 <div class="story-scroll source-example"><pre><code>await withLock(creationKey, 30, async () =&gt; {
   const [available, waiting, active] =
     await counts()
@@ -230,8 +252,8 @@ LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
   await enqueueTemplates(needed)
 })</code></pre></div>
 <p>워커 인스턴스마다 <code>concurrency: 1</code>을 설정했습니다. 여러 인스턴스가 돌면 동시에 여러 센터가 생성될 수 있습니다. 워커까지 실패가 전달된 작업의 총 시도 한도는 3회이고 지수 백오프의 첫 지연은 5초입니다. 실패 작업은 남겨 둡니다.</p>
-</section>
-<section class="story-step" id="operations"><span aria-hidden="true" class="story-alias" id="talk"></span><h2>준비분 고갈 시 직접 생성 기준</h2>
+<span aria-hidden="true" class="story-alias" id="talk"></span>
+<h3 id="operations">큐 조회 실패 또는 작업 5개 이상 시 직접 생성</h3>
 <p>배정할 센터가 없을 때는 워커의 보충을 기다릴지, 개설 요청에서 직접 만들지 결정해야 합니다. 큐를 조회할 수 있으면 대기·실행 중인 작업 수를 합산해 판단합니다.</p>
 <dl class="demo-fallback">
       <div><dt>큐 정상 · 대기와 실행 합계 5개 미만</dt><dd>사용자에게 재시도 안내</dd></div>
@@ -241,7 +263,7 @@ LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
 <p><strong>보충 목표 3개와 직접 생성 기준 5개는 당시 운영 설정값입니다.</strong> 두 값의 적정성을 검증한 부하 실험 기록은 없습니다.</p>
 <p id="operations-evidence">큐 조회가 가능할 때는 <code>getQueueStatus</code>로 대기·실행 작업을 구분하고 워커의 실패 로그를 대조합니다. 초기화 경로의 <code>cleanupStaleJobs</code>는 대기 작업과 실행 작업을 조회하고 대기 작업을 제거합니다. 실행 중인 작업까지 복구해 주지는 않습니다. 이후 보충 함수가 다시 수량을 계산하므로 등록된 작업이 실제로 실행되는지도 확인해야 합니다.</p>
 
-<h3 id="capacity-check"><span class="phase">후속 검증</span>준비분 고갈과 직접 생성 부하</h3>
+<h3 id="capacity-check"><span class="phase">후속 검증</span>보충 목표와 직접 생성 기준의 적정성</h3>
 <p id="talk-evidence">짧은 시간에만 준비분이 소진되면 센터 하나를 만드는 동안 유입되는 개설 요청 수와 즉시 배정 비율을 보고 보충 목표를 조정합니다. 개설 속도가 생성 속도를 계속 앞서면 준비분을 늘려도 다시 고갈됩니다. 이때는 가장 오래 대기한 작업의 지연과 DB·S3의 여유를 확인한 뒤 워커 증설을 검토합니다.</p>
 <p>직접 생성 기준은 대기·실행 작업 수별로 재시도 후 배정까지 걸린 시간과 직접 생성 시간을 비교해 판단합니다. DB 쓰기나 S3 복사가 밀린 상황이라면 직접 생성이 같은 자원에 부하를 더할 수 있습니다.</p>
 </section>
@@ -252,7 +274,7 @@ LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
   </main>
   <footer><span>05 · 데모 센터 프로비저닝</span><span>BullMQ 생성 · MySQL 행 잠금</span></footer>
   <a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a>
-  <script src="/jeonneungit/case-tabs.js?v=3"></script>
+  <script src="/jeonneungit/case-tabs.js?v=4"></script>
   <script src="/jeonneungit/app.js?v=20261204-4"></script>
   <script src="/jeonneungit/case-prose.js?v=2"></script>
 </body></html>
