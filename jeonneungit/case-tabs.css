@@ -311,7 +311,22 @@ body.case-reading .story-flow #delivery-scope tbody tr:first-child > * {
 #simulated-writes small {
   display:block;color:var(--reading-accent);font-weight:650;font-size:.94em;margin-top:.25rem;
 }
-body.case-reading .story-flow #delivery-scope tbody th {color:#805223}
+#delivery-scope th:first-child {width:27%}
+#delivery-scope th:last-child {width:22%}
+body.case-reading article.article .story-flow #delivery-scope :is(th,td) {
+  vertical-align:middle;word-break:keep-all;text-wrap:pretty;
+}
+body.case-reading .story-flow #delivery-scope tbody td:last-child {
+  color:#805223;font-weight:650;
+}
+body.case-reading .story-flow #delivery-scope tbody tr:first-child td:last-child {
+  color:var(--reading-title);
+}
+@media (max-width:560px) {
+  body.case-reading article.article .story-flow #delivery-scope :is(th,td) {
+    font-size:.82rem;padding:.52rem .35rem;
+  }
+}
 .case-panel #allocation-index + section.story-step {margin-top:1.75rem}
 body.case-reading article.article .retry-sequence figcaption {
   font-size:1rem;font-weight:700;color:var(--reading-title);

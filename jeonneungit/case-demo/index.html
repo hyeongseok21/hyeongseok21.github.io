@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/jeonneungit/case-demo/article.css?v=2">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=8">
+<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=9">
 </head>
 <body class="case-reading case-reading-jeon case-demo">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -25,7 +25,7 @@
       <div class="case-hero-meta"><span class="case-category">분산 작업 · 데모 데이터</span><time class="case-project-period" datetime="2025-10">2025.10 구축 · 2026.04 재요청 보강</time></div>
       <h1>데모 센터 사전 생성과 동시 배정</h1>
       <p class="case-metric">사전 생성된 센터 배정 시 개설 응답 <strong>약 1초</strong></p>
-      <p class="lead">영업팀이 고객 목록에 이어 상담과 청구까지 바로 시연할 수 있도록 BullMQ 워커에서 데이터를 미리 만들었습니다. 개설 요청에서는 MySQL 행 잠금으로 중복 배정을 막았습니다.</p>
+      <p class="lead">영업팀은 고객 목록을 열자마자 상담과 청구까지 시연했습니다. 센터마다 시연 데이터가 대부분 같아 BullMQ 워커에서 미리 만들고, 개설 요청이 들어오면 준비된 센터를 배정했습니다.</p>
     </header>
 
     <div class="case-layout">
@@ -52,7 +52,7 @@
 </section>
 <section class="story-step" id="alternatives" data-short="사전 생성"><span aria-hidden="true" class="story-alias" id="alternatives-evidence"></span>
 <h2>상담·청구 데이터 사전 생성</h2>
-<p>고객 목록만 먼저 만들면 센터는 빨리 열립니다. 대신 상담과 청구 화면으로 넘어갈 때 데이터를 기다리느라 시연이 끊길 수 있었습니다.</p>
+<p>고객 목록만 먼저 만들면 센터는 빨리 열립니다. 상담과 청구 화면으로 넘어갈 때는 나머지 데이터를 기다리느라 시연이 끊길 수 있었습니다.</p>
 <div class="story-scroll narrow-evidence choice-comparison" id="creation-options">
 <table aria-label="센터 생성 시점에 따른 설계 대안 비교">
 <thead><tr><th scope="col">생성 시점</th><th scope="col">시연 중 대기와 관리할 작업</th></tr></thead>
@@ -61,7 +61,7 @@
 <tr><th scope="row">화면 진입</th><td>첫 화면은 빨리 열립니다. 이후 화면마다 필요한 데이터가 이미 있는지 확인하고 중복 생성과 부분 실패에 대비해야 합니다.</td></tr>
 <tr><th scope="row">개설 전</th><td>상담과 청구 데이터를 미리 만듭니다. 개설 요청에서는 센터를 배정하고 부족분은 워커가 보충합니다.</td></tr>
 </tbody></table></div>
-<p><strong>대부분의 시연 데이터는 누가 센터를 개설하든 같았습니다.</strong> 기존 Redis를 활용해 BullMQ 워커에서 센터별 데이터를 미리 만들고, 새 시연 항목은 워커의 생성 단계에 추가했습니다.</p>
+<p class="takeaway">기존 Redis를 활용해 BullMQ 워커에서 상담과 청구까지 미리 생성했습니다. 여러 서버가 같은 센터를 동시에 배정하는 문제는 MySQL 행 잠금으로 처리했습니다.</p>
 <figure class="demo-pool" aria-labelledby="demo-flow-title">
       <figcaption id="demo-flow-title">개설 요청의 센터 배정과 워커의 사전 생성</figcaption>
       <div class="demo-pool-paths">
@@ -118,7 +118,7 @@ const schedules = await createDemoSchedule(
 </section>
 <section class="story-step" id="refactor" data-short="빌더">
 <h2>공통 ID 할당과 업무별 참조 분리</h2>
-<p>통화 기록·노트·증명서마다 UUID와 센터 ID를 붙이는 코드가 반복됐습니다. 두 필드는 공통 빌더로 옮기고, 노트에 고객과 작성자를 연결하는 일처럼 업무마다 달라지는 처리는 콜백에 남겼습니다.</p>
+<p>통화 기록·노트·증명서의 콜백마다 UUID와 센터 ID를 붙이는 코드가 반복됐습니다. 두 필드는 공통 빌더로 옮기고, 각 콜백에는 업무별 필드와 참조 관계만 남겼습니다.</p>
 <div class="story-scroll narrow-evidence"><table aria-label="공통 코드와 업무별 콜백의 책임">
 <thead><tr><th scope="col">처리 위치</th><th scope="col">맡은 작업</th></tr></thead>
 <tbody>
@@ -146,7 +146,7 @@ const schedules = await createDemoSchedule(
   })
 )</code></pre></div></div></div>
 <h3 id="builder-fields">행별 UUID와 공통 센터 ID</h3>
-<p>설정 타입 <code>C</code>, 참조 ID를 찾는 함수 묶음 <code>M</code>, 업무별 반환 타입 <code>T</code>를 분리했습니다. 빌더는 각 행에 새 UUID와 전달받은 센터 ID를 넣고 콜백이 반환한 업무별 필드를 합칩니다.</p>
+<p>제네릭으로 설정 타입 <code>C</code>, 참조 ID를 찾는 함수 묶음 <code>M</code>, 콜백의 반환 타입 <code>T</code>를 구분했습니다. 빌더는 각 행에 새 UUID와 전달받은 센터 ID를 넣고 콜백의 결과를 합칩니다.</p>
 <div class="story-scroll source-example"><pre><code>function createDemoDataBuilderWithId&lt;
   T, C, M
 &gt;(
@@ -160,6 +160,7 @@ const schedules = await createDemoSchedule(
     ...build(item, mappers)
   }))
 }</code></pre></div>
+<p class="takeaway">새 시연 항목은 워커의 생성 단계에 추가했습니다. 콜백에서 업무별 필드와 참조 관계를 정하면 빌더가 ID를 붙이고 <code>createManyEntities</code>가 완성된 행을 일괄 저장합니다.</p>
 </section>
 <a class="case-continue" href="#allocation">다음 · 센터 배정과 보충 →</a>
 </div>
@@ -174,7 +175,7 @@ const schedules = await createDemoSchedule(
 </tbody></table></div>
 <section class="story-step" id="pool" data-short="동시 배정">
 <h2>동시 배정 시 잠긴 행 건너뛰기</h2>
-<p>두 서버가 가장 오래된 센터 A를 동시에 선택할 수 있어 후보 조회와 소유권 변경을 한 트랜잭션에 묶었습니다. 첫 요청이 A를 잠그면 다음 요청은 <code>FOR UPDATE SKIP LOCKED</code>로 A를 건너뛰고 다음 후보 B를 선택합니다.</p>
+<p>두 서버가 같은 센터를 동시에 배정하는 일을 막기 위해 후보 조회와 소유권 변경을 한 트랜잭션에 묶었습니다. 첫 요청이 가장 오래된 센터 A를 잠그면 다음 요청은 <code>FOR UPDATE SKIP LOCKED</code>로 A를 건너뛰고 다음 후보 B를 선택합니다.</p>
 <p class="evidence-note" id="pool-evidence">소유자가 없는 템플릿 중 삭제된 행을 제외하고 배정 후보를 찾습니다. 아래는 기본 배정 쿼리의 조건을 축약한 예입니다.</p>
 <div class="story-scroll source-example"><pre><code>SELECT c.id FROM Center c
 WHERE c.name LIKE :templatePattern
@@ -221,7 +222,8 @@ LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
   <li><b>첫 요청 완료</b><span>늦게 끝난 첫 요청이 B를 A로 덮어씁니다.</span><strong>A</strong></li>
 </ol>
 </figure>
-<p>재요청이 키를 선점한 뒤에도 첫 요청은 같은 키에 응답을 저장할 수 있습니다. 두 요청이 끝난 뒤 키를 다시 조회한 결과는 A였습니다.</p>
+<p><code>reserve()</code>는 <code>NX</code> 조건으로 키가 없을 때만 처리 중 상태를 기록합니다. <code>complete()</code>는 현재 레코드를 읽은 뒤 <code>SET … EX 86400</code>으로 같은 키에 성공 응답을 24시간 저장합니다.</p>
+<p class="takeaway">키 선점 조건은 요청을 시작할 때만 적용됩니다. 재요청이 키를 선점한 뒤에도 첫 요청이 응답을 덮어쓸 수 있어, 모의 실험의 최종 조회 결과는 A였습니다.</p>
 </section>
 <section class="story-step" id="replenishment" data-short="비동기 보충">
 <h2>배정 후 부족분만 큐에 등록</h2>
