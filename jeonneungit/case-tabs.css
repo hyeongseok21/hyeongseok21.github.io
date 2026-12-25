@@ -225,7 +225,25 @@ body.case-reading .milestones tbody tr:last-child > * {background:var(--reading-
 body.case-reading #stock :is(th,td) {text-align:center}
 body.case-reading #stock td:last-child {color:var(--reading-accent);font-weight:700}
 body.case-reading #simulated-writes th:first-child {width:46%}
-#allocation-index th:first-child, #outbox-comparison th:first-child {width:22%}
+#outbox-comparison th:first-child {width:22%}
+#allocation-index th:first-child {width:30%}
+#allocation-index th:last-child {width:41%}
+#allocation-index td strong {
+  display:block;color:var(--reading-title);font-weight:650;
+}
+#response-choice th:first-child {width:25%}
+#response-choice th:last-child {width:21%}
+#response-choice td strong {color:var(--reading-accent)}
+body.case-reading article.article .story-flow :is(#response-choice,#allocation-index) :is(th,td) {
+  word-break:keep-all;vertical-align:middle;text-wrap:pretty;
+}
+.case-demo #refactor mark {
+  background:#254a44;color:#c2ffde;border-radius:2px;
+  box-shadow:0 0 0 2px #254a44;
+}
+@media print {
+  .case-demo #refactor mark {background:none;color:inherit;box-shadow:none;text-decoration:underline}
+}
 #allocation-index table, #outbox-comparison table {table-layout:fixed}
 .case-panel a[href="#worker-retry"] {
   color:var(--reading-accent);font-weight:650;text-decoration:underline;text-underline-offset:.2em;
@@ -285,6 +303,7 @@ body.case-reading article.article .story-flow > section > p.takeaway {
   font-weight:620;color:var(--reading-title);
   margin-block:1rem 1.5rem;
 }
+body.case-reading .story-flow #response-choice tbody tr:first-child > *,
 body.case-reading .story-flow .choice-comparison tbody tr:last-child > *,
 body.case-reading .story-flow #delivery-scope tbody tr:first-child > * {
   background:var(--reading-surface);color:var(--reading-title);font-weight:600;
