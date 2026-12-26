@@ -7,7 +7,8 @@
       {
         title: "매핑 확인",
         issue: "내원경로 → 유입 경로",
-        facts: [["Excel 컬럼", "내원경로"], ["대상 필드", "유입 경로"]],
+        facts: [["Excel 컬럼", "내원경로"], ["LLM 제안", "유입 경로"]],
+        followup: "이 양식에는 기존 규칙이 없습니다. 예시 값 ‘지인 소개’를 근거로 제안한 후보를 확인하세요.",
         approval: "매핑 승인"
       },
       {
@@ -15,8 +16,8 @@
         issue: "이름과 휴대폰이 같은 행 2개",
         facts: [["Excel 18행", "고객번호 C-018 · 고객 A · 010-••••-1200"],
           ["Excel 42행", "고객번호 C-042 · 고객 A · 010-••••-1200"]],
-        label: "두 행의 처리 방식",
-        options: [["code", "고객번호와 이름으로 다시 판별"], ["distinct", "별도 고객으로 처리 승인"]],
+        label: "원본 대조 결과",
+        options: [["distinct", "별도 고객으로 처리 승인"]],
         followup: "고객번호 불일치 · 두 고객의 연결 기록 확인 필요"
       },
       {
@@ -136,8 +137,8 @@
         }
         case "validate": {
           const input = workarea.querySelector("#crm-birth");
-          if (!input.value || !input.validity.valid) {
-            workarea.querySelector("#crm-error").textContent = "확인한 날짜를 입력하세요.";
+          if (input.value !== "1992-12-04" || !input.validity.valid) {
+            workarea.querySelector("#crm-error").textContent = "이 예시에서 원본과 대조한 날짜는 1992-12-04입니다.";
             input.focus();
             return;
           }

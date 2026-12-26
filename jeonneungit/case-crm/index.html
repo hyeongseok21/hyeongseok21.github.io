@@ -12,7 +12,7 @@
   <link href="/jeonneungit/case-crm/system.css?v=31" rel="stylesheet"/>
   <link href="/reading.css?v=2" rel="stylesheet">
   <link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=8">
-  <link rel="stylesheet" href="/jeonneungit/case-crm/article.css?v=4">
+  <link rel="stylesheet" href="/jeonneungit/case-crm/article.css?v=5">
 </head>
 <body class="case-reading case-reading-jeon case-crm">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -24,80 +24,73 @@
     <header class="case-hero shell">
       <div class="case-hero-meta"><span class="case-category">상담센터 CRM · 오늘상담</span><span class="case-project-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
       <h1>데이터 이관 셀프서비스 전환 설계</h1>
-      <p class="lead">이관 업무가 익숙하지 않으면 상담센터 한 곳의 고객 데이터를 옮기는 데 3시간 이상이 걸렸습니다. 엑셀과 변환 코드를 고쳐 DB에 직접 올리고, 메모 한 건이 빠진 걸 뒤늦게 발견하면 엑셀부터 다시 손봐야 했습니다.</p>
-    </header>
+<p class="lead">상담센터 한 곳의 고객을 옮기는 데 비숙련자 기준 3시간 이상이 걸렸습니다. 센터마다 엑셀과 변환 코드를 고쳐야 했고, 메모 누락은 DB에 올린 뒤에야 드러났습니다.</p>
+      <p class="lead">저는 담당자가 직접 이관할 수 있도록 반복되는 판단을 규칙으로 옮기고, 예외만 승인하도록 설계했습니다. 같은 양식에 승인된 매핑을 다시 쓴 고객 이관은 데모 센터 생성부터 최종 적재까지 3분 안에 끝났습니다.</p>
+</header>
 
     <div class="case-layout">
       <article class="article case-prose" id="case-story">
 <nav aria-label="사례 읽기" class="case-tabs" id="reading-index">
-  <a href="#reuse" id="tab-reuse"><span aria-hidden="true">01</span>이관 방식 재설계</a>
-  <a href="#integrity" id="tab-integrity"><span aria-hidden="true">02</span>고객 계층 적용</a>
+  <a href="#reuse" id="tab-reuse"><span aria-hidden="true">01</span>셀프서비스 전환</a>
+  <a href="#integrity" id="tab-integrity"><span aria-hidden="true">02</span>배치 API와 정합성</a>
 </nav>
 <div class="case-panel case-prose story-flow" id="reuse" aria-labelledby="tab-reuse">
 <section class="story-step" id="crm-repeat" data-short="재적재">
 
 <h2>메모 한 건 누락 시 전체 재적재</h2>
 <p>기존 Python 도구는 MindCRM 양식에 맞춘 엑셀만 읽을 수 있었습니다. 다른 CRM에서 받은 파일은 담당자가 ‘회원ID’를 ‘고객번호’로 바꾸는 등 열 이름부터 맞춰야 했습니다. 센터마다 고객 유형과 예약 상태를 다르게 분류해 변환 코드도 복사해서 고쳐 썼습니다.</p>
-<figure class="old-route" id="crm-rework">
-<figcaption>기존 수동 이관 절차</figcaption>
-<div id="crm-migration-problem">
-<ol>
-<li><strong>엑셀 편집</strong><span>원본 열과 값을 MindCRM 양식에 맞추고 파일을 나눕니다.</span></li>
-<li><strong>Python 변환</strong><span>센터 설정과 변환 코드를 고쳐 테이블별 CSV를 만듭니다.</span></li>
-<li><strong>DB 직접 적재</strong><span>DBeaver에서 열을 대조하고 테이블 순서에 맞춰 별도 DB에 CSV를 올립니다.</span></li>
-<li><strong>SQL 보정·대조</strong><span>메모의 줄바꿈과 구분자를 복원하고 고객별 담당자와 메모를 확인합니다.</span></li>
-</ol>
-<p class="retry"><strong>메모 누락 발견</strong>원본 수정 → CSV 재생성 → 작업 테이블 비우기 → 재적재·보정</p>
-<p class="transfer"><strong>대조 완료</strong>Docker에서 Mage로 데이터를 전송하고 대상 센터에 연결합니다.</p>
-</div>
-</figure>
+<p>담당자는 Excel에서 정한 내용을 코드에 옮겨 적고, 변환한 CSV를 다시 DB 도구로 넘겼습니다. 도구를 바꿀 때마다 열 순서와 건수를 직접 대조했습니다. <strong>비상연락망을 어느 메모에 넣을지는 1단계에서 정했지만, 빠진 메모를 발견한 건 6단계였습니다.</strong></p>
+<div id="crm-rework"><div id="crm-migration-problem">
 <fieldset class="legacy-steps" id="crm-legacy-captures">
-<legend>기존 이관 절차 · 단계별 캡처</legend>
+<legend>기존 이관 7단계 · 선택한 단계의 캡처</legend>
 <input type="radio" id="legacy-excel" name="crm-legacy" aria-controls="capture-excel" checked>
-<label for="legacy-excel"><span>01</span> Excel</label>
+<label for="legacy-excel"><span>01</span><b>Excel</b><em>열 이름과 센터별 분류 확인</em></label>
 <figure id="capture-excel">
 <figcaption><strong>원본 열 이름 수정 · 가상 데이터</strong>변환 도구가 K열을 읽을 수 있도록 원본의 ‘유입 경로’를 ‘내원경로’로 바꿨습니다. 열 이름을 맞춘 뒤에도 ‘지인 소개’ 같은 값을 어떻게 분류할지 센터마다 확인해야 했습니다.</figcaption>
 <a href="/jeonneungit/case-crm/legacy-excel.png" target="_blank" rel="noopener" aria-label="Excel 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-excel.png" width="1970" height="317" alt="고객 3명의 내원경로 열에 지인 소개와 홈페이지가 입력된 고객 엑셀 일부"><span>크게 보기 ↗</span></a>
 </figure>
 <input type="radio" id="legacy-auto-xl" name="crm-legacy" aria-controls="capture-auto-xl">
-<label for="legacy-auto-xl"><span>02</span> Auto-XL</label>
+<label for="legacy-auto-xl"><span>02</span><b>Auto-XL</b><em>센터별 변환 코드 수정</em></label>
 <figure id="capture-auto-xl">
 <figcaption><strong>내원경로별 ID 생성 · 원본 코드 발췌</strong>Auto-XL은 ‘지인 소개’와 ‘소개’에 서로 다른 ID를 부여했습니다. 두 값을 같은 경로로 집계하는 센터에서는 변환 전에 엑셀에서 표기를 통일해야 했습니다.</figcaption>
 <a href="/jeonneungit/case-crm/legacy-auto-xl.png" target="_blank" rel="noopener" aria-label="Auto-XL 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-auto-xl.png" width="1796" height="722" alt="clientSource.py에서 내원경로 열을 읽고 처음 보는 값에 UUID를 할당하는 코드"><span>크게 보기 ↗</span></a>
 </figure>
 <input type="radio" id="legacy-python" name="crm-legacy" aria-controls="capture-python">
-<label for="legacy-python"><span>03</span> Python</label>
+<label for="legacy-python"><span>03</span><b>Python</b><em>테이블별 CSV 생성과 건수 대조</em></label>
 <figure id="capture-python">
 <figcaption><strong>변환 건수 대조 · 가상 데이터 실행</strong>로그에는 고객 3건과 담당자 연결 3건이 표시됐습니다. 담당자가 서로 뒤바뀌어도 건수는 같아서, 연결이 맞는지 확인하려면 DB에 올린 뒤 원본과 대조해야 했습니다.</figcaption>
 <a href="/jeonneungit/case-crm/legacy-python.png" target="_blank" rel="noopener" aria-label="Python 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-python.png" width="1700" height="1096" alt="Python 도구에서 고객 3행과 담당자 연결 3행을 변환한 로그"><span>크게 보기 ↗</span></a>
 </figure>
 <input type="radio" id="legacy-load" name="crm-legacy" aria-controls="capture-load">
-<label for="legacy-load"><span>04</span> DBeaver</label>
+<label for="legacy-load"><span>04</span><b>DBeaver</b><em>열 순서 대조 후 검증 DB에 적재</em></label>
 <figure id="capture-load">
 <figcaption><strong>적재 후 담당자 대조 · 로컬 DB 재현</strong>DBeaver에서 CSV의 열을 테이블과 하나씩 맞춰 적재했습니다. 그다음 고객과 담당자 정보를 함께 조회해 고객번호별로 엑셀의 담당자와 일치하는지 확인했습니다.</figcaption>
 <a href="/jeonneungit/case-crm/legacy-load.png" target="_blank" rel="noopener" aria-label="DBeaver 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-load.png" width="1350" height="1100" alt="가상 CSV에서 가져온 고객과 담당자 연결을 적재하고 고객별 내원경로와 담당자 ID를 조회한 DBeaver 화면"><span>크게 보기 ↗</span></a>
 </figure>
 <input type="radio" id="legacy-memo" name="crm-legacy" aria-controls="capture-memo">
-<label for="legacy-memo"><span>05</span> SQL 보정</label>
+<label for="legacy-memo"><span>05</span><b>SQL 보정</b><em>재적재 때마다 메모 줄바꿈 복원</em></label>
 <figure id="capture-memo">
 <figcaption><strong>메모 줄바꿈 복원 · 로컬 DB 재현</strong>CSV를 만들 때 줄바꿈을 임시 문자 <code>@#$</code>로 바꿨습니다. 데이터를 다시 올릴 때마다 해당 센터의 메모에 SQL을 실행해 줄바꿈을 복원해야 했습니다.</figcaption>
 <a href="/jeonneungit/case-crm/legacy-memo.png" target="_blank" rel="noopener" aria-label="SQL 보정 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-memo.png" width="1350" height="1100" alt="DBeaver에서 메모의 임시 문자열을 줄바꿈으로 바꾼 뒤 여섯 번째 문자에서 줄바꿈을 확인한 결과"><span>크게 보기 ↗</span></a>
 </figure>
 <input type="radio" id="legacy-check" name="crm-legacy" aria-controls="capture-check">
-<label for="legacy-check"><span>06</span> 수동 확인</label>
+<label for="legacy-check"><span>06</span><b>수동 확인</b><em>고객별 담당자와 메모 대조</em></label>
 <figure id="capture-check">
-<figcaption><strong>담당자별 예약 대조 · 이름 비공개</strong>일정까지 옮긴 센터에서는 원본 예약표와 오늘상담 현황판을 직접 대조했습니다. 예를 들어 낮 12시부터 1시까지 잡힌 상담이 같은 시간대에 원래 담당자의 칸에 표시되는지 확인했습니다.</figcaption>
+<figcaption><strong>일정 포함 사례 · 담당자별 예약 대조 · 이름 비공개</strong>일정까지 옮긴 센터에서는 원본 예약표와 오늘상담 현황판을 직접 대조했습니다. 예를 들어 낮 12시부터 1시까지 잡힌 상담이 같은 시간대에 원래 담당자의 칸에 표시되는지 확인했습니다.</figcaption>
 <a href="/jeonneungit/case-crm/legacy-check.png" target="_blank" rel="noopener" aria-label="수동 확인 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-check.png" width="881" height="610" alt="오늘상담의 담당자별 현황판에 표시된 낮 12시부터 1시까지의 상담 일정"><span>크게 보기 ↗</span></a>
 </figure>
 <input type="radio" id="legacy-mage" name="crm-legacy" aria-controls="capture-mage">
-<label for="legacy-mage"><span>07</span> Mage AI</label>
+<label for="legacy-mage"><span>07</span><b>Mage AI</b><em>운영 DB로 전송 후 센터 연결</em></label>
 <figure id="capture-mage">
 <figcaption><strong>검증 후 별도 전송 · 가상 데이터로 로컬 실행</strong>대조를 마친 데이터는 아직 검증 DB에만 있었습니다. Mage AI로 덤프 파일을 내보내 운영 DB에 불러온 뒤 대상 센터에 연결해야 이관이 끝났습니다.</figcaption>
 <a href="/jeonneungit/case-crm/legacy-mage.png" target="_blank" rel="noopener" aria-label="Mage AI 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-mage.png" width="1950" height="1178" alt="Mage AI의 export_dump_file과 load_dump_file 실행 완료 및 고객 3건, 담당자 연결 3건, 메모 1건 조회 결과"><span>크게 보기 ↗</span></a>
 <a class="legacy-config" href="/jeonneungit/case-crm/legacy-mage-config.png" target="_blank" rel="noopener"><span>원본 파이프라인 설정 발췌 ↗</span></a>
 </figure>
 </fieldset>
-<p>비상연락망을 어느 메모에 넣을지는 엑셀을 편집할 때 정했지만, 그 메모가 해당 고객에게 연결됐는지는 DB에 올린 뒤에야 확인할 수 있었습니다. <strong>한 고객의 메모가 빠지면 작업 테이블을 비우고 전체 고객 데이터를 다시 올려야 했습니다.</strong> 엑셀 수정부터 CSV 변환, 적재 후 SQL 보정까지 같은 작업을 반복했습니다.</p>
+<div class="crm-branches">
+<p><strong>06 → 01　누락 발견</strong>원본 수정부터 CSV 재생성, 작업 테이블 초기화, 전체 재적재와 SQL 보정까지 반복</p>
+<p><strong>06 → 07　대조 완료</strong>검증 DB에서 운영 DB로 전송 후 센터 연결</p>
+</div></div></div>
 <details id="crm-old-sheet"><summary>MindCRM 변환 전후 비교 · 가상 데이터</summary>
 <img class="crm-sheet" src="/jeonneungit/case-crm/legacy-excel-replay.png" width="1248" height="520" alt="가상 고객 두 명의 회원ID, 성명, 유입 경로를 고객번호, 고객명, 내원경로로 변경하고 지인소개를 소개로 바꾼 예시">
 </details>
@@ -110,7 +103,7 @@
 <p>그래서 센터마다 달라지는 결정과 반복해서 쓸 수 있는 규칙을 분리하고, 그 결정대로 값이 옮겨졌는지 DB에 쓰기 전에 확인할 수 있도록 이관 절차를 바꿨습니다.</p>
 </section>
 <section class="story-step" id="crm-patterns" data-short="추상화">
-<h2>5개 이관 패턴의 공통 판단 4가지</h2>
+<h2>5개 이관 패턴의 공통 판단 추상화</h2>
 <p>이관 요청을 범위별로 나누니 다섯 패턴이 나왔습니다. 고객만 옮기거나 고객과 일정을 함께 옮겼고, 여기에 상담과 수납 중 하나 또는 둘 다를 추가하기도 했습니다.</p>
 <details id="crm-request-types"><summary>이관 범위별 연결 기준</summary>
 <div class="story-scroll narrow-evidence crm-patterns"><table aria-labelledby="crm-migration-types-title">
@@ -133,8 +126,17 @@
 <tr><th scope="row">원본 보존</th><td>고객 메모</td><td>예약 특이사항</td><td>수납 메모</td></tr>
 </tbody></table></div>
 <p>기존 Python 코드는 ‘내원경로’ 열에서 ‘지인 소개’와 ‘소개’를 읽으면 서로 다른 ID를 만들었습니다. 두 값을 한 항목으로 묶는 센터라면 변환 전에 엑셀부터 고쳐야 했습니다.</p>
-<p>저는 센터별 변환 코드에 섞여 있던 네 가지 판단을 이관 단계로 나눴습니다. 각 단계에 <strong>다음 단계로 넘어갈 조건</strong>을 두고, 조건을 충족하지 못하면 그 이유를 기록했습니다. 예를 들어 열마다 처리 방법과 승인 여부를 기록하고, 미결정 열이 하나라도 있으면 미리보기를 막았습니다.</p>
-<p>이렇게 승인한 열 매핑은 같은 양식에서 다시 씁니다. ‘내원경로’를 유입 경로로 읽는 규칙은 그대로 두고, 새 값이 등장할 때만 센터에 분류를 요청합니다. 센터는 ‘지인 소개’를 기존 ‘소개’에 합치거나 별도 항목으로 남길 수 있습니다.</p>
+<div id="crm-decision-memory"><span aria-hidden="true" class="story-alias" id="crm-example-llm"></span><span aria-hidden="true" class="story-alias" id="llm"></span><span aria-hidden="true" class="story-alias" id="crm-judgment-stages"></span><span aria-hidden="true" class="story-alias" id="crm-example-approval"></span><span aria-hidden="true" class="story-alias" id="crm-code-rules"></span><span aria-hidden="true" class="story-alias" id="crm-code-llm"></span><span aria-hidden="true" class="story-alias" id="workflow"></span><span aria-hidden="true" class="story-alias" id="crm-stage-design"></span>
+<p class="crm-kind"><strong>기능 브랜치 구현 · 규칙 우선 적용과 예외 승인</strong></p>
+<p>저는 <strong>열의 의미를 찾는 일과 센터의 업무 기준을 정하는 일</strong>을 나눴습니다. 같은 양식에서 ‘내원경로’를 유입 경로로 읽는 규칙은 다시 쓸 수 있습니다. 처음 보는 ‘지인 소개’를 기존 ‘소개’에 합칠지는 센터에서 결정해야 합니다.</p>
+<div class="story-scroll narrow-evidence crm-grid"><table aria-label="규칙 적용과 승인 권한">
+<thead><tr><th scope="col">처리 주체</th><th scope="col">판단 범위</th></tr></thead>
+<tbody>
+<tr><th scope="row">규칙</th><td>기존 매핑과 CRM별 규칙을 먼저 적용합니다. 모든 열이 정해지면 LLM을 호출하지 않습니다.</td></tr>
+<tr><th scope="row">LLM</th><td>미결정 열의 마스킹한 예시로 후보와 근거를 제안합니다. 이미 정한 열이나 대상 필드를 덮어쓰는 제안은 걸러냅니다.</td></tr>
+<tr><th scope="row">담당자</th><td>분류 통합, 고객 병합, 원문 보존·제외처럼 데이터의 의미가 달라지는 선택을 승인합니다.</td></tr>
+</tbody></table></div>
+</div>
 </section>
 <section class="story-step" id="crm-common" data-short="고객 식별">
 <h2>일정·상담·수납 연결 전 고객 식별</h2>
@@ -148,122 +150,53 @@
 <tr><th scope="row"><a href="#crm-reference">참조 연결</a></th><td>대상 센터에 등록된 담당자만 고객에게 연결합니다.</td></tr>
 <tr><th scope="row"><a href="#crm-appendix">원본 보존</a></th><td>전용 필드가 없는 열은 메모로 남길지 제외할지 담당자가 확정합니다.</td></tr>
 </tbody></table></div>
-<details id="crm-relations" class="story-proof"><summary>고객 ID와 하위 기록의 연결 순서</summary>
-<span aria-hidden="true" class="story-alias" id="crm-migration-details"></span><span aria-hidden="true" class="story-alias" id="crm-migration-types"></span><span aria-hidden="true" class="story-alias" id="crm-data-dependencies"></span>
-<figure class="crm-schema-figure">
-    <ol class="crm-schema-flow" aria-label="오늘상담 이관 의존 순서">
-      <li><strong>User + Center</strong><span>UserToCenter<br>센터 기준정보</span></li>
-      <li data-scope="production"><strong>Client</strong><span>Phone · 담당자 관계<br>태그 · 고객 메모</span></li>
-      <li><strong>Schedule</strong><span>고객 UUID<br>담당자·작성자 소속</span></li>
-      <li><strong>Counsel</strong><span>고객 UUID<br>연결된 일정이 있으면 일정 UUID</span></li>
-      <li><strong>Invoice → Payment</strong><span>고객 UUID와 선택적 일정 UUID<br>결제 기록은 수납 ID 참조</span></li>
-    </ol>
-    <div class="crm-memo-band">
-      <strong>Memo</strong>
-      <div><code>entityType: MemoEntityType</code><span aria-hidden="true"> + </span><code>entityId</code></div>
-      <span class="crm-memo-types">예 · CLIENT · CLIENT_SCHEDULE · COUNSEL · INVOICE</span>
-    </div>
-    <figcaption>상담·수납은 고객을 참조하고, 연결할 일정이 있을 때 일정 UUID를 기록합니다. 메모는 유형과 대상 UUID로 귀속합니다. <a href="#schema">상세 스키마</a></figcaption>
-  </figure>
-<details class="story-proof" id="schema"><summary>일정·상담·수납의 고객 ID 참조</summary><div class="schema-dag" role="img" aria-label="공통 polymorphic Memo와 Center 기준 정보에서 Client 종속 테이블, Schedule과 Counsel, Invoice와 Payment 순서로 내려가는 오늘상담 데이터베이스 의존성">
-            <div class="memo-rail">
-              <div class="memo-rail-label">공통 축<br>대상 유형별 메모 연결</div>
-              <div class="memo-rail-body"><strong>Memo</strong><code>entityId + entityType: MemoEntityType</code><span>CLIENT</span><span>CLIENT_SCHEDULE</span><span>CENTER_SCHEDULE</span><span>COUNSEL</span><span>INVOICE</span><span>EXPENSE</span><span>PHONE_RECORD</span><span>NOTE</span></div>
-            </div>
-            <div class="dag-layer"><div class="dag-label">0단계<br>센터 기준 정보</div><div class="dag-nodes"><span class="dag-node">Center</span><span class="dag-node">UserToCenter</span><span class="dag-node">ClientLevel</span><span class="dag-node">ClientType</span><span class="dag-node">ClientSource</span><span class="dag-node">PhoneType</span><span class="dag-node">MemoType</span><span class="dag-node">Tag</span><span class="dag-node">ClientConnectionType</span></div></div>
-            <div class="dag-arrow" aria-hidden="true"></div>
-            <div class="dag-layer complete"><div class="dag-label">1단계<br>고객 · 완료</div><div class="dag-nodes"><span class="dag-node primary">Client</span><span class="dag-node">referrer → Client</span><span class="dag-node">centerId</span><span class="dag-node">level / type / source FK</span></div></div>
-            <div class="dag-arrow" aria-hidden="true"></div>
-            <div class="dag-layer complete"><div class="dag-label">2단계<br>고객 종속 기록 · 완료</div><div class="dag-nodes"><span class="dag-node primary">Phone</span><span class="dag-node primary">ClientToCounselor</span><span class="dag-node primary">ClientToTag</span><span class="dag-node primary">ClientConnection</span><span class="dag-node primary">Memo[CLIENT]</span></div></div>
-            <div class="dag-arrow" aria-hidden="true"></div>
-            <div class="dag-layer next"><div class="dag-label">3단계<br>일정·상담</div><div class="dag-nodes"><span class="dag-node future">Schedule</span><span class="dag-inline-arrow">↔</span><span class="dag-node bridge">ScheduleToCounsel</span><span class="dag-inline-arrow">↔</span><span class="dag-node future">Counsel</span><span class="dag-node bridge">CounselSubject</span><span class="dag-node bridge">ScheduleToCounselSubject</span><span class="dag-node bridge">CounselToCounselSubject</span><span class="dag-node future">Memo[CLIENT_SCHEDULE / COUNSEL]</span></div></div>
-            <div class="dag-arrow" aria-hidden="true"></div>
-            <div class="dag-layer last"><div class="dag-label">4단계<br>수납·결제</div><div class="dag-nodes"><span class="dag-node future">Invoice</span><span class="dag-inline-arrow">→</span><span class="dag-node future">Payment</span><span class="dag-node bridge">ScheduleToInvoice</span><span class="dag-node bridge">InvoiceToCounselSubject</span><span class="dag-node future">Memo[INVOICE]</span></div></div>
-          </div><div class="boundary-note"><code>memoTypeId</code>는 센터의 메모 종류를 참조합니다. <code>Memo.entityId</code>는 유형에 따라 대상 테이블이 달라지므로, 도메인 어댑터와 적재 후 검증에서 고아 레코드를 검사합니다.</div></details>
-
-</details>
-</section>
-<section class="story-step" id="crm-before-upload" data-short="사전 검증">
-<h2>적재 전 검증으로 오류 행만 수정</h2>
-<p>엑셀에 담당자 이름이 있어도 그 사람이 이관할 센터에 등록돼 있는지는 알 수 없습니다. 기존에는 별도 DB에 올린 뒤 고객과 담당자를 대조했습니다. 검증용 센터와 운영 센터의 ID가 달라 최종 전송 때 어느 센터에 연결할지도 다시 확인해야 했습니다.</p>
-<p>그래서 <a href="/jeonneungit/case-demo/">데모 센터 생성 기능</a>으로 운영 DB에 이관할 센터를 먼저 만들었습니다. 담당자와 메모 유형을 미리 준비하자 <strong>고객을 저장하기 전에 담당자가 그 센터에 속하는지, 메모를 어느 유형에 저장할지 확인</strong>할 수 있었습니다.</p>
-<p>이때 여러 행에 영향을 주는 매핑 오류와 한 행의 입력 오류를 구분했습니다. 133행짜리 파일에서 비상연락망이 원본에는 25건, <a href="#crm-appendix">미리보기에는 24건</a>이었습니다. 11행에서 비상연락망과 주 호소문제가 같은 메모 칸을 썼습니다. 두 열의 저장 위치를 나눠 미리보기를 다시 만들자 25건이 모두 남았습니다.</p>
-<p>반면 생년월일 한 건이 잘못되면 배치 API의 <code>Validate</code>가 배치 안에서 해당 행의 위치와 필드를 알려줍니다. 그 값만 고쳐 재검증한 뒤 <code>Upload</code>에 <a href="#crm-batch-reuse">검증을 통과한 입력을 그대로 전달</a>했습니다. 한 건 때문에 작업 테이블을 비우고 전체 파일을 다시 올릴 필요가 없어졌습니다.</p>
-</section>
-<section class="story-step" id="crm-operating-result" data-short="3분 이내">
-<span aria-hidden="true" class="story-alias" id="crm-product"></span><span aria-hidden="true" class="story-alias" id="crm-product-tab"></span><span aria-hidden="true" class="story-alias" id="result"></span><span aria-hidden="true" class="story-alias" id="crm-current-spec"></span><span aria-hidden="true" class="story-alias" id="crm-measurement-title"></span>
-<h2>반복 이관 3시간 이상 → 3분 이내</h2>
-<p>같은 CRM에서 같은 양식의 고객 파일을 다시 받으면 이전에 승인한 열 매핑을 그대로 썼습니다. 담당자는 배치 API의 검증 결과를 보고 <strong>오류가 난 몇 행만 고쳐 재검증</strong>했습니다. 검증을 통과한 데이터를 대상 센터에 바로 저장하므로 마지막 업로드로 이관이 끝났습니다.</p>
-<figure class="response-path">
-<figcaption>비숙련자의 고객 이관 시간</figcaption>
-<div><strong>3시간 이상</strong><span>엑셀·코드 수정 → CSV 변환 → DB 직접 적재 → SQL 보정·대조 → 최종 전송</span></div>
-<div><strong>3분 이내</strong><span>데모 센터 생성 → 승인 매핑 적용 → <em>Validate</em> → 오류 행 수정·재검증 → <em>Upload</em></span></div>
-</figure>
-<p>승인된 매핑을 재사용한 경우, 비숙련자도 <strong>데모 센터 생성부터 최종 업로드까지 3분 안에</strong> 고객 이관을 마쳤습니다. 새 양식의 매핑을 처음 정하는 작업과 일정·상담·수납 이관은 비교에서 제외했습니다.</p>
-<details id="crm-coverage"><summary>고객 배치 API 적용 범위</summary>
-<div class="story-scroll narrow-evidence crm-scope"><table aria-label="고객 이관 기능의 적용 범위">
-<thead><tr><th scope="col">구분</th><th scope="col">기능</th></tr></thead>
+<p>한 열이 미정이라고 앞서 내린 결정을 모두 버릴 필요는 없습니다. 반대로 두 열을 확정해도 나머지 한 열의 값이 사라질 수 있습니다. 그래서 <strong>열별 결정과 실행 단계의 상태를 따로 기록</strong>했습니다.</p>
+<div class="story-scroll narrow-evidence crm-grid"><table aria-label="열 결정과 실행 상태의 차이">
+<thead><tr><th scope="col">기록 단위</th><th scope="col">특이사항만 미정인 고객 파일</th></tr></thead>
 <tbody>
-<tr><th scope="row">운영 적용</th><td>고객(Client) 데이터 미리보기, 검증, 일괄 적재</td></tr>
-<tr><th scope="row">API 구현</th><td>엑셀 열 해석, 기존 매핑 참조, LLM 후보 제안과 담당자 승인</td></tr>
-<tr><th scope="row">후속 설계</th><td>새 승인본 자동 저장, 담당자용 화면, 일정·상담·수납 배치로 확장</td></tr>
+<tr><th scope="row">열별 결정</th><td>세 열 중 두 열은 대상 필드와 처리 근거를 유지합니다. 남은 ‘특이사항’만 검토 대상으로 표시합니다.</td></tr>
+<tr><th scope="row">실행 단계</th><td>원본 보존 단계에서 미리보기를 차단합니다. 담당자가 특이사항을 메모로 남기거나 제외한다고 승인하면 다음 단계로 넘어갑니다.</td></tr>
 </tbody></table></div>
-<details id="crm-batch-limits" class="story-proof"><summary>후속 설계 · 선행 ID와 적재 목표</summary>
-<span aria-hidden="true" class="story-alias" id="crm-scale-architecture"></span><span aria-hidden="true" class="story-alias" id="crm-extension-diagram"></span><span aria-hidden="true" class="story-alias" id="crm-domain-extension"></span><span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="crm-scale-design"></span>
-<p id="crm-scale-slo-scope">일정·상담·수납까지 이관하려면 각 단계에서 참조할 ID를 먼저 확정해야 합니다. 아래 처리 시간은 규모별로 세운 설계 목표입니다.</p>
-<div class="story-scroll" tabindex="0"><table class="crm-combinations crm-extension-table" aria-label="후속 배치 API별 의존 데이터와 메모 귀속">
-      <thead><tr><th scope="col">배치 API</th><th scope="col">선행 ID와 종속 테이블</th><th scope="col">메모 귀속</th></tr></thead>
-      <tbody>
-        <tr>
-          <th scope="row">Schedule</th>
-          <td><code>clientId</code>와 담당자·작성자의 <code>UserToCenter</code> ID를 확인합니다. 시간·상태를 검증한 일정에서 <code>scheduleId</code>를 남깁니다.</td>
-          <td><code>CLIENT_SCHEDULE</code><br>대상은 일정 UUID</td>
-        </tr>
-        <tr>
-          <th scope="row">Counsel</th>
-          <td><code>clientId</code>로 상담을 만들고, 원본에 일정 참조가 있으면 <code>ScheduleToCounsel</code>을 함께 씁니다.</td>
-          <td><code>COUNSEL</code><br>대상은 상담 UUID</td>
-        </tr>
-        <tr>
-          <th scope="row">Invoice</th>
-          <td><code>clientId</code>로 수납 내역을 만들고, 연결할 일정은 <code>ScheduleToInvoice</code>에 기록합니다. 결제에 넘길 <code>invoiceId</code>를 남깁니다.</td>
-          <td><code>INVOICE</code><br>대상은 수납 UUID</td>
-        </tr>
-        <tr>
-          <th scope="row">Payment</th>
-          <td><code>invoiceId</code>와 <code>clientId</code>를 함께 확인합니다. 원본 수납·환불액을 대사해 과거 결제 기록으로 적재합니다.</td>
-          <td>결제 메모는 원본 결제 키를 붙여 해당 수납 건의 <code>INVOICE</code> 메모로 남깁니다.</td>
-        </tr>
-      </tbody>
-    </table></div>
-<div class="story-scroll" tabindex="0"><table class="crm-combinations crm-scale-table" id="crm-scale-slo" aria-describedby="crm-scale-slo-scope">
-    <caption>적재 시간 목표(SLO)와 규모별 설계</caption>
-    <thead><tr><th scope="col">대상 행과 완료 시간</th><th scope="col">목표를 맞추기 위한 처리 구조</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row"><span>50만 행</span><strong>120초 이내</strong><small>약 4,200행/초</small></th>
-        <td><strong>비동기 청크 적재</strong> · API는 접수 후 응답합니다. 워커가 승인 파일을 나눠 읽고, 고객별 쓰기를 여러 행의 일괄 쓰기로 묶어 대상 데이터와 완료 기록을 청크 단위로 커밋합니다.</td>
-      </tr>
-      <tr>
-        <th scope="row"><span>500만 행</span><strong>600초 이내</strong><small>약 8,300행/초</small></th>
-        <td><strong>작업 분할과 병렬 쓰기</strong> · 센터·엔티티·키 범위로 파일과 작업을 나눕니다. 부모 UUID를 먼저 확정하고 쓰기가 겹치지 않는 청크만 병렬 처리합니다. 같은 센터 행의 갱신은 순서를 보장합니다.</td>
-      </tr>
-      <tr>
-        <th scope="row"><span>5,000만 행</span><strong>3,600초 이내</strong><small>약 13,900행/초</small></th>
-        <td><strong>중간 테이블과 SQL 일괄 반영</strong> · 분할 파일을 중간 테이블에 일괄 적재합니다. 부모 UUID를 SQL로 조인하고, 대상 테이블에는 키 범위별 짧은 트랜잭션으로 반영한 뒤 행 수와 수납 합계를 대사합니다.</td>
-      </tr>
-    </tbody>
-  </table></div>
-</details>
-</details>
-<a class="case-continue" href="#integrity">다음 · 고객 계층의 단계별 제약 →</a>
-</section>
-</div>
-
-<div class="case-panel case-prose story-flow" id="integrity" aria-labelledby="tab-integrity">
-<section class="story-step" id="crm-interpretation" data-short="표본 추출">
+<details class="crm-reading-details" id="reading-detail-12">
+    <summary>실행 7단계와 승인 전 미리보기 차단</summary>
+<p><code>columnDecisionScan</code>에 원본 열, 처리 방식, 대상 필드, 함께 묶을 열과 판단 근거를 둡니다. 열마다 직접 연결·정규화·결합·제외·검토 필요를 구분합니다.</p>
+<p><code>runId</code>별로 준비·진행·완료·차단 상태와 차단 사유, 승인 필요 여부를 관리합니다. 응답을 만든 단계(<code>currentTask</code>)와 저장된 다음 단계(<code>persistedCurrentTask</code>)가 다르면 저장된 단계를 기준으로 다음 호출을 검사합니다.</p>
+<div class="story-scroll narrow-evidence crm-grid"><table aria-label="실행 단계별 전이 조건">
+<thead><tr><th scope="col">실행 단계</th><th scope="col">다음 단계로 넘어갈 조건</th></tr></thead>
+<tbody>
+<tr><th scope="row">열 해석</th><td>빈 열을 가려내고 값이 있는 열마다 처리할 단계를 지정합니다.</td></tr>
+<tr><th scope="row">고객 식별</th><td>고객번호 충돌과 중복 후보를 해소합니다.</td></tr>
+<tr><th scope="row">참조 연결</th><td>담당자의 센터 소속과 필요한 분류 기준을 확인합니다.</td></tr>
+<tr><th scope="row">원본 보존</th><td>미결정 열과 승인 대기 항목이 없어야 미리보기를 허용합니다.</td></tr>
+<tr><th scope="row">미리보기</th><td>고객별 요청을 조립하고 원본과 비교해 누락을 확인합니다.</td></tr>
+<tr><th scope="row">검증</th><td>오류가 난 행과 필드를 수정하고 검증을 통과한 입력을 고정합니다.</td></tr>
+<tr><th scope="row">실행</th><td>같은 입력을 재검사한 뒤 고객별로 커밋하고 성공 수와 실패 행을 반환합니다.</td></tr>
+</tbody></table></div>
+<div class="crm-gate-example" id="crm-gate-example" hidden>
+    <strong>마지막 열 승인 · 가상 데이터</strong>
+    <div class="crm-gate-summary">
+      <p id="crm-gate-status" role="status"><strong>보존 단계 · 차단</strong><span>처리 2 / 3 · 미결정 1개 · 특이사항</span></p>
+      <button type="button" id="crm-gate-preview" disabled>미리보기 만들기</button>
+    </div>
+    <form id="crm-gate-form">
+      <label for="crm-gate-choice">특이사항 처리</label>
+      <select id="crm-gate-choice" required>
+        <option value="">처리 옵션 선택</option>
+        <option value="memo">메모 결합</option>
+        <option value="discard">컬럼 제외</option>
+      </select>
+      <label class="crm-gate-confirm" id="crm-gate-confirm" hidden>
+        <input type="checkbox" required>
+        <span></span>
+      </label>
+      <button type="submit" disabled>컬럼 결정 확정</button>
+    </form>
+    <p class="crm-gate-output" id="crm-gate-output" role="status" hidden></p>
+    <button class="crm-gate-reset" type="button" id="crm-gate-reset" hidden>예시 초기화</button>
+  </div>
+  </details>
+<details class="story-proof" id="crm-interpretation"><summary>빈칸 제외 후 최대 5건 추출</summary>
 <span aria-hidden="true" class="story-alias" id="crm-source-volumes"></span><span aria-hidden="true" class="story-alias" id="crm-excel-evidence"></span><span aria-hidden="true" class="story-alias" id="field"></span><span aria-hidden="true" class="story-alias" id="crm-profile-result"></span><span aria-hidden="true" class="story-alias" id="crm-profile-example-title"></span><span aria-hidden="true" class="story-alias" id="crm-profile-example"></span><span aria-hidden="true" class="story-alias" id="crm-column-trace"></span><span aria-hidden="true" class="story-alias" id="quality"></span><span aria-hidden="true" class="story-alias" id="crm-worksheet-caption"></span>
-<h2>빈칸 제외 후 최대 5건 추출</h2>
 <p>133행짜리 고객 파일에서 비상연락망은 엑셀 11행에 처음 등장했습니다. 맨 위 데이터 다섯 행만 봤다면 빈 열로 판단했을 겁니다. 열 전체를 세어 보니 25건이 있었습니다.</p>
 <p>그래서 열마다 값이 있는 셀을 모두 세고, <strong>빈칸을 건너뛰며 최대 다섯 개의 예시</strong>를 뽑았습니다. 비상연락망처럼 드문 값도 담당자가 실제 형식을 보고 처리할 수 있게 했습니다.</p>
 <div><details class="story-proof" id="crm-integrity"><summary>빈 셀 제외와 대표값 추출 코드</summary>
@@ -291,13 +224,9 @@ columns.push({
   isEmpty: nonNullCount === 0,
   nonNullRatio: totalCount &gt; 0 ? nonNullCount / totalCount : 0,
 });</code></pre></div></details></div>
-<div id="crm-decision-memory"><span aria-hidden="true" class="story-alias" id="crm-example-llm"></span><span aria-hidden="true" class="story-alias" id="llm"></span><span aria-hidden="true" class="story-alias" id="crm-judgment-stages"></span><span aria-hidden="true" class="story-alias" id="crm-example-approval"></span><span aria-hidden="true" class="story-alias" id="crm-code-rules"></span><span aria-hidden="true" class="story-alias" id="crm-code-llm"></span><span aria-hidden="true" class="story-alias" id="workflow"></span><span aria-hidden="true" class="story-alias" id="crm-stage-design"></span>
-<p>열을 연결할 때는 CRM별 규칙을 먼저 적용하고 과거 승인 사례를 참고했습니다. 규칙으로 모든 열이 정해지면 LLM을 호출하지 않습니다. 남은 열에만 마스킹한 예시를 보내 후보를 받고, 이미 연결한 열이나 대상 필드를 바꾸려는 제안은 걸러냈습니다.</p>
-</div>
-</section>
-<section class="story-step" id="crm-identity" data-short="병합 보류">
+</details>
+<details class="story-proof" id="crm-identity"><summary>고객번호 충돌 시 자동 병합 보류</summary>
 
-<h2>고객번호 충돌 시 자동 병합 보류</h2>
 <p>다른 고객 파일에서는 13,202행 중 4,379행에 고객번호가 없었습니다. 이름과 휴대폰을 대신 쓸 수 있을지 확인하려고 고객번호가 있는 행부터 대조했습니다.</p>
 <div class="story-scroll" tabindex="0"><table class="crm-judgment-evidence" id="crm-customer-example">
     <caption>고객번호 충돌 사례 · 값 마스킹</caption>
@@ -308,16 +237,14 @@ columns.push({
     </tbody>
   </table></div>
 <p>이름과 휴대폰이 모두 같은데 고객번호가 다른 조합이 14개였습니다. 두 행을 합치면 서로 다른 사람의 상담과 수납 기록이 섞일 수 있습니다. <strong>고객번호가 충돌하면 이름과 휴대폰이 일치해도 자동으로 합치지 않고</strong> 담당자가 원본을 대조하도록 했습니다.</p>
-</section>
-<section class="story-step" id="crm-reference" data-short="참조 검증">
+</details>
+<details class="story-proof" id="crm-reference"><summary>센터 미등록 담당자 연결 차단</summary>
 
-<h2>센터 미등록 담당자 연결 차단</h2>
 <p>고객을 구분해도 담당자 이름만으로 어느 센터의 직원을 연결할지 알 수 없습니다. 데모 센터를 만들 때 기준 데이터를 준비하고, 배치 API에서 해당 센터에 소속된 담당자를 조회했습니다. 등록되지 않은 담당자라면 해당 행의 담당자 필드에 오류를 반환합니다.</p>
 <p>열 매핑만으로 확정할 수 없는 값도 있습니다. ‘내원경로’가 유입 경로라는 점은 같지만 ‘지인 소개’를 어느 항목에 포함할지는 센터가 정합니다. 이처럼 <strong>다시 쓸 수 있는 열 매핑과 센터에서 확인할 값을 분리했습니다.</strong></p>
-</section>
-<section class="story-step" id="crm-appendix" data-short="메모 분리">
+</details>
+<details class="story-proof" id="crm-appendix"><summary>메모 칸 분리로 누락 1건 복원</summary>
 <span aria-hidden="true" class="story-alias" id="crm-preservation"></span><span aria-hidden="true" class="story-alias" id="crm-dedicated-memo"></span><span aria-hidden="true" class="story-alias" id="reading-step-9"></span><span aria-hidden="true" class="story-alias" id="crm-emergency-memory-json"></span><span aria-hidden="true" class="story-alias" id="crm-emergency-memory-title"></span><span aria-hidden="true" class="story-alias" id="crm-emergency-memory"></span>
-<h2>메모 칸 분리로 누락 1건 복원</h2>
 <p>앞서 비상연락망이 25건이던 파일에서 ‘주 호소문제’까지 메모로 옮기자 미리보기에 24건만 남았습니다. 같은 원본으로 두 열의 저장 위치만 바꿔 결과를 대조했습니다.</p>
 <div class="story-scroll narrow-evidence crm-counts">
 <table aria-label="같은 원본 133행의 매핑별 미리보기 결과">
@@ -480,55 +407,395 @@ columns.push({
         </table>
       </div>
     </details>
-<p>두 열의 저장 위치를 정한 뒤에도 담당자가 승인하지 않은 열이 남을 수 있습니다. 각 열에 필드 연결, 원문 보존, 제외 중 어떤 결정을 내렸는지 기록하고 <strong>미결정 또는 승인 대기 중인 열이 하나라도 있으면 미리보기를 막았습니다.</strong></p>
-<details class="crm-reading-details" id="reading-detail-12">
-    <summary>승인 전 미리보기 차단 · 가상 데이터</summary>
-  <dl class="crm-design-tracks">
-    <div><dt>컬럼별 결정 · <code>columnDecisionScan</code></dt><dd>컬럼별 매핑·보존·제외와 승인 상태를 기록하고 전체·확정·미결정 수를 셉니다. 새 제안은 미결정 컬럼에만 합칩니다.</dd></div>
-    <div><dt>단계별 상태 머신 · <code>runId</code></dt><dd>현재 단계·진행 상태·차단 사유를 기록해 API 호출 순서를 강제합니다. 식별 충돌과 참조 오류는 해당 단계에서, 검증 중 값 오류는 해당 행·필드에서 수정합니다.</dd></div>
-  </dl>
-  <figure class="crm-state-figure" aria-label="해석 이후 판단에서 적재까지의 상태 전이">
-    <ol class="crm-after-flow">
-      <li><code>identity</code><strong>행 식별</strong><span>식별 키 충돌은 보류</span></li>
-      <li><code>reference-resolution</code><strong>참조 연결</strong><span>대상 기준값 확인</span></li>
-      <li><code>preservation</code><strong>원본 보존</strong><span>미결정·승인 대기 차단</span></li>
-      <li><code>preview → validate</code><strong>미리보기·검증</strong><span>확정 요청 조립 → 오류 위치 반환</span></li>
+</details>
+<details id="crm-relations" class="story-proof"><summary>고객 ID와 하위 기록의 연결 순서</summary>
+<span aria-hidden="true" class="story-alias" id="crm-migration-details"></span><span aria-hidden="true" class="story-alias" id="crm-migration-types"></span><span aria-hidden="true" class="story-alias" id="crm-data-dependencies"></span>
+<figure class="crm-schema-figure">
+    <ol class="crm-schema-flow" aria-label="오늘상담 이관 의존 순서">
+      <li><strong>User + Center</strong><span>UserToCenter<br>센터 기준정보</span></li>
+      <li data-scope="production"><strong>Client</strong><span>Phone · 담당자 관계<br>태그 · 고객 메모</span></li>
+      <li><strong>Schedule</strong><span>고객 UUID<br>담당자·작성자 소속</span></li>
+      <li><strong>Counsel</strong><span>고객 UUID<br>연결된 일정이 있으면 일정 UUID</span></li>
+      <li><strong>Invoice → Payment</strong><span>고객 UUID와 선택적 일정 UUID<br>결제 기록은 수납 ID 참조</span></li>
     </ol>
-  </figure>
-  <div class="crm-gate-example" id="crm-gate-example" hidden>
-    <strong>마지막 컬럼 확정 후 미리보기</strong>
-    <div class="crm-gate-summary">
-      <p id="crm-gate-status" role="status"><strong>보존 단계 · 차단</strong><span>처리 2 / 3 · 미결정 1개 · 특이사항</span></p>
-      <button type="button" id="crm-gate-preview" disabled>미리보기 만들기</button>
+    <div class="crm-memo-band">
+      <strong>Memo</strong>
+      <div><code>entityType: MemoEntityType</code><span aria-hidden="true"> + </span><code>entityId</code></div>
+      <span class="crm-memo-types">예 · CLIENT · CLIENT_SCHEDULE · COUNSEL · INVOICE</span>
     </div>
-    <form id="crm-gate-form">
-      <label for="crm-gate-choice">특이사항 처리</label>
-      <select id="crm-gate-choice" required>
-        <option value="">처리 옵션 선택</option>
-        <option value="memo">메모 결합</option>
-        <option value="discard">컬럼 제외</option>
-      </select>
-      <label class="crm-gate-confirm" id="crm-gate-confirm" hidden>
-        <input type="checkbox" required>
-        <span></span>
-      </label>
-      <button type="submit" disabled>컬럼 결정 확정</button>
-    </form>
-    <p class="crm-gate-output" id="crm-gate-output" role="status" hidden></p>
-    <button class="crm-gate-reset" type="button" id="crm-gate-reset" hidden>예시 초기화</button>
-  </div>
-  </details>
+    <figcaption>상담·수납은 고객을 참조하고, 연결할 일정이 있을 때 일정 UUID를 기록합니다. 메모는 유형과 대상 UUID로 귀속합니다. <a href="#schema">상세 스키마</a></figcaption>
+  </figure>
+<details class="story-proof" id="schema"><summary>일정·상담·수납의 고객 ID 참조</summary><div class="schema-dag" role="img" aria-label="공통 polymorphic Memo와 Center 기준 정보에서 Client 종속 테이블, Schedule과 Counsel, Invoice와 Payment 순서로 내려가는 오늘상담 데이터베이스 의존성">
+            <div class="memo-rail">
+              <div class="memo-rail-label">공통 축<br>대상 유형별 메모 연결</div>
+              <div class="memo-rail-body"><strong>Memo</strong><code>entityId + entityType: MemoEntityType</code><span>CLIENT</span><span>CLIENT_SCHEDULE</span><span>CENTER_SCHEDULE</span><span>COUNSEL</span><span>INVOICE</span><span>EXPENSE</span><span>PHONE_RECORD</span><span>NOTE</span></div>
+            </div>
+            <div class="dag-layer"><div class="dag-label">0단계<br>센터 기준 정보</div><div class="dag-nodes"><span class="dag-node">Center</span><span class="dag-node">UserToCenter</span><span class="dag-node">ClientLevel</span><span class="dag-node">ClientType</span><span class="dag-node">ClientSource</span><span class="dag-node">PhoneType</span><span class="dag-node">MemoType</span><span class="dag-node">Tag</span><span class="dag-node">ClientConnectionType</span></div></div>
+            <div class="dag-arrow" aria-hidden="true"></div>
+            <div class="dag-layer complete"><div class="dag-label">1단계<br>고객 · 완료</div><div class="dag-nodes"><span class="dag-node primary">Client</span><span class="dag-node">referrer → Client</span><span class="dag-node">centerId</span><span class="dag-node">level / type / source FK</span></div></div>
+            <div class="dag-arrow" aria-hidden="true"></div>
+            <div class="dag-layer complete"><div class="dag-label">2단계<br>고객 종속 기록 · 완료</div><div class="dag-nodes"><span class="dag-node primary">Phone</span><span class="dag-node primary">ClientToCounselor</span><span class="dag-node primary">ClientToTag</span><span class="dag-node primary">ClientConnection</span><span class="dag-node primary">Memo[CLIENT]</span></div></div>
+            <div class="dag-arrow" aria-hidden="true"></div>
+            <div class="dag-layer next"><div class="dag-label">3단계<br>일정·상담</div><div class="dag-nodes"><span class="dag-node future">Schedule</span><span class="dag-inline-arrow">↔</span><span class="dag-node bridge">ScheduleToCounsel</span><span class="dag-inline-arrow">↔</span><span class="dag-node future">Counsel</span><span class="dag-node bridge">CounselSubject</span><span class="dag-node bridge">ScheduleToCounselSubject</span><span class="dag-node bridge">CounselToCounselSubject</span><span class="dag-node future">Memo[CLIENT_SCHEDULE / COUNSEL]</span></div></div>
+            <div class="dag-arrow" aria-hidden="true"></div>
+            <div class="dag-layer last"><div class="dag-label">4단계<br>수납·결제</div><div class="dag-nodes"><span class="dag-node future">Invoice</span><span class="dag-inline-arrow">→</span><span class="dag-node future">Payment</span><span class="dag-node bridge">ScheduleToInvoice</span><span class="dag-node bridge">InvoiceToCounselSubject</span><span class="dag-node future">Memo[INVOICE]</span></div></div>
+          </div><div class="boundary-note"><code>memoTypeId</code>는 센터의 메모 종류를 참조합니다. <code>Memo.entityId</code>는 유형에 따라 대상 테이블이 달라지므로, 후속 도메인에서는 메모 유형별로 대상이 실제로 존재하는지 추가 검증해야 합니다.</div></details>
+
+</details>
 </section>
-<section class="story-step" id="crm-batch-reuse" data-short="재사용">
-<span aria-hidden="true" class="story-alias" id="crm-error-types-title"></span><span aria-hidden="true" class="story-alias" id="contract"></span><span aria-hidden="true" class="story-alias" id="crm-client-contract"></span>
+<section class="story-step" id="crm-before-upload" data-short="사전 검증">
+<h2>적재 전 검증으로 오류 행만 수정</h2>
+<p>엑셀에 담당자 이름이 있어도 그 사람이 이관할 센터에 등록돼 있는지는 알 수 없습니다. 기존에는 별도 DB에 올린 뒤 고객과 담당자를 대조했습니다. 검증용 센터와 운영 센터의 ID가 달라 최종 전송 때 어느 센터에 연결할지도 다시 확인해야 했습니다.</p>
+<p>그래서 <a href="/jeonneungit/case-demo/">데모 센터 생성 기능</a>으로 운영 DB에 이관할 센터를 먼저 만들었습니다. 담당자와 메모 유형을 미리 준비하자 <strong>고객을 저장하기 전에 담당자가 그 센터에 속하는지, 메모를 어느 유형에 저장할지 확인</strong>할 수 있었습니다.</p>
+<p>이때 여러 행에 영향을 주는 매핑 오류와 한 행의 입력 오류를 구분했습니다. 133행짜리 파일에서 비상연락망이 원본에는 25건, <a href="#crm-appendix">미리보기에는 24건</a>이었습니다. 11행에서 비상연락망과 주 호소문제가 같은 메모 칸을 썼습니다. 두 열의 저장 위치를 나눠 미리보기를 다시 만들자 25건이 모두 남았습니다.</p>
+<p>반면 생년월일 한 건이 잘못되면 배치 API의 <code>Validate</code>가 배치 안에서 해당 행의 위치와 필드를 알려줍니다. 그 값만 고쳐 재검증한 뒤 <code>Upload</code>에 <a href="#crm-batch-reuse">검증을 통과한 입력을 그대로 전달</a>했습니다. 한 건 때문에 작업 테이블을 비우고 전체 파일을 다시 올릴 필요가 없어졌습니다.</p>
+<p><strong>담당자용 화면은 후속 설계입니다.</strong> 가상 예시에서는 지난번에 따로 저장한 두 열이 이번에 같은 메모 칸에 배정됐습니다. ‘주 호소문제’를 원래 칸으로 되돌리면 나머지 열을 다시 승인하지 않고 검증과 적재를 이어갈 수 있습니다.</p>
+<div id="crm-migration-improvements">
+<div id="reading-detail-1">
+<div class="crm-migration-compare">
+    <section class="crm-manager-panel" id="crm-manager-workflow">
+      <strong class="crm-comparison-heading">담당자용 승인 화면 · 후속 설계 예시</strong>
+      <section id="crm-review-example" aria-labelledby="crm-review-title">
+        <header class="app-header">
+          <div>
+            <strong id="crm-review-title">고객 이관 검토</strong>
+            <p class="meta">상담센터 A · 고객정보.xlsx</p>
+          </div>
+          <span class="app-data-label">가상 데이터</span>
+        </header>
+        <div class="review-views" aria-label="이관 예시 선택" role="group">
+          <button type="button" data-review-view="first" aria-controls="crm-first-review" aria-pressed="false">처음 이관</button>
+          <button type="button" data-review-view="repeat" aria-controls="crm-repeat-demo" aria-pressed="true">같은 양식 다시 이관</button>
+        </div>
+        <div class="layout" id="crm-first-review" hidden>
+          <aside>
+            <nav aria-label="이관 검토 단계"><ol id="crm-review-steps"></ol></nav>
+          </aside>
+          <section class="workarea" id="crm-review-workarea" aria-label="현재 검토 항목"><noscript>단계별 예시를 사용하려면 JavaScript를 켜 주세요.</noscript></section>
+        </div>
+        <section class="layout" id="crm-repeat-demo" aria-label="승인 이력 재사용 예시">
+          <aside aria-label="반복 이관 진행 상태">
+            <ol class="repeat-stages">
+              <li class="step" data-repeat-stage="upload"><span>승인 이력 불러오기</span><span class="state"></span></li>
+              <li class="step" data-repeat-stage="reference"><span>센터 메모 유형 확인</span><span class="state"></span></li>
+              <li class="step" data-repeat-stage="preservation"><span>메모 매핑 충돌 검사</span><span class="state"></span></li>
+              <li class="step" data-repeat-stage="preview"><span>미리보기</span><span class="state"></span></li>
+<li class="step" data-repeat-stage="validate"><span>오류 행 검증</span><span class="state"></span></li>
+              <li class="step" data-repeat-stage="execute"><span>최종 적재</span><span class="state"></span></li>
+</ol>
+          </aside>
+          <div class="workarea step-content">
+            <strong>승인 이력으로 다시 이관</strong>
+            <noscript><p>단계별 예시를 사용하려면 JavaScript를 켜 주세요.</p></noscript>
+            <label for="crm-repeat-scenario">확인할 상황</label>
+            <div class="repeat-controls">
+              <select id="crm-repeat-scenario">
+                <option value="ready">전용 메모 유형 있음 · 충돌 없음</option>
+                <option value="missing-type">센터에 비상연락망 전용 메모 유형 없음</option>
+                <option value="slot-conflict" selected>주 호소문제도 memo1에 배정됨</option>
+              </select>
+              <button type="button" class="primary" data-repeat-action="load">고객정보.xlsx 불러오기</button>
+            </div>
+
+            <div class="repeat-evidence step-content" data-repeat-content="history" hidden>
+              <strong>이전 이관에서 승인한 위치</strong>
+              <p class="muted">고객정보.xlsx · 비상연락망 보존 · 133행</p>
+              <dl class="facts">
+                <div><dt>비상연락망</dt><dd>원본 컬럼명과 값 보존 · <code>memo1</code></dd></div>
+                <div><dt>주 호소문제</dt><dd>별도 메모로 보존 · <code>memo2</code></dd></div>
+              </dl>
+            </div>
+
+            <div class="repeat-block step-content" data-repeat-content="reference" hidden>
+              <strong tabindex="-1">참조값 연결에서 차단</strong>
+              <p>대상 센터에 ‘비상연락망’ 메모 유형이 없습니다. 센터의 메모 유형 ID가 있어야 다음 단계로 진행할 수 있습니다.</p>
+              <div class="actions"><button type="button" data-repeat-action="add-type">가상 센터에 유형 추가</button></div>
+            </div>
+
+            <div class="repeat-block step-content" data-repeat-content="preservation" hidden>
+              <strong tabindex="-1">원본 보존에서 차단</strong>
+              <p>이번 파일에서는 두 열이 모두 <code>memo1</code>을 사용합니다. Excel 11행에서는 이대로 진행하면 비상연락망이 빠집니다.</p>
+              <div class="actions"><button type="button" data-repeat-action="restore-slot">주 호소문제를 memo2로 되돌리기</button></div>
+            </div>
+
+            <div class="repeat-evidence step-content" data-repeat-content="ready" hidden>
+              <strong tabindex="-1">미리보기 준비 완료</strong>
+              <p>센터의 전용 메모 유형을 연결했고, 두 메모의 입력 칸이 분리됐습니다.</p>
+            </div>
+
+            <div class="completed step-content" data-repeat-content="result" hidden>
+              <strong tabindex="-1">133행 미리보기</strong>
+              <dl class="facts">
+                <div><dt>비상연락망</dt><dd><strong>25건</strong> · 전용 메모 유형</dd></div>
+                <div><dt>주 호소문제</dt><dd><strong>3건</strong> · 별도 메모 유형</dd></div>
+              </dl>
+              <p>Excel 11행의 두 값도 각각의 메모에 남았습니다.</p>
+              <a href="#crm-all-preview-rows">마스킹한 133행 결과 보기</a>
+            </div>
+<div class="repeat-evidence step-content" data-repeat-content="validation" hidden>
+              <strong tabindex="-1" data-outcome></strong>
+              <p data-detail></p>
+            </div>
+<div class="actions" data-repeat-content="actions" hidden>
+              <button type="button" class="primary" data-repeat-action="preview" disabled>미리보기 만들기</button>
+<button type="button" class="primary" data-repeat-action="next" hidden>Validate 실행</button>
+<button type="button" data-repeat-action="reset">다시 시작</button>
+            </div>
+            <p id="crm-repeat-status" class="sr-only" role="status"></p>
+          </div>
+        </section>
+        <p id="crm-review-status" class="sr-only" aria-live="polite"></p>
+      </section>
+    </section>
+  </div>
+</div>
+</div>
+</section>
+<section class="story-step" id="crm-operating-result" data-short="3분 이내">
+<span aria-hidden="true" class="story-alias" id="crm-product"></span><span aria-hidden="true" class="story-alias" id="crm-product-tab"></span><span aria-hidden="true" class="story-alias" id="result"></span><span aria-hidden="true" class="story-alias" id="crm-current-spec"></span><span aria-hidden="true" class="story-alias" id="crm-measurement-title"></span>
+<h2>반복 이관 3시간 이상 → 3분 이내</h2>
+<p>반복 이관에서 담당자가 다시 판단할 범위는 새 값과 검증 오류로 줄었습니다. 승인한 매핑으로 배치 입력을 만들고, 최종 센터에 직접 저장하면서 CSV를 옮기고 검증 DB를 다시 전송하는 작업도 사라졌습니다.</p>
+<div class="story-scroll narrow-evidence crm-grid crm-before-after"><table aria-label="기존 수작업 7단계와 고객 이관의 변화">
+<thead><tr><th scope="col">기존 작업</th><th scope="col">승인 매핑을 적용한 고객 이관</th></tr></thead>
+<tbody>
+<tr><th scope="row">01 Excel</th><td>승인한 매핑을 쓰고 새 분류만 확인</td></tr>
+<tr><th scope="row">02 Auto-XL</th><td>공통 규칙을 적용하고 예외만 승인</td></tr>
+<tr><th scope="row">03 Python</th><td>확정한 값으로 고객별 배치 입력 생성</td></tr>
+<tr><th scope="row">04 DBeaver</th><td>대상 센터의 담당자와 메모 유형을 적재 전에 확인</td></tr>
+<tr><th scope="row">05 SQL 보정</th><td>원문을 보존한 메모를 배치 입력에 포함</td></tr>
+<tr><th scope="row">06 수동 확인</th><td>미리보기에서 누락 대조 후 검증 오류가 난 행만 수정</td></tr>
+<tr><th scope="row">07 Mage AI</th><td>같은 DB에 미리 만든 센터에 Upload로 최종 적재</td></tr>
+</tbody></table></div>
+<figure class="response-path">
+<figcaption>비숙련자의 고객 이관 시간</figcaption>
+<div><strong>3시간 이상</strong><span>엑셀·코드 수정 → CSV 변환 → DB 직접 적재 → SQL 보정·대조 → 최종 전송</span></div>
+<div><strong>3분 이내</strong><span>데모 센터 생성 → 승인 매핑 적용 → <em>Validate</em> → 오류 행 수정·재검증 → <em>Upload</em></span></div>
+</figure>
+<p><strong>같은 CRM·같은 양식의 고객 파일에 승인된 매핑이 있을 때</strong> 비숙련자도 오류가 난 몇 행만 고쳐 최종 적재까지 3분 안에 마쳤습니다. 새 양식의 최초 매핑과 일정·상담·수납 이관은 제외했습니다.</p>
+<p>운영에 적용한 범위는 고객 미리보기·검증·일괄 적재입니다. 위 담당자용 화면과 새 승인본 자동 저장은 후속 설계입니다.</p>
+<details id="crm-coverage"><summary>고객 배치 API 적용 범위</summary>
+<div class="story-scroll narrow-evidence crm-scope"><table aria-label="고객 이관 기능의 적용 범위">
+<thead><tr><th scope="col">구분</th><th scope="col">기능</th></tr></thead>
+<tbody>
+<tr><th scope="row">운영 적용</th><td>고객(Client) 데이터 미리보기, 검증, 일괄 적재</td></tr>
+<tr><th scope="row">API 구현</th><td>엑셀 열 해석, 기존 매핑 참조, LLM 후보 제안과 담당자 승인</td></tr>
+<tr><th scope="row">후속 설계</th><td>새 승인본 자동 저장, 담당자용 화면, 일정·상담·수납 배치로 확장</td></tr>
+</tbody></table></div>
+</details>
+<a class="case-continue" href="#integrity">다음 · 배치 API와 정합성 →</a>
+</section>
+</div>
+
+<div class="case-panel case-prose story-flow" id="integrity" aria-labelledby="tab-integrity">
+<section class="story-step" id="crm-batch-contract" data-short="입력 계약">
+<span aria-hidden="true" class="story-alias" id="contract"></span><span aria-hidden="true" class="story-alias" id="crm-client-contract"></span>
+<h2>검증과 적재에 같은 입력 계약 적용</h2>
+<p class="crm-kind"><strong>운영 적용 · 고객 배치 API</strong></p>
+<p>센터마다 달라지는 매핑을 배치 API 안에서 해석하면, 새 양식이 들어올 때마다 저장 코드까지 바꿔야 합니다. 저는 고객 계층에서 <strong>누구에게 어떤 값을 연결할지</strong> 결정하고, 기존 고객 배치 API는 <strong>그 입력을 해당 센터에 저장할 수 있는지</strong> 검사하도록 나눴습니다.</p>
+<figure class="data-path"><figcaption>고객 계층과 배치 API의 책임 분리</figcaption>
+<ol><li><strong>고객 계층</strong><span>열 매핑·고객 식별<br>참조·메모 귀속 확정</span></li><li><strong>어댑터</strong><span>고객별 입력 조립<br>검증·적재 모드 지정</span></li><li><strong>고객 배치 API</strong><span>센터 기준값 검사<br>고객별 저장 결과 반환</span></li></ol></figure>
+<p class="crm-kind"><strong>기능 브랜치 구현 · 고객 어댑터</strong></p>
+<p><code>ClientBatchUploadAdapter</code>가 고객별 입력을 <code>CreateClientByExcelDto</code>로 조립합니다. 검증과 적재 모두 같은 <code>records</code>를 기존 <code>createClientByExcel</code>에 넘기고, <code>isUpload</code>로 저장 여부를 정합니다.</p>
+<div class="story-scroll narrow-evidence crm-grid"><table aria-label="고객 배치의 모드별 응답 계약">
+<thead><tr><th scope="col">요청</th><th scope="col">응답과 후속 처리</th></tr></thead>
+<tbody>
+<tr><th scope="row">Validate<br><code>false</code></th><td><code>errorRows</code>에서 행 위치와 오류 필드, 사유를 읽습니다. 이 단계에서 고객은 저장하지 않습니다.</td></tr>
+<tr><th scope="row">Upload<br><code>true</code></th><td><code>successCount</code>와 <code>failedRows</code>로 실제 저장 건수와 실패한 입력을 구분합니다.</td></tr>
+</tbody></table></div>
+<p>응답의 행 번호는 배치 안에서 0부터 시작합니다. 원본의 여러 행을 한 고객으로 묶었다면, 배치 위치만으로 엑셀 행을 지정할 수 없습니다. 수정할 때는 해당 고객을 구성한 원본 행과 필드를 함께 대조해야 합니다.</p>
+<details class="story-proof"><summary>두 모드의 공통 호출 경로 · 어댑터 코드 발췌</summary>
+<div class="story-scroll" tabindex="0"><pre><code>async validatePayload(
+  centerId: string,
+  centerUser: CenterUser,
+  payload: CreateClientByExcelDto,
+): Promise&lt;CreateClientByExcelResponse&gt; {
+  // validate는 기존 batch engine을 isUpload=false 모드로 실행한다.
+  return this.executeBatchUpload(centerId, centerUser, {
+    ...payload,
+    isUpload: false,
+  });
+}
+
+async uploadPayload(
+  centerId: string,
+  centerUser: CenterUser,
+  payload: CreateClientByExcelDto,
+): Promise&lt;CreateClientByExcelResponse&gt; {
+  // upload는 동일 엔진을 isUpload=true 모드로 실행한다.
+  return this.executeBatchUpload(centerId, centerUser, {
+    ...payload,
+    isUpload: true,
+  });
+}
+
+private async executeBatchUpload(
+  centerId: string,
+  centerUser: CenterUser,
+  payload: CreateClientByExcelDto,
+): Promise&lt;CreateClientByExcelResponse&gt; {
+  const { errorRows, failedRows, successCount } =
+    await this.clientCoreService.createClientByExcel(
+      centerId,
+      centerUser,
+      payload,
+    );
+
+  return new CreateClientByExcelResponse(successCount, failedRows, errorRows);
+}</code></pre></div>
+</details>
+</section>
+<section class="story-step" id="crm-batch-reuse" data-short="재검증">
+<span aria-hidden="true" class="story-alias" id="crm-error-types-title"></span>
 <h2>업로드 시 검증 스냅샷 재사용</h2>
-<p>미리보기에서 11행의 두 메모를 확인해도 업로드할 때 원본을 다시 변환하면 값이 달라질 수 있습니다. 그래서 고객별로 만든 입력을 배치 API의 검증과 적재에 함께 썼습니다.</p>
+<p class="crm-kind"><strong>기능 브랜치 구현 · 실행 조건</strong></p>
+<p>담당자가 미리보기에서 메모 두 건을 확인해도 업로드 시점에 엑셀을 다시 변환하면 값이 바뀔 수 있습니다. 그래서 검증에 통과한 요청 본문과 <code>snapshotId</code>를 한 쌍으로 보관했습니다.</p>
 <figure class="data-path">
 <figcaption>생년월일 오류 1건 수정 · 가상 예시</figcaption>
 <ol><li><strong>Validate</strong><span>1992-13-04<br>해당 행과 필드 반환</span></li><li><strong>수정·재검증</strong><span>원본과 대조해<br>1992-12-04로 수정</span></li><li><strong>Upload</strong><span>검증을 통과한<br>입력으로 고객 저장</span></li></ol>
 </figure>
-<p>검증 결과에는 배치 안에서 오류가 난 행의 위치와 필드가 담깁니다. <a href="#crm-first-review">가상 센터의 첫 이관 예시</a>에서는 생년월일만 고치면 됩니다. 재검증을 통과한 입력을 스냅샷으로 보관하고, 저장 직전 같은 입력을 다시 검사해 오류가 나면 적재를 중단합니다.</p>
-<details id="crm-batch-code" class="story-proof"><summary>필드 수정과 실패 행 반환 코드</summary><span aria-hidden="true" class="story-alias" id="crm-code-transaction"></span>
+<p><a href="#crm-first-review">첫 이관 예시</a>에서 생년월일을 바꾸면 <code>rowIndex</code>·<code>field</code>·<code>value</code>로 해당 값만 교체합니다. 수정 요청은 검증 단계로 돌려보냅니다. 재검증을 통과해야 새 입력으로 적재할 수 있습니다.</p>
+<div class="story-scroll narrow-evidence crm-grid"><table aria-label="실행 요청에 대한 차단 조건">
+<thead><tr><th scope="col">실행 시점</th><th scope="col">처리 기준</th></tr></thead>
+<tbody>
+<tr><th scope="row">검증본 없음</th><td>실행 가능한 스냅샷이 없거나 저장된 단계가 실행 단계가 아니면 쓰기를 차단합니다.</td></tr>
+<tr><th scope="row">센터 정보 변경</th><td>같은 입력으로 저장 직전에 다시 검사합니다. 담당자 소속 등에서 오류가 나오면 검증 단계로 돌아갑니다.</td></tr>
+<tr><th scope="row">응답 수신 후 재호출</th><td>업로드를 마친 실행은 다시 열지 않습니다. 부분 실패가 있으면 실패한 입력을 분리합니다.</td></tr>
+</tbody></table></div>
+<details class="story-proof"><summary>저장 직전 재검사와 동일 입력 전달 · 코드 발췌</summary>
+<div class="story-scroll" tabindex="0"><pre><code>const validationPreview = await this.validatePayload(
+  centerId,
+  centerUser,
+  executableSnapshot.payload,
+);
+
+const errorRows = toConversionErrorRows(validationPreview);
+// …
+if (errorRows.length &gt; 0) {
+  this.conversionRunStoreService.update&lt;ClientConversionRunSnapshot&gt;(
+    request.runId,
+    (current) =&gt; ({
+      ...current,
+      currentTask: ClientConversionTask.VALIDATE,
+      taskStatus: ClientConversionTaskStatus.BLOCKED,
+      blockingReasons: validationBlockingReasons,
+    }),
+  );
+  return this.buildExecuteResponse(
+    request.runId,
+    request.mode,
+    executableSnapshot.payload,
+    validationPreview,
+    errorRows,
+    false,
+    false,
+    ConversionNextAction.FIX_ERRORS_OR_UPDATE_INSTRUCTIONS,
+    evaluationReport,
+    this.provenanceFromSnapshot(snapshot),
+    this.referenceSummariesFromSnapshot(snapshot),
+  );
+}
+
+const uploadResult = await this.clientBatchUploadAdapter.uploadPayload(
+  centerId,
+  centerUser,
+  executableSnapshot.payload,
+);</code></pre></div>
+</details>
+</section>
+<section class="story-step" id="crm-extension" data-short="확장">
+<span aria-hidden="true" class="story-alias" id="crm-extension-diagram"></span><span aria-hidden="true" class="story-alias" id="crm-domain-extension"></span>
+<h2>도메인 확장 시 공통 계약 재사용</h2>
+<p class="crm-kind"><strong>기능 브랜치 구현 · 공통 실행 구조</strong></p>
+<p>고객의 생년월일과 일정의 종료 시각은 검사 기준이 다릅니다. 오류를 행과 필드로 돌려주고 수정한 입력을 재검증하는 순서는 같습니다. 그래서 실행 순서와 오류 처리 코드는 공유하고, 식별 기준과 저장 형식은 도메인별로 분리했습니다.</p>
+<div class="story-scroll narrow-evidence crm-grid crm-tree"><table aria-label="저장소 디렉터리별 책임">
+<thead><tr><th scope="col">코드 위치</th><th scope="col">책임</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>runtime/<wbr>contracts</code><br><code>runtime/<wbr>utils</code></th><td>실행 단계, 차단 사유, 오류와 수정 형식을 정의합니다. 오류를 필드별로 나누고 지정한 값만 교체합니다.</td></tr>
+<tr><th scope="row"><code>decision-layers</code></th><td>열 해석 결과를 바탕으로 식별·참조·보존에 필요한 판단을 나눕니다.</td></tr>
+<tr><th scope="row"><code>orchestration/<wbr>client</code></th><td>고객 이관의 진행 순서와 승인 조건을 검사하고 검증본을 선택합니다.</td></tr>
+<tr><th scope="row"><code>adapters/<wbr>client</code></th><td>확정된 값을 고객 배치 요청으로 조립하고 검증과 적재를 호출합니다.</td></tr>
+</tbody></table></div>
+<p><strong>공통 함수 검증</strong>　고객의 <code>birth</code>와 가상 일정의 <code>endTime</code> 오류를 <code>flattenValidationErrors</code>로 펼친 뒤 <code>applyRecordFixes</code>로 수정했습니다. 두 경우 모두 원본은 유지됐고 복사본에서 지정한 필드만 바뀌었습니다.</p>
+<p class="crm-kind planned"><strong>후속 설계 · 일정·상담·수납 배치</strong></p>
+<p>일정을 추가할 때는 고객과 담당자 ID, 시간 범위를 검사하는 규칙을 만들고 일정용 어댑터와 배치 API를 연결합니다. 같은 검증·수정·적재 순서를 유지하면 담당자 화면도 같은 방식으로 오류를 표시할 수 있습니다.</p>
+<div class="story-scroll narrow-evidence crm-grid"><table aria-label="계층별 추가 계약">
+<thead><tr><th scope="col">추가 계층</th><th scope="col">먼저 확정할 참조와 검증 조건</th></tr></thead>
+<tbody>
+<tr><th scope="row">일정</th><td>고객 ID와 담당자 소속을 확인하고, 시작·종료 시각과 원본 예약 키별 연결 건수를 검사합니다.</td></tr>
+<tr><th scope="row">상담</th><td>일정이 없는 상담도 허용합니다. 일정이 연결된 경우에는 일정과 상담의 고객 ID가 같아야 합니다.</td></tr>
+<tr><th scope="row">수납</th><td>고객과 수납 ID를 먼저 확정합니다. 해당 수납에 연결한 결제·환불의 건수와 합계를 원본과 대조합니다.</td></tr>
+</tbody></table></div>
+<details class="story-proof"><summary>도메인별 선행 ID와 메모 귀속</summary>
+<div class="story-scroll" tabindex="0"><table class="crm-combinations crm-extension-table" aria-label="후속 배치 API별 의존 데이터와 메모 귀속">
+      <thead><tr><th scope="col">배치 API</th><th scope="col">선행 ID와 종속 테이블</th><th scope="col">메모 귀속</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Schedule</th>
+          <td><code>clientId</code>와 담당자·작성자의 <code>UserToCenter</code> ID를 확인합니다. 시간·상태를 검증한 일정에서 <code>scheduleId</code>를 남깁니다.</td>
+          <td><code>CLIENT_SCHEDULE</code><br>대상은 일정 UUID</td>
+        </tr>
+        <tr>
+          <th scope="row">Counsel</th>
+          <td><code>clientId</code>로 상담을 만들고, 원본에 일정 참조가 있으면 <code>ScheduleToCounsel</code>을 함께 씁니다.</td>
+          <td><code>COUNSEL</code><br>대상은 상담 UUID</td>
+        </tr>
+        <tr>
+          <th scope="row">Invoice</th>
+          <td><code>clientId</code>로 수납 내역을 만들고, 연결할 일정은 <code>ScheduleToInvoice</code>에 기록합니다. 결제에 넘길 <code>invoiceId</code>를 남깁니다.</td>
+          <td><code>INVOICE</code><br>대상은 수납 UUID</td>
+        </tr>
+        <tr>
+          <th scope="row">Payment</th>
+          <td><code>invoiceId</code>와 <code>clientId</code>를 함께 확인합니다. 원본 수납·환불액을 대사해 과거 결제 기록으로 적재합니다.</td>
+          <td>결제 메모는 원본 결제 키를 붙여 해당 수납 건의 <code>INVOICE</code> 메모로 남깁니다.</td>
+        </tr>
+      </tbody>
+    </table></div>
+</details>
+</section>
+<section class="story-step" id="crm-batch-engine" data-short="실패 격리">
+<span aria-hidden="true" class="story-alias" id="batch"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-evidence"></span><span aria-hidden="true" class="story-alias" id="crm-engineering-story"></span><span aria-hidden="true" class="story-alias" id="crm-architecture"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-tab"></span>
+<h2>고객별 커밋으로 실패 행 격리</h2>
+<p class="crm-kind"><strong>운영 적용 · 고객별 트랜잭션</strong></p>
+<p>고객을 만들 때 발급한 UUID로 전화번호와 메모를 연결합니다. 고객만 저장되고 메모 저장에 실패하면 다음 시도에서 어느 고객에게 메모를 붙일지 모호해집니다. 그래서 <strong>고객 한 명과 그 고객의 종속 기록을 한 트랜잭션으로 묶었습니다.</strong></p>
+<p>전화번호, 담당자 연결, 태그 연결, 고객 메모는 고객과 함께 커밋합니다. 반면 새 전화 유형·유입 경로·고객 유형·등급은 고객 생성 전에 만듭니다. 메모 저장이 실패하면 해당 고객과 종속 기록은 롤백되지만 먼저 만든 기준값은 남을 수 있습니다.</p>
+<p>예를 들어 A·B·C 중 B의 메모 저장만 실패하면 A와 C는 남습니다. 응답은 <code>successCount = 2</code>, <code>failedRows = [1]</code>입니다. <strong>기능 브랜치의 UPLOADED는 요청 처리가 끝났다는 뜻입니다. 모든 고객의 저장 성공 여부는 응답에서 따로 확인해야 합니다.</strong></p>
+<div class="story-scroll narrow-evidence crm-rules"><table aria-label="적재 결과에 따른 재실행 범위">
+<thead><tr><th scope="col">실패 상황</th><th scope="col">다시 처리할 범위</th></tr></thead>
+<tbody><tr><th scope="row">실패 행 확인</th><td>앞서 커밋한 고객은 그대로 두고 실패한 행만 새 요청에 넣습니다. 성공한 행까지 다시 보내면 고객이 중복될 수 있습니다.</td></tr>
+<tr><th scope="row">적재 중 연결 끊김</th><td>이미 커밋된 고객을 먼저 대조합니다. 저장 여부를 확인한 뒤 누락된 고객만 다시 처리합니다.</td></tr></tbody>
+</table></div>
+<details class="story-proof"><summary>고객·센터·메모의 트랜잭션 범위 · 코드 발췌</summary>
+<div class="story-scroll" tabindex="0"><pre><code>    return this.prismaService.$transaction(
+      async (tx) =&gt; {
+        const client = await tx.client.create({
+          // …
+        });
+        // …
+        await tx.center.update({
+          where: {
+            id: centerId,
+          },
+          data: {
+            currentCode: createClientDto.code,
+          },
+        });
+        // …
+        await this.centerMemoService.createMemos(
+          createClientDto.memos,
+          centerUser,
+          centerId,
+          client.id,
+          DefaultMemoEntityType.CLIENT,
+          tx,
+        );
+        // …
+        return client;
+      },
+      // …
+    );</code></pre></div>
+</details>
+<details id="crm-batch-code" class="story-proof"><summary>필드 수정과 실패 행 반환 · 코드 요약</summary><span aria-hidden="true" class="story-alias" id="crm-code-transaction"></span>
 <div class="story-scroll" tabindex="0"><pre><code>// 공통 함수의 시그니처
 applyRecordFixes&lt;TRecord extends object&gt;(
   records: TRecord[],
@@ -556,113 +823,51 @@ records: applyRecordFixes(payloadPreview.records, request.fixes),</code></pre></
   }
 }
 return { errorRows, successCount, failedRows };</code></pre></div></details>
+<p>실패 행 목록은 고객 생성 호출에서 잡은 오류만 담습니다. 기준값을 만드는 도중 요청이 끊기거나 응답을 받지 못하면 이 목록에 의존할 수 없습니다.</p>
 </section>
-<section class="story-step" id="crm-batch-engine" data-short="실패 격리">
-<span aria-hidden="true" class="story-alias" id="batch"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-evidence"></span><span aria-hidden="true" class="story-alias" id="crm-engineering-story"></span><span aria-hidden="true" class="story-alias" id="crm-architecture"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-tab"></span>
-<h2>고객별 커밋으로 실패 행 격리</h2>
-<p>고객을 만들 때 발급한 UUID로 전화번호와 메모를 연결합니다. 고객만 저장되고 메모 저장에 실패하면 다음 시도에서 어느 고객에게 메모를 붙일지 모호해집니다. 그래서 <strong>고객 한 명과 그 고객의 종속 기록을 한 트랜잭션으로 묶었습니다.</strong></p>
-<p>배치 실행이 끝나도 일부 고객은 저장에 실패할 수 있습니다. 성공 건수와 실패 행 목록을 확인해 다시 보낼 범위를 정합니다.</p>
-<div class="story-scroll narrow-evidence crm-rules"><table aria-label="적재 결과에 따른 재실행 범위">
-<thead><tr><th scope="col">실패 상황</th><th scope="col">다시 처리할 범위</th></tr></thead>
-<tbody><tr><th scope="row">실패 행 확인</th><td>앞서 커밋한 고객은 그대로 두고 실패한 행만 새 요청에 넣습니다. 성공한 행까지 다시 보내면 고객이 중복될 수 있습니다.</td></tr>
-<tr><th scope="row">적재 중 연결 끊김</th><td>이미 커밋된 고객을 먼저 대조합니다. 저장 여부를 확인한 뒤 누락된 고객만 다시 처리합니다.</td></tr></tbody>
-</table></div>
-<div id="crm-migration-improvements">
-<details class="crm-reading-details" id="reading-detail-1">
-  <summary>첫 이관과 반복 이관 · 가상 데이터</summary>
-<div class="crm-migration-compare">
-    <section class="crm-manager-panel" id="crm-manager-workflow">
-      <strong class="crm-comparison-heading">담당자용 승인 화면 · 후속 설계 예시</strong>
-      <section id="crm-review-example" aria-labelledby="crm-review-title">
-        <header class="app-header">
-          <div>
-            <strong id="crm-review-title">고객 이관 검토</strong>
-            <p class="meta">상담센터 A · 고객.xlsx</p>
-          </div>
-          <span class="app-data-label">가상 데이터</span>
-        </header>
-        <div class="review-views" aria-label="이관 예시 선택" role="group">
-          <button type="button" data-review-view="first" aria-controls="crm-first-review" aria-pressed="false">처음 이관</button>
-          <button type="button" data-review-view="repeat" aria-controls="crm-repeat-demo" aria-pressed="true">같은 양식 다시 이관</button>
-        </div>
-        <div class="layout" id="crm-first-review" hidden>
-          <aside>
-            <nav aria-label="이관 검토 단계"><ol id="crm-review-steps"></ol></nav>
-          </aside>
-          <section class="workarea" id="crm-review-workarea" aria-label="현재 검토 항목"><noscript>단계별 예시를 사용하려면 JavaScript를 켜 주세요.</noscript></section>
-        </div>
-        <section class="layout" id="crm-repeat-demo" aria-label="승인 이력 재사용 예시">
-          <aside aria-label="반복 이관 진행 상태">
-            <ol class="repeat-stages">
-              <li class="step" data-repeat-stage="upload"><span>승인 이력 불러오기</span><span class="state"></span></li>
-              <li class="step" data-repeat-stage="reference"><span>센터 메모 유형 확인</span><span class="state"></span></li>
-              <li class="step" data-repeat-stage="preservation"><span>메모 매핑 충돌 검사</span><span class="state"></span></li>
-              <li class="step" data-repeat-stage="preview"><span>미리보기</span><span class="state"></span></li>
-            </ol>
-          </aside>
-          <div class="workarea step-content">
-            <strong>승인 이력으로 다시 이관</strong>
-            <noscript><p>단계별 예시를 사용하려면 JavaScript를 켜 주세요.</p></noscript>
-            <label for="crm-repeat-scenario">확인할 상황</label>
-            <div class="repeat-controls">
-              <select id="crm-repeat-scenario">
-                <option value="ready">전용 메모 유형 있음 · 충돌 없음</option>
-                <option value="missing-type">센터에 비상연락망 전용 메모 유형 없음</option>
-                <option value="slot-conflict">주 호소문제도 memo1에 배정됨</option>
-              </select>
-              <button type="button" class="primary" data-repeat-action="load">고객정보.xlsx 다시 올리기</button>
-            </div>
-
-            <div class="repeat-evidence step-content" data-repeat-content="history" hidden>
-              <strong>승인 이력 불러옴</strong>
-              <p class="muted">고객정보.xlsx · 비상연락망 보존 · 133행</p>
-              <dl class="facts">
-                <div><dt>비상연락망</dt><dd>원본 컬럼명과 값 보존 · <code>memo1</code></dd></div>
-                <div><dt>주 호소문제</dt><dd>별도 메모로 보존 · <code>memo2</code></dd></div>
-              </dl>
-            </div>
-
-            <div class="repeat-block step-content" data-repeat-content="reference" hidden>
-              <strong tabindex="-1">참조값 연결에서 차단</strong>
-              <p>대상 센터에 ‘비상연락망’ 메모 유형이 없습니다. 센터의 메모 유형 ID가 있어야 다음 단계로 진행할 수 있습니다.</p>
-              <div class="actions"><button type="button" data-repeat-action="add-type">가상 센터에 유형 추가</button></div>
-            </div>
-
-            <div class="repeat-block step-content" data-repeat-content="preservation" hidden>
-              <strong tabindex="-1">원본 보존에서 차단</strong>
-              <p>승인 이력의 비상연락망과 이번 이관의 주 호소문제 매핑이 모두 <code>memo1</code>을 사용합니다. Excel 11행에서는 이대로 진행하면 비상연락망이 빠집니다.</p>
-              <div class="actions"><button type="button" data-repeat-action="restore-slot">주 호소문제를 memo2로 되돌리기</button></div>
-            </div>
-
-            <div class="repeat-evidence step-content" data-repeat-content="ready" hidden>
-              <strong tabindex="-1">미리보기 준비 완료</strong>
-              <p>센터의 전용 메모 유형을 연결했고, 두 메모의 입력 칸이 분리됐습니다.</p>
-            </div>
-
-            <div class="completed step-content" data-repeat-content="result" hidden>
-              <strong tabindex="-1">133행 미리보기</strong>
-              <dl class="facts">
-                <div><dt>비상연락망</dt><dd><strong>25건</strong> · 전용 메모 유형</dd></div>
-                <div><dt>주 호소문제</dt><dd><strong>3건</strong> · 별도 메모 유형</dd></div>
-              </dl>
-              <p>Excel 11행의 두 값도 각각의 메모에 남았습니다.</p>
-              <a href="#crm-all-preview-rows">마스킹한 133행 결과 보기</a>
-            </div>
-
-            <div class="actions" data-repeat-content="actions" hidden>
-              <button type="button" class="primary" data-repeat-action="preview" disabled>미리보기 만들기</button>
-              <button type="button" data-repeat-action="reset">다시 시작</button>
-            </div>
-            <p id="crm-repeat-status" class="sr-only" role="status"></p>
-          </div>
-        </section>
-        <p id="crm-review-status" class="sr-only" aria-live="polite"></p>
-      </section>
-    </section>
-  </div>
-</details>
-</div>
-<p>기존에는 메모 하나를 고치려고 CSV를 다시 만들어 DB에 올렸습니다. 이제 승인 매핑이 있는 고객 파일은 데모 센터를 만들고, 검증에서 걸린 몇 행만 고쳐 바로 업로드합니다. <a href="#crm-operating-result">비숙련자도 최종 이관까지 3분 안에 끝낼 수 있었습니다.</a></p>
+<section class="story-step" id="crm-recovery" data-short="복구">
+<h2>응답 유실 시 커밋 기록부터 대조</h2>
+<p class="crm-kind"><strong>기능 브랜치 구현 · 프로세스 내 상태 관리</strong></p>
+<p>고객 저장 직후 응답이 끊기면 호출자는 어느 고객까지 저장됐는지 모릅니다. 같은 배치를 다시 보내면 이미 커밋한 고객이 중복될 수 있습니다.</p>
+<p>현재 <code>ConversionRunStoreService</code>는 프로세스 안의 <code>Map</code>에 실행 상태를 둡니다. 보존 단계에서 미리보기를 먼저 호출하면 단계 검사에서 차단됐고, 저장소를 새로 만들자 기존 <code>runId</code> 조회는 404로 실패했습니다. 서버 재시작 뒤에는 이 상태만으로 완료 범위를 복원할 수 없습니다.</p>
+<p class="crm-kind planned"><strong>후속 설계 · DB 체크포인트와 Redis 캐시</strong></p>
+<p>고객 A의 일정이 S1·S2였는데 S1만 두 번 저장됐다고 가정합니다. 두 행 모두 고객 A를 참조하므로 외래 키(FK) 검사와 총건수 비교를 통과합니다. <strong>어떤 원본 키가 어느 고객에게 몇 번 연결됐는지</strong>까지 대조해야 S2의 누락을 찾을 수 있습니다.</p>
+<div class="story-scroll narrow-evidence crm-grid"><table aria-label="부모 참조와 복구 단계별 완료 조건">
+<thead><tr><th scope="col">판정 기준</th><th scope="col">완료 조건</th></tr></thead>
+<tbody>
+<tr><th scope="row">부모 참조</th><td>센터·실행·입력 버전별로 원본 고객 키와 대상 UUID의 대응을 저장합니다. 부모 키가 확정된 범위만 하위 배치에 넘깁니다.</td></tr>
+<tr><th scope="row">관계 수<br>Cardinality</th><td>승인한 병합과 제외를 반영해 고객별 원본 키와 출현 횟수를 대조합니다. 수납은 결제·환불 합계까지 일치해야 합니다.</td></tr>
+<tr><th scope="row">커밋 완료</th><td>대상 레코드와 키 대응표, 처리 범위의 완료 기록을 같은 DB 트랜잭션에서 커밋합니다. 외래 키가 존재해도 완료 기록이 없으면 처리 여부를 다시 확인합니다.</td></tr>
+</tbody></table></div>
+<p>재시도에는 같은 센터·입력 버전·도메인·원본 키를 사용하고 DB에 유일성 제약을 둡니다. 응답을 잃어도 완료 기록이 있는 범위는 건너뛰고, 미완료 범위만 같은 키로 재실행합니다.</p>
+<p>Redis에는 작업 ID와 단계별 진행률을 캐시합니다. 캐시가 사라지면 DB에서 실행 기록과 마지막 커밋 범위를 읽고, 보관한 파일의 버전을 대조한 후 진행 상태를 복원합니다.</p>
+</section>
+<section class="story-step" id="crm-batch-limits" data-short="대량 적재">
+<span aria-hidden="true" class="story-alias" id="crm-scale-architecture"></span><span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="crm-scale-design"></span>
+<h2>대량 적재 시 청크 단위 복구</h2>
+<p class="crm-kind planned"><strong>후속 설계 · 규모별 목표</strong></p>
+<p>현재 고객 API는 <strong>Upload 요청당 최대 1,000건</strong>을 받아 고객별로 순차 저장합니다. 작은 요청에서는 실패한 고객을 가려내기 쉽지만, 행 수가 늘면 고객마다 DB를 왕복하는 시간과 요청 중단 시 대조할 범위가 커집니다.</p>
+<p>특히 고객 한 명을 만들 때마다 <a href="#crm-batch-engine">같은 트랜잭션에서</a> 센터의 <code>currentCode</code>를 갱신합니다. 고객 키를 나눠도 같은 센터 행을 두고 쓰기가 경합할 수 있습니다. 먼저 센터별로 작업을 분리하고, 같은 센터의 코드 갱신은 순서대로 처리하는 설계입니다.</p>
+<p id="crm-scale-slo-scope">아래 시간은 적재 단계의 설계 목표로, 아직 부하 시험으로 검증하지 않았습니다. 첫 탭의 3분은 담당자가 반복 이관을 마칠 때까지의 시간입니다.</p>
+<div class="story-scroll" tabindex="0"><table class="crm-combinations crm-scale-table" id="crm-scale-slo" aria-describedby="crm-scale-slo-scope">
+    <caption>적재 시간 목표(SLO)와 규모별 설계</caption>
+    <thead><tr><th scope="col">대상 행과 완료 시간</th><th scope="col">목표를 맞추기 위한 처리 구조</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row"><span>50만 행</span><strong>120초 이내</strong><small>약 4,200행/초</small></th>
+<td><strong>동기 요청 시간 초과</strong><br>API는 작업 ID를 반환하고 워커가 파일을 나눠 일괄 저장합니다. 청크마다 데이터와 완료 기록을 함께 커밋합니다. 청크 크기를 바꾸며 처리 시간과 실패 시 재처리 건수를 측정합니다.</td>
+</tr>
+      <tr>
+        <th scope="row"><span>500만 행</span><strong>600초 이내</strong><small>약 8,300행/초</small></th>
+<td><strong>병렬 쓰기의 잠금 경합</strong><br>센터·도메인·키 범위로 작업을 나눕니다. 부모 UUID가 확정되고 쓰기 범위가 겹치지 않는 작업만 병렬로 실행합니다. 워커를 늘리며 잠금 대기와 처리량을 비교합니다.</td>
+</tr>
+      <tr>
+        <th scope="row"><span>5,000만 행</span><strong>3,600초 이내</strong><small>약 13,900행/초</small></th>
+<td><strong>메모리와 개별 참조 조회 비용</strong><br>분할 파일을 중간 테이블에 적재하고 SQL 조인으로 부모 ID를 찾습니다. 키 범위별로 짧게 커밋하며 복제 지연과 누락·중복, 수납 합계를 확인합니다.</td>
+</tr>
+    </tbody>
+  </table></div>
+<p>청크가 커지면 커밋 횟수는 줄지만 한 번의 실패로 되돌릴 범위가 커집니다. 재시작 시험에서 중복과 누락이 없음을 먼저 확인하고, 허용할 수 있는 복구 시간 안에서 청크 크기와 동시 실행 수를 정합니다.</p>
 </section>
 </div>
 <a class="next-case" href="/jeonneungit/case-observability/"><div><span>다음 프로젝트</span><strong>재시작 이틀 뒤 재발한 Grafana 502</strong></div><b>→</b></a></article>
@@ -673,8 +878,8 @@ return { errorRows, successCount, failedRows };</code></pre></div></details>
   <script src="/jeonneungit/case-tabs.js?v=4"></script>
   <script src="/jeonneungit/app.js?v=20261203-3"></script>
   <script src="/jeonneungit/case-prose.js?v=2"></script>
-  <script src="/jeonneungit/case-crm/review.js?v=continuous2"></script>
-  <script src="/jeonneungit/case-crm/repeat-review.js?v=2"></script>
+  <script src="/jeonneungit/case-crm/review.js?v=3"></script>
+  <script src="/jeonneungit/case-crm/repeat-review.js?v=3"></script>
   <script src="/jeonneungit/case-crm/judgment.js?v=2"></script>
 </body>
 </html>
