@@ -25,7 +25,7 @@
       <div class="case-hero-meta"><span class="case-category">분산 작업 · 데모 데이터</span><time class="case-project-period" datetime="2025-10">2025.10 구축 · 2026.04 재요청 보강</time></div>
       <h1>데모 센터 사전 생성과 동시 배정</h1>
       <p class="case-metric">사전 생성된 센터 배정 시 개설 응답 <strong>약 1초</strong></p>
-      <p class="lead">영업팀은 고객 목록을 열자마자 상담과 청구까지 시연했습니다. 센터마다 시연 데이터가 대부분 같아 BullMQ 워커에서 미리 만들고, 개설 요청이 들어오면 준비된 센터를 배정했습니다.</p>
+      <p class="lead">영업팀은 고객 목록을 열자마자 상담과 수납까지 시연했습니다. 센터마다 시연 데이터가 대부분 같아 BullMQ 워커에서 미리 만들고, 개설 요청이 들어오면 준비된 센터를 배정했습니다.</p>
     </header>
 
     <div class="case-layout">
@@ -37,7 +37,7 @@
 <div class="case-panel case-prose story-flow" id="preparation" aria-labelledby="tab-preparation">
 <section class="story-step" id="growth" data-short="병목"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span>
 <h2>개설 요청에 남은 약 5초</h2>
-<p>초기에는 센터마다 사용자·EAP·고객·일정 등 약 40개 레코드를 만들었습니다. 상담·청구·설문·전화·파일까지 시연 범위가 넓어지자 센터 개설에 10초 넘게 걸렸습니다.</p>
+<p>초기에는 센터마다 사용자·EAP·고객·일정 등 약 40개 레코드를 만들었습니다. 상담·수납·설문·전화·파일까지 시연 범위가 넓어지자 센터 개설에 10초 넘게 걸렸습니다.</p>
 <div class="story-scroll" id="growth-evidence">
 <table class="milestones" aria-label="같은 시연 범위에서 처리 방식별 센터 개설 시간">
 <thead><tr><th scope="col">관측 시간</th><th scope="col">센터 개설 방식</th></tr></thead>
@@ -48,18 +48,18 @@
 </tbody></table>
 </div>
 <p class="evidence-note">시연 데이터 범위는 세 단계에서 동일합니다.</p>
-<p>상담과 청구에는 고객 ID가, 일정에는 상담과 청구의 ID가 필요했습니다. 일괄 삽입으로 쿼리 수를 줄여도 개설 요청마다 참조 순서에 맞춰 데이터를 만들어야 했습니다.</p>
+<p>상담과 수납에는 고객 ID가, 일정에는 상담과 수납의 ID가 필요했습니다. 일괄 삽입으로 쿼리 수를 줄여도 개설 요청마다 참조 순서에 맞춰 데이터를 만들어야 했습니다.</p>
 </section>
 <section class="story-step" id="alternatives" data-short="사전 생성"><span aria-hidden="true" class="story-alias" id="alternatives-evidence"></span>
-<h2>상담·청구 데이터 사전 생성</h2>
-<p>고객 목록만 먼저 만들면 다음 화면에서 상담과 청구 데이터를 기다리느라 시연이 끊길 수 있었습니다.</p>
+<h2>상담·수납 데이터 사전 생성</h2>
+<p>고객 목록만 먼저 만들면 다음 화면에서 상담과 수납 데이터를 기다리느라 시연이 끊길 수 있었습니다.</p>
 <div class="story-scroll narrow-evidence choice-comparison" id="creation-options">
 <table aria-label="센터 생성 시점에 따른 설계 대안 비교">
 <thead><tr><th scope="col">생성 시점</th><th scope="col">시연 중 대기와 관리할 작업</th></tr></thead>
 <tbody>
 <tr><th scope="row">개설 요청</th><td>모든 화면의 데이터를 준비한 뒤 센터를 열 수 있음</td></tr>
 <tr><th scope="row">화면 진입</th><td>첫 화면은 빠르지만 화면마다 선행 데이터 확인, 중복 생성 방지와 부분 실패 처리 필요</td></tr>
-<tr><th scope="row">개설 전</th><td>상담·청구까지 미리 생성하고 개설 요청에서는 준비된 센터를 배정</td></tr>
+<tr><th scope="row">개설 전</th><td>상담·수납까지 미리 생성하고 개설 요청에서는 준비된 센터를 배정</td></tr>
 </tbody></table></div>
 <figure class="demo-pool" aria-labelledby="demo-flow-title">
       <figcaption id="demo-flow-title">센터 배정과 사전 생성의 커밋 시점</figcaption>
@@ -88,13 +88,13 @@
     </figure>
 </section>
 <section class="story-step" id="generation" data-short="생성 순서">
-<h2 id="pipeline">상담·청구 ID를 참조하는 일정</h2>
+<h2 id="pipeline">상담·수납 ID를 참조하는 일정</h2>
 <figure class="data-path" aria-labelledby="demo-generation-caption">
 <figcaption id="demo-generation-caption">일정 한 건에 연결할 부모 ID</figcaption>
 <ol>
 <li><strong>고객</strong><span>고객별 ID 생성</span></li>
-<li><strong>상담 · 청구</strong><span>고객 ID 참조<br>업무별 ID 맵 반환</span></li>
-<li><strong>일정</strong><span>상담 ID와 청구 ID를<br>일정에 연결</span></li>
+<li><strong>상담 · 수납</strong><span>고객 ID 참조<br>업무별 ID 맵 반환</span></li>
+<li><strong>일정</strong><span>상담 ID와 수납 ID를<br>일정에 연결</span></li>
 </ol>
 </figure>
 <p>권한·인센티브 그룹의 ID로 사용자를 만들고 부서와 상담 주제, 고객을 연결합니다. 각 단계에서 주고받는 ID를 추적할 수 있도록 <code>createDemoDataCore</code>에 생성 순서를 명시했습니다. 아래는 고객부터 일정까지의 호출을 축약한 예입니다.</p>
@@ -109,7 +109,7 @@ const records = await createDemoRecords(full)
 const schedules = await createDemoSchedule(
   full, counsel.idMap, invoice.idMap
 )</code></pre></div>
-<p>같은 고객의 상담과 청구도 서로 다른 행이므로 각 함수가 반환한 ID 맵으로 일정에 연결합니다. 설문 양식과 샘플을 만든 뒤 고객·상담·청구·기록·일정에서 모은 메모를 한 번에 저장합니다.</p>
+<p>같은 고객의 상담과 수납도 서로 다른 행이므로 각 함수가 반환한 ID 맵으로 일정에 연결합니다. 설문 양식과 샘플을 만든 뒤 고객·상담·수납·기록·일정에서 모은 메모를 한 번에 저장합니다.</p>
 
 <h3 id="file-copy">S3 파일 복사 후 워커의 DB 커밋</h3>
 <p id="file-boundary">워커의 <code>createTemplateCenter</code>는 <code>createDemoDataCore</code>로 관계 데이터를 만든 뒤 <code>copyDemoFiles</code>를 호출합니다. 시연용 동의서와 고객 파일을 병렬로 복사하는 동안 DB 트랜잭션은 열려 있습니다.</p>

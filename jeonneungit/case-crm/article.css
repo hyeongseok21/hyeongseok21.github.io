@@ -119,3 +119,15 @@ body.case-crm .case-panel .crm-decisions th a {color:var(--reading-accent);text-
   body.case-crm article.article .case-panel .crm-decisions :is(th,td){padding:.6rem .4rem;font-size:.85rem}
   body.case-crm .case-panel .crm-decisions th:first-child{width:5.3rem}
 }
+
+body.case-crm article.article .case-panel .crm-matrix th:first-child {width:21%}
+body.case-crm article.article .case-panel .crm-matrix :is(th,td) {vertical-align:middle}
+body.case-crm article.article .case-panel .crm-matrix tbody th {color:var(--reading-accent);font-weight:660}
+@media(max-width:600px) {
+  body.case-crm article.article .case-panel .crm-matrix :is(th,td) {padding:.58rem .35rem;line-height:1.55;font-size:.82rem;letter-spacing:-.035em}
+  body.case-crm article.article .case-panel .crm-matrix th:first-child {width:4.35rem}
+}
+@media(max-width:365px) {
+  body.case-crm article.article .case-panel .crm-matrix :is(th,td) {font-size:.77rem;padding:.52rem .2rem}
+  body.case-crm article.article .case-panel .crm-matrix th:first-child {width:3.8rem}
+}

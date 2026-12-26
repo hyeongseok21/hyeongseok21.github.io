@@ -57,7 +57,7 @@
               <div class="case-card-main">
                 <div class="case-meta-row"><span class="case-category">데이터 시스템 · 고객 식별</span><span class="case-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
                 <h3 id="customer-onboarding-title">CRM 데이터 이관 방식 재설계</h3>
-                <p>메모 한 건이 빠져도 엑셀 변환과 DB 적재를 반복했습니다. 다섯 가지 이관 요청에서 공통으로 필요한 판단을 분리하고, 고객 데이터부터 저장 전에 검증하도록 바꿨습니다.</p>
+                <p>메모 한 건이 빠져도 다른 고객까지 다시 올려야 했습니다. 다섯 이관 패턴에서 반복되는 판단을 네 단계로 나누고, 일정·상담·수납이 참조하는 고객부터 저장 전에 검증했습니다.</p>
                 <p class="case-result-line"><strong>비숙련자 3시간 이상 → 3분 이내</strong><span>같은 CRM·같은 양식의 승인 매핑 재사용 · 데모 센터 생성부터 최종 업로드까지</span></p>
               </div>
             </a>
@@ -108,7 +108,7 @@
                 <div class="case-card-main">
                   <div class="case-meta-row"><span class="case-category">분산 작업 · 데모 데이터</span><time class="case-period" datetime="2025-10">2025.10 · 2026.04</time></div>
                   <h3>데모 센터 사전 생성과 동시 배정</h3>
-                  <p>시연 중 다음 화면에서 기다리지 않도록 상담과 청구까지 미리 생성합니다. 요청이 겹치면 MySQL에서 잠긴 행을 건너뛰고 배정 가능한 센터를 찾습니다.</p>
+                  <p>시연 중 다음 화면에서 기다리지 않도록 상담과 수납까지 미리 생성합니다. 요청이 겹치면 MySQL에서 잠긴 행을 건너뛰고 배정 가능한 센터를 찾습니다.</p>
                   <p class="case-result-line"><strong>개설 응답 약 1초</strong><span>미리 준비한 센터를 배정한 요청 기준</span></p>
                 </div>
               </a>
