@@ -37,7 +37,7 @@
 <section class="story-step" id="crm-repeat" data-short="재적재">
 
 <h2>메모 한 건 누락, 전체 재적재</h2>
-<p>기존 Python 도구는 MindCRM 양식에 맞춘 엑셀만 읽을 수 있었습니다. 다른 CRM에서 받은 파일은 ‘회원ID’를 ‘고객번호’로 바꾸고 ‘지인소개’를 ‘소개’로 분류하는 일부터 시작했습니다. 담당자는 센터별로 변환 코드를 복사해 고객 유형과 예약 상태를 맞췄습니다.</p>
+<p>기존 Python 도구는 MindCRM 양식에 맞춘 엑셀만 읽을 수 있었습니다. 다른 CRM에서 받은 파일은 담당자가 ‘회원ID’를 ‘고객번호’로 바꾸는 등 열 이름부터 맞춰야 했습니다. 센터마다 고객 유형과 예약 상태를 다르게 분류해 변환 코드도 복사해서 고쳐 썼습니다.</p>
 <figure class="old-route" id="crm-rework">
 <figcaption>기존 수동 이관 절차</figcaption>
 <div id="crm-migration-problem">
@@ -51,7 +51,53 @@
 <p class="transfer"><strong>대조 완료</strong>Docker에서 Mage로 데이터를 전송하고 대상 센터에 연결합니다.</p>
 </div>
 </figure>
-<p>예를 들어 고객의 비상연락망을 어느 메모에 넣을지는 엑셀을 편집할 때 정했습니다. 그런데 그 메모가 고객에게 제대로 연결됐는지는 DB에 올린 뒤에야 확인할 수 있었습니다. <strong>한 고객의 메모를 고치려고 이미 변환한 다른 고객의 데이터까지 다시 올렸습니다.</strong></p>
+<fieldset class="legacy-steps" id="crm-legacy-captures">
+<legend>기존 이관 절차 · 단계별 캡처</legend>
+<input type="radio" id="legacy-excel" name="crm-legacy" aria-controls="capture-excel" checked>
+<label for="legacy-excel"><span>01</span> Excel</label>
+<figure id="capture-excel">
+<figcaption><strong>원본 열 이름 수정 · 가상 데이터</strong>변환 도구가 K열을 읽을 수 있도록 원본의 ‘유입 경로’를 ‘내원경로’로 바꿨습니다. 열 이름을 맞춘 뒤에도 ‘지인 소개’ 같은 값을 어떻게 분류할지 센터마다 확인해야 했습니다.</figcaption>
+<a href="/jeonneungit/case-crm/legacy-excel.png" target="_blank" rel="noopener" aria-label="Excel 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-excel.png" width="1970" height="317" alt="고객 3명의 내원경로 열에 지인 소개와 홈페이지가 입력된 고객 엑셀 일부"><span>크게 보기 ↗</span></a>
+</figure>
+<input type="radio" id="legacy-auto-xl" name="crm-legacy" aria-controls="capture-auto-xl">
+<label for="legacy-auto-xl"><span>02</span> Auto-XL</label>
+<figure id="capture-auto-xl">
+<figcaption><strong>내원경로별 ID 생성 · 원본 코드 발췌</strong>Auto-XL은 ‘지인 소개’와 ‘소개’에 서로 다른 ID를 부여했습니다. 두 값을 같은 경로로 집계하는 센터에서는 변환 전에 엑셀에서 표기를 통일해야 했습니다.</figcaption>
+<a href="/jeonneungit/case-crm/legacy-auto-xl.png" target="_blank" rel="noopener" aria-label="Auto-XL 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-auto-xl.png" width="1796" height="722" alt="clientSource.py에서 내원경로 열을 읽고 처음 보는 값에 UUID를 할당하는 코드"><span>크게 보기 ↗</span></a>
+</figure>
+<input type="radio" id="legacy-python" name="crm-legacy" aria-controls="capture-python">
+<label for="legacy-python"><span>03</span> Python</label>
+<figure id="capture-python">
+<figcaption><strong>변환 건수 대조 · 가상 데이터 실행</strong>로그에는 고객 3건과 담당자 연결 3건이 표시됐습니다. 담당자가 서로 뒤바뀌어도 건수는 같아서, 연결이 맞는지 확인하려면 DB에 올린 뒤 원본과 대조해야 했습니다.</figcaption>
+<a href="/jeonneungit/case-crm/legacy-python.png" target="_blank" rel="noopener" aria-label="Python 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-python.png" width="1700" height="1096" alt="Python 도구에서 고객 3행과 담당자 연결 3행을 변환한 로그"><span>크게 보기 ↗</span></a>
+</figure>
+<input type="radio" id="legacy-load" name="crm-legacy" aria-controls="capture-load">
+<label for="legacy-load"><span>04</span> DBeaver</label>
+<figure id="capture-load">
+<figcaption><strong>적재 후 담당자 대조 · 로컬 DB 재현</strong>DBeaver에서 CSV의 열을 테이블과 하나씩 맞춰 적재했습니다. 그다음 고객과 담당자 정보를 함께 조회해 고객번호별로 엑셀의 담당자와 일치하는지 확인했습니다.</figcaption>
+<a href="/jeonneungit/case-crm/legacy-load.png" target="_blank" rel="noopener" aria-label="DBeaver 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-load.png" width="1350" height="1100" alt="가상 CSV에서 가져온 고객과 담당자 연결을 적재하고 고객별 내원경로와 담당자 ID를 조회한 DBeaver 화면"><span>크게 보기 ↗</span></a>
+</figure>
+<input type="radio" id="legacy-memo" name="crm-legacy" aria-controls="capture-memo">
+<label for="legacy-memo"><span>05</span> SQL 보정</label>
+<figure id="capture-memo">
+<figcaption><strong>메모 줄바꿈 복원 · 로컬 DB 재현</strong>CSV를 만들 때 줄바꿈을 임시 문자 <code>@#$</code>로 바꿨습니다. 데이터를 다시 올릴 때마다 해당 센터의 메모에 SQL을 실행해 줄바꿈을 복원해야 했습니다.</figcaption>
+<a href="/jeonneungit/case-crm/legacy-memo.png" target="_blank" rel="noopener" aria-label="SQL 보정 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-memo.png" width="1350" height="1100" alt="DBeaver에서 메모의 임시 문자열을 줄바꿈으로 바꾼 뒤 여섯 번째 문자에서 줄바꿈을 확인한 결과"><span>크게 보기 ↗</span></a>
+</figure>
+<input type="radio" id="legacy-check" name="crm-legacy" aria-controls="capture-check">
+<label for="legacy-check"><span>06</span> 수동 확인</label>
+<figure id="capture-check">
+<figcaption><strong>담당자별 예약 대조 · 이름 비공개</strong>일정까지 옮긴 센터에서는 원본 예약표와 오늘상담 현황판을 직접 대조했습니다. 예를 들어 낮 12시부터 1시까지 잡힌 상담이 같은 시간대에 원래 담당자의 칸에 표시되는지 확인했습니다.</figcaption>
+<a href="/jeonneungit/case-crm/legacy-check.png" target="_blank" rel="noopener" aria-label="수동 확인 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-check.png" width="881" height="610" alt="오늘상담의 담당자별 현황판에 표시된 낮 12시부터 1시까지의 상담 일정"><span>크게 보기 ↗</span></a>
+</figure>
+<input type="radio" id="legacy-mage" name="crm-legacy" aria-controls="capture-mage">
+<label for="legacy-mage"><span>07</span> Mage AI</label>
+<figure id="capture-mage">
+<figcaption><strong>검증 후 별도 전송 · 가상 데이터로 로컬 실행</strong>대조를 마친 데이터는 아직 검증 DB에만 있었습니다. Mage AI로 덤프 파일을 내보내 운영 DB에 불러온 뒤 대상 센터에 연결해야 이관이 끝났습니다.</figcaption>
+<a href="/jeonneungit/case-crm/legacy-mage.png" target="_blank" rel="noopener" aria-label="Mage AI 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-mage.png" width="1950" height="1178" alt="Mage AI의 export_dump_file과 load_dump_file 실행 완료 및 고객 3건, 담당자 연결 3건, 메모 1건 조회 결과"><span>크게 보기 ↗</span></a>
+<a class="legacy-config" href="/jeonneungit/case-crm/legacy-mage-config.png" target="_blank" rel="noopener"><span>원본 파이프라인 설정 발췌 ↗</span></a>
+</figure>
+</fieldset>
+<p>비상연락망을 어느 메모에 넣을지는 엑셀을 편집할 때 정했지만, 그 메모가 해당 고객에게 연결됐는지는 DB에 올린 뒤에야 확인할 수 있었습니다. <strong>한 고객의 메모가 빠지면 작업 테이블을 비우고 전체 고객 데이터를 다시 올려야 했습니다.</strong> 엑셀 수정부터 CSV 변환, 적재 후 SQL 보정까지 같은 작업을 반복했습니다.</p>
 <details id="crm-old-sheet"><summary>MindCRM 변환 전후 비교 · 가상 데이터</summary>
 <img class="crm-sheet" src="/jeonneungit/case-crm/legacy-excel-replay.png" width="1248" height="520" alt="가상 고객 두 명의 회원ID, 성명, 유입 경로를 고객번호, 고객명, 내원경로로 변경하고 지인소개를 소개로 바꾼 예시">
 </details>
@@ -147,59 +193,13 @@
 <section class="story-step" id="crm-operating-result" data-short="3분 이내">
 <span aria-hidden="true" class="story-alias" id="crm-product"></span><span aria-hidden="true" class="story-alias" id="crm-product-tab"></span><span aria-hidden="true" class="story-alias" id="result"></span><span aria-hidden="true" class="story-alias" id="crm-current-spec"></span><span aria-hidden="true" class="story-alias" id="crm-measurement-title"></span>
 <h2>반복 이관 3시간 이상 → 3분 이내</h2>
-<p>같은 CRM에서 같은 양식의 고객 파일을 다시 받으면 승인된 매핑을 불러와 엑셀 열과 Python 코드를 손보는 시간을 줄였습니다. 검증한 입력을 같은 센터에 바로 저장하면서 CSV 적재, SQL 보정, Mage AI 전송도 생략할 수 있었습니다.</p>
+<p>같은 CRM에서 같은 양식의 고객 파일을 다시 받으면 이전에 승인한 열 매핑을 그대로 썼습니다. 담당자는 배치 API의 검증 결과를 보고 <strong>오류가 난 몇 행만 고쳐 재검증</strong>했습니다. 검증을 통과한 데이터를 대상 센터에 바로 저장하므로 마지막 업로드로 이관이 끝났습니다.</p>
 <figure class="response-path">
 <figcaption>비숙련자의 고객 이관 시간</figcaption>
 <div><strong>3시간 이상</strong><span>엑셀·코드 수정 → CSV 변환 → DB 직접 적재 → SQL 보정·대조 → 최종 전송</span></div>
 <div><strong>3분 이내</strong><span>데모 센터 생성 → 승인 매핑 적용 → <em>Validate</em> → 오류 행 수정·재검증 → <em>Upload</em></span></div>
 </figure>
-<p>승인된 매핑을 적용하고 오류가 난 몇 행만 고치면 비숙련자도 <strong>데모 센터 생성부터 최종 이관까지 3분 안에</strong> 마칠 수 있었습니다. 처음 받는 양식의 매핑을 정하는 시간과 일정·상담·수납 이관은 이 비교에서 제외했습니다.</p>
-<fieldset class="legacy-steps" id="crm-legacy-captures">
-<legend>기존 이관 절차 · 단계별 캡처</legend>
-<input type="radio" id="legacy-excel" name="crm-legacy" aria-controls="capture-excel" checked>
-<label for="legacy-excel"><span>01</span> Excel</label>
-<figure id="capture-excel">
-<figcaption><strong>고객 엑셀 양식 · 가상 데이터</strong>변환 도구가 읽는 열 이름에 맞춰 엑셀을 편집했습니다. 같은 양식에서는 이제 승인한 매핑으로 K열을 유입 경로에 연결합니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-excel.png" target="_blank" rel="noopener" aria-label="Excel 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-excel.png" width="1970" height="317" alt="고객 3명의 내원경로 열에 지인 소개와 홈페이지가 입력된 고객 엑셀 일부"><span>크게 보기 ↗</span></a>
-</figure>
-<input type="radio" id="legacy-auto-xl" name="crm-legacy" aria-controls="capture-auto-xl">
-<label for="legacy-auto-xl"><span>02</span> Auto-XL</label>
-<figure id="capture-auto-xl">
-<figcaption><strong>내원경로별 ID 생성 · 원본 코드 발췌</strong>코드는 경로명이 다르면 새 ID를 만들었습니다. ‘지인 소개’를 ‘소개’에 합칠지는 센터가 따로 결정해야 했습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-auto-xl.png" target="_blank" rel="noopener" aria-label="Auto-XL 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-auto-xl.png" width="1796" height="722" alt="clientSource.py에서 내원경로 열을 읽고 처음 보는 값에 UUID를 할당하는 코드"><span>크게 보기 ↗</span></a>
-</figure>
-<input type="radio" id="legacy-python" name="crm-legacy" aria-controls="capture-python">
-<label for="legacy-python"><span>03</span> Python</label>
-<figure id="capture-python">
-<figcaption><strong>고객 변환 도구 · 가상 데이터 실행</strong>고객 3건과 담당자 연결 3건이 만들어졌습니다. 건수가 맞아도 각 고객에게 올바른 담당자가 연결됐는지는 이 로그만으로 확인할 수 없었습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-python.png" target="_blank" rel="noopener" aria-label="Python 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-python.png" width="1700" height="1096" alt="Python 도구에서 고객 3행과 담당자 연결 3행을 변환한 로그"><span>크게 보기 ↗</span></a>
-</figure>
-<input type="radio" id="legacy-load" name="crm-legacy" aria-controls="capture-load">
-<label for="legacy-load"><span>04</span> DBeaver</label>
-<figure id="capture-load">
-<figcaption><strong>담당자 연결 적재 · 로컬 DB 재현</strong>CSV를 별도 DB에 올리고 고객과 담당자 테이블을 대조했습니다. 지금은 적재 전에 대상 센터에 등록된 담당자인지 확인합니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-load.png" target="_blank" rel="noopener" aria-label="DBeaver 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-load.png" width="1350" height="1100" alt="가상 CSV에서 가져온 고객과 담당자 연결을 적재하고 고객별 내원경로와 담당자 ID를 조회한 DBeaver 화면"><span>크게 보기 ↗</span></a>
-</figure>
-<input type="radio" id="legacy-memo" name="crm-legacy" aria-controls="capture-memo">
-<label for="legacy-memo"><span>05</span> SQL 보정</label>
-<figure id="capture-memo">
-<figcaption><strong>메모 줄바꿈 복원 · 로컬 DB 재현</strong>CSV 변환 때 줄바꿈 대신 넣은 @#$를 적재 후 SQL로 복원했습니다. 고객 배치 API에서는 메모를 포함한 검증 입력을 그대로 저장합니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-memo.png" target="_blank" rel="noopener" aria-label="SQL 보정 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-memo.png" width="1350" height="1100" alt="DBeaver에서 메모의 임시 문자열을 줄바꿈으로 바꾼 뒤 여섯 번째 문자에서 줄바꿈을 확인한 결과"><span>크게 보기 ↗</span></a>
-</figure>
-<input type="radio" id="legacy-check" name="crm-legacy" aria-controls="capture-check">
-<label for="legacy-check"><span>06</span> 수동 확인</label>
-<figure id="capture-check">
-<figcaption><strong>오늘상담 현황판 · 이름 비공개</strong>일정까지 옮긴 센터에서는 담당자별 시간표를 열어 예약이 맞는 칸에 있는지 대조했습니다. 이 화면은 일정 이관의 예로, 고객 이관 3분에는 포함하지 않았습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-check.png" target="_blank" rel="noopener" aria-label="수동 확인 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-check.png" width="881" height="610" alt="오늘상담의 담당자별 현황판에 표시된 낮 12시부터 1시까지의 상담 일정"><span>크게 보기 ↗</span></a>
-</figure>
-<input type="radio" id="legacy-mage" name="crm-legacy" aria-controls="capture-mage">
-<label for="legacy-mage"><span>07</span> Mage AI</label>
-<figure id="capture-mage">
-<figcaption><strong>최종 전송 · 가상 데이터로 로컬 실행</strong>대조가 끝나면 검증 DB에서 덤프를 내보내 운영 DB로 불러왔습니다. 아래는 같은 순서로 로컬 DB에 고객 3건, 담당자 연결 3건, 메모 1건을 옮긴 결과입니다. 지금은 고객 배치 API의 Upload가 대상 센터에 바로 저장합니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-mage.png" target="_blank" rel="noopener" aria-label="Mage AI 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-mage.png" width="1950" height="1178" alt="Mage AI의 export_dump_file과 load_dump_file 실행 완료 및 고객 3건, 담당자 연결 3건, 메모 1건 조회 결과"><span>크게 보기 ↗</span></a>
-<a class="legacy-config" href="/jeonneungit/case-crm/legacy-mage-config.png" target="_blank" rel="noopener"><span>원본 파이프라인 설정 발췌 ↗</span></a>
-</figure>
-</fieldset>
+<p>승인된 매핑을 재사용한 경우, 비숙련자도 <strong>데모 센터 생성부터 최종 업로드까지 3분 안에</strong> 고객 이관을 마쳤습니다. 새 양식의 매핑을 처음 정하는 작업과 일정·상담·수납 이관은 비교에서 제외했습니다.</p>
 <details id="crm-coverage"><summary>고객 배치 API 적용 범위</summary>
 <div class="story-scroll narrow-evidence crm-scope"><table aria-label="고객 이관 기능의 적용 범위">
 <thead><tr><th scope="col">구분</th><th scope="col">기능</th></tr></thead>
