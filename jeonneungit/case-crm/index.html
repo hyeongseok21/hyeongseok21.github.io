@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="센터마다 엑셀과 변환 코드를 수정하던 이관 절차를 재설계했습니다. 다섯 가지 이관 요청에 공통인 판단을 고객 계층에 적용해, 승인 매핑이 있는 고객 파일은 데모 센터 생성부터 최종 적재까지 3분 안에 이관했습니다."/>
-  <title>CRM 데이터 이관 방식 재설계 | 서형석</title>
+  <title>데이터 이관 셀프서비스 전환 설계 | 서형석</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-5">
   <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
   <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=7">
@@ -23,7 +23,7 @@
   <main>
     <header class="case-hero shell">
       <div class="case-hero-meta"><span class="case-category">상담센터 CRM · 오늘상담</span><span class="case-project-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
-      <h1>CRM 데이터 이관 방식 재설계</h1>
+      <h1>데이터 이관 셀프서비스 전환 설계</h1>
       <p class="lead">이관 업무가 익숙하지 않으면 상담센터 한 곳의 고객 데이터를 옮기는 데 3시간 이상이 걸렸습니다. 엑셀과 변환 코드를 고쳐 DB에 직접 올리고, 메모 한 건이 빠진 걸 뒤늦게 발견하면 엑셀부터 다시 손봐야 했습니다.</p>
     </header>
 
@@ -36,7 +36,7 @@
 <div class="case-panel case-prose story-flow" id="reuse" aria-labelledby="tab-reuse">
 <section class="story-step" id="crm-repeat" data-short="재적재">
 
-<h2>메모 한 건 누락, 전체 재적재</h2>
+<h2>메모 한 건 누락 시 전체 재적재</h2>
 <p>기존 Python 도구는 MindCRM 양식에 맞춘 엑셀만 읽을 수 있었습니다. 다른 CRM에서 받은 파일은 담당자가 ‘회원ID’를 ‘고객번호’로 바꾸는 등 열 이름부터 맞춰야 했습니다. 센터마다 고객 유형과 예약 상태를 다르게 분류해 변환 코드도 복사해서 고쳐 썼습니다.</p>
 <figure class="old-route" id="crm-rework">
 <figcaption>기존 수동 이관 절차</figcaption>
@@ -104,13 +104,13 @@
 </section>
 <section class="story-step" id="crm-context" data-short="수동 매핑">
 <span aria-hidden="true" class="story-alias" id="pipeline"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-evidence-title"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="crm-product-evidence-title"></span><span aria-hidden="true" class="story-alias" id="crm-repo-captures"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span>
-<h2>변환 자동화의 한계, 수동 매핑</h2>
+<h2>자동 변환 전 센터별 수동 매핑</h2>
 <p>저는 먼저 Python 코드를 모듈로 나누고 변환 전후의 행 수를 대조했습니다. 정해진 양식의 파일은 더 빨리 처리할 수 있었습니다. 하지만 고객 한 명의 메모가 빠져도 고객 수는 그대로였습니다. <strong>행 수만으로는 어떤 값이 사라졌는지 알 수 없었습니다.</strong></p>
 <p>원본 엑셀을 정해진 양식에 맞추는 일도 남았습니다. 이관 사례 약 30건을 대조하니 같은 CRM을 쓰는 두 센터 중 한 곳은 ‘고객구분’에 열 가지 값을 썼고, 다른 곳은 이 열을 전부 비워 뒀습니다. 이전 센터의 코드를 복사해도 어떤 분류를 적용할지는 다시 정해야 했습니다.</p>
 <p>그래서 센터마다 달라지는 결정과 반복해서 쓸 수 있는 규칙을 분리하고, 그 결정대로 값이 옮겨졌는지 DB에 쓰기 전에 확인할 수 있도록 이관 절차를 바꿨습니다.</p>
 </section>
 <section class="story-step" id="crm-patterns" data-short="추상화">
-<h2>5개 이관 패턴의 공통 판단 추상화</h2>
+<h2>5개 이관 패턴의 공통 판단 4가지</h2>
 <p>이관 요청을 범위별로 나누니 다섯 패턴이 나왔습니다. 고객만 옮기거나 고객과 일정을 함께 옮겼고, 여기에 상담과 수납 중 하나 또는 둘 다를 추가하기도 했습니다.</p>
 <details id="crm-request-types"><summary>이관 범위별 연결 기준</summary>
 <div class="story-scroll narrow-evidence crm-patterns"><table aria-labelledby="crm-migration-types-title">
@@ -137,7 +137,7 @@
 <p>이렇게 승인한 열 매핑은 같은 양식에서 다시 씁니다. ‘내원경로’를 유입 경로로 읽는 규칙은 그대로 두고, 새 값이 등장할 때만 센터에 분류를 요청합니다. 센터는 ‘지인 소개’를 기존 ‘소개’에 합치거나 별도 항목으로 남길 수 있습니다.</p>
 </section>
 <section class="story-step" id="crm-common" data-short="고객 식별">
-<h2>모든 이관의 선행 조건, 고객 식별</h2>
+<h2>일정·상담·수납 연결 전 고객 식별</h2>
 <p>다섯 패턴에 모두 포함된 데이터는 고객이었습니다. 일정·상담·수납 기록은 고객 ID를 참조하고, 고객 메모도 이 ID에 연결됩니다. 두 사람을 한 명으로 잘못 합치면 <strong>그 고객에게 붙은 일정과 수납 기록, 메모까지 다시 나눠야 합니다.</strong></p>
 <p>그래서 고객 계층(Client)에 네 가지 판단을 먼저 적용했습니다. 고객을 특정할 수 없으면 병합을 보류하고, 처리 방법을 정하지 않은 열이 하나라도 있으면 미리보기를 막았습니다.</p>
 <div class="story-scroll narrow-evidence crm-decisions"><table aria-label="고객 계층에 적용한 단계별 제약">
@@ -184,7 +184,7 @@
 </details>
 </section>
 <section class="story-step" id="crm-before-upload" data-short="사전 검증">
-<h2>적재 전 검증과 오류 행 수정</h2>
+<h2>적재 전 검증으로 오류 행만 수정</h2>
 <p>엑셀에 담당자 이름이 있어도 그 사람이 이관할 센터에 등록돼 있는지는 알 수 없습니다. 기존에는 별도 DB에 올린 뒤 고객과 담당자를 대조했습니다. 검증용 센터와 운영 센터의 ID가 달라 최종 전송 때 어느 센터에 연결할지도 다시 확인해야 했습니다.</p>
 <p>그래서 <a href="/jeonneungit/case-demo/">데모 센터 생성 기능</a>으로 운영 DB에 이관할 센터를 먼저 만들었습니다. 담당자와 메모 유형을 미리 준비하자 <strong>고객을 저장하기 전에 담당자가 그 센터에 속하는지, 메모를 어느 유형에 저장할지 확인</strong>할 수 있었습니다.</p>
 <p>이때 여러 행에 영향을 주는 매핑 오류와 한 행의 입력 오류를 구분했습니다. 133행짜리 파일에서 비상연락망이 원본에는 25건, <a href="#crm-appendix">미리보기에는 24건</a>이었습니다. 11행에서 비상연락망과 주 호소문제가 같은 메모 칸을 썼습니다. 두 열의 저장 위치를 나눠 미리보기를 다시 만들자 25건이 모두 남았습니다.</p>
@@ -263,7 +263,7 @@
 <div class="case-panel case-prose story-flow" id="integrity" aria-labelledby="tab-integrity">
 <section class="story-step" id="crm-interpretation" data-short="표본 추출">
 <span aria-hidden="true" class="story-alias" id="crm-source-volumes"></span><span aria-hidden="true" class="story-alias" id="crm-excel-evidence"></span><span aria-hidden="true" class="story-alias" id="field"></span><span aria-hidden="true" class="story-alias" id="crm-profile-result"></span><span aria-hidden="true" class="story-alias" id="crm-profile-example-title"></span><span aria-hidden="true" class="story-alias" id="crm-profile-example"></span><span aria-hidden="true" class="story-alias" id="crm-column-trace"></span><span aria-hidden="true" class="story-alias" id="quality"></span><span aria-hidden="true" class="story-alias" id="crm-worksheet-caption"></span>
-<h2>열 전체 탐색과 대표값 추출</h2>
+<h2>빈칸 제외 후 최대 5건 추출</h2>
 <p>133행짜리 고객 파일에서 비상연락망은 엑셀 11행에 처음 등장했습니다. 맨 위 데이터 다섯 행만 봤다면 빈 열로 판단했을 겁니다. 열 전체를 세어 보니 25건이 있었습니다.</p>
 <p>그래서 열마다 값이 있는 셀을 모두 세고, <strong>빈칸을 건너뛰며 최대 다섯 개의 예시</strong>를 뽑았습니다. 비상연락망처럼 드문 값도 담당자가 실제 형식을 보고 처리할 수 있게 했습니다.</p>
 <div><details class="story-proof" id="crm-integrity"><summary>빈 셀 제외와 대표값 추출 코드</summary>
@@ -297,7 +297,7 @@ columns.push({
 </section>
 <section class="story-step" id="crm-identity" data-short="병합 보류">
 
-<h2>고객번호 충돌 시 병합 보류</h2>
+<h2>고객번호 충돌 시 자동 병합 보류</h2>
 <p>다른 고객 파일에서는 13,202행 중 4,379행에 고객번호가 없었습니다. 이름과 휴대폰을 대신 쓸 수 있을지 확인하려고 고객번호가 있는 행부터 대조했습니다.</p>
 <div class="story-scroll" tabindex="0"><table class="crm-judgment-evidence" id="crm-customer-example">
     <caption>고객번호 충돌 사례 · 값 마스킹</caption>
@@ -311,13 +311,13 @@ columns.push({
 </section>
 <section class="story-step" id="crm-reference" data-short="참조 검증">
 
-<h2>센터 단위 참조 검증</h2>
+<h2>센터 미등록 담당자 연결 차단</h2>
 <p>고객을 구분해도 담당자 이름만으로 어느 센터의 직원을 연결할지 알 수 없습니다. 데모 센터를 만들 때 기준 데이터를 준비하고, 배치 API에서 해당 센터에 소속된 담당자를 조회했습니다. 등록되지 않은 담당자라면 해당 행의 담당자 필드에 오류를 반환합니다.</p>
 <p>열 매핑만으로 확정할 수 없는 값도 있습니다. ‘내원경로’가 유입 경로라는 점은 같지만 ‘지인 소개’를 어느 항목에 포함할지는 센터가 정합니다. 이처럼 <strong>다시 쓸 수 있는 열 매핑과 센터에서 확인할 값을 분리했습니다.</strong></p>
 </section>
 <section class="story-step" id="crm-appendix" data-short="메모 분리">
 <span aria-hidden="true" class="story-alias" id="crm-preservation"></span><span aria-hidden="true" class="story-alias" id="crm-dedicated-memo"></span><span aria-hidden="true" class="story-alias" id="reading-step-9"></span><span aria-hidden="true" class="story-alias" id="crm-emergency-memory-json"></span><span aria-hidden="true" class="story-alias" id="crm-emergency-memory-title"></span><span aria-hidden="true" class="story-alias" id="crm-emergency-memory"></span>
-<h2>메모 칸 분리와 원본 보존</h2>
+<h2>메모 칸 분리로 누락 1건 복원</h2>
 <p>앞서 비상연락망이 25건이던 파일에서 ‘주 호소문제’까지 메모로 옮기자 미리보기에 24건만 남았습니다. 같은 원본으로 두 열의 저장 위치만 바꿔 결과를 대조했습니다.</p>
 <div class="story-scroll narrow-evidence crm-counts">
 <table aria-label="같은 원본 133행의 매핑별 미리보기 결과">
@@ -521,7 +521,7 @@ columns.push({
 </section>
 <section class="story-step" id="crm-batch-reuse" data-short="재사용">
 <span aria-hidden="true" class="story-alias" id="crm-error-types-title"></span><span aria-hidden="true" class="story-alias" id="contract"></span><span aria-hidden="true" class="story-alias" id="crm-client-contract"></span>
-<h2>검증 스냅샷 재사용</h2>
+<h2>업로드 시 검증 스냅샷 재사용</h2>
 <p>미리보기에서 11행의 두 메모를 확인해도 업로드할 때 원본을 다시 변환하면 값이 달라질 수 있습니다. 그래서 고객별로 만든 입력을 배치 API의 검증과 적재에 함께 썼습니다.</p>
 <figure class="data-path">
 <figcaption>생년월일 오류 1건 수정 · 가상 예시</figcaption>
@@ -559,7 +559,7 @@ return { errorRows, successCount, failedRows };</code></pre></div></details>
 </section>
 <section class="story-step" id="crm-batch-engine" data-short="실패 격리">
 <span aria-hidden="true" class="story-alias" id="batch"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-evidence"></span><span aria-hidden="true" class="story-alias" id="crm-engineering-story"></span><span aria-hidden="true" class="story-alias" id="crm-architecture"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-tab"></span>
-<h2>고객 단위 커밋과 실패 격리</h2>
+<h2>고객별 커밋으로 실패 행 격리</h2>
 <p>고객을 만들 때 발급한 UUID로 전화번호와 메모를 연결합니다. 고객만 저장되고 메모 저장에 실패하면 다음 시도에서 어느 고객에게 메모를 붙일지 모호해집니다. 그래서 <strong>고객 한 명과 그 고객의 종속 기록을 한 트랜잭션으로 묶었습니다.</strong></p>
 <p>배치 실행이 끝나도 일부 고객은 저장에 실패할 수 있습니다. 성공 건수와 실패 행 목록을 확인해 다시 보낼 범위를 정합니다.</p>
 <div class="story-scroll narrow-evidence crm-rules"><table aria-label="적재 결과에 따른 재실행 범위">
