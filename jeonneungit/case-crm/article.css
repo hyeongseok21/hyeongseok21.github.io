@@ -131,3 +131,51 @@ body.case-crm article.article .case-panel .crm-matrix tbody th {color:var(--read
   body.case-crm article.article .case-panel .crm-matrix :is(th,td) {font-size:.77rem;padding:.52rem .2rem}
   body.case-crm article.article .case-panel .crm-matrix th:first-child {width:3.8rem}
 }
+
+/* Existing migration steps in the first chapter only. */
+#crm-legacy-captures {
+  position:relative;display:flex;flex-wrap:wrap;gap:.35rem;min-inline-size:0;
+  padding:0;margin:1.8rem 0 1.45rem;border:none;color:var(--reading-title);
+}
+#crm-legacy-captures legend {
+  font-size:.97rem;font-weight:680;line-height:1.6;padding:0 0 .65rem;
+}
+#crm-legacy-captures input {
+  position:absolute;inline-size:1px;block-size:1px;opacity:0;
+}
+#crm-legacy-captures label {
+  padding:.65rem .46rem;flex:1 0 auto;text-align:center;line-height:1.35;
+  font-size:.82rem;letter-spacing:-.02em;cursor:pointer;font-weight:620;
+  color:var(--reading-accent);background:var(--reading-surface);border-radius:.36rem;
+}
+#crm-legacy-captures label span {font-size:.76rem;opacity:.85;font-variant-numeric:tabular-nums}
+#crm-legacy-captures label:hover {background:var(--reading-wash)}
+#crm-legacy-captures input:checked + label {color:white;background:var(--reading-accent)}
+#crm-legacy-captures input:focus-visible + label {outline:2px solid var(--reading-title);outline-offset:2px}
+#crm-legacy-captures figure {
+  display:none;order:1;flex:0 0 100%;margin:.65rem 0 0;max-width:100%;
+}
+#crm-legacy-captures input:checked + label + figure {display:block}
+#crm-legacy-captures figcaption {
+  font-size:.92rem;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;
+  color:inherit;margin:0 0 .85rem;
+}
+#crm-legacy-captures figcaption strong {display:block;font-size:.85rem;margin-bottom:.2rem;color:var(--reading-accent)}
+#crm-legacy-captures a {display:block;text-align:right;font-size:.8rem;color:var(--reading-accent);text-decoration:none}
+#crm-legacy-captures img {
+  display:block;width:100%;height:auto;margin:0 0 .4rem;
+  box-sizing:border-box;border:1px solid var(--reading-divider);border-radius:.4rem;
+}
+#crm-legacy-captures a:hover span {text-decoration:underline}
+@media (max-width:690px) {
+  #crm-legacy-captures label {flex-basis:22%;padding:.64rem .3rem;font-size:.8rem;white-space:nowrap}
+}
+@media (max-width:420px) {
+  #crm-legacy-captures label {flex-basis:30%}
+  #crm-legacy-captures label:last-of-type {flex-basis:100%}
+}
+@media print {
+  #crm-legacy-captures label,#crm-legacy-captures a span {display:none}
+  #crm-legacy-captures figure {display:block;break-inside:avoid}
+}
+#crm-legacy-captures .legacy-config {width:fit-content;margin-left:auto;padding:.35rem 0}
