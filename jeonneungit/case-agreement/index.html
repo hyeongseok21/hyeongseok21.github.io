@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/jeonneungit/case-agreement/article.css?v=5">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=9">
+<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=10">
 </head>
 <body class="case-reading case-reading-jeon case-agreement">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -37,17 +37,17 @@
 <div class="case-panel case-prose story-flow" id="response" aria-labelledby="tab-response">
 <section class="story-step" id="async" data-short="응답 시점"><span aria-hidden="true" class="story-alias" id="async-evidence"></span><span aria-hidden="true" class="story-alias" id="scope"></span>
 <h2>서명본 저장 전 다음 동의서 접수</h2>
-<p>상담사는 앞 문서의 마지막 이미지가 S3에 저장될 때까지 기다려야 했습니다. 모든 페이지가 필요한 시점은 고객이 서명본을 다시 열 때였습니다.</p>
+<p>상담사는 앞 문서의 모든 이미지가 S3에 저장될 때까지 기다렸습니다. 서명본 전체가 필요한 시점은 고객이 문서를 다시 열 때였습니다.</p>
 <figure id="api-measurement" class="response-path">
-  <figcaption>API 응답 전까지 기다린 작업</figcaption>
-  <div><strong>변경 전 <b>약 2.5초</b></strong>
-    <span>페이지별 Lambda 병렬 실행 → <em>모든 페이지 S3 저장</em> → API 응답</span>
+  <figcaption>Lambda 호출 방식과 API 응답 시점</figcaption>
+  <div><strong>동기 호출<b>약 2.5초</b></strong>
+    <span><em>S3 저장 완료</em> → MySQL 저장 → 응답<small>실행 결과에서 <code>body.targetObjectKey</code> 추출</small></span>
   </div>
-  <div><strong>변경 후 <b>약 0.6초</b></strong>
-    <span>모든 페이지 접수 → <em>MySQL 저장</em> → API 응답<small>Lambda가 비동기로 서명을 합성해 S3에 저장</small></span>
+  <div><strong>비동기 호출<b>약 0.6초</b></strong>
+    <span><em>접수 확인(<code>202</code>)</em> → MySQL 저장 → 응답<small><code>Event</code> 접수 후 미리 정한 <code>targetObjectKey</code> 반환</small></span>
   </div>
 </figure>
-<p>페이지별로 결과를 저장할 S3 키를 먼저 정하고 Lambda를 <code>Event</code> 방식으로 호출했습니다. API는 모든 페이지의 접수 응답(<code>202</code>)을 확인한 뒤 동의 내용과 결과 키를 MySQL에 저장합니다.</p>
+<p>기존에도 API가 페이지별 S3 결과 키를 정한 뒤 Lambda를 병렬로 호출했습니다. <strong><code>createAgreementImage</code>가 접수 응답을 받는 즉시 해당 키를 반환하도록 바꿨습니다.</strong> 모든 페이지의 접수를 확인하면 결과 키를 페이지 순서대로 정렬해 동의 내용과 함께 저장합니다.</p>
 <p class="evidence-note">상담사 화면에서 첫 API 호출 시간을 비교했습니다. Lambda 초기화 대기가 포함될 수 있으며, 당시 표본 수와 문서당 페이지 수는 미상입니다.</p>
 </section>
 <section class="story-step" id="response-choice" data-short="적용 결정">
@@ -61,7 +61,7 @@
 <tr><th scope="row">실행 환경 사전 준비</th><td>환경 2개에 호출의 64.9% 배정 가능, 월 약 42달러로 추정</td><td>검토</td></tr>
 <tr><th scope="row">비동기 호출</th><td>접수와 DB 저장 직후 다음 문서 작성 가능</td><td><strong>적용</strong></td></tr>
 </tbody></table></div>
-<p>상담사 화면에서 첫 API 응답을 받기까지 <strong>약 0.6초</strong>가 걸렸습니다. API 응답 뒤에도 Lambda는 이미지 처리를 계속할 수 있습니다. <strong>평균 648ms</strong>는 별도 실험에서 JPEG 한 장을 처리하는 데 걸린 시간입니다.</p>
+<p>상담사 화면의 <strong>약 0.6초</strong>는 첫 API 응답까지 걸린 시간입니다. Lambda는 응답 뒤에도 서명 이미지를 만들어 S3에 저장할 수 있습니다. <strong>평균 648ms</strong>는 별도 실험에서 JPEG 한 장을 처리하는 데 걸린 시간입니다.</p>
 </section>
 <section class="story-step" id="first-call" data-short="이미지 처리"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span>
 <h2 id="bottleneck">JPEG 한 장당 S3 입출력 약 521ms</h2>
@@ -129,6 +129,7 @@
 <p><strong>호출 구간 추정</strong> 2026년 4월 28일~5월 27일 UTC 기준 Lambda <code>REPORT</code>의 종료 시각, 실행 시간, 초기화 시간을 사용했습니다. 환경을 바꿔도 실행 시간은 같다고 가정했습니다.</p>
 <p><strong>비용 추정</strong> 서울 리전의 당시 Provisioned Concurrency 단가에 1,600MB x86 환경 두 개를 730시간 유지하는 조건을 적용했습니다. 실행료와 요청료는 별도입니다.</p>
 </div>
+<p class="takeaway">동기 호출에서는 마지막 페이지의 저장 시점이 상담사의 대기 시간을 결정합니다. 그래서 모든 페이지의 생성 요청을 접수하고 동의 기록을 저장한 뒤 바로 응답하도록 바꿨습니다.</p>
 <aside class="story-links" aria-label="Lambda 호출과 비용 참고 자료"><a href="https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html" rel="noopener noreferrer">AWS Lambda Invoke API</a>
 
 <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html" rel="noopener noreferrer">AWS Lambda 동시 실행 모델</a>
@@ -140,17 +141,17 @@
 <a class="case-continue" href="#recovery">다음 · 서명본 저장과 복구 →</a>
 </div>
 <div class="case-panel case-prose story-flow" id="recovery" aria-labelledby="tab-recovery">
-<section class="story-step" id="decision" data-short="실패 유형"><span aria-hidden="true" class="story-alias" id="consistency"></span>
+<section class="story-step" id="decision" data-short="대응 범위"><span aria-hidden="true" class="story-alias" id="consistency"></span>
 <h2>동의 기록과 서명 이미지의 불일치</h2>
-<p>Lambda가 요청을 접수하면 API는 동의 기록을 MySQL에 저장하고 Lambda는 서명 이미지를 S3에 저장합니다. 두 작업 중 어느 쪽이 실패했는지에 따라 복구 대상이 달라집니다.</p>
+<p>MySQL 저장에 실패해도 이미 접수된 작업은 S3에 파일을 쓸 수 있습니다. 동의 기록을 저장한 뒤 렌더링에 실패하면 해당 페이지의 이미지가 누락됩니다.</p>
 <div class="story-scroll narrow-evidence" id="delivery-scope">
-<table aria-label="저장 결과에 따른 처리 방식과 적용 상태">
-<thead><tr><th scope="col">상황</th><th scope="col">처리 방식</th><th scope="col">적용 상태</th></tr></thead>
+<table aria-label="정상 처리와 실패 대응의 목적별 구현 범위">
+<thead><tr><th scope="col">목적</th><th scope="col">대상과 처리 방식</th><th scope="col">적용 상태</th></tr></thead>
 <tbody>
-<tr><th scope="row">정상 접수</th><td>모든 페이지 접수와 MySQL 저장 후 응답, 이미지는 비동기 저장</td><td>운영 적용</td></tr>
-<tr><th scope="row">동의 기록만 저장</th><td>렌더링 최종 실패 시 Redis에 입력을 보관하고 해당 페이지만 재생성</td><td>구현<br>미배포</td></tr>
-<tr><th scope="row">이미지만 저장</th><td>기한이 지난 파일의 동의 기록과 재시도 여부를 확인해 정리 대상 선별</td><td>후속 설계</td></tr>
-<tr><th scope="row">DB 저장 실패 후 렌더링 진행</th><td>동의 기록과 작업을 함께 커밋한 뒤 Outbox로 발행</td><td>후속 설계</td></tr>
+<tr><th scope="row">정상 처리</th><td>모든 페이지 접수와 MySQL 저장 후 응답, Lambda는 비동기로 S3에 저장</td><td>운영 적용</td></tr>
+<tr><th scope="row">누락 복구</th><td>최종 실패한 페이지의 입력을 Redis에 보관하고 이미지를 다시 생성</td><td>구현<br>미배포</td></tr>
+<tr><th scope="row">사후 정리</th><td>기한이 지난 파일 중 동의 기록과 진행 중인 재시도가 모두 없는 파일 선별</td><td>후속 설계</td></tr>
+<tr><th scope="row">발생 예방</th><td>DB 저장 실패 시 렌더링도 막도록 동의 기록과 작업을 함께 커밋한 뒤 Outbox로 발행</td><td>후속 설계</td></tr>
 </tbody></table></div>
 <h3>전환 전 Lambda 실행 6,797회 중 함수 오류 13건</h3>
 <p>비동기 전환 전 1년간 확인한 함수 오류는 <strong>30초 타임아웃 12건과 연결 초기화 오류(<code>ECONNRESET</code>) 1건</strong>이었습니다.</p>
@@ -231,7 +232,7 @@
             <span class="agreement-flow-token" data-flow-token aria-hidden="true"></span>
           </figure>
 </section>
-<section class="story-step" id="consistency-evidence" data-short="잔여 파일">
+<section class="story-step" id="consistency-evidence" data-short="사후 정리">
 <h2>키 삭제 뒤에 저장된 서명 이미지</h2>
 <p>첫 페이지가 접수된 뒤 둘째 페이지가 거절되면 <code>Promise.all</code>이 실패합니다. API가 첫 페이지의 결과 키를 삭제해도 Lambda는 이미 접수한 작업을 계속합니다. 삭제가 끝난 뒤에 파일을 쓸 수도 있습니다.</p>
 <p class="evidence-note">두 페이지의 Lambda 응답과 S3 쓰기 순서를 바꿔 세 가지 상황을 모의 실행했습니다. 파일 정리 기준은 후속 설계에 해당합니다.</p>
