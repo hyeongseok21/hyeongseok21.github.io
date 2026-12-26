@@ -36,19 +36,19 @@
 </nav><div id="case-story">
 <div class="case-panel case-prose story-flow" id="preparation" aria-labelledby="tab-preparation">
 <section class="story-step" id="growth" data-short="병목"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span>
-<h2>일괄 삽입 후에도 남은 약 5초</h2>
+<h2>개설 요청에 남은 약 5초</h2>
 <p>초기에는 센터마다 사용자·EAP·고객·일정 등 약 40개 레코드를 만들었습니다. 상담·청구·설문·전화·파일까지 시연 범위가 넓어지자 센터 개설에 10초 넘게 걸렸습니다.</p>
 <div class="story-scroll" id="growth-evidence">
-<table class="milestones" aria-label="같은 시연 범위에서 개설 요청이 기다린 작업">
-<thead><tr><th scope="col">관측 시간</th><th scope="col">개설 요청에서 기다린 작업</th></tr></thead>
+<table class="milestones" aria-label="같은 시연 범위에서 처리 방식별 센터 개설 시간">
+<thead><tr><th scope="col">관측 시간</th><th scope="col">센터 개설 방식</th></tr></thead>
 <tbody>
 <tr><th scope="row">10초 초과</th><td><strong>순차 생성</strong>한 트랜잭션에서 전체 데이터를 순서대로 생성</td></tr>
-<tr><th scope="row">약 5초</th><td><strong>일괄 삽입</strong>같은 테이블의 행은 Prisma <code>createMany</code>로 저장하고 시연 파일 복사는 개설 요청에서 분리</td></tr>
-<tr><th scope="row">약 1초</th><td><strong>사전 생성</strong>준비된 센터의 소유자와 이름을 변경하고 ID 반환</td></tr>
+<tr><th scope="row">약 5초</th><td><strong>일괄 삽입·파일 복사 분리</strong>Prisma <code>createMany</code>로 테이블별 일괄 저장<br>시연 파일은 개설 요청과 별도로 복사</td></tr>
+<tr><th scope="row">약 1초</th><td><strong>사전 생성된 센터 배정</strong>센터 소유자와 이름을 변경하고 ID 반환</td></tr>
 </tbody></table>
 </div>
 <p class="evidence-note">시연 데이터 범위는 세 단계에서 동일합니다.</p>
-<p>일괄 삽입으로 쿼리 수를 줄인 뒤에도 참조할 행을 먼저 만들어야 했습니다. 상담과 청구에는 고객 ID가, 일정에는 상담과 청구의 ID가 필요했습니다.</p>
+<p>상담과 청구에는 고객 ID가, 일정에는 상담과 청구의 ID가 필요했습니다. 일괄 삽입으로 쿼리 수를 줄여도 개설 요청마다 참조 순서에 맞춰 데이터를 만들어야 했습니다.</p>
 </section>
 <section class="story-step" id="alternatives" data-short="사전 생성"><span aria-hidden="true" class="story-alias" id="alternatives-evidence"></span>
 <h2>상담·청구 데이터 사전 생성</h2>
@@ -189,19 +189,19 @@ ORDER BY c.createdAt ASC
 LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
 <p>보충 수량에는 잠긴 행도 포함합니다. 유일한 후보가 잠겨 있다면 보충 계산에는 1개, 배정 쿼리에는 0건으로 잡힙니다.</p>
 
-<h3 id="services">커밋까지 유지한 후보 행 잠금</h3>
-<p><code>CenterService.createCenter</code>가 호출하는 <code>assignTemplateCenter</code>에서 후보 조회와 소유자 변경을 한 트랜잭션에 묶었습니다.</p>
+<h3 id="services">같은 센터의 중복 배정 방지</h3>
+<p><code>CenterService.createCenter</code>가 호출하는 <code>assignTemplateCenter</code>에서 후보 조회와 소유자 변경을 한 트랜잭션에 묶었습니다. <strong>커밋 전에는 행 잠금이, 커밋 후에는 소유자 조건이 같은 센터의 재선택을 막습니다.</strong></p>
 <figure class="assignment-flow" id="assignment-flow" aria-labelledby="assignment-caption">
   <figcaption id="assignment-caption">MySQL 행 잠금과 소유권 변경</figcaption>
   <ol>
     <li><strong>후보 행 잠금</strong><span><code>findAvailableTemplate</code>로 잠긴 행을 건너뛰고 가장 오래된 후보를 고릅니다.</span></li>
     <li><strong>센터 정보 변경</strong><span><code>updateTemplateAsCenter</code>로 이름과 로고 키를 바꾸고 생성·수정 시각을 배정 시점으로 갱신합니다.</span></li>
-    <li><strong>소유자 연결</strong><span>템플릿 사용자를 실제 소유자로 교체합니다. 연결이 없으면 새로 만듭니다.</span></li>
-    <li><strong>커밋</strong><span>센터 정보와 소유자 변경을 확정하고 잠금을 풉니다.</span></li>
+    <li><strong>소유자 지정</strong><span>템플릿 사용자를 개설자로 교체하고 <code>isRoot = 1</code>로 설정합니다. 기존 연결이 없으면 새로 만듭니다.</span></li>
+    <li><strong>커밋과 응답</strong><span>변경을 커밋해 행 잠금을 풉니다. 날짜 보정과 보충 확인을 비동기로 시작한 뒤 센터 ID를 반환합니다.</span></li>
   </ol>
 </figure>
 <div class="story-scroll narrow-evidence call-order"><table aria-label="배정 커밋 이후의 비동기 작업과 실행 위치">
-<thead><tr><th scope="col">커밋 후</th><th scope="col">날짜 보정과 보충 확인을 비동기로 시작하고 센터 ID 반환</th></tr></thead>
+<thead><tr><th scope="col">커밋 후 작업</th><th scope="col">실행 방식</th></tr></thead>
 <tbody>
 <tr><th scope="row">날짜 보정</th><td><code>updateTemplateDatesAsync</code>로 시연 날짜 조정</td></tr>
 <tr><th scope="row">보충 확인</th><td><code>TemplateQueueService</code>의 <code>ensureMinimumTemplates</code>로 부족분을 BullMQ에 등록</td></tr>
@@ -210,7 +210,7 @@ LIMIT 1 FOR UPDATE SKIP LOCKED</code></pre></div>
 </section>
 <section class="story-step" id="idempotency" data-short="재요청">
 <h2>멱등 키별 성공 응답 24시간 보관</h2>
-<p>센터 A의 배정을 커밋하면 행 잠금이 풀립니다. 같은 요청에 A를 다시 반환하려면 앞선 배정 결과를 찾아야 합니다.</p>
+<p>센터 A를 배정한 뒤 다시 후보를 조회하면 다른 센터를 고를 수 있습니다. 같은 개설 요청에 A를 다시 반환하려면 앞선 배정 결과를 찾아야 합니다.</p>
 <p>2026년 4월에 <code>X-Idempotency-Key</code> 헤더가 있는 요청에 멱등성 검사를 추가했습니다. 요청자·작업·헤더 값으로 키를 만들고 처리 중인 키로 재요청이 오면 409를 반환합니다. 헤더가 없으면 검사를 건너뜁니다.</p>
 <p><code>reserve()</code>는 <code>SET … NX EX 180</code>으로 키가 없을 때만 최대 180초간 선점합니다. <code>complete()</code>는 현재 레코드를 읽고 <code>SET … EX 86400</code>으로 성공 응답을 24시간 저장합니다.</p>
 <p>로컬 HTTP 테스트에서 성공 응답을 저장한 뒤 같은 키로 재요청하자 처음 배정한 센터 ID가 돌아왔습니다.</p>

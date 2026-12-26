@@ -41,13 +41,13 @@
 <figure id="api-measurement" class="response-path">
   <figcaption>Lambda 호출 방식과 API 응답 시점</figcaption>
   <div><strong>동기 호출<b>약 2.5초</b></strong>
-    <span><em>S3 저장 완료</em> → MySQL 저장 → 응답<small>실행 결과에서 <code>body.targetObjectKey</code> 추출</small></span>
+    <span><em>S3 저장 완료</em> → MySQL 저장 → 상담사&nbsp;화면&nbsp;응답<small>실행 결과에서 <code>body.targetObjectKey</code> 추출</small></span>
   </div>
   <div><strong>비동기 호출<b>약 0.6초</b></strong>
-    <span><em>접수 확인(<code>202</code>)</em> → MySQL 저장 → 응답<small><code>Event</code> 접수 후 미리 정한 <code>targetObjectKey</code> 반환</small></span>
+    <span><em>Lambda 접수(<code>202</code>)</em> → MySQL 저장 → 상담사&nbsp;화면&nbsp;응답<small><code>Event</code> 접수 후 <code>targetObjectKey</code> 반환</small></span>
   </div>
 </figure>
-<p>페이지마다 S3 결과 키를 미리 정하고 Lambda를 병렬 호출하는 방식은 유지했습니다. <strong><code>createAgreementImage</code>가 접수 응답을 받는 즉시 키를 반환하도록 바꿨습니다.</strong> API는 모든 페이지의 키를 순서대로 정렬해 동의 내용과 함께 저장합니다.</p>
+<p>페이지별로 S3 키를 미리 정하고 Lambda를 병렬로 호출하는 방식은 유지했습니다. <strong><code>createAgreementImage</code>가 Lambda의 접수 응답을 받는 즉시 키를 반환하도록 바꿨습니다.</strong> API는 모든 키를 페이지 순서대로 정렬해 동의 내용과 함께 저장한 뒤 응답합니다.</p>
 <p class="evidence-note">상담사 화면에서 첫 API 호출 시간을 비교했습니다. Lambda 초기화 대기가 포함될 수 있습니다. 당시 표본 수와 문서당 페이지 수는 미상입니다.</p>
 </section>
 <section class="story-step" id="response-choice" data-short="적용 결정">
@@ -61,7 +61,7 @@
 <tr><th scope="row">실행 환경 사전 준비</th><td>환경 2개 기준 호출 배정 비율 64.9%, 월 유지비 약 42달러로 추정</td><td>검토</td></tr>
 <tr><th scope="row">비동기 호출</th><td>접수와 DB 저장 직후 다음 문서 작성 가능</td><td><strong>적용</strong></td></tr>
 </tbody></table></div>
-<p class="takeaway">JPEG로 바꾼 뒤에도 S3 입출력에 한 장당 약 521ms가 걸렸습니다. 동기 호출에서는 가장 늦게 저장되는 한 장이 상담사의 대기 시간을 결정했습니다. 모든 페이지의 생성 요청을 접수하고 동의 기록을 저장한 뒤 바로 응답하도록 바꿨습니다.</p>
+<p class="takeaway">동기 호출에서는 가장 늦게 저장되는 한 장이 상담사의 대기 시간을 결정했습니다.</p>
 </section>
 <section class="story-step" id="first-call" data-short="이미지 처리"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span>
 <h2 id="bottleneck">JPEG 한 장당 S3 입출력 약 521ms</h2>
@@ -231,10 +231,10 @@
             <span class="agreement-flow-token" data-flow-token aria-hidden="true"></span>
           </figure>
 </section>
-<section class="story-step" id="consistency-evidence" data-short="사후 정리">
-<h2>키 삭제 뒤에 저장된 서명 이미지</h2>
-<p>첫 페이지 접수 후 둘째 페이지가 거절되면 <code>Promise.all</code>이 실패합니다. API가 첫 페이지의 결과 키를 삭제한 뒤에도 Lambda는 이미 접수한 작업을 계속해 파일을 쓸 수 있습니다.</p>
-<p class="evidence-note">두 페이지의 Lambda 응답과 S3 쓰기 순서를 바꿔 세 가지 상황을 모의 실행했습니다.</p>
+<section class="story-step" id="consistency-evidence" data-short="실패 재현">
+<h2><span class="phase">모의 실행</span>키 삭제 후 뒤늦은 S3 쓰기</h2>
+<p>Lambda가 첫 페이지의 요청을 접수하고 둘째 페이지의 요청을 거절하면 <code>Promise.all</code>이 실패합니다. API가 첫 페이지의 키를 삭제한 뒤에도 Lambda는 같은 키로 서명 이미지를 저장할 수 있습니다.</p>
+<p class="evidence-note">두 페이지의 Lambda 응답과 S3 쓰기 순서를 바꿔 세 가지 상황을 비교했습니다.</p>
 <div class="story-scroll narrow-evidence" role="region" aria-label="두 페이지의 모의 실행 결과" id="simulated-writes"><table><thead><tr><th scope="col">사건 순서</th><th scope="col">모의 결과와 대응</th></tr></thead>
 <tbody>
 <tr><th scope="row">모두 접수 → API 응답 → 파일 쓰기</th><td>응답 시 파일 0개, 쓰기 완료 후 2개.<small>정상 완료</small></td></tr>
