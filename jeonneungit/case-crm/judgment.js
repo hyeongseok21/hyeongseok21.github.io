@@ -1,88 +1,26 @@
 (() => {
-  function initializeTabs(tabList) {
-    const tabs = [...tabList.querySelectorAll("a")];
-    const panels = tabs.map(tab => document.querySelector(tab.hash));
-
-    function selectTab(index) {
-      tabs.forEach((tab, position) => {
-        const selected = position === index;
-        tab.setAttribute("aria-selected", String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-        panels[position].hidden = !selected;
-      });
+  // The shared case tabs select the panel. Also reveal nested evidence for old links.
+  function showEvidence() {
+    const id = location.hash.slice(1) || new URLSearchParams(location.search).get("note");
+    const target = id && document.getElementById(id);
+    if (!target) return;
+    let moved = !location.hash;
+    for (let el = target; el; el = el.parentElement) {
+      if (el instanceof HTMLDetailsElement && !el.open) {
+        el.open = true;
+        moved = true;
+      }
     }
-
-    tabList.setAttribute("role", "tablist");
-    tabs.forEach((tab, index) => {
-      const panel = panels[index];
-      tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-controls", panel.id);
-      panel.setAttribute("role", "tabpanel");
-      panel.setAttribute("aria-labelledby", tab.id);
-      panel.tabIndex = 0;
-
-      tab.addEventListener("click", event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        selectTab(index);
-        if (location.hash !== tab.hash) history.pushState(null, "", tab.hash);
-      });
-    });
-
-    tabList.addEventListener("keydown", event => {
-      const current = tabs.indexOf(event.target);
-      if (current < 0) return;
-
-      let next;
-      switch (event.key) {
-        case "ArrowLeft":
-          next = (current + tabs.length - 1) % tabs.length;
-          break;
-        case "ArrowRight":
-          next = (current + 1) % tabs.length;
-          break;
-        case "Home":
-          next = 0;
-          break;
-        case "End":
-          next = tabs.length - 1;
-          break;
-        case " ":
-          event.preventDefault();
-          event.target.click();
-          return;
-        default:
-          return;
-      }
-
-      event.preventDefault();
-      selectTab(next);
-      history.replaceState(null, "", tabs[next].hash);
-      tabs[next].focus();
-    });
-
-    selectTab(0);
-    return {
-      followTarget(target) {
-        const index = target ? panels.findIndex(panel => panel.contains(target)) : -1;
-        if (index >= 0) selectTab(index);
-        else if (tabList.classList.contains("crm-case-tabs")) selectTab(0);
-      }
-    };
+    const view = target.closest("#crm-first-review, #crm-repeat-demo");
+    if (view?.hidden) {
+      document.querySelector('[data-review-view][aria-controls="' + view.id + '"]').click();
+      moved = true;
+    }
+    if (moved) requestAnimationFrame(() => target.scrollIntoView());
   }
 
-  const tabGroups = [...document.querySelectorAll("[data-crm-tabs]")].map(initializeTabs);
-
-  function followFragment() {
-    const target = document.getElementById(location.hash.slice(1));
-    const wasHidden = Boolean(target?.closest("[hidden]"));
-    tabGroups.forEach(group => group.followTarget(target));
-    if (wasHidden) requestAnimationFrame(() => target.scrollIntoView());
-  }
-
-  followFragment();
-  window.addEventListener("hashchange", followFragment);
-  window.addEventListener("popstate", followFragment);
+  window.addEventListener("hashchange", showEvidence);
+  showEvidence();
 
   const example = document.getElementById("crm-gate-example");
   const form = document.getElementById("crm-gate-form");

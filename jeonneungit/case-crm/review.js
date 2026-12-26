@@ -6,7 +6,7 @@
     const stages = [
       {
         title: "매핑 확인",
-        issue: "이전 승인 매핑을 적용할까요?",
+        issue: "내원경로 → 유입 경로",
         facts: [["Excel 컬럼", "내원경로"], ["대상 필드", "유입 경로"]],
         approval: "매핑 승인"
       },
@@ -59,7 +59,7 @@
     function render(focus = false) {
       renderNavigation();
       if (finished) {
-        workarea.innerHTML = '<div class="step-content completed"><h3>예시 실행 완료</h3><p>검증한 미리보기를 적재 입력으로 확정했습니다. 이 예시는 실제 데이터를 저장하지 않습니다.</p><button type="button" data-action="restart">다시 살펴보기</button></div>';
+        workarea.innerHTML = '<div class="step-content completed"><h3>고객 적재 완료 · 가상 예시</h3><p>검증을 통과한 값으로 업로드를 마쳤습니다. 예시 데이터는 실제 DB에 저장하지 않습니다.</p><button type="button" data-action="restart">다시 살펴보기</button></div>';
       } else if (current < validationStep) {
         const stage = stages[current];
         const choice = decisions[current];
@@ -150,7 +150,7 @@
         }
         case "finish":
           finished = checked;
-          announcement.textContent = "예시 실행 완료";
+          announcement.textContent = "고객 적재 완료 · 가상 예시";
           render(true);
           break;
         case "restart":

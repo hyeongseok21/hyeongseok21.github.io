@@ -79,7 +79,7 @@
 
     if (!announce) return;
     const activeContent = stage === "preview" ? content.ready : content[stage];
-    activeContent?.querySelector("h4")?.focus();
+    activeContent?.querySelector("[tabindex='-1']")?.focus();
     if (stage === "result") {
       status.textContent = "미리보기 완료. 비상연락망 25건과 주 호소문제 3건이 보존됐습니다.";
     } else if (stage === "preview") {
