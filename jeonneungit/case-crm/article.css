@@ -236,3 +236,39 @@ body.case-crm #resilience .crm-chunks strong {display:block;color:inherit}
 @media print {
   body.case-crm #resilience .crm-proposal div {break-inside:avoid;font-size:10pt;padding:.45rem 0}
 }
+
+/* Keep the six decisions readable with all product examples closed. */
+body.case-crm #reuse details :is(p,th,td) a {
+  color:var(--reading-accent);font-weight:650;text-underline-offset:.2em;
+}
+body.case-crm article.article #reuse .story-step > details {
+  margin-block:1rem;padding:0;
+}
+body.case-crm article.article #reuse .story-step > details + details {
+  margin-top:-1rem;border-top:0;
+}
+body.case-crm article.article #reuse .story-step > details > summary {
+  padding:.8rem .15rem;line-height:1.5;scroll-margin-top:7.5rem;
+}
+body.case-crm article.article #reuse .story-step > details[open] {
+  padding-bottom:.85rem;
+}
+body.case-crm article.article #reuse .story-step > details[open] > summary {
+  background:var(--reading-surface);padding-inline:.7rem;margin-bottom:.85rem;
+}
+body.case-crm #reuse details p {word-break:keep-all;overflow-wrap:anywhere}
+body.case-crm #reuse details :is(.story-scroll,.crm-kind) {margin-block:.9rem}
+body.case-crm #reuse details #crm-legacy-captures {margin-block:1rem .75rem}
+body.case-crm #reuse details .crm-grid th:first-child {width:28%}
+body.case-crm #reuse details .crm-step-list th:first-child {width:24%}
+body.case-crm #reuse #crm-manager-workflow {margin-bottom:1.6rem}
+@media(max-width:600px) {
+  body.case-crm #reuse details .crm-grid th:first-child {width:32%}
+  body.case-crm #reuse details .crm-step-list th:first-child {width:6rem}
+  body.case-crm #reuse details p {font-size:.9rem}
+  body.case-crm .article .case-tabs a {font-size:.87rem}
+}
+@media(max-width:365px) {
+  body.case-crm .article .case-tabs a {font-size:.79rem;padding-inline:.05rem}
+  body.case-crm #reuse details .crm-step-list th:first-child {width:5.3rem}
+}
