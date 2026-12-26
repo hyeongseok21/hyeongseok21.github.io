@@ -195,3 +195,44 @@ body.case-crm .case-panel .story-step details {scroll-margin-top:7.5rem}
   body.case-crm .case-panel .crm-tree th br {display:none}
   body.case-crm .case-panel .crm-tree th code + br + code::before {content:" · "}
 }
+
+/* CRM case – three independent reading paths. */
+body.case-crm .article .case-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+body.case-crm .article .case-tabs b {color:inherit;font:inherit}
+body.case-crm .article .case-tabs br {display:none}
+body.case-crm .case-panel .snapshot-flow th:first-child {width:32%}
+body.case-crm .case-panel .snapshot-flow th:nth-child(2) {width:26%}
+body.case-crm #resilience .crm-scope-note {
+  margin:1.05rem 0 1.45rem;padding:.9rem 1.1rem;
+  background:#fff7ec;border-left:3px solid #c5803f;
+  font-size:.94rem;line-height:1.7;color:#604428;word-break:keep-all
+}
+body.case-crm #resilience .crm-scope-note strong {display:block;color:#81410f;margin-bottom:.16rem}
+body.case-crm #resilience .crm-proposal {margin:1.25rem 0 0;border-block:1px solid var(--reading-divider)}
+body.case-crm #resilience .crm-proposal div {
+  display:grid;grid-template-columns:5.7rem 1fr;gap:.2rem .5rem;padding:.92rem .55rem;
+  font-size:.96rem;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere
+}
+body.case-crm #resilience .crm-proposal div + div {border-top:1px solid var(--reading-divider);background:#f5faf7}
+body.case-crm #resilience .crm-proposal dt {color:#805223;font-weight:700}
+body.case-crm #resilience .crm-proposal div + div dt {color:var(--reading-accent)}
+body.case-crm #resilience .crm-proposal dd {margin:0}
+body.case-crm #resilience .crm-chunks {margin:1.45rem 0}
+body.case-crm #resilience .crm-chunks figcaption {text-align:left;color:var(--reading-title);font-weight:670}
+body.case-crm #resilience .crm-chunks ol {display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;list-style:none;margin:.65rem 0 0;padding:0}
+body.case-crm #resilience .crm-chunks li {margin:0;padding:.7rem 0;text-align:center;background:#e6f3ec;color:#145744;font-size:.9rem}
+body.case-crm #resilience .crm-chunks li.retry {background:#fff1e3;color:#81410f}
+body.case-crm #resilience .crm-chunks strong {display:block;color:inherit}
+@media(max-width:520px) {
+  body.case-crm .article .case-tabs br {display:block}
+  body.case-crm .article .case-tabs a {line-height:1.35;font-size:.89rem}
+  body.case-crm #resilience .crm-proposal div {grid-template-columns:1fr;padding:.78rem .58rem;font-size:.91rem}
+  body.case-crm #resilience .crm-scope-note {font-size:.88rem;padding:.7rem .85rem}
+  body.case-crm #resilience .crm-chunks li {font-size:.8rem}
+}
+@media(max-width:390px) {
+  body.case-crm article.article .case-panel .snapshot-flow :is(th,td) {padding:.6rem .35rem;font-size:.79rem}
+}
+@media print {
+  body.case-crm #resilience .crm-proposal div {break-inside:avoid;font-size:10pt;padding:.45rem 0}
+}

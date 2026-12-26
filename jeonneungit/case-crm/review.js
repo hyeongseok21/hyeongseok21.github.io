@@ -83,7 +83,7 @@
       } else {
         workarea.innerHTML = '<div class="step-content"><h3>최종 검증</h3><p class="' + (checked ? 'done' : 'issue') + '">' +
           (checked ? '검증 통과 · 적재할 미리보기 확정' : '생년월일 형식 오류 · Excel 42행') +
-          '</p><dl class="facts"><div><dt>원본 셀</dt><dd>생년월일 · 1992-13-04</dd></div><div><dt>원본 대조 후 확인한 값</dt><dd>1992-12-04</dd></div></dl>' +
+          '</p><dl class="facts"><div><dt>원본 셀</dt><dd>생년월일 · 1992-12-0X</dd></div><div><dt>원본 대조 후 확인한 값</dt><dd>1992-12-04</dd></div></dl>' +
           '<label>미리보기 값 수정<input type="date" id="crm-birth" min="1900-01-01" max="2026-12-07"></label>' +
           '<div class="actions"><button type="button" data-action="validate">이 값으로 재검증</button>' +
           '<button type="button" class="primary" data-action="finish"' + (checked ? '' : ' disabled') + '>적재 시뮬레이션</button></div>' +
