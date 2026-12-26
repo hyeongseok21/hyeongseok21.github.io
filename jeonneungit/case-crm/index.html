@@ -41,7 +41,7 @@
 <h2>메모 한 건 누락 시 전체 재적재</h2>
 <p>비상연락망을 어느 메모에 넣을지는 엑셀을 정리할 때 결정했습니다. 그런데 그 메모가 고객에게 제대로 연결됐는지는 <strong>일곱 단계 중 여섯 번째인 수동 대조에서야</strong> 알 수 있었습니다.</p>
 <p>담당자는 엑셀과 변환 코드를 고쳐 테이블별 CSV를 만들었습니다. 이 파일을 별도 DB에 올린 뒤 SQL로 메모의 줄바꿈을 복원했습니다. 도구를 옮길 때마다 열 순서와 건수를 다시 맞췄습니다. 누락이 발견되면 작업 테이블을 비우고 처음부터 반복했습니다. 대조를 통과해도 운영 DB로 옮기는 작업이 남았습니다.</p>
-<details class="story-proof" id="crm-rework"><summary>엑셀 수정부터 운영 DB 전송까지 7단계 · 캡처</summary>
+<details class="story-proof" id="crm-rework" open><summary>엑셀 수정부터 운영 DB 전송까지 7단계 · 캡처</summary>
 <div id="crm-migration-problem">
 <fieldset class="legacy-steps" id="crm-legacy-captures">
 <legend>단계별 작업 화면</legend>
@@ -120,7 +120,7 @@
 <tr><th scope="row">원본 보존</th><td>고객 메모</td><td>예약 특이사항</td><td>수납 메모</td></tr>
 </tbody></table></div>
 <p>예를 들어 ‘내원경로’ 열을 유입 경로에 연결하는 규칙은 같은 양식에서 다시 쓸 수 있습니다. 새로 등장한 ‘지인 소개’를 기존 ‘소개’에 합칠지는 센터가 정합니다. <strong>이미 정한 열은 유지하고, 의미가 달라지는 선택만 담당자에게 남겼습니다.</strong></p>
-<details class="story-proof" id="crm-mapping-policy"><summary>규칙 우선 적용과 LLM 제안 범위</summary>
+<details class="story-proof" id="crm-mapping-policy" open><summary>규칙 우선 적용과 LLM 제안 범위</summary>
 <div id="crm-decision-memory"><span aria-hidden="true" class="story-alias" id="crm-example-llm"></span><span aria-hidden="true" class="story-alias" id="llm"></span><span aria-hidden="true" class="story-alias" id="crm-judgment-stages"></span><span aria-hidden="true" class="story-alias" id="crm-example-approval"></span><span aria-hidden="true" class="story-alias" id="crm-code-rules"></span><span aria-hidden="true" class="story-alias" id="crm-code-llm"></span><span aria-hidden="true" class="story-alias" id="workflow"></span><span aria-hidden="true" class="story-alias" id="crm-stage-design"></span>
 <p class="crm-kind"><strong>기능 브랜치 구현 · 규칙 우선 적용과 예외 승인</strong></p>
 <p>같은 ‘내원경로’ 열이라도 기존 규칙이 있는지에 따라 검토 범위가 달라집니다.</p>
@@ -599,7 +599,7 @@ columns.push({
 </figure>
 <p><strong>같은 CRM·같은 양식에 승인된 매핑이 있는 고객 이관</strong>에서 비숙련자가 데모 센터 생성부터 최종 적재까지 걸린 시간입니다. 새 양식의 최초 매핑과 일정·상담·수납 이관은 제외했습니다.</p>
 <p>운영에 적용한 기능은 고객 미리보기·검증·일괄 적재입니다. 담당자용 승인 화면과 새 승인본 자동 저장은 후속 설계입니다.</p>
-<details class="story-proof" id="crm-replaced-work"><summary>기존 수작업 7단계와 고객 이관의 변화</summary>
+<details class="story-proof" id="crm-replaced-work" open><summary>기존 수작업 7단계와 고객 이관의 변화</summary>
 <div class="story-scroll narrow-evidence crm-grid crm-before-after"><table aria-label="기존 수작업 7단계와 고객 이관의 변화">
 <thead><tr><th scope="col">기존 작업</th><th scope="col">승인 매핑을 적용한 고객 이관</th></tr></thead>
 <tbody>
