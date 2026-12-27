@@ -496,3 +496,25 @@
 .fq-history b {text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
 .fq-history .fq-sum {border-top:1px solid #ccd8e8; padding-top:.8em; margin-top:.4em; font-weight:700}
 .fq-history > div:last-child i::before {background:#098170}
+
+/* Initial collection cycle */
+.fx-cycle-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .2rem 1rem;
+  padding: .7rem 0;
+  border-top: 1px solid var(--fx-rule);
+}
+.fx-cycle-row b {color: var(--fx-blue);}
+.fx-cycle-row + .fx-cycle-row b {color: var(--fx-mint);}
+.fx-cycle-math {margin-top: 1rem; border-top: 1px solid var(--fx-rule);}
+.fx-cycle-math > summary {padding-top: .85rem; color: var(--fx-blue); cursor: pointer; font-weight: 650;}
+.fx-cycle-math > summary:focus-visible {outline: 2px solid var(--fx-blue); outline-offset: 3px;}
+.fx-cycle-math dt {margin-top: .85rem; font-weight: 700;}
+.fx-cycle-math dd {margin: .18rem 0 0; font-size: .92em; color: #435871;}
+.fx-cycle-math a {text-decoration: underline; text-underline-offset: .18em;}
+@media (max-width: 560px) {
+  .fx-cycle-row {flex-direction: column;}
+}
