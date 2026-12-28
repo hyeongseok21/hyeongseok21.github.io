@@ -29,7 +29,7 @@
         <aside class="hero-ledger" aria-label="오늘상담 운영 결과">
           <div><span>실시간 알림</span><strong>EKS 워커 12대 → 9대<br>월 비용 약 20% 절감 추정</strong></div>
           <div><span>고객 이관</span><strong>승인 매핑이 있는 고객 이관 · 비숙련자<br>3시간 이상 → 3분 이내</strong></div>
-          <div><span>관측 인프라</span><strong>Grafana 502 복구 후 3개월 이상 동일 장애 미재발</strong></div>
+          <div><span>관측 인프라</span><strong>같은 502 3개월 이상 미재발<br><a href="/jeonneungit/case-observability/#logs">CloudWatch 로그 유입량 94.8% 감소</a></strong></div>
         </aside>
       </div>
     </section>
@@ -65,14 +65,14 @@
           </section>
 
           <section class="case-tier" aria-labelledby="trace-case-title">
-            <div class="tier-heading"><span>상용 장애 복구</span><h3 id="trace-case-title">트레이스 저장과 조회</h3></div>
+            <div class="tier-heading"><span>상용 장애 복구</span><h3 id="trace-case-title">모니터링 장애와 운영 규모</h3></div>
               <a class="case-card case-card-compact reveal" href="/jeonneungit/case-observability/" data-capabilities="distributed">
                 <div class="case-no">03</div>
                 <div class="case-card-main">
                   <div class="case-meta-row"><span class="case-category">관측 인프라 · Mimir·Tempo</span><span class="case-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
-                  <h3>재시작 이틀 뒤 재발한 Grafana 502</h3>
-                  <p>Tempo 재시작 이틀 뒤 502가 재발했습니다. 블록 병합에 필요한 공간을 확보하고, 이전 Pod가 EBS를 놓은 뒤 새 Pod가 기동하도록 순서를 바꿨습니다.</p>
-                  <p class="case-result-line"><strong>3개월 이상 동일 장애 미재발</strong><span>MinIO 증설 · 기존 EBS 연결 해제 후 새 Pod 기동</span></p>
+                  <h3>Grafana 502 복구와 관측 인프라 경량화</h3>
+                  <p>MinIO를 증설하고 EBS 연결 순서를 바꿔 조회를 복구했습니다. 관측 전용 워커 3대의 주간 CPU 사용률은 p95 약 3%였습니다. 퇴사 후 로컬에서 쓰기 프로세스를 멈추자 분산형에서만 기존 기록을 읽을 수 있었습니다.</p>
+                  <p class="case-result-line"><strong>3개월 이상 동일 장애 미재발</strong><span>상용 CloudWatch 일평균 유입량 9.39 → 0.49GB · 94.8% 감소</span></p>
                 </div>
               </a>
           </section>
@@ -156,7 +156,7 @@
           <div><h2 id="talk-index-title">운영 조건에 따른 설계 선택</h2></div>
         </header>
         <div class="talk-list">
-          <a href="/jeonneungit/case-observability/worker.html#monthly-cost"><span>Observability</span><strong>로컬 실험 · 동일 가용 영역의 여유 용량</strong></a>
+          <a href="/jeonneungit/case-observability/#monthly-cost"><span>Observability</span><strong>로컬 실험 · 동일 가용 영역의 여유 용량</strong></a>
           <a href="/jeonneungit/case-alerts/#metrics"><span>실시간 알림</span><strong>Kafka와 Redis의 미읽음 조회 순서 대조</strong></a>
           <a href="/jeonneungit/case-crm/#crm-batch-reuse"><span>고객 데이터 이관</span><strong>검증을 통과한 입력으로 고객 적재</strong></a>
           <a href="/jeonneungit/case-agreement/#page-audit"><span>동의서 이미지</span><strong>서명본 완료율과 복구 적체</strong></a>
