@@ -28,7 +28,7 @@
         </div>
         <aside class="hero-ledger" aria-label="오늘상담 운영 결과">
           <div><span>실시간 알림</span><strong>EKS 워커 12대 → 9대<br>월 비용 약 20% 절감 추정</strong></div>
-          <div><span>고객 이관</span><strong>승인 매핑이 있는 고객 이관 · 비숙련자<br>3시간 이상 → 3분 이내</strong></div>
+          <div><span>고객 이관</span><strong>승인 매핑 재사용 · 비숙련자<br>3시간 이상 → 약 2~3분</strong></div>
           <div><span>관측 인프라</span><strong>같은 502 3개월 이상 미재발<br><a href="/jeonneungit/case-observability/#logs">CloudWatch 로그 유입량 94.8% 감소</a></strong></div>
         </aside>
       </div>
@@ -56,9 +56,9 @@
               <div class="case-no">02</div>
               <div class="case-card-main">
                 <div class="case-meta-row"><span class="case-category">데이터 시스템 · 고객 식별</span><span class="case-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
-                <h3 id="customer-onboarding-title">데이터 이관 셀프서비스 전환 설계</h3>
-                <p>메모 한 건이 빠져도 다른 고객까지 다시 올려야 했습니다. 다섯 이관 패턴에서 반복되는 판단을 네 단계로 나누고, 일정·상담·수납이 참조하는 고객부터 저장 전에 검증했습니다.</p>
-                <p class="case-result-line"><strong>비숙련자 3시간 이상 → 3분 이내</strong><span>같은 CRM·같은 양식의 승인 매핑 재사용 · 데모 센터 생성부터 최종 업로드까지</span></p>
+                <h3 id="customer-onboarding-title">CRM 고객 이관 <span style="white-space:nowrap">셀프서비스 설계</span></h3>
+                <p>센터마다 개발자가 엑셀과 변환 코드를 고쳐야 했습니다. 승인한 매핑을 다시 쓰고 센터 담당자가 새 분류를 결정하거나 오류 행을 직접 고칠 수 있도록 설계했습니다.</p>
+                <p class="case-result-line"><strong>비숙련자 3시간 이상 → 약 2~3분</strong><span>같은 CRM·같은 양식의 승인 매핑 재사용<br>데모 센터 생성부터 최종 업로드까지</span></p>
               </div>
             </a>
             </div>
@@ -158,7 +158,7 @@
         <div class="talk-list">
           <a href="/jeonneungit/case-observability/#monthly-cost"><span>Observability</span><strong>로컬 실험 · 동일 가용 영역의 여유 용량</strong></a>
           <a href="/jeonneungit/case-alerts/#metrics"><span>실시간 알림</span><strong>Kafka와 Redis의 미읽음 조회 순서 대조</strong></a>
-          <a href="/jeonneungit/case-crm/#crm-batch-reuse"><span>고객 데이터 이관</span><strong>검증을 통과한 입력으로 고객 적재</strong></a>
+          <a href="/jeonneungit/case-crm/#crm-batch-reuse"><span>고객 데이터 이관</span><strong>재검증 실패 시 이전본 적재 차단</strong></a>
           <a href="/jeonneungit/case-agreement/#page-audit"><span>동의서 이미지</span><strong>서명본 완료율과 복구 적체</strong></a>
           <a href="/jeonneungit/case-demo/#operations"><span>데모 센터</span><strong>배정 후보가 없을 때의 직접 생성 기준</strong></a>
           <a href="/jeonneungit/case-api-design/#reading-step-4"><span>다중 소스 API</span><strong>외부 호출 비용과 조회 기간</strong></a>

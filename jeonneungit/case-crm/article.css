@@ -272,3 +272,32 @@ body.case-crm #reuse #crm-manager-workflow {margin-bottom:1.6rem}
   body.case-crm .article .case-tabs a {font-size:.79rem;padding-inline:.05rem}
   body.case-crm #reuse details .crm-step-list th:first-child {width:5.3rem}
 }
+
+body.case-crm .case-hero h1 span,body.case-crm .case-hero .case-metric strong {white-space:nowrap}
+body.case-crm .case-hero .crm-delivery {
+  font-size:.91rem;line-height:1.65;margin:.8rem 0 0;color:var(--reading-muted);
+  word-break:keep-all;
+}
+body.case-crm .case-hero .crm-delivery strong {color:var(--reading-accent);margin-right:.24em}
+body.case-crm .case-hero .crm-delivery span {display:inline-block;margin-left:1.1em}
+body.case-crm .case-hero .crm-delivery span strong {color:#81410f}
+body.case-crm .case-panel .crm-subcase {margin-top:2.2rem}
+body.case-crm .case-panel .crm-subcase h3 {
+  color:var(--reading-title);font-size:1.24rem;line-height:1.45;letter-spacing:-.035em;
+  margin:0 0 .7rem;word-break:keep-all;
+}
+body.case-crm .case-panel .crm-subcase p {word-break:keep-all;overflow-wrap:anywhere}
+body.case-crm .case-panel .response-path strong {white-space:nowrap}
+body.case-crm .case-panel .response-path div:last-child strong {color:var(--reading-accent)}
+@media (max-width:600px) {
+  body.case-crm .case-hero .crm-delivery {font-size:.84rem}
+  body.case-crm .case-hero .crm-delivery span {display:block;margin-left:0}
+  body.case-crm .case-panel .crm-subcase h3 {font-size:1.12rem}
+}
+
+body.case-crm .case-hero .lead {text-wrap:pretty}
+body.case-crm .case-panel .response-path > div span {text-wrap:balance}
+body.case-crm .case-panel .story-step > p {text-wrap:pretty}
+@media (min-width:800px) {
+  body.case-crm .case-hero .lead {text-wrap:balance}
+}
