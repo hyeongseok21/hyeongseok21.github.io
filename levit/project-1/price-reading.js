@@ -18,7 +18,7 @@
   }
 
   function render(view) {
-    const parent = view === 'locking' ? 'execution' : view === 'method' ? 'policy' : null;
+    const parent = view === 'method' ? 'policy' : null;
     const selected = tabs.find(link => link.dataset.view === (parent || view)) || tabs[0];
     const visibleStage = parent ? view : selected.dataset.view;
     for (const tab of tabs) {
@@ -30,12 +30,15 @@
   }
 
   function sync() {
-    const target = document.getElementById(location.hash.slice(1));
+    const legacyLock = new URL(location.href).searchParams.get('stage') === 'locking';
+    const target = document.getElementById(location.hash.slice(1) || (legacyLock ? 'shopport-api-execution' : ''));
     const stage = target?.closest('[data-stage]')?.dataset.stage;
     render(stage || new URL(location.href).searchParams.get('stage'));
     if (target && story.contains(target)) {
+      const detail = target.closest('details');
+      if (detail) detail.open = true;
       requestAnimationFrame(() => {
-        if (stage === 'locking' || stage === 'method') {
+        if (stage === 'method') {
           const section = target.closest('[data-stage]');
           section.tabIndex = -1;
           section.focus({preventScroll:true});

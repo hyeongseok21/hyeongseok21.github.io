@@ -11,7 +11,8 @@
 <link href="/levit/case-layout.css?v=1" rel="stylesheet">
 
 <link href="/reading.css?v=2" rel="stylesheet">
-</link></head>
+</link><link rel="stylesheet" href="/architecture/maps.css">
+</head>
 <body class="selected-case agent-runtime-case case-reading case-reading-light case-layout-levit">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
@@ -35,9 +36,9 @@
 <a href="#state">관측 기록 복원과 브라우저 재시작</a>
 <a href="#recovery">중단 전 관측 18건과 완료 요청 재전송 0건</a>
 <a href="#evaluation">실제 브라우저 종합 평가 0/3</a>
-<a href="#authority">작업 재개 시 만료 권한과 중복 제출 차단</a>
-<a href="#lease">살아 있는 작업과 만료된 실행권</a>
-<a href="#side-effect">응답이 끊긴 제출의 재실행 보류</a>
+<a href="#authority">실행권 이전과 중복 결제 위험</a>
+<a href="#lease">이전 세대의 결과 거부</a>
+<a href="#side-effect">결제 확인 전 재제출 보류</a>
 <a href="#verification">Chrome 실험에서 만료 권한 수락 1회 → 0회</a></nav>
 <div class="case-prose story-flow" id="case-story">
 <section class="story-step" id="where"><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><h2>첫 성공에 겹친 세 가지 변수</h2>
@@ -55,15 +56,18 @@
 <section class="story-step" id="evaluation"><span aria-hidden="true" class="story-alias" id="failure"></span><h2>실제 브라우저 종합 평가 0/3</h2>
 <p>기록을 이어받은 실행기가 실제 과제까지 마칠 수 있는지 수동 개입 없이 세 번 시험했습니다. 종합 기준을 통과한 실행은 없었습니다. 재개 동작까지 확인한 프로토타입으로 운영에는 배포하지 않았습니다.</p>
 </section>
-<section class="story-start" id="authority"><h2>작업 재개 시 만료 권한과 중복 제출 차단</h2><p>작업은 남아 있어도 이전 워커의 실행 권한은 만료될 수 있습니다. 결제 요청을 보낸 뒤 응답만 사라진 경우에는 외부 작업이 이미 끝났을 수도 있습니다.</p></section>
-<section class="story-step" id="lease"><h3>살아 있는 작업과 만료된 실행권</h3>
-<p>별도 실험으로 장보기와 예매를 수행하는 실행기를 만들었습니다. 오래 멈췄던 워커가 돌아왔을 때 같은 작업을 다른 워커가 이미 이어받았을 수 있습니다. 작업 ID와 실행 시도, 실행권 세대를 나눠 저장하고 이전 세대가 뒤늦게 보낸 결과는 거부했습니다.</p>
-</section>
-<section class="story-step" id="side-effect"><h3>응답이 끊긴 제출의 재실행 보류</h3>
-<p>결제가 처리된 직후 응답만 사라졌다면 새 실행권을 가진 워커도 곧바로 다시 제출하면 안 됩니다. 실행할 권한이 만료된 경우는 요청을 거부하고, 제출 결과만 불분명한 경우는 외부 처리 상태를 확인할 때까지 재실행을 보류합니다.</p>
-</section>
+<section class="story-start" id="authority"><h2>실행권 이전과 중복 결제 위험</h2>
+<p>장보기와 예매를 다룬 별도 실행기 실험에서는 결제 요청을 보낸 워커가 응답을 받기 전에 멈추는 경우를 살폈습니다. 다른 워커가 작업을 이어받아도 결제가 끝났는지는 알 수 없습니다.</p></section>
+<figure id="system-map" class="control-map">
+<figcaption>워커 교체 뒤 도착한 이전 세대의 결과 예시<a href="/architecture/agentic-browser-runtime.svg" target="_blank" rel="noopener" aria-label="워커 교체 뒤 도착한 이전 세대의 결과 예시 확대">크게 보기 ↗</a></figcaption>
+<picture><source media="screen and (max-width: 730px)" srcset="/architecture/agentic-browser-runtime-small.svg" width="398" height="537"><img src="/architecture/agentic-browser-runtime.svg" width="1000" height="478" alt="동작 예시. 워커 A가 제출한 뒤 응답을 받지 못한 사이 워커 B가 실행권을 얻습니다. A의 늦은 기록은 거부하고 B도 외부 처리 상태를 확인할 때까지 재제출을 보류합니다."></picture>
+</figure>
+<section class="story-step" id="lease"><h3>이전 세대의 결과 거부</h3>
+<p>작업 ID와 실행 시도, 실행권 세대를 구분해 저장했습니다. 워커 B가 2세대 권한을 받은 뒤에는 A가 같은 작업 ID로 결과를 보내도 저장소가 1세대의 기록을 거부합니다.</p></section>
+<section class="story-step" id="side-effect"><h3>결제 확인 전 재제출 보류</h3>
+<p>저장소에서 A의 기록을 거부해도 이미 처리된 결제가 취소되지는 않습니다. B는 결제 시스템에서 처리 상태를 확인할 때까지 같은 요청을 다시 보내지 않습니다.</p></section>
 <section class="story-step" id="verification"><h3>Chrome 실험에서 만료 권한 수락 1회 → 0회</h3>
-<p>장보기와 예매 시나리오에서 승인한 제출은 한 번만 실행되는지, 취소하거나 가격이 달라지거나 실행권이 만료된 뒤에는 제출이 막히는지 각각 확인했습니다. 같은 Chrome 대조에서 만료된 권한을 받아들인 횟수는 1회에서 0회로 줄었습니다.</p>
+<p>장보기와 예매 시나리오에서 승인한 제출은 한 번만 실행되는지, 취소하거나 가격이 달라지거나 실행권이 만료된 뒤에는 제출이 막히는지 각각 확인했습니다.</p>
 <figure class="section-visual">
     <img alt="별도 실험으로 진행한 Chrome 대조 실험에서 만료된 실행권 수락은 기존 실행기 1회, 변경 실행기 0회였습니다." decoding="async" height="151" src="/levit/assets/editorial/expired-permission.svg" width="340"/>
   </figure>

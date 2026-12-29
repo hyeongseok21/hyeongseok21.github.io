@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="548" viewBox="0 0 1000 548" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">네이버와 G마켓의 자원 점유 시간</title><desc id="desc">운동화 한 켤레의 가격을 네 경로에서 조회하는 예시입니다. 네이버는 재시도를 기다릴 때 HTTP 전송 슬롯만 반환합니다. G마켓의 세 경로가 차례로 끝나면서 전체 작업 슬롯 사용량은 4칸에서 1칸으로 줄어듭니다. 네이버 1차 조회가 끝나면 0칸이 되고, 보조 조회는 SKU 진입 없이 한 칸을 다시 씁니다.</desc>
+<rect x="0" y="0" width="1000" height="548" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="4" y="28" fill="#2357ad" font-size="22" font-weight="740" text-anchor="start" data-limit="0">네이버  ·  1경로</text>
+<text x="212" y="61" fill="#52657b" font-size="16" font-weight="620" text-anchor="end" data-limit="0">한도</text>
+<rect x="237" y="0" width="225" height="40" fill="#eef5ff" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="349" y="27" fill="#2357ad" font-size="19" font-weight="690" text-anchor="middle" data-limit="0">첫 전송</text>
+<rect x="464" y="0" width="157" height="40" fill="#fff5df" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="542" y="27" fill="#9c5409" font-size="19" font-weight="690" text-anchor="middle" data-limit="0">재시도 대기</text>
+<rect x="623" y="0" width="149" height="40" fill="#eef5ff" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="697" y="27" fill="#2357ad" font-size="19" font-weight="690" text-anchor="middle" data-limit="0">재시도</text>
+<rect x="796" y="0" width="195" height="40" fill="#eef5ff" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="894" y="27" fill="#2357ad" font-size="19" font-weight="690" text-anchor="middle" data-limit="0">보조 조회</text>
+<rect x="463" y="44" width="159" height="234" fill="#fff5df" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M463 46 L463 275" stroke="#d2dfea" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M622 46 L622 275" stroke="#d2dfea" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M773 46 L773 275" stroke="#d2dfea" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M795 46 L795 275" stroke="#d2dfea" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<text x="5" y="98.8" fill="#142941" font-size="20" font-weight="620" text-anchor="start" data-limit="0">SKU 진입</text>
+<text x="212" y="98.8" fill="#52657b" font-size="18" font-weight="550" text-anchor="end" data-limit="0">15</text>
+<rect x="236" y="81.5" width="537" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="894" y="98.4" fill="#2357ad" font-size="18" font-weight="640" text-anchor="middle" data-limit="0">진입 생략</text>
+<text x="5" y="138.8" fill="#142941" font-size="20" font-weight="620" text-anchor="start" data-limit="0">어댑터 잠금</text>
+<text x="212" y="138.8" fill="#52657b" font-size="18" font-weight="550" text-anchor="end" data-limit="0"></text>
+<rect x="251" y="121.5" width="507" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="795" y="121.5" width="197" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="5" y="178.8" fill="#142941" font-size="20" font-weight="620" text-anchor="start" data-limit="0">판매처 작업</text>
+<text x="212" y="178.8" fill="#52657b" font-size="18" font-weight="550" text-anchor="end" data-limit="0">40</text>
+<rect x="266" y="161.5" width="477" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="811" y="161.5" width="166" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="5" y="218.8" fill="#142941" font-size="20" font-weight="620" text-anchor="start" data-limit="0">전체 작업</text>
+<text x="212" y="218.8" fill="#52657b" font-size="18" font-weight="550" text-anchor="end" data-limit="0">1,000</text>
+<rect x="281" y="201.5" width="446" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="826" y="201.5" width="136" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="5" y="258.8" fill="#142941" font-size="20" font-weight="620" text-anchor="start" data-limit="0">HTTP 전송</text>
+<text x="212" y="258.8" fill="#52657b" font-size="18" font-weight="550" text-anchor="end" data-limit="0">40</text>
+<rect x="296" y="241.5" width="167" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="622" y="241.5" width="90" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="841" y="241.5" width="106" height="21" fill="#2357ad" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="542" y="258.6" fill="#9c5409" font-size="18" font-weight="710" text-anchor="middle" data-limit="0">전송 슬롯 반환</text>
+<path d="M4 285 L992 285" stroke="#d2dfea" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<text x="4" y="315" fill="#057465" font-size="22" font-weight="750" text-anchor="start" data-limit="0">G마켓  ·  3경로</text>
+<text x="992" y="315" fill="#52657b" font-size="18" font-weight="550" text-anchor="end" data-limit="0">각 경로가 전체 작업 슬롯을 한 칸씩 사용</text>
+<path d="M402 355 L402 466" stroke="#acd1c9" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<text x="5" y="361.8" fill="#142941" font-size="20" font-weight="610" text-anchor="start" data-limit="0">본몰</text>
+<rect x="281" y="344.5" width="121" height="21" fill="#057465" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M516 395 L516 466" stroke="#acd1c9" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<text x="5" y="401.8" fill="#142941" font-size="20" font-weight="610" text-anchor="start" data-limit="0">네이버 경유</text>
+<rect x="281" y="384.5" width="235" height="21" fill="#057465" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M622 435 L622 466" stroke="#acd1c9" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<text x="5" y="441.8" fill="#142941" font-size="20" font-weight="610" text-anchor="start" data-limit="0">다나와 경유</text>
+<rect x="281" y="424.5" width="341" height="21" fill="#057465" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M727 331 L727 466" stroke="#b6c9e4" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M826 331 L826 466" stroke="#b6c9e4" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<text x="5" y="495.8" fill="#142941" font-size="20" font-weight="735" text-anchor="start" data-limit="0">전체 작업 합계</text>
+<rect x="237" y="470" width="43" height="38" fill="#edf2f7" rx="3" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="259" y="496" fill="#52657b" font-size="21" font-weight="680" text-anchor="middle" data-limit="0">0</text>
+<rect x="282" y="470" width="119" height="38" fill="#142941" rx="3" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="342" y="496" fill="#fff" font-size="21" font-weight="680" text-anchor="middle" data-limit="0">4</text>
+<rect x="403" y="470" width="112" height="38" fill="#142941" rx="3" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="459" y="496" fill="#fff" font-size="21" font-weight="680" text-anchor="middle" data-limit="0">3</text>
+<rect x="517" y="470" width="104" height="38" fill="#142941" rx="3" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="569" y="496" fill="#fff" font-size="21" font-weight="680" text-anchor="middle" data-limit="0">2</text>
+<rect x="623" y="470" width="103" height="38" fill="#142941" rx="3" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="674" y="496" fill="#fff" font-size="21" font-weight="680" text-anchor="middle" data-limit="0">1</text>
+<rect x="728" y="470" width="97" height="38" fill="#edf2f7" rx="3" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="777" y="496" fill="#52657b" font-size="21" font-weight="680" text-anchor="middle" data-limit="0">0</text>
+<rect x="827" y="470" width="134" height="38" fill="#142941" rx="3" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="894" y="496" fill="#fff" font-size="21" font-weight="680" text-anchor="middle" data-limit="0">1</text>
+<rect x="963" y="470" width="28" height="38" fill="#edf2f7" rx="3" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="977" y="496" fill="#52657b" font-size="21" font-weight="680" text-anchor="middle" data-limit="0">0</text>
+<text x="4" y="542" fill="#52657b" font-size="17" font-weight="530" text-anchor="start" data-limit="0">막대 시작은 획득, 끝은 반환</text>
+<text x="992" y="542" fill="#52657b" font-size="17" font-weight="550" text-anchor="end" data-limit="0">실행 순서 예시  ·  막대 길이는 실제 소요 시간과 무관</text>
+</svg>

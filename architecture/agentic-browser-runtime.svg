@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="478" viewBox="0 0 1000 478" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">실행권 이전 뒤에 도착한 결과</title><desc id="desc">동작 예시. 워커 A가 제출한 뒤 응답을 받지 못한 사이 워커 B가 실행권을 얻습니다. A의 늦은 기록은 거부하고 B도 외부 처리 상태를 확인할 때까지 재제출을 보류합니다.</desc>
+<rect x="0" y="0" width="1000" height="478" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="13.0" y="6" width="190" height="42" fill="#fff" rx="7" stroke="#2357ad" stroke-width="1.4" stroke-dasharray="none"/>
+<text x="108" y="33" fill="#2357ad" font-size="20" font-weight="710" text-anchor="middle" data-limit="0">워커 A</text>
+<path d="M108 49 L108 444" stroke="#bdcddd" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<rect x="271.0" y="6" width="190" height="42" fill="#fff" rx="7" stroke="#52657b" stroke-width="1.4" stroke-dasharray="none"/>
+<text x="366" y="33" fill="#52657b" font-size="20" font-weight="710" text-anchor="middle" data-limit="0">상태 저장소</text>
+<path d="M366 49 L366 444" stroke="#bdcddd" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<rect x="533.0" y="6" width="190" height="42" fill="#fff" rx="7" stroke="#057465" stroke-width="1.4" stroke-dasharray="none"/>
+<text x="628" y="33" fill="#057465" font-size="20" font-weight="710" text-anchor="middle" data-limit="0">워커 B</text>
+<path d="M628 49 L628 444" stroke="#bdcddd" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<rect x="795.0" y="6" width="190" height="42" fill="#fff" rx="7" stroke="#52657b" stroke-width="1.4" stroke-dasharray="none"/>
+<text x="890" y="33" fill="#52657b" font-size="20" font-weight="710" text-anchor="middle" data-limit="0">결제 시스템</text>
+<path d="M890 49 L890 444" stroke="#bdcddd" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M366 90 L114 90" stroke="#2357ad" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M108 90 l9.0 4.7700000000000005 l-0.0 -9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="137.0" y="58" width="200" height="24" fill="#fff" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="237.0" y="81" fill="#2357ad" font-size="18" font-weight="650" text-anchor="middle" data-limit="0">실행권 1세대 부여</text>
+<path d="M108 136 L884 136" stroke="#2357ad" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M890 136 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="417.0" y="104" width="164" height="24" fill="#fff" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="499.0" y="127" fill="#2357ad" font-size="18" font-weight="650" text-anchor="middle" data-limit="0">결제 요청 제출</text>
+<path d="M890 180 L134 180" stroke="#b73435" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<circle cx="132" cy="180" r="9" fill="#b73435"/>
+<path d="M128.31 176.31 L135.69 183.69" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M128.31 183.69 L135.69 176.31" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<rect x="432.0" y="149" width="134" height="27" fill="#fff" rx="13.5" stroke="none" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="499.0" y="168.11" fill="#b73435" font-size="17" font-weight="690" text-anchor="middle" data-limit="128">응답 유실</text>
+<rect x="5" y="201" width="990" height="37" fill="#fff5df" rx="5" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="500.0" y="225" fill="#9c5409" font-size="18" font-weight="680" text-anchor="middle" data-limit="0">A의 실행권 만료  ·  제출 결과 미확정</text>
+<path d="M366 278 L622 278" stroke="#057465" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M628 278 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<rect x="397.0" y="246" width="200" height="24" fill="#fff" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="497.0" y="269" fill="#057465" font-size="18" font-weight="650" text-anchor="middle" data-limit="0">실행권 2세대 부여</text>
+<path d="M108 327 L360 327" stroke="#b73435" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M366 327 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#b73435" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#b73435"/>
+<rect x="182.0" y="295" width="110" height="24" fill="#fff" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="237.0" y="318" fill="#b73435" font-size="18" font-weight="650" text-anchor="middle" data-limit="0">늦은 결과</text>
+<rect x="380" y="308" width="210" height="38" fill="#fff0ef" rx="19.0" stroke="none" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="485.0" y="332.61" fill="#b73435" font-size="17" font-weight="690" text-anchor="middle" data-limit="204">이전 세대의 기록 거부</text>
+<path d="M628 377 L884 377" stroke="#057465" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M890 377 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<rect x="677.0" y="345" width="164" height="24" fill="#fff" rx="4" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="759.0" y="368" fill="#057465" font-size="18" font-weight="650" text-anchor="middle" data-limit="0">처리 상태 확인</text>
+<rect x="210" y="403" width="580" height="57" fill="#eaf8f4" rx="7" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="500" y="439" fill="#057465" font-size="20" font-weight="690" text-anchor="middle" data-limit="0">B는 결제 결과를 확인할 때까지 재제출 보류</text>
+</svg>

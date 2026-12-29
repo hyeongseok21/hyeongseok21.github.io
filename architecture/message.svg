@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="234" viewBox="0 0 1000 234" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">주기 발송과 대량 발송의 실행 주체</title><desc id="desc">운영에 적용하지 않은 통합안입니다. 정기 발송은 Cron 서버가, 이벤트 대량 발송은 Job Worker가 시작합니다. 수동 발송은 Main API에 직접 요청합니다. Main API가 발송 요청을 생성하고 어댑터를 통해 Unite API를 호출합니다. 조회 계층은 센터 DB의 수신 이력과 Unite API의 발신 이력을 합칩니다.</desc>
+<rect x="0" y="0" width="1000" height="234" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="4" y="38" fill="#057465" font-size="19" font-weight="700" text-anchor="start" data-limit="0">주기 발송</text>
+<rect x="113" y="5" width="170" height="54" fill="#eaf8f4" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="198.0" y="38.8" fill="#142941" font-size="20" font-weight="730" text-anchor="middle" data-limit="162">Cron 서버</text>
+<path d="M283 32 L321 32" stroke="#057465" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<text x="4" y="114" fill="#057465" font-size="19" font-weight="700" text-anchor="start" data-limit="0">대량 발송</text>
+<rect x="113" y="81" width="170" height="54" fill="#eaf8f4" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="198.0" y="114.8" fill="#142941" font-size="20" font-weight="730" text-anchor="middle" data-limit="162">Job Worker</text>
+<path d="M283 108 L321 108" stroke="#057465" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M321 32 L321 108" stroke="#057465" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M321 70 L364 70" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M370 70 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<circle cx="321" cy="70" r="4" fill="#057465"/>
+<rect x="372" y="32" width="194" height="76" fill="#fff" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="469.0" y="64.7" fill="#142941" font-size="22" font-weight="730" text-anchor="middle" data-limit="186">Main API</text>
+<text x="469.0" y="91.52000000000001" fill="#52657b" font-size="18" font-weight="500" text-anchor="middle" data-limit="187">발송 요청 생성</text>
+<path d="M566 70 L617 70" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M623 70 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<rect x="625" y="43" width="142" height="54" fill="#fff" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="696.0" y="76.8" fill="#142941" font-size="20" font-weight="730" text-anchor="middle" data-limit="134">어댑터</text>
+<path d="M767 70 L820 70" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M826 70 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<rect x="828" y="32" width="167" height="76" fill="#eaf8f4" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="911.5" y="64.36" fill="#142941" font-size="21" font-weight="730" text-anchor="middle" data-limit="159">Unite API</text>
+<text x="911.5" y="91.18" fill="#52657b" font-size="18" font-weight="500" text-anchor="middle" data-limit="160">외부 발송</text>
+<text x="4" y="180" fill="#057465" font-size="19" font-weight="700" text-anchor="start" data-limit="0">수동 발송</text>
+<path d="M114 173 L346 173 L346 98 L364 98" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M370 98 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<rect x="373" y="166" width="144" height="55" fill="#eef5ff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="445.0" y="200.3" fill="#142941" font-size="20" font-weight="730" text-anchor="middle" data-limit="136">센터 DB</text>
+<path d="M517 193 L619 193" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M625 193 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="571" y="181" fill="#2357ad" font-size="17" font-weight="690" text-anchor="middle" data-limit="0">수신</text>
+<rect x="627" y="156" width="196" height="74" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="725.0" y="187.73000000000002" fill="#142941" font-size="20" font-weight="730" text-anchor="middle" data-limit="188">조회 계층</text>
+<text x="725.0" y="213.06" fill="#52657b" font-size="17" font-weight="500" text-anchor="middle" data-limit="189">수신·발신 이력 병합</text>
+<path d="M912 108 L912 193 L831 193" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M825 193 l9.0 4.7700000000000005 l-0.0 -9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="868" y="181" fill="#2357ad" font-size="17" font-weight="690" text-anchor="middle" data-limit="0">발신</text>
+</svg>

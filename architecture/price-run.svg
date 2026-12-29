@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">5천 건씩 분담한 두 파드</title><desc id="desc">CronJob으로 두 파드를 실행하고 각 워커가 FastAPI를 호출합니다. 워커가 회차 및 카탈로그 ID 기준으로 결과를 MongoDB에 저장합니다.</desc>
+<rect x="0" y="0" width="1000" height="240" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="6" y="41" width="158" height="75" fill="#eef5ff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="85.0" y="72.86" fill="#142941" font-size="21" font-weight="730" text-anchor="middle" data-limit="150">CronJob</text>
+<text x="85.0" y="99.68" fill="#52657b" font-size="18" font-weight="500" text-anchor="middle" data-limit="151">1만 건</text>
+<path d="M165 78 L196 78 L196 37 L220 37" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M226 37 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="228" y="8" width="240" height="58" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="348.0" y="43.46" fill="#142941" font-size="19" font-weight="730" text-anchor="middle" data-limit="232">Pod 0  ·  샤드 0  ·  5,000건</text>
+<path d="M469 37 L503 37 L503 78" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M165 78 L196 78 L196 122 L220 122" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M226 122 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="228" y="93" width="240" height="58" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="348.0" y="128.46" fill="#142941" font-size="19" font-weight="730" text-anchor="middle" data-limit="232">Pod 1  ·  샤드 1  ·  5,000건</text>
+<path d="M469 122 L503 122 L503 78" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<circle cx="503" cy="78" r="4" fill="#2357ad"/>
+<path d="M503 78 L552 78" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M558 78 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="560" y="40" width="189" height="77" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="654.5" y="73.57" fill="#142941" font-size="21" font-weight="730" text-anchor="middle" data-limit="181">FastAPI</text>
+<text x="654.5" y="98.9" fill="#52657b" font-size="17" font-weight="500" text-anchor="middle" data-limit="182">카탈로그당 120초</text>
+<path d="M503 123 L503 190 L901 190 L901 150" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M901 144 l-4.7700000000000005 9.0 l9.540000000000001 0.0Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<circle cx="503" cy="123" r="4" fill="#057465"/>
+<path d="M804 31 C804 15.16 994 15.16 994 31 v100 c0 15.84 -190 15.84 -190 0 Z" stroke="#057465" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#fff"/>
+<path d="M804 31 c0 14.64 190 14.64 190 0" stroke="#057465" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<text x="899.0" y="82.0" fill="#142941" font-size="20" font-weight="740" text-anchor="middle" data-limit="184">MongoDB</text>
+<text x="899.0" y="106.0" fill="#52657b" font-size="17" font-weight="500" text-anchor="middle" data-limit="184">회차 + 카탈로그 ID</text>
+<text x="700" y="177" fill="#057465" font-size="18" font-weight="680" text-anchor="middle" data-limit="0">워커가 100건씩 저장</text>
+<text x="349" y="195" fill="#52657b" font-size="18" font-weight="550" text-anchor="middle" data-limit="0">파드당 동시 처리 12건</text>
+</svg>

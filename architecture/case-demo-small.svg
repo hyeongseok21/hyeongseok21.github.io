@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="398" height="717" viewBox="0 0 398 717" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">센터 배정과 보충의 잠금 범위</title><desc id="desc">개설 API는 MySQL에서 잠긴 행을 건너뛰고 선택한 센터의 소유자를 바꿉니다. 보충 시에는 Redis 잠금 안에서 부족분만 BullMQ에 넣습니다. 워커는 Redis 잠금 밖에서 데이터를 만들고 S3 파일을 복사한 뒤 DB에 커밋합니다.</desc>
+<rect x="0" y="0" width="398" height="717" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="2" y="2" width="394" height="137" fill="#f4f8fd" rx="9" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="15.5" y="31.61" fill="#2357ad" font-size="17" font-weight="720" text-anchor="start" data-limit="0">개설 요청 · 준비된 센터 배정</text>
+<rect x="16" y="55" width="133" height="63" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="82.5" y="82.34" fill="#142941" font-size="17" font-weight="730" text-anchor="middle" data-limit="125">개설 API</text>
+<text x="82.5" y="103.2" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="126">멱등 키 확인</text>
+<path d="M149 86 L233 86" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M239 86 l-7.0 -3.71 l-0.0 7.42Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="194" y="75" fill="#2357ad" font-size="14" font-weight="550" text-anchor="middle" data-limit="0">커밋 후</text>
+<rect x="241" y="55" width="141" height="63" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="311.5" y="82.0" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="133">센터 ID 반환</text>
+<text x="311.5" y="102.86" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="134">배정 시 약 1초</text>
+<rect x="2" y="177" width="394" height="140" fill="#f6f8fa" rx="9" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M83 119 L83 170" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M83 176 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="97" y="163" fill="#2357ad" font-size="14" font-weight="650" text-anchor="start" data-limit="0">후보 선택 + 소유자 변경</text>
+<path d="M18.0 201.2 v-3.2 a4.0 4.0 0 0 1 8.0 0 v3.2" stroke="#2357ad" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<rect x="15.6" y="200.4" width="12.8" height="9.600000000000001" fill="#2357ad" rx="2" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="22" cy="204.4" r="1.2800000000000002" fill="#fff"/>
+<text x="40" y="208" fill="#2357ad" font-size="16" font-weight="650" text-anchor="start" data-limit="0">MySQL 행 잠금 · SKIP LOCKED</text>
+<rect x="15" y="227" width="161" height="67" fill="#fff" rx="8" stroke="#9c5409" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="95.5" y="256.34" fill="#142941" font-size="17" font-weight="730" text-anchor="middle" data-limit="153">센터 A</text>
+<text x="95.5" y="277.2" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="154">요청 1이 잠금</text>
+<rect x="191" y="227" width="168" height="67" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="275.0" y="256.34" fill="#142941" font-size="17" font-weight="730" text-anchor="middle" data-limit="160">센터 B</text>
+<text x="275.0" y="277.2" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="161">요청 2가 선점</text>
+<path d="M313 119 L313 150 L388 150 L388 343 L306 343 L306 359" stroke="#9c5409" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M306 365 l3.71 -7.0 l-7.42 0.0Z" stroke="#9c5409" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#9c5409"/>
+<path d="M93 318 L93 359" stroke="#9c5409" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M93 365 l3.71 -7.0 l-7.42 0.0Z" stroke="#9c5409" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#9c5409"/>
+<text x="108" y="349" fill="#9c5409" font-size="15" font-weight="650" text-anchor="start" data-limit="0">준비 수와 큐 상태</text>
+<rect x="2" y="368" width="394" height="146" fill="#fff8ed" rx="9" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="14.0" y="397.28" fill="#9c5409" font-size="16" font-weight="720" text-anchor="start" data-limit="0">Redis 잠금 · 부족분 계산과 등록</text>
+<rect x="13" y="419" width="202" height="74" fill="#fff" rx="8" stroke="#9c5409" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="114.0" y="451.5" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="194">목표 3개에서 차감</text>
+<text x="114.0" y="472.36" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="195">준비 + 대기 + 실행</text>
+<path d="M215 456 L249 456" stroke="#9c5409" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M255 456 l-7.0 -3.71 l-0.0 7.42Z" stroke="#9c5409" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#9c5409"/>
+<rect x="257" y="419" width="110" height="74" fill="#fff" rx="8" stroke="#9c5409" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="312.0" y="451.5" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="102">BullMQ</text>
+<text x="312.0" y="472.36" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="103">부족분만 등록</text>
+<rect x="2" y="555" width="394" height="160" fill="#f0f9f6" rx="9" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M149 667 L374 667 L374 324" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M374 318 l-3.71 7.0 l7.42 0.0Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<path d="M313 494 L313 594" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M313 600 l3.71 -7.0 l-7.42 0.0Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<text x="16.0" y="585.28" fill="#057465" font-size="16" font-weight="720" text-anchor="start" data-limit="0">사전 생성 · Redis 잠금 밖</text>
+<rect x="218" y="602" width="142" height="49" fill="#fff" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="289.0" y="631.94" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="134">생성 워커</text>
+<rect x="15" y="602" width="130" height="49" fill="#fff" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="80.0" y="631.6" fill="#142941" font-size="15" font-weight="730" text-anchor="middle" data-limit="122">S3 파일 복사</text>
+<path d="M217 627 L152 627" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M146 627 l7.0 3.71 l-0.0 -7.42Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<path d="M80 652 L80 667 L150 667" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<text x="193" y="698" fill="#057465" font-size="15" font-weight="550" text-anchor="middle" data-limit="0">파일 복사 후 센터와 관계 데이터 커밋</text>
+</svg>

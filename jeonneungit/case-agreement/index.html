@@ -12,6 +12,7 @@
 
 <link href="/reading.css?v=2" rel="stylesheet">
 <link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=10">
+<link rel="stylesheet" href="/architecture/maps.css">
 </head>
 <body class="case-reading case-reading-jeon case-agreement">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
@@ -38,16 +39,16 @@
 <section class="story-step" id="async" data-short="응답 시점"><span aria-hidden="true" class="story-alias" id="async-evidence"></span><span aria-hidden="true" class="story-alias" id="scope"></span>
 <h2>서명본 저장 전 다음 동의서 접수</h2>
 <p>상담사는 앞 문서의 모든 이미지가 S3에 저장될 때까지 기다렸습니다. 서명본 전체가 필요한 시점은 고객이 문서를 다시 열 때였습니다.</p>
-<figure id="api-measurement" class="response-path">
-  <figcaption>Lambda 호출 방식과 API 응답 시점</figcaption>
-  <div><strong>동기 호출<b>약 2.5초</b></strong>
-    <span><em>S3 저장 완료</em> → MySQL 저장 → 상담사&nbsp;화면&nbsp;응답<small>실행 결과에서 <code>body.targetObjectKey</code> 추출</small></span>
-  </div>
-  <div><strong>비동기 호출<b>약 0.6초</b></strong>
-    <span><em>Lambda 접수(<code>202</code>)</em> → MySQL 저장 → 상담사&nbsp;화면&nbsp;응답<small><code>Event</code> 접수 후 <code>targetObjectKey</code> 반환</small></span>
-  </div>
-</figure>
-<p>페이지별로 S3 키를 미리 정하고 Lambda를 병렬로 호출하는 방식은 유지했습니다. <strong><code>createAgreementImage</code>가 Lambda의 접수 응답을 받는 즉시 키를 반환하도록 바꿨습니다.</strong> API는 모든 키를 페이지 순서대로 정렬해 동의 내용과 함께 저장한 뒤 응답합니다.</p>
+<div id="api-measurement"><figure id="system-map">
+  <figcaption>응답 전 대기 구간의 차이<a href="/architecture/case-agreement.svg" target="_blank" rel="noopener" aria-label="응답 전 대기 구간의 차이 큰 그림으로 보기, 새 창">크게 보기 ↗</a></figcaption>
+  <picture>
+    <source media="screen and (max-width: 730px)" srcset="/architecture/case-agreement-small.svg" width="398" height="659">
+    <img src="/architecture/case-agreement.svg" width="1000" height="698" alt="동기 호출 때는 모든 페이지의 S3 저장 결과를 받은 다음 동의 내용을 저장하고 응답했습니다. 비동기 호출에서는 API가 각 페이지의 S3 키를 미리 정하고 Lambda의 접수 응답을 받으면 키와 동의 내용을 저장하고 응답합니다.">
+  </picture>
+  <div class="map-note">API 응답은 동의 내용과 페이지별 키를 저장했다는 뜻입니다. 서명본을 모두 열 수 있는지는 S3에 각 이미지가 저장됐는지 따로 확인해야 합니다.</div>
+</figure></div>
+<details class="story-proof"><summary>호출 방식별 S3 키 반환 시점</summary><p>동기 호출에서는 실행 결과의 <code>body.targetObjectKey</code>를 읽었습니다. 비동기 <code>Event</code> 호출에서는 Lambda가 202를 반환하면 미리 정한 <code>targetObjectKey</code>를 사용합니다.</p></details>
+<p>페이지별 S3 키는 호출 전에 정해 두었습니다. <code>createAgreementImage</code>가 접수 직후 돌려준 키를 페이지 순서대로 정렬해 저장할 수 있었던 이유입니다.</p>
 <p class="evidence-note">상담사 화면에서 첫 API 호출 시간을 비교했습니다. Lambda 초기화 대기가 포함될 수 있습니다. 당시 표본 수와 문서당 페이지 수는 미상입니다.</p>
 </section>
 <section class="story-step" id="response-choice" data-short="적용 결정">
@@ -61,7 +62,7 @@
 <tr><th scope="row">실행 환경 사전 준비</th><td>환경 2개 기준 호출 배정 비율 64.9%, 월 유지비 약 42달러로 추정</td><td>검토</td></tr>
 <tr><th scope="row">비동기 호출</th><td>접수와 DB 저장 직후 다음 문서 작성 가능</td><td><strong>적용</strong></td></tr>
 </tbody></table></div>
-<p class="takeaway">동기 호출에서는 가장 늦게 저장되는 한 장이 상담사의 대기 시간을 결정했습니다.</p>
+
 </section>
 <section class="story-step" id="first-call" data-short="이미지 처리"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span>
 <h2 id="bottleneck">JPEG 한 장당 S3 입출력 약 521ms</h2>

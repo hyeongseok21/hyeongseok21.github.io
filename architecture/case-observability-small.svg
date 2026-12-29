@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="398" height="620" viewBox="0 0 398 620" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">MinIO 교체 중 끊긴 과거 트레이스 조회</title><desc id="desc">Grafana에서 최근 데이터는 각 스택의 Ingester로 조회합니다. 과거 블록은 Mimir의 경우 Store Gateway를 거쳐 MinIO로, Tempo의 경우 MinIO로 직접 조회합니다. 이전 Pod가 볼륨을 점유하면서 새 Tempo 저장소 Pod의 기동이 막혔습니다.</desc>
+<rect x="0" y="0" width="398" height="620" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="120" y="4" width="158" height="41" fill="#142941" rx="7" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="199" y="31" fill="#fff" font-size="19" font-weight="700" text-anchor="middle" data-limit="0">Grafana</text>
+<path d="M13 24 L46 24" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M52 24 l-7.0 -3.71 l-0.0 7.42Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="60" y="29" fill="#2357ad" font-size="14" font-weight="650" text-anchor="start" data-limit="0">조회</text>
+<path d="M300 24 L331 24" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M337 24 l-7.0 -3.71 l-0.0 7.42Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<text x="344" y="29" fill="#057465" font-size="14" font-weight="650" text-anchor="start" data-limit="0">저장</text>
+<rect x="8" y="80" width="188" height="530" fill="#f6f8fa" rx="9" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M199 45 L199 60 L102 60 L102 74" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M102 80 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="102" y="107" fill="#142941" font-size="17" font-weight="750" text-anchor="middle" data-limit="0">Mimir · 메트릭</text>
+<rect x="22" y="124" width="160" height="38" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="102.0" y="148.44" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="152">Query Frontend</text>
+<path d="M102 162 L102 179" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M102 185 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="38" y="186" width="128" height="39" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="102.0" y="211.28" fill="#142941" font-size="17" font-weight="730" text-anchor="middle" data-limit="120">Querier</text>
+<path d="M102 226 L102 244 L80 244 L80 279" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M80 285 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<path d="M102 244 L180 244 L180 349" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M180 355 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<circle cx="102" cy="244" r="3" fill="#2357ad"/>
+<text x="54" y="269" fill="#2357ad" font-size="14" font-weight="690" text-anchor="middle" data-limit="0">최근</text>
+<text x="153" y="269" fill="#2357ad" font-size="14" font-weight="690" text-anchor="middle" data-limit="0">과거</text>
+<rect x="23" y="286" width="114" height="40" fill="#fff" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="80.0" y="311.44" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="106">Ingester</text>
+<path d="M75 326 L75 445" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M75 451 l3.71 -7.0 l-7.42 0.0Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<text x="34" y="351" fill="#057465" font-size="13" font-weight="650" text-anchor="start" data-limit="0">저장</text>
+<rect x="99" y="357" width="92" height="62" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="145.0" y="383.16" fill="#142941" font-size="15" font-weight="730" text-anchor="middle" data-limit="84">Store</text>
+<text x="145.0" y="404.02000000000004" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="85">Gateway</text>
+<path d="M180 419 L180 449" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M180 455 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="17" y="456" width="170" height="138" fill="#fff" rx="8" stroke="#bdcddd" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="102" y="482" fill="#142941" font-size="18" font-weight="720" text-anchor="middle" data-limit="0">MinIO</text>
+<text x="102" y="507" fill="#52657b" font-size="14" font-weight="550" text-anchor="middle" data-limit="0">TSDB 블록</text>
+<rect x="22" y="523" width="160" height="65" fill="#eaf8f4" rx="7" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="102" y="548" fill="#057465" font-size="15" font-weight="740" text-anchor="middle" data-limit="0">EBS</text>
+<text x="102" y="574" fill="#057465" font-size="14" font-weight="550" text-anchor="middle" data-limit="0">10 → 50 GiB</text>
+<rect x="202" y="80" width="188" height="530" fill="#f6f8fa" rx="9" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M199 45 L199 60 L296 60 L296 74" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M296 80 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="296" y="107" fill="#142941" font-size="17" font-weight="750" text-anchor="middle" data-limit="0">Tempo · 트레이스</text>
+<rect x="216" y="124" width="160" height="38" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="296.0" y="148.44" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="152">Query Frontend</text>
+<path d="M296 162 L296 179" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M296 185 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="232" y="186" width="128" height="39" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="296.0" y="211.28" fill="#142941" font-size="17" font-weight="730" text-anchor="middle" data-limit="120">Querier</text>
+<path d="M296 226 L296 244 L274 244 L274 279" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M274 285 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<path d="M296 244 L374 244 L374 425" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M374 431 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<circle cx="296" cy="244" r="3" fill="#2357ad"/>
+<text x="248" y="269" fill="#2357ad" font-size="14" font-weight="690" text-anchor="middle" data-limit="0">최근</text>
+<text x="347" y="269" fill="#2357ad" font-size="14" font-weight="690" text-anchor="middle" data-limit="0">과거</text>
+<rect x="217" y="286" width="114" height="40" fill="#fff" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="274.0" y="311.44" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="106">Ingester</text>
+<path d="M269 326 L269 445" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M269 451 l3.71 -7.0 l-7.42 0.0Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<text x="228" y="351" fill="#057465" font-size="13" font-weight="650" text-anchor="start" data-limit="0">저장</text>
+<rect x="294" y="371" width="91" height="29" fill="#eef5ff" rx="14.5" stroke="none" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="339.5" y="390.45" fill="#2357ad" font-size="15" font-weight="690" text-anchor="middle" data-limit="85">직접 조회</text>
+<circle cx="374" cy="431" r="10" fill="#b73435"/>
+<path d="M369.9 426.9 L378.1 435.1" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M369.9 435.1 L378.1 426.9" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M374 442 L374 449" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M374 455 l3.71 -7.0 l-7.42 0.0Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="211" y="456" width="170" height="138" fill="#fff" rx="8" stroke="#bdcddd" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="296" y="482" fill="#142941" font-size="18" font-weight="720" text-anchor="middle" data-limit="0">MinIO</text>
+<text x="296" y="507" fill="#52657b" font-size="14" font-weight="550" text-anchor="middle" data-limit="0">트레이스 블록</text>
+<rect x="216" y="523" width="160" height="65" fill="#fff0ef" rx="7" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="296" y="548" fill="#b73435" font-size="15" font-weight="740" text-anchor="middle" data-limit="0">EBS 연결 실패</text>
+<text x="296" y="574" fill="#b73435" font-size="14" font-weight="550" text-anchor="middle" data-limit="0">35 → 80 → 100 GiB</text>
+</svg>

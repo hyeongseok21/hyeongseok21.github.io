@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="304" viewBox="0 0 1000 304" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">한 켤레의 구매 경로 여섯 개</title><desc id="desc">무료 배송 가상 예시에서 본몰 최저가는 스마트스토어 124,000원입니다. 제휴가를 포함하면 11번가 네이버 경유 121,000원이 최저가입니다.</desc>
+<rect x="0" y="0" width="1000" height="304" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="16" y="29" fill="#52657b" font-size="18" font-weight="650" text-anchor="start" data-limit="0">카탈로그 1개</text>
+<text x="342" y="29" fill="#52657b" font-size="18" font-weight="650" text-anchor="middle" data-limit="0">판매처 SKU 3개</text>
+<text x="500" y="29" fill="#52657b" font-size="18" font-weight="650" text-anchor="start" data-limit="0">구매 경로 6개</text>
+<text x="982" y="29" fill="#52657b" font-size="17" font-weight="530" text-anchor="end" data-limit="0">가상 가격 · 무료 배송</text>
+<rect x="14" y="123" width="180" height="88" fill="#eef5ff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="104.0" y="161.7" fill="#142941" font-size="22" font-weight="730" text-anchor="middle" data-limit="172">에어포스 1</text>
+<text x="104.0" y="188.51999999999998" fill="#52657b" font-size="18" font-weight="500" text-anchor="middle" data-limit="173">화이트 · 270mm</text>
+<path d="M195 167 L225 167 L225 105 L253 105" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M259 105 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="261" y="82" width="160" height="46" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="341.0" y="111.46000000000001" fill="#142941" font-size="19" font-weight="730" text-anchor="middle" data-limit="152">G마켓</text>
+<path d="M422 105 L461 105" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M461 105 L461 63 L493 63" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M499 63 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<path d="M461 105 L461 105 L493 105" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M499 105 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<path d="M461 105 L461 147 L493 147" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M499 147 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<path d="M195 167 L225 167 L225 210 L253 210" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M259 210 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="261" y="187" width="160" height="46" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="341.0" y="216.46" fill="#142941" font-size="19" font-weight="730" text-anchor="middle" data-limit="152">11번가</text>
+<path d="M422 210 L461 210" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M461 210 L461 189 L493 189" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M499 189 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<path d="M461 210 L461 231 L493 231" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M499 231 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<path d="M195 167 L225 167 L225 273 L253 273" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M259 273 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="261" y="250" width="160" height="46" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="341.0" y="279.46" fill="#142941" font-size="19" font-weight="730" text-anchor="middle" data-limit="152">스마트스토어</text>
+<path d="M422 273 L461 273" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M461 273 L461 273 L493 273" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M499 273 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<path d="M776 63 L800 63" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M776 105 L800 105" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M776 147 L800 147" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M776 189 L800 189" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M776 231 L800 231" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M776 273 L800 273" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M800 63 L800 273" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M800 167 L819 167" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M825 167 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<rect x="827" y="114" width="164" height="106" fill="#eaf8f4" rx="8" stroke="#057465" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="909.0" y="163.45999999999998" fill="#142941" font-size="23" font-weight="730" text-anchor="middle" data-limit="156">121,000원</text>
+<text x="909.0" y="187.29999999999998" fill="#52657b" font-size="16" font-weight="500" text-anchor="middle" data-limit="157">11번가 · 네이버 경유</text>
+<rect x="501" y="45" width="274" height="36" fill="#fff" rx="6" stroke="#bdcddd" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="512" y="69" fill="#52657b" font-size="18" font-weight="620" text-anchor="start" data-limit="0">본몰</text>
+<text x="764" y="69" fill="#142941" font-size="18" font-weight="710" text-anchor="end" data-limit="0">129,000원</text>
+<rect x="501" y="87" width="274" height="36" fill="#fff" rx="6" stroke="#bdcddd" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="512" y="111" fill="#52657b" font-size="18" font-weight="620" text-anchor="start" data-limit="0">네이버 경유</text>
+<text x="764" y="111" fill="#142941" font-size="18" font-weight="710" text-anchor="end" data-limit="0">125,000원</text>
+<rect x="501" y="129" width="274" height="36" fill="#fff" rx="6" stroke="#bdcddd" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="512" y="153" fill="#52657b" font-size="18" font-weight="620" text-anchor="start" data-limit="0">다나와 경유</text>
+<text x="764" y="153" fill="#142941" font-size="18" font-weight="710" text-anchor="end" data-limit="0">123,000원</text>
+<rect x="501" y="171" width="274" height="36" fill="#fff" rx="6" stroke="#bdcddd" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="512" y="195" fill="#52657b" font-size="18" font-weight="620" text-anchor="start" data-limit="0">본몰</text>
+<text x="764" y="195" fill="#142941" font-size="18" font-weight="710" text-anchor="end" data-limit="0">127,000원</text>
+<rect x="501" y="213" width="274" height="36" fill="#eaf8f4" rx="6" stroke="#057465" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="512" y="237" fill="#057465" font-size="18" font-weight="620" text-anchor="start" data-limit="0">네이버 경유</text>
+<text x="764" y="237" fill="#057465" font-size="18" font-weight="710" text-anchor="end" data-limit="0">최저 121,000원</text>
+<rect x="501" y="255" width="274" height="36" fill="#fff" rx="6" stroke="#bdcddd" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="512" y="279" fill="#52657b" font-size="18" font-weight="620" text-anchor="start" data-limit="0">본몰</text>
+<text x="764" y="279" fill="#142941" font-size="18" font-weight="710" text-anchor="end" data-limit="0">124,000원</text>
+</svg>

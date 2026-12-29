@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="398" height="278" viewBox="0 0 398 278" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">5천 건씩 분담한 두 파드</title><desc id="desc">CronJob으로 두 파드를 실행하고 각 워커가 FastAPI를 호출합니다. 워커가 회차 및 카탈로그 ID 기준으로 결과를 MongoDB에 저장합니다.</desc>
+<rect x="0" y="0" width="398" height="278" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="6" y="53" width="87" height="56" fill="#eef5ff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="49.5" y="76.5" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="79">CronJob</text>
+<text x="49.5" y="97.36" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="80">1만 건</text>
+<path d="M94 81 L106 81 L106 44 L116 44" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M122 44 l-7.0 -3.71 l-0.0 7.42Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="124" y="19" width="134" height="50" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="191.0" y="49.44" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="126">Pod 0 · 5천 건</text>
+<path d="M259 44 L272 44 L272 81" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M94 81 L106 81 L106 117 L116 117" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M122 117 l-7.0 -3.71 l-0.0 7.42Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="124" y="92" width="134" height="50" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="191.0" y="122.44" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="126">Pod 1 · 5천 건</text>
+<path d="M259 117 L272 117 L272 81" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M272 81 L281 81" stroke="#2357ad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M287 81 l-7.0 -3.71 l-0.0 7.42Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<rect x="288" y="49" width="104" height="64" fill="#fff" rx="8" stroke="#2357ad" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="340.0" y="76.5" fill="#142941" font-size="16" font-weight="730" text-anchor="middle" data-limit="96">FastAPI</text>
+<text x="340.0" y="97.36" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="97">건당 120초</text>
+<path d="M191 143 L191 189" stroke="#057465" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M191 195 l3.71 -7.0 l-7.42 0.0Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<path d="M54 205 C54 193.12 344 193.12 344 205 v60 c0 11.88 -290 11.88 -290 0 Z" stroke="#057465" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#fff"/>
+<path d="M54 205 c0 10.98 290 10.98 290 0" stroke="#057465" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<text x="199.0" y="236.0" fill="#142941" font-size="17" font-weight="740" text-anchor="middle" data-limit="284">MongoDB</text>
+<text x="199.0" y="257.0" fill="#52657b" font-size="14" font-weight="500" text-anchor="middle" data-limit="284">회차 + 카탈로그 ID</text>
+<text x="205" y="177" fill="#057465" font-size="14" font-weight="650" text-anchor="start" data-limit="0">100건씩 저장</text>
+</svg>

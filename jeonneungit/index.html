@@ -9,7 +9,8 @@
   <title>오늘상담의 실시간 알림과 반복 업무 개선 | 서형석</title>
   <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261209-2">
   <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=6">
-</meta></head>
+</meta><link rel="stylesheet" href="/architecture/maps.css">
+</head>
 <body class="home-page">
   <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
   <header class="site-header">
@@ -123,15 +124,20 @@
                 </div>
               </a>
             </div>
-            <a class="case-card case-card-compact reveal" id="message-server-design" href="https://docs.google.com/document/d/1vW9U0O3ljKL7PmKL0gWG9JpedodlhzflSPjRNIpZHAk/edit?usp=sharing" target="_blank" rel="noopener noreferrer" data-capabilities="server-design">
+            <div class="message-case"><a class="case-card case-card-compact reveal" id="message-server-design" href="https://docs.google.com/document/d/1vW9U0O3ljKL7PmKL0gWG9JpedodlhzflSPjRNIpZHAk/edit?usp=sharing" target="_blank" rel="noopener noreferrer" data-capabilities="server-design">
               <div class="case-no">07</div>
               <div class="case-card-main">
                 <div class="case-meta-row"><span class="case-category">서버 설계 · 발송 파이프라인</span><span class="case-period"><time datetime="2025-06">2025.06</time> ~ <time datetime="2026-02">2026.02</time></span></div>
                 <h3>레거시 메시지 서버 리팩토링 및 서버 통합안 설계</h3>
-                <p>문자·친구톡·알림톡 발송 흐름을 Template Method로 공통화하고, 채널별 요청 구성·결과 판정·외부 API 호출을 분리했습니다. 후속으로 Cron·Worker 기반의 서버 통합안을 설계했습니다.</p>
+                <p>메시지 서버에서 문자·친구톡·알림톡 발송을 Template Method로 묶고, 채널별 요청 구성과 결과 판정, 외부 API 호출을 분리했습니다.</p>
                 <p class="case-result-line"><strong>DB 등록 기반 발송을 Unite API 호출로 전환</strong><span>센터별 수신자 배치 등록 · 회귀 테스트 실패 시 CI 배포 차단</span></p>
               </div>
             </a>
+            <details class="message-map"><summary>메시지 서버 통합안 <span>설계 단계 · 운영 미적용</span></summary>
+<figure id="system-map" class="control-map">
+<figcaption>주기 발송과 대량 발송의 실행 주체<a href="/architecture/message.svg" target="_blank" rel="noopener" aria-label="주기 발송과 대량 발송의 실행 주체 확대">크게 보기 ↗</a></figcaption>
+<picture><source media="screen and (max-width: 730px)" srcset="/architecture/message-small.svg" width="398" height="358"><img src="/architecture/message.svg" width="1000" height="234" alt="운영에 적용하지 않은 통합안입니다. 정기 발송은 Cron 서버가, 이벤트 대량 발송은 Job Worker가 시작합니다. 수동 발송은 Main API에 직접 요청합니다. Main API가 발송 요청을 생성하고 어댑터를 통해 Unite API를 호출합니다. 조회 계층은 센터 DB의 수신 이력과 Unite API의 발신 이력을 합칩니다."></picture><div class="map-note">자동 발송은 예약 시점의 일정과 치환값을 유지합니다. 수동 발송은 보내기 직전에 값을 다시 읽어야 해서 Main API에 직접 요청하도록 설계했습니다.</div>
+</figure></details></div>
           </section>
 
           <section class="case-tier operations-tier" aria-labelledby="operations-case-title">

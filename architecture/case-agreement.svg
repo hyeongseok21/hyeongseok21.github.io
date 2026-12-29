@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="698" viewBox="0 0 1000 698" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">S3 저장 완료에서 Lambda 접수로 앞당긴 응답</title><desc id="desc">동기 호출 때는 모든 페이지의 S3 저장 결과를 받은 다음 동의 내용을 저장하고 응답했습니다. 비동기 호출에서는 API가 각 페이지의 S3 키를 미리 정하고 Lambda의 접수 응답을 받으면 키와 동의 내용을 저장하고 응답합니다.</desc>
+<rect x="0" y="0" width="1000" height="698" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="11.5" y="4" width="181" height="48" fill="#fff" rx="8" stroke="#52657b" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="102.0" y="34.8" fill="#142941" font-size="20" font-weight="730" text-anchor="middle" data-limit="173">상담사</text>
+<rect x="269.5" y="4" width="181" height="48" fill="#fff" rx="8" stroke="#52657b" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="360.0" y="34.8" fill="#142941" font-size="20" font-weight="730" text-anchor="middle" data-limit="173">동의서 API</text>
+<rect x="535.5" y="4" width="181" height="48" fill="#fff" rx="8" stroke="#52657b" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="626.0" y="34.8" fill="#142941" font-size="20" font-weight="730" text-anchor="middle" data-limit="173">Lambda</text>
+<rect x="800.5" y="4" width="181" height="48" fill="#fff" rx="8" stroke="#52657b" stroke-width="1.65" stroke-dasharray="none"/>
+<text x="891.0" y="34.8" fill="#142941" font-size="20" font-weight="730" text-anchor="middle" data-limit="173">S3</text>
+<rect x="2" y="66" width="996" height="282" fill="#fff8ed" rx="9" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="16" y="93" fill="#9c5409" font-size="21" font-weight="730" text-anchor="start" data-limit="0">동기 호출   ·   저장 후 응답</text>
+<text x="984" y="93" fill="#9c5409" font-size="21" font-weight="760" text-anchor="end" data-limit="0">약 2.5초</text>
+<path d="M102 108 L102 327" stroke="#91a6bd" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M360 108 L360 327" stroke="#91a6bd" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M626 108 L626 327" stroke="#91a6bd" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M891 108 L891 327" stroke="#91a6bd" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M102 135 L354 135" stroke="#2357ad" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M360 135 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="231.0" y="128" fill="#2357ad" font-size="17" font-weight="680" text-anchor="middle" data-limit="256">제출</text>
+<path d="M360 171 L620 171" stroke="#2357ad" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M626 171 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="493.0" y="164" fill="#2357ad" font-size="17" font-weight="680" text-anchor="middle" data-limit="264">페이지별 호출</text>
+<path d="M626 207 L885 207" stroke="#9c5409" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M891 207 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#9c5409" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#9c5409"/>
+<text x="758.5" y="200" fill="#9c5409" font-size="17" font-weight="680" text-anchor="middle" data-limit="263">서명본 저장</text>
+<path d="M891 241 L632 241" stroke="#9c5409" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M626 241 l9.0 4.7700000000000005 l-0.0 -9.540000000000001Z" stroke="#9c5409" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#9c5409"/>
+<text x="758.5" y="234" fill="#9c5409" font-size="17" font-weight="680" text-anchor="middle" data-limit="263">저장 완료</text>
+<path d="M626 267 L366 267" stroke="#9c5409" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M360 267 l9.0 4.7700000000000005 l-0.0 -9.540000000000001Z" stroke="#9c5409" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#9c5409"/>
+<text x="493.0" y="260" fill="#9c5409" font-size="17" font-weight="680" text-anchor="middle" data-limit="264">결과 키 반환</text>
+<rect x="300" y="273" width="120" height="22" fill="#fff" rx="11.0" stroke="none" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="360.0" y="289.28" fill="#9c5409" font-size="16" font-weight="690" text-anchor="middle" data-limit="114">MySQL 저장</text>
+<path d="M360 321 L108 321" stroke="#9c5409" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M102 321 l9.0 4.7700000000000005 l-0.0 -9.540000000000001Z" stroke="#9c5409" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#9c5409"/>
+<text x="231.0" y="314" fill="#9c5409" font-size="17" font-weight="680" text-anchor="middle" data-limit="256">화면 응답</text>
+<rect x="2" y="362" width="996" height="282" fill="#f0f9f6" rx="9" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="16" y="389" fill="#057465" font-size="21" font-weight="730" text-anchor="start" data-limit="0">비동기 호출   ·   접수 후 응답</text>
+<text x="984" y="389" fill="#057465" font-size="21" font-weight="760" text-anchor="end" data-limit="0">약 0.6초</text>
+<path d="M102 404 L102 623" stroke="#91a6bd" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M360 404 L360 623" stroke="#91a6bd" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M626 404 L626 623" stroke="#91a6bd" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M891 404 L891 623" stroke="#91a6bd" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M102 431 L354 431" stroke="#2357ad" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M360 431 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="231.0" y="424" fill="#2357ad" font-size="17" font-weight="680" text-anchor="middle" data-limit="256">제출</text>
+<path d="M360 467 L620 467" stroke="#2357ad" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M626 467 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#2357ad" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#2357ad"/>
+<text x="493.0" y="460" fill="#2357ad" font-size="17" font-weight="680" text-anchor="middle" data-limit="264">키 지정·호출</text>
+<path d="M626 503 L366 503" stroke="#057465" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M360 503 l9.0 4.7700000000000005 l-0.0 -9.540000000000001Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<text x="493.0" y="496" fill="#057465" font-size="17" font-weight="680" text-anchor="middle" data-limit="264">202 접수</text>
+<rect x="300" y="512" width="120" height="23" fill="#fff" rx="11.5" stroke="none" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="360.0" y="528.78" fill="#057465" font-size="16" font-weight="690" text-anchor="middle" data-limit="114">MySQL 저장</text>
+<path d="M360 561 L108 561" stroke="#057465" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M102 561 l9.0 4.7700000000000005 l-0.0 -9.540000000000001Z" stroke="#057465" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#057465"/>
+<text x="231.0" y="554" fill="#057465" font-size="17" font-weight="680" text-anchor="middle" data-limit="256">화면 응답</text>
+<path d="M626 554 L885 554" stroke="#52657b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M891 554 l-9.0 -4.7700000000000005 l-0.0 9.540000000000001Z" stroke="#52657b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#52657b"/>
+<text x="758.5" y="547" fill="#52657b" font-size="17" font-weight="680" text-anchor="middle" data-limit="263">서명본 저장</text>
+<path d="M891 607 L632 607" stroke="#52657b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<path d="M626 607 l9.0 4.7700000000000005 l-0.0 -9.540000000000001Z" stroke="#52657b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#52657b"/>
+<text x="758.5" y="600" fill="#52657b" font-size="17" font-weight="680" text-anchor="middle" data-limit="263">저장 완료</text>
+<text x="106" y="600" fill="#057465" font-size="18" font-weight="680" text-anchor="start" data-limit="0">다음 문서 작성 가능</text>
+<text x="500.0" y="683" fill="#52657b" font-size="17" font-weight="550" text-anchor="middle" data-limit="0">첫 API 응답 관측값 · 화살표 간격과 저장 완료 시점은 예시</text>
+</svg>

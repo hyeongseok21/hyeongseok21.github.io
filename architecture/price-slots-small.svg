@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="398" height="685" viewBox="0 0 398 685" role="img" aria-labelledby="title desc" lang="ko" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" letter-spacing="-.35"><title id="title">네이버 대기 중에도 가능한 쿠팡 조회</title><desc id="desc">전체 2칸에 네이버와 쿠팡이 각각 1칸씩인 테스트입니다. 네이버의 두 번째 요청이 판매처 앞에서 기다리면 전체 두 번째 칸은 쿠팡이 쓸 수 있습니다.</desc>
+<rect x="0" y="0" width="398" height="685" fill="#fff" rx="0" stroke="none" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="2" y="2" width="394" height="116" fill="#f4f7fb" rx="13" stroke="#cedce9" stroke-width="1.2" stroke-dasharray="none"/>
+<text x="16" y="30" fill="#142941" font-size="16" font-weight="650" text-anchor="start" data-limit="0">동시성 테스트  ·  전체 2칸, 판매처별 1칸</text>
+<text x="16" y="55" fill="#52657b" font-size="14" font-weight="500" text-anchor="start" data-limit="0">도착 순서  A → B → C   /   서로 다른 상품</text>
+<rect x="16" y="69" width="106" height="35" fill="#fff" rx="17.5" stroke="#2357ad" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="69.0" y="91.45" fill="#2357ad" font-size="15" font-weight="690" text-anchor="middle" data-limit="100">네이버 A</text>
+<path d="M124 86 L136 86" stroke="#52657b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M142 86 l-7.0 -3.71 l-0.0 7.42Z" stroke="#52657b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#52657b"/>
+<rect x="145" y="69" width="106" height="35" fill="#fff" rx="17.5" stroke="#9c5409" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="198.0" y="91.45" fill="#9c5409" font-size="15" font-weight="690" text-anchor="middle" data-limit="100">네이버 B</text>
+<path d="M253 86 L265 86" stroke="#52657b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<path d="M271 86 l-7.0 -3.71 l-0.0 7.42Z" stroke="#52657b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="#52657b"/>
+<rect x="274" y="69" width="106" height="35" fill="#fff" rx="17.5" stroke="#057465" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="327.0" y="91.45" fill="#057465" font-size="15" font-weight="690" text-anchor="middle" data-limit="100">쿠팡 C</text>
+<rect x="2" y="131" width="394" height="270" fill="#fff5df" rx="13" stroke="#edd09b" stroke-width="1.2" stroke-dasharray="none"/>
+<text x="18" y="164" fill="#9c5409" font-size="16" font-weight="730" text-anchor="start" data-limit="0">가정  ·  전체 → 판매처</text>
+<text x="380" y="164" fill="#9c5409" font-size="16" font-weight="730" text-anchor="end" data-limit="0">1건 실행</text>
+<text x="199.0" y="196" fill="#142941" font-size="14" font-weight="660" text-anchor="middle" data-limit="0">쿠팡 C  ·  전체 슬롯 대기</text>
+<path d="M199.0 206 L199.0 232" stroke="#9c5409" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<circle cx="199.0" cy="226" r="10" fill="#9c5409"/>
+<path d="M199.0 220 v6 l4 3" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<rect x="16" y="238" width="366" height="105" fill="#fff" rx="10" stroke="#9c5409" stroke-width="1.3" stroke-dasharray="none"/>
+<text x="199.0" y="262" fill="#52657b" font-size="14" font-weight="600" text-anchor="middle" data-limit="0">전체 세마포어   ·   2 / 2 점유</text>
+<rect x="26.0" y="273" width="167.0" height="59" fill="#eef5ff" rx="6" stroke="#2357ad" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="109.5" y="297" fill="#2357ad" font-size="16" font-weight="720" text-anchor="middle" data-limit="0">네이버 A</text>
+<text x="109.5" y="320" fill="#2357ad" font-size="14" font-weight="600" text-anchor="middle" data-limit="0">실행 중</text>
+<rect x="205.0" y="273" width="167.0" height="59" fill="#fff5df" rx="6" stroke="#9c5409" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="288.5" y="297" fill="#9c5409" font-size="16" font-weight="720" text-anchor="middle" data-limit="0">네이버 B</text>
+<text x="288.5" y="320" fill="#9c5409" font-size="14" font-weight="600" text-anchor="middle" data-limit="0">네이버 슬롯 대기</text>
+<text x="199.0" y="379" fill="#9c5409" font-size="16" font-weight="710" text-anchor="middle" data-limit="0">B가 전체 한 칸을 잡은 채 대기</text>
+<rect x="2" y="412" width="394" height="270" fill="#eaf8f4" rx="13" stroke="#aedbce" stroke-width="1.2" stroke-dasharray="none"/>
+<text x="18" y="445" fill="#057465" font-size="16" font-weight="730" text-anchor="start" data-limit="0">실제 코드  ·  판매처 → 전체</text>
+<text x="380" y="445" fill="#057465" font-size="16" font-weight="730" text-anchor="end" data-limit="0">2건 실행</text>
+<text x="199.0" y="477" fill="#142941" font-size="14" font-weight="660" text-anchor="middle" data-limit="0">네이버 B  ·  네이버 슬롯 대기</text>
+<path d="M199.0 487 L199.0 513" stroke="#9c5409" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" fill="none"/>
+<circle cx="199.0" cy="507" r="10" fill="#9c5409"/>
+<path d="M199.0 501 v6 l4 3" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none" fill="none"/>
+<rect x="16" y="519" width="366" height="105" fill="#fff" rx="10" stroke="#057465" stroke-width="1.3" stroke-dasharray="none"/>
+<text x="199.0" y="543" fill="#52657b" font-size="14" font-weight="600" text-anchor="middle" data-limit="0">전체 세마포어   ·   2 / 2 점유</text>
+<rect x="26.0" y="554" width="167.0" height="59" fill="#eef5ff" rx="6" stroke="#2357ad" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="109.5" y="578" fill="#2357ad" font-size="16" font-weight="720" text-anchor="middle" data-limit="0">네이버 A</text>
+<text x="109.5" y="601" fill="#2357ad" font-size="14" font-weight="600" text-anchor="middle" data-limit="0">실행 중</text>
+<rect x="205.0" y="554" width="167.0" height="59" fill="#eaf8f4" rx="6" stroke="#057465" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="288.5" y="578" fill="#057465" font-size="16" font-weight="720" text-anchor="middle" data-limit="0">쿠팡 C</text>
+<text x="288.5" y="601" fill="#057465" font-size="14" font-weight="600" text-anchor="middle" data-limit="0">실행 중</text>
+<text x="199.0" y="660" fill="#057465" font-size="16" font-weight="710" text-anchor="middle" data-limit="0">B가 기다리는 동안 C가 실행</text>
+</svg>
