@@ -1,53 +1,48 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
-  <meta name="description" content="센터 담당자가 기존 매핑을 재사용하고 새 분류와 오류 행을 직접 검토할 수 있도록 고객 이관 절차를 설계했습니다. 같은 CRM·같은 양식의 승인 매핑을 재사용하면 비숙련자의 전체 이관 시간이 3시간 이상에서 약 2~3분으로 줄었습니다."/>
-  <title>CRM 고객 이관 셀프서비스 설계 | 서형석</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-5">
-  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
-  <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=7">
-  <link rel="stylesheet" href="/jeonneungit/case-crm/review.css?v=4">
-  <link href="/jeonneungit/case-crm/system.css?v=31" rel="stylesheet"/>
-  <link href="/reading.css?v=2" rel="stylesheet">
-  <link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=8">
-  <link rel="stylesheet" href="/jeonneungit/case-crm/article.css?v=8">
-<link rel="stylesheet" href="/architecture/maps.css">
-</head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index,follow" name="robots"/><meta content="#f5f6f2" name="theme-color"/>
+<meta content="센터 담당자가 기존 매핑을 재사용하고 새 분류와 오류 행을 직접 검토할 수 있도록 고객 이관 절차를 설계했습니다. 같은 CRM·같은 양식의 승인 매핑을 재사용하면 비숙련자의 전체 이관 시간이 3시간 이상에서 약 2~3분으로 줄었습니다." name="description">
+<title>CRM 고객 이관 셀프서비스 설계 | 서형석</title>
+<link href="/jeonneungit/styles.css?v=20261204-5" rel="stylesheet"/>
+<link href="/jeonneungit/jeonneungit-editorial.css?v=1" rel="stylesheet"/>
+<link href="/jeonneungit/case-prose.css?v=7" rel="stylesheet"/>
+<link href="/jeonneungit/case-crm/review.css?v=4" rel="stylesheet"/>
+<link href="/jeonneungit/case-crm/system.css?v=31" rel="stylesheet">
+<link href="/reading.css?v=2" rel="stylesheet"/>
+<link href="/jeonneungit/case-tabs.css?v=8" rel="stylesheet"/>
+<link href="/jeonneungit/case-crm/article.css?v=8" rel="stylesheet"/>
+<link href="/architecture/maps.css" rel="stylesheet"/>
+</link><link href="/portfolio.css?v=11" rel="stylesheet"/></head>
 <body class="case-reading case-reading-jeon case-crm">
-  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
-  <header class="site-header">
-    <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
-    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-observability/">다음 · 관측 인프라</a></nav>
-  </header>
-  <main>
-    <header class="case-hero shell">
-      <div class="case-hero-meta"><span class="case-category">상담센터 CRM · 오늘상담</span><span class="case-project-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
-      <h1><span>CRM 고객 이관</span> <span>셀프서비스 설계</span></h1>
-      <p class="case-metric">비숙련자 전체 이관 시간 <strong>3시간 이상 → 약 2~3분</strong></p>
-      <p class="lead">같은 CRM·같은 양식의 승인 매핑을 재사용했을 때, 데모 센터 생성부터 오류 행 수정과 최종 업로드까지 걸린 시간입니다.</p>
-      <p class="crm-delivery"><strong>운영 적용</strong> 고객 미리보기·검증·일괄 적재 <span><strong>후속 설계</strong> 담당자용 승인 화면</span></p>
-    </header>
-
-    <div class="case-layout">
-      <article class="article case-prose" id="case-story">
+<div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
+<header class="site-header">
+<a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+<nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-observability/">다음 · 관측 인프라</a></nav>
+</header>
+<main>
+<header class="case-hero shell">
+<div class="case-hero-meta"><span class="case-category">상담센터 CRM · 오늘상담</span><span class="case-project-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
+<h1><span>CRM 고객 이관</span> <span>셀프서비스 설계</span></h1>
+<p class="case-metric">비숙련자의 반복 고객 이관 <strong>3시간 이상 → 약 2~3분</strong></p>
+<p class="lead">같은 CRM·양식의 승인 매핑을 재사용해 데모 센터 생성부터 오류 수정과 업로드까지 마친 시간입니다. <strong>최초 매핑과 일정·상담·수납 이관은 제외했습니다.</strong></p>
+<p class="crm-delivery"><strong>운영 적용</strong> 고객 미리보기·검증·일괄 적재 <span><strong>후속 설계</strong> 담당자용 승인 화면</span></p>
+</header>
+<div class="case-layout">
+<article class="article case-prose" id="case-story">
 <nav aria-label="사례 읽기" class="case-tabs" id="reading-index">
-  <a href="#reuse" id="tab-reuse"><span aria-hidden="true">01</span><b>매핑 재사용과 <br>예외 승인</b></a>
-  <a href="#integrity" id="tab-integrity"><span aria-hidden="true">02</span><b>배치 API와 <br>실패 격리</b></a>
-  <a href="#resilience" id="tab-resilience"><span aria-hidden="true">03</span><b>장애 복구와 <br>확장 설계</b></a>
+<a href="#reuse" id="tab-reuse"><span aria-hidden="true">01</span><b>매핑 재사용과 <br/>예외 승인</b></a>
+<a href="#integrity" id="tab-integrity"><span aria-hidden="true">02</span><b>배치 API와 <br/>실패 격리</b></a>
+<a href="#resilience" id="tab-resilience"><span aria-hidden="true">03</span><b>후속 설계와 <br/>복구 조건</b></a>
 </nav>
-<div class="case-panel case-prose story-flow" id="reuse" aria-labelledby="tab-reuse">
-<section class="story-step" id="crm-repeat" data-short="재적재">
+<div aria-labelledby="tab-reuse" class="case-panel case-prose story-flow" id="reuse">
+<section class="story-step" data-short="재적재" id="crm-repeat">
+<h2>고객 수 대조로 놓친 비상연락망 한 건</h2>
+<p>연락처가 한 건 빠져도 고객 수는 같았습니다. 일곱 단계 중 여섯 번째에 원본과 스테이징 DB를 대조하다 누락을 발견하면 작업 테이블을 비우고 처음부터 다시 시작해야 했습니다.</p>
 
-<h2>메모 한 건 누락에 따른 전체 재적재</h2>
-<p>비상연락망이 한 건 빠져도 고객 수는 같았습니다. 누락은 <strong>일곱 단계 중 여섯 번째</strong>인 스테이징 DB와 원본의 수동 대조에서야 드러났습니다. 작업 테이블을 비우고 엑셀 수정부터 다시 시작해야 했습니다.</p>
-<figure class="response-path">
-<figcaption>센터 한 곳의 고객 이관 절차 · 비숙련자 기준</figcaption>
-<div><strong>3시간 이상</strong><span>엑셀·코드 수정 → Python으로 CSV 변환 → 스테이징 DB에 직접 적재 → SQL 보정·수동 대조 → 운영 DB로 전송</span></div>
-<div><strong>약 2~3분</strong><span>데모 센터 생성 → 승인 매핑으로 변환 → <em>미리보기·검증</em> → 오류 행 수정·재검증 → 배치 API로 최종 적재</span></div>
-</figure>
-<p>처음에는 도구 사용법을 익히느라 세 시간보다 더 걸리기도 했습니다. 재작업을 줄이려면 <strong>저장 전에 어떤 고객의 어떤 값이 빠졌는지</strong> 알아야 했습니다.</p>
+<p>기존 절차는 비숙련자가 도구를 익히는 시간까지 세 시간 이상 걸렸습니다. 저장 전에 오류 행을 보여주고 같은 양식에서는 승인된 열 연결을 다시 쓸 수 있게 했습니다.</p>
 <details id="crm-coverage"><summary>운영 중인 고객 이관과 셀프서비스 설계</summary>
 <div class="story-scroll narrow-evidence crm-scope"><table aria-label="고객 이관 기능의 적용 범위">
 <thead><tr><th scope="col">구분</th><th scope="col">기능</th></tr></thead>
@@ -57,52 +52,56 @@
 <tr><th scope="row">후속 설계</th><td>새 승인본 자동 저장, 담당자용 화면, 일정·상담·수납 배치로 확장</td></tr>
 </tbody></table></div>
 </details>
-<details class="story-proof" id="crm-rework" open><summary>엑셀 수정부터 운영 DB 전송까지 7단계 · 캡처</summary>
+<details class="story-proof" id="crm-rework"><summary>엑셀 수정부터 운영 DB 전송까지 7단계 · 캡처</summary><figure class="response-path">
+<figcaption>센터 한 곳의 고객 이관 절차 · 비숙련자 기준</figcaption>
+<div><strong>3시간 이상</strong><span>엑셀·코드 수정 → Python으로 CSV 변환 → 스테이징 DB에 직접 적재 → SQL 보정·수동 대조 → 운영 DB로 전송</span></div>
+<div><strong>약 2~3분</strong><span>데모 센터 생성 → 승인 매핑으로 변환 → <em>미리보기·검증</em> → 오류 행 수정·재검증 → 배치 API로 최종 적재</span></div>
+</figure>
 <div id="crm-migration-problem">
 <fieldset class="legacy-steps" id="crm-legacy-captures">
 <legend>단계별 작업 화면</legend>
-<input type="radio" id="legacy-excel" name="crm-legacy" aria-controls="capture-excel" checked>
+<input aria-controls="capture-excel" checked="" id="legacy-excel" name="crm-legacy" type="radio"/>
 <label for="legacy-excel"><span>01</span><b>Excel</b><em>열 이름과 센터별 분류 확인</em></label>
 <figure id="capture-excel">
 <figcaption><strong>원본 열 이름 수정 · 가상 데이터</strong>변환 도구가 K열을 읽을 수 있도록 원본의 ‘유입 경로’를 ‘내원경로’로 바꿨습니다. 열 이름을 맞춘 뒤에도 ‘지인 소개’ 같은 값을 어떻게 분류할지 센터마다 확인해야 했습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-excel.png" target="_blank" rel="noopener" aria-label="Excel 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-excel.png" width="1970" height="317" alt="고객 3명의 내원경로 열에 지인 소개와 홈페이지가 입력된 고객 엑셀 일부"><span>크게 보기 ↗</span></a>
+<a aria-label="Excel 캡처 크게 보기 (새 창)" href="/jeonneungit/case-crm/legacy-excel.png" rel="noopener" target="_blank"><img alt="고객 3명의 내원경로 열에 지인 소개와 홈페이지가 입력된 고객 엑셀 일부" height="317" loading="lazy" src="/jeonneungit/case-crm/legacy-excel.png" width="1970"/><span>크게 보기 ↗</span></a>
 </figure>
-<input type="radio" id="legacy-auto-xl" name="crm-legacy" aria-controls="capture-auto-xl">
+<input aria-controls="capture-auto-xl" id="legacy-auto-xl" name="crm-legacy" type="radio"/>
 <label for="legacy-auto-xl"><span>02</span><b>Auto-XL</b><em>센터별 변환 코드 수정</em></label>
 <figure id="capture-auto-xl">
 <figcaption><strong>내원경로별 ID 생성 · 원본 코드 발췌</strong>Auto-XL은 ‘지인 소개’와 ‘소개’에 서로 다른 ID를 부여했습니다. 두 값을 같은 경로로 집계하는 센터에서는 변환 전에 엑셀에서 표기를 통일해야 했습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-auto-xl.png" target="_blank" rel="noopener" aria-label="Auto-XL 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-auto-xl.png" width="1796" height="722" alt="clientSource.py에서 내원경로 열을 읽고 처음 보는 값에 UUID를 할당하는 코드"><span>크게 보기 ↗</span></a>
+<a aria-label="Auto-XL 캡처 크게 보기 (새 창)" href="/jeonneungit/case-crm/legacy-auto-xl.png" rel="noopener" target="_blank"><img alt="clientSource.py에서 내원경로 열을 읽고 처음 보는 값에 UUID를 할당하는 코드" height="722" loading="lazy" src="/jeonneungit/case-crm/legacy-auto-xl.png" width="1796"/><span>크게 보기 ↗</span></a>
 </figure>
-<input type="radio" id="legacy-python" name="crm-legacy" aria-controls="capture-python">
+<input aria-controls="capture-python" id="legacy-python" name="crm-legacy" type="radio"/>
 <label for="legacy-python"><span>03</span><b>Python</b><em>테이블별 CSV 생성과 건수 대조</em></label>
 <figure id="capture-python">
 <figcaption><strong>변환 건수 대조 · 가상 데이터 실행</strong>로그에는 고객 3건과 담당자 연결 3건이 표시됐습니다. 담당자가 서로 뒤바뀌어도 건수는 같아서, 연결이 맞는지 확인하려면 DB에 올린 뒤 원본과 대조해야 했습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-python.png" target="_blank" rel="noopener" aria-label="Python 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-python.png" width="1700" height="1096" alt="Python 도구에서 고객 3행과 담당자 연결 3행을 변환한 로그"><span>크게 보기 ↗</span></a>
+<a aria-label="Python 캡처 크게 보기 (새 창)" href="/jeonneungit/case-crm/legacy-python.png" rel="noopener" target="_blank"><img alt="Python 도구에서 고객 3행과 담당자 연결 3행을 변환한 로그" height="1096" loading="lazy" src="/jeonneungit/case-crm/legacy-python.png" width="1700"/><span>크게 보기 ↗</span></a>
 </figure>
-<input type="radio" id="legacy-load" name="crm-legacy" aria-controls="capture-load">
+<input aria-controls="capture-load" id="legacy-load" name="crm-legacy" type="radio"/>
 <label for="legacy-load"><span>04</span><b>DBeaver</b><em>열 순서 대조 후 검증 DB에 적재</em></label>
 <figure id="capture-load">
 <figcaption><strong>적재 후 담당자 대조 · 로컬 DB 재현</strong>DBeaver에서 CSV의 열을 테이블과 하나씩 맞춰 적재했습니다. 그다음 고객과 담당자 정보를 함께 조회해 고객번호별로 엑셀의 담당자와 일치하는지 확인했습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-load.png" target="_blank" rel="noopener" aria-label="DBeaver 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-load.png" width="1350" height="1100" alt="가상 CSV에서 가져온 고객과 담당자 연결을 적재하고 고객별 내원경로와 담당자 ID를 조회한 DBeaver 화면"><span>크게 보기 ↗</span></a>
+<a aria-label="DBeaver 캡처 크게 보기 (새 창)" href="/jeonneungit/case-crm/legacy-load.png" rel="noopener" target="_blank"><img alt="가상 CSV에서 가져온 고객과 담당자 연결을 적재하고 고객별 내원경로와 담당자 ID를 조회한 DBeaver 화면" height="1100" loading="lazy" src="/jeonneungit/case-crm/legacy-load.png" width="1350"/><span>크게 보기 ↗</span></a>
 </figure>
-<input type="radio" id="legacy-memo" name="crm-legacy" aria-controls="capture-memo">
+<input aria-controls="capture-memo" id="legacy-memo" name="crm-legacy" type="radio"/>
 <label for="legacy-memo"><span>05</span><b>SQL 보정</b><em>재적재 때마다 메모 줄바꿈 복원</em></label>
 <figure id="capture-memo">
 <figcaption><strong>메모 줄바꿈 복원 · 로컬 DB 재현</strong>CSV를 만들 때 줄바꿈을 임시 문자 <code>@#$</code>로 바꿨습니다. 데이터를 다시 올릴 때마다 해당 센터의 메모에 SQL을 실행해 줄바꿈을 복원해야 했습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-memo.png" target="_blank" rel="noopener" aria-label="SQL 보정 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-memo.png" width="1350" height="1100" alt="DBeaver에서 메모의 임시 문자열을 줄바꿈으로 바꾼 뒤 여섯 번째 문자에서 줄바꿈을 확인한 결과"><span>크게 보기 ↗</span></a>
+<a aria-label="SQL 보정 캡처 크게 보기 (새 창)" href="/jeonneungit/case-crm/legacy-memo.png" rel="noopener" target="_blank"><img alt="DBeaver에서 메모의 임시 문자열을 줄바꿈으로 바꾼 뒤 여섯 번째 문자에서 줄바꿈을 확인한 결과" height="1100" loading="lazy" src="/jeonneungit/case-crm/legacy-memo.png" width="1350"/><span>크게 보기 ↗</span></a>
 </figure>
-<input type="radio" id="legacy-check" name="crm-legacy" aria-controls="capture-check">
+<input aria-controls="capture-check" id="legacy-check" name="crm-legacy" type="radio"/>
 <label for="legacy-check"><span>06</span><b>수동 확인</b><em>고객별 담당자와 메모 대조</em></label>
 <figure id="capture-check">
 <figcaption><strong>일정 포함 사례 · 담당자별 예약 대조 · 이름 비공개</strong>일정까지 옮긴 센터에서는 원본 예약표와 오늘상담 현황판을 직접 대조했습니다. 예를 들어 낮 12시부터 1시까지 잡힌 상담이 같은 시간대에 원래 담당자의 칸에 표시되는지 확인했습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-check.png" target="_blank" rel="noopener" aria-label="수동 확인 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-check.png" width="881" height="610" alt="오늘상담의 담당자별 현황판에 표시된 낮 12시부터 1시까지의 상담 일정"><span>크게 보기 ↗</span></a>
+<a aria-label="수동 확인 캡처 크게 보기 (새 창)" href="/jeonneungit/case-crm/legacy-check.png" rel="noopener" target="_blank"><img alt="오늘상담의 담당자별 현황판에 표시된 낮 12시부터 1시까지의 상담 일정" height="610" loading="lazy" src="/jeonneungit/case-crm/legacy-check.png" width="881"/><span>크게 보기 ↗</span></a>
 </figure>
-<input type="radio" id="legacy-mage" name="crm-legacy" aria-controls="capture-mage">
+<input aria-controls="capture-mage" id="legacy-mage" name="crm-legacy" type="radio"/>
 <label for="legacy-mage"><span>07</span><b>Mage AI</b><em>운영 DB로 전송 후 센터 연결</em></label>
 <figure id="capture-mage">
 <figcaption><strong>검증 후 별도 전송 · 가상 데이터로 로컬 실행</strong>대조를 마친 데이터는 아직 검증 DB에만 있었습니다. Mage AI로 덤프 파일을 내보내 운영 DB에 불러온 뒤 대상 센터에 연결해야 이관이 끝났습니다.</figcaption>
-<a href="/jeonneungit/case-crm/legacy-mage.png" target="_blank" rel="noopener" aria-label="Mage AI 캡처 크게 보기 (새 창)"><img loading="lazy" src="/jeonneungit/case-crm/legacy-mage.png" width="1950" height="1178" alt="Mage AI의 export_dump_file과 load_dump_file 실행 완료 및 고객 3건, 담당자 연결 3건, 메모 1건 조회 결과"><span>크게 보기 ↗</span></a>
-<a class="legacy-config" href="/jeonneungit/case-crm/legacy-mage-config.png" target="_blank" rel="noopener"><span>원본 파이프라인 설정 발췌 ↗</span></a>
+<a aria-label="Mage AI 캡처 크게 보기 (새 창)" href="/jeonneungit/case-crm/legacy-mage.png" rel="noopener" target="_blank"><img alt="Mage AI의 export_dump_file과 load_dump_file 실행 완료 및 고객 3건, 담당자 연결 3건, 메모 1건 조회 결과" height="1178" loading="lazy" src="/jeonneungit/case-crm/legacy-mage.png" width="1950"/><span>크게 보기 ↗</span></a>
+<a class="legacy-config" href="/jeonneungit/case-crm/legacy-mage-config.png" rel="noopener" target="_blank"><span>원본 파이프라인 설정 발췌 ↗</span></a>
 </figure>
 </fieldset>
 <div class="crm-branches">
@@ -110,8 +109,27 @@
 <p><strong>06 → 07　대조 완료</strong>검증 DB에서 운영 DB로 전송 후 센터 연결</p>
 </div></div>
 </details>
+</section><section class="story-step" data-short="반복 이관" id="crm-operating-result">
+<span aria-hidden="true" class="story-alias" id="crm-product"></span><span aria-hidden="true" class="story-alias" id="crm-product-tab"></span><span aria-hidden="true" class="story-alias" id="result"></span><span aria-hidden="true" class="story-alias" id="crm-current-spec"></span><span aria-hidden="true" class="story-alias" id="crm-measurement-title"></span>
+<h2>승인 매핑으로 반복 이관 약 2~3분</h2>
+<p><a href="/jeonneungit/case-demo/">데모 센터 생성 기능</a>이 운영 DB에 대상 센터와 필수 데이터를 만듭니다. 배치 API가 <strong>그 센터에 등록된 담당자와 메모 유형을 조회해 연결</strong>하므로 다른 DB로 옮기며 ID를 다시 맞출 필요가 없습니다.</p>
+<p>승인한 매핑을 불러오고 오류가 난 행만 고쳤습니다. 같은 열이라도 센터마다 뜻이 다른 값은 다시 확인해야 했습니다.</p>
+<details class="story-proof" id="crm-replaced-work"><summary>기존 수작업 7단계와 고객 이관의 변화</summary>
+<div class="story-scroll narrow-evidence crm-grid crm-before-after"><table aria-label="기존 수작업 7단계와 고객 이관의 변화">
+<thead><tr><th scope="col">기존 작업</th><th scope="col">반복 이관에서 달라진 작업</th></tr></thead>
+<tbody>
+<tr><th scope="row">01 Excel</th><td>승인한 매핑을 쓰고 새 분류만 확인</td></tr>
+<tr><th scope="row">02 Auto-XL</th><td>기존 변환 규칙 재사용으로 코드 수정 생략</td></tr>
+<tr><th scope="row">03 Python</th><td>확정한 값으로 고객별 배치 입력 생성</td></tr>
+<tr><th scope="row">04 DBeaver</th><td>대상 센터의 담당자와 메모 유형을 적재 전에 확인</td></tr>
+<tr><th scope="row">05 SQL 보정</th><td>원문을 보존한 메모를 배치 입력에 포함</td></tr>
+<tr><th scope="row">06 수동 확인</th><td>미리보기에서 누락 대조 후 검증 오류가 난 행만 수정</td></tr>
+<tr><th scope="row">07 Mage AI</th><td>대상 센터에 바로 적재해 별도 전송 생략</td></tr>
+</tbody></table></div>
+</details>
+
 </section>
-<section class="story-step" id="crm-context" data-short="값 분류">
+<section class="story-step" data-short="값 분류" id="crm-context">
 <span aria-hidden="true" class="story-alias" id="pipeline"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-evidence-title"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="evidence"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="crm-product-evidence-title"></span><span aria-hidden="true" class="story-alias" id="crm-repo-captures"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span>
 <h2>‘고객구분’ 값 10종과 미사용 열</h2>
 <p>Python 변환 코드를 모듈로 나누자 정해진 양식은 더 빨리 처리할 수 있었습니다. 그래도 센터가 바뀌면 개발자가 분류 코드를 다시 고쳐야 했습니다.</p>
@@ -120,22 +138,15 @@
 <details id="crm-old-sheet"><summary>‘지인 소개’와 ‘소개’의 통합 기준</summary>
 <p>기존 도구는 MindCRM 양식만 읽었습니다. ‘회원ID’를 ‘고객번호’로, ‘유입 경로’를 ‘내원경로’로 바꾸면 어떤 열을 읽을지는 정해졌습니다. ‘지인 소개’와 ‘소개’를 같은 항목으로 묶을지는 여전히 센터에 물어봐야 했습니다.</p>
 <p>아래는 두 표기를 ‘소개’로 통일하기로 한 센터의 작업을 가상 데이터로 재현한 예입니다.</p>
-<img class="crm-sheet" src="/jeonneungit/case-crm/legacy-excel-replay.png" width="1248" height="520" alt="가상 고객 두 명의 회원ID, 성명, 유입 경로를 고객번호, 고객명, 내원경로로 변경하고 지인소개를 소개로 바꾼 예시">
+<img alt="가상 고객 두 명의 회원ID, 성명, 유입 경로를 고객번호, 고객명, 내원경로로 변경하고 지인소개를 소개로 바꾼 예시" class="crm-sheet" height="520" src="/jeonneungit/case-crm/legacy-excel-replay.png" width="1248"/>
 </details>
 </section>
-<section class="story-step" id="crm-patterns" data-short="공통 규칙">
-<h2>다섯 이관 패턴의 공통 판단 네 가지</h2>
-<p>고객만 옮기는 경우와 일정·상담·수납을 함께 옮기는 경우를 포함해 다섯 가지 요청을 비교했습니다. 동명이인 구분과 같은 고객의 여러 예약 구분은 모두 <strong>각 행이 가리키는 대상을 식별하는 작업</strong>입니다.</p>
-<div class="story-scroll narrow-evidence crm-matrix"><table aria-label="고객, 일정, 수납에서 반복된 판단의 예">
-<thead><tr><th scope="col">공통 판단</th><th scope="col">고객</th><th scope="col">일정</th><th scope="col">수납</th></tr></thead>
-<tbody>
-<tr><th scope="row">열 해석</th><td>고객구분의 의미</td><td>예약 상태의 의미</td><td>결제 상태의 의미</td></tr>
-<tr><th scope="row">대상 식별</th><td>동명이인 구분</td><td>예약 건 구분</td><td>수납 건 구분</td></tr>
-<tr><th scope="row">참조 연결</th><td>센터 담당자</td><td>고객과 담당자</td><td>고객과 결제 기록</td></tr>
-<tr><th scope="row">원본 보존</th><td>고객 메모</td><td>예약 특이사항</td><td>수납 메모</td></tr>
-</tbody></table></div>
+<section class="story-step" data-short="공통 규칙" id="crm-patterns">
+<h2>공통 열 연결과 센터별 분류의 분리</h2>
+<p>고객부터 일정·상담·수납까지 이관 범위는 다섯 가지였습니다. 모두 동명이인을 구분하고 하위 기록을 정확한 고객에게 연결해야 했습니다.</p>
+
 <p>센터 담당자가 개발자에게 코드 수정을 요청하지 않고도 이관할 수 있도록, 이미 승인한 열 연결은 그대로 적용하고 <strong>새 열과 분류가 필요한 값만 직접 검토</strong>하는 절차를 설계했습니다.</p>
-<details class="story-proof" id="crm-mapping-policy" open><summary>기능 브랜치 · 미결정 열에만 LLM 제안</summary>
+<details class="story-proof extra11"><summary>승인 매핑의 재사용 조건과 다섯 이관 범위</summary><section class="archive-item" id="crm-mapping-policy"><h3>기능 브랜치 · 미결정 열에만 LLM 제안</h3>
 <div id="crm-decision-memory"><span aria-hidden="true" class="story-alias" id="crm-example-llm"></span><span aria-hidden="true" class="story-alias" id="llm"></span><span aria-hidden="true" class="story-alias" id="crm-judgment-stages"></span><span aria-hidden="true" class="story-alias" id="crm-example-approval"></span><span aria-hidden="true" class="story-alias" id="crm-code-rules"></span><span aria-hidden="true" class="story-alias" id="crm-code-llm"></span><span aria-hidden="true" class="story-alias" id="workflow"></span><span aria-hidden="true" class="story-alias" id="crm-stage-design"></span>
 <div class="story-scroll narrow-evidence crm-grid"><table aria-label="매핑 후보의 생성과 확정 조건">
 <thead><tr><th scope="col">판단 주체</th><th scope="col">적용 조건과 결과</th></tr></thead>
@@ -146,8 +157,7 @@
 </tbody></table></div>
 <p><a href="#crm-first-review">처음 이관 예시</a>에서는 ‘내원경로 → 유입 경로’를 승인한 뒤 ‘지인 소개’가 들어 있는 8개 행에 적용할 분류를 한 번에 선택합니다.</p>
 </div>
-</details>
-<details class="story-proof" id="crm-approved-mapping"><summary>승인 매핑 재사용과 재검토 조건</summary>
+</section><section class="archive-item" id="crm-approved-mapping"><h3>승인 매핑 재사용과 재검토 조건</h3>
 <p>재사용할 수 있는 것은 같은 CRM·같은 양식에서 승인한 열의 연결 방식입니다. 이번 파일의 값과 대상 센터의 등록 정보는 다시 확인합니다.</p>
 <div class="story-scroll narrow-evidence crm-grid"><table aria-label="승인 매핑에서 확인할 예외">
 <thead><tr><th scope="col">이번 파일의 조건</th><th scope="col">담당자에게 남는 선택</th></tr></thead>
@@ -157,8 +167,14 @@
 <tr><th scope="row">새 열 또는 다른 양식</th><td>연결 근거가 없는 열은 검토 대상으로 남깁니다. 대상 필드에 연결하거나 메모로 보존할지, 제외할지 정합니다.</td></tr>
 <tr><th scope="row">담당자·메모 유형 불일치</th><td>이전 센터의 ID를 그대로 쓰지 않습니다. 대상 센터에서 연결할 항목을 확인합니다.</td></tr>
 </tbody></table></div>
-</details>
-<details id="crm-request-types"><summary>다섯 가지 이관 범위와 필수 연결 관계</summary>
+</section><section class="archive-item" id="crm-request-types"><h3>다섯 가지 이관 범위와 필수 연결 관계</h3><div class="story-scroll narrow-evidence crm-matrix"><table aria-label="고객, 일정, 수납에서 반복된 판단의 예">
+<thead><tr><th scope="col">공통 판단</th><th scope="col">고객</th><th scope="col">일정</th><th scope="col">수납</th></tr></thead>
+<tbody>
+<tr><th scope="row">열 해석</th><td>고객구분의 의미</td><td>예약 상태의 의미</td><td>결제 상태의 의미</td></tr>
+<tr><th scope="row">대상 식별</th><td>동명이인 구분</td><td>예약 건 구분</td><td>수납 건 구분</td></tr>
+<tr><th scope="row">참조 연결</th><td>센터 담당자</td><td>고객과 담당자</td><td>고객과 결제 기록</td></tr>
+<tr><th scope="row">원본 보존</th><td>고객 메모</td><td>예약 특이사항</td><td>수납 메모</td></tr>
+</tbody></table></div>
 <div class="story-scroll narrow-evidence crm-patterns"><table aria-labelledby="crm-migration-types-title">
 <caption id="crm-migration-types-title">5개 패턴의 참조 관계</caption>
 <thead><tr><th scope="col">이관 요청</th><th scope="col">연결 기준</th></tr></thead><tbody>
@@ -168,25 +184,24 @@
 <tr><th scope="row"><b>고객</b> + 일정 + 수납</th><td>고객별 수납 내역에 결제 기록을 연결하고 금액을 대조합니다.</td></tr>
 <tr><th scope="row"><b>고객</b> + 일정 + 상담 + 수납</th><td>상담 기록과 수납 내역이 같은 고객을 가리키는지 확인합니다.</td></tr>
 </tbody></table></div>
-</details>
+</section></details>
+
+
 </section>
-<section class="story-step" id="crm-common" data-short="고객 식별">
-<h2>고객번호 충돌 14개 조합</h2>
+<section class="story-step" data-short="고객 식별" id="crm-common">
+<h2>동일 이름·휴대폰의 고객번호 충돌 14건</h2>
 <p>고객 파일 13,202행 중 4,379행에 고객번호가 없었습니다. 이름과 휴대폰을 대신 써도 될지, 고객번호가 있는 행부터 대조했습니다. 두 값이 모두 같아도 <a href="#crm-identity">고객번호가 다른 조합이 14개</a>였습니다.</p>
 <p>일정·상담·수납은 모두 고객 ID를 참조합니다. 고객을 잘못 합치면 그 아래 기록까지 섞이므로 다섯 가지 요청에 공통인 고객 식별부터 적용했습니다. <strong>고객번호가 충돌하면 자동 병합을 멈추고</strong> 담당자가 원본을 대조하도록 했습니다.</p>
-<details class="story-proof" id="crm-identity"><summary>고객번호 충돌 시 자동 병합 보류</summary>
-
+<details class="story-proof extra11"><summary>동명이인 구분과 하위 기록 연결 기준</summary><section class="archive-item" id="crm-identity"><h3>고객번호 충돌 시 자동 병합 보류</h3>
 <div class="story-scroll" tabindex="0"><table class="crm-judgment-evidence" id="crm-customer-example">
-    <caption>고객번호 충돌 사례 · 값 마스킹</caption>
-    <thead><tr><th scope="col">고객번호</th><th scope="col">고객명</th><th scope="col">휴대폰</th></tr></thead>
-    <tbody>
-      <tr><td class="crm-evidence-focus"><code>C-***1</code></td><td>고객 A</td><td>같은 번호 [P1]</td></tr>
-      <tr><td class="crm-evidence-focus"><code>C-***2</code></td><td>고객 A</td><td>같은 번호 [P1]</td></tr>
-    </tbody>
-  </table></div>
-
-</details>
-<details class="story-proof" id="reading-detail-12"><summary>고객 식별부터 적재까지의 승인 조건</summary>
+<caption>고객번호 충돌 사례 · 값 마스킹</caption>
+<thead><tr><th scope="col">고객번호</th><th scope="col">고객명</th><th scope="col">휴대폰</th></tr></thead>
+<tbody>
+<tr><td class="crm-evidence-focus"><code>C-***1</code></td><td>고객 A</td><td>같은 번호 [P1]</td></tr>
+<tr><td class="crm-evidence-focus"><code>C-***2</code></td><td>고객 A</td><td>같은 번호 [P1]</td></tr>
+</tbody>
+</table></div>
+</section><section class="archive-item" id="reading-detail-12"><h3>고객 식별부터 적재까지의 승인 조건</h3>
 <p>각 단계에서 다음 작업에 꼭 필요한 조건만 확인합니다. 중간에 멈추면 어떤 판단이 남았는지와 사용자가 할 수 있는 작업을 함께 표시하도록 설계했습니다.</p>
 <div class="story-scroll narrow-evidence crm-grid crm-step-list"><table aria-label="일곱 단계의 완료 조건과 담당자 행동">
 <thead><tr><th scope="col">단계</th><th scope="col">진행 조건과 담당자의 조치</th></tr></thead>
@@ -200,8 +215,7 @@
 <tr><th scope="row">7. 적재</th><td>검증을 통과한 입력을 다시 검사해 저장합니다. 완료 후에는 성공 건수와 실패한 행을 구분합니다.</td></tr>
 </tbody></table></div>
 <p><a href="#crm-task-decision">미결정 열의 처리 기준</a>에서 서버가 이 순서를 검사하는 코드와 테스트를 확인할 수 있습니다.</p>
-</details>
-<details class="story-proof" id="crm-column-review"><summary>미결정 열만 추가 승인</summary>
+</section><section class="archive-item" id="crm-column-review"><h3>미결정 열만 추가 승인</h3>
 <p>세 열 중 두 열을 확정한 경우, 담당자가 다시 결정할 항목은 ‘특이사항’ 하나입니다. 앞선 결정을 다시 입력할 필요가 없도록 원본 열마다 대상 필드, 처리 방식과 판단 근거를 남겼습니다.</p>
 <div class="story-scroll narrow-evidence crm-grid"><table aria-label="열별 처리와 미리보기 허용 상태 · 가상 예시">
 <thead><tr><th scope="col">원본 열</th><th scope="col">처리 상태와 검토 범위</th></tr></thead>
@@ -211,31 +225,29 @@
 <tr><th scope="row">특이사항</th><td>승인 대기 · 입력일자와 원문을 메모로 묶거나, 적재에서 제외할지 결정합니다.</td></tr>
 </tbody></table></div>
 <p>아래에서 처리 방식을 선택하고 결과를 확인해 승인하면 미리보기가 활성화됩니다. 제외를 선택하면 해당 원문은 이관 결과에 남지 않습니다.</p>
-<div class="crm-gate-example" id="crm-gate-example" hidden>
-    <strong>마지막 열 승인 · 가상 데이터</strong>
-    <div class="crm-gate-summary">
-      <p id="crm-gate-status" role="status"><strong>보존 단계 · 차단</strong><span>처리 2 / 3 · 미결정 1개 · 특이사항</span></p>
-      <button type="button" id="crm-gate-preview" disabled>미리보기 만들기</button>
-    </div>
-    <form id="crm-gate-form">
-      <label for="crm-gate-choice">특이사항 처리</label>
-      <select id="crm-gate-choice" required>
-        <option value="">처리 옵션 선택</option>
-        <option value="memo">메모 결합</option>
-        <option value="discard">컬럼 제외</option>
-      </select>
-      <label class="crm-gate-confirm" id="crm-gate-confirm" hidden>
-        <input type="checkbox" required>
-        <span></span>
-      </label>
-      <button type="submit" disabled>컬럼 결정 확정</button>
-    </form>
-    <p class="crm-gate-output" id="crm-gate-output" role="status" hidden></p>
-    <button class="crm-gate-reset" type="button" id="crm-gate-reset" hidden>예시 초기화</button>
-  </div>
-</details>
-
-<details class="story-proof" id="crm-interpretation"><summary>11행에서 처음 나타난 비상연락망</summary>
+<div class="crm-gate-example" hidden="" id="crm-gate-example">
+<strong>마지막 열 승인 · 가상 데이터</strong>
+<div class="crm-gate-summary">
+<p id="crm-gate-status" role="status"><strong>보존 단계 · 차단</strong><span>처리 2 / 3 · 미결정 1개 · 특이사항</span></p>
+<button disabled="" id="crm-gate-preview" type="button">미리보기 만들기</button>
+</div>
+<form id="crm-gate-form">
+<label for="crm-gate-choice">특이사항 처리</label>
+<select id="crm-gate-choice" required="">
+<option value="">처리 옵션 선택</option>
+<option value="memo">메모 결합</option>
+<option value="discard">컬럼 제외</option>
+</select>
+<label class="crm-gate-confirm" hidden="" id="crm-gate-confirm">
+<input required="" type="checkbox"/>
+<span></span>
+</label>
+<button disabled="" type="submit">컬럼 결정 확정</button>
+</form>
+<p class="crm-gate-output" hidden="" id="crm-gate-output" role="status"></p>
+<button class="crm-gate-reset" hidden="" id="crm-gate-reset" type="button">예시 초기화</button>
+</div>
+</section><section class="archive-item" id="crm-interpretation"><h3>11행에서 처음 나타난 비상연락망</h3>
 <span aria-hidden="true" class="story-alias" id="crm-source-volumes"></span><span aria-hidden="true" class="story-alias" id="crm-excel-evidence"></span><span aria-hidden="true" class="story-alias" id="field"></span><span aria-hidden="true" class="story-alias" id="crm-profile-result"></span><span aria-hidden="true" class="story-alias" id="crm-profile-example-title"></span><span aria-hidden="true" class="story-alias" id="crm-profile-example"></span><span aria-hidden="true" class="story-alias" id="crm-column-trace"></span><span aria-hidden="true" class="story-alias" id="quality"></span><span aria-hidden="true" class="story-alias" id="crm-worksheet-caption"></span>
 <p>133행짜리 고객 파일에서 비상연락망은 엑셀 11행에 처음 등장했습니다. 맨 위 데이터 다섯 행만 봤다면 빈 열로 판단했을 겁니다. 열 전체를 세어 보니 25건이 있었습니다.</p>
 <p>그래서 열마다 값이 있는 셀을 모두 세고, <strong>빈칸을 건너뛰며 최대 다섯 개의 예시</strong>를 뽑았습니다. 비상연락망처럼 드문 값도 담당자가 실제 형식을 보고 처리할 수 있게 했습니다.</p>
@@ -264,44 +276,46 @@ columns.push({
   isEmpty: nonNullCount === 0,
   nonNullRatio: totalCount &gt; 0 ? nonNullCount / totalCount : 0,
 });</code></pre></div></div>
-</details>
-<details id="crm-relations" class="story-proof"><summary>고객 ID와 하위 기록의 연결 순서</summary>
+</section><section class="archive-item" id="crm-relations"><h3>고객 ID와 하위 기록의 연결 순서</h3>
 <span aria-hidden="true" class="story-alias" id="crm-migration-details"></span><span aria-hidden="true" class="story-alias" id="crm-migration-types"></span><span aria-hidden="true" class="story-alias" id="crm-data-dependencies"></span>
 <figure class="crm-schema-figure">
-    <ol class="crm-schema-flow" aria-label="오늘상담 이관 의존 순서">
-      <li><strong>User + Center</strong><span>UserToCenter<br>센터 기준정보</span></li>
-      <li data-scope="production"><strong>Client</strong><span>Phone · 담당자 관계<br>태그 · 고객 메모</span></li>
-      <li><strong>Schedule</strong><span>고객 UUID<br>담당자·작성자 소속</span></li>
-      <li><strong>Counsel</strong><span>고객 UUID<br>연결된 일정이 있으면 일정 UUID</span></li>
-      <li><strong>Invoice → Payment</strong><span>고객 UUID와 선택적 일정 UUID<br>결제 기록은 수납 ID 참조</span></li>
-    </ol>
-    <div class="crm-memo-band">
-      <strong>Memo</strong>
-      <div><code>entityType: MemoEntityType</code><span aria-hidden="true"> + </span><code>entityId</code></div>
-      <span class="crm-memo-types">예 · CLIENT · CLIENT_SCHEDULE · COUNSEL · INVOICE</span>
-    </div>
-    <figcaption>상담·수납은 고객을 참조하고, 연결할 일정이 있을 때 일정 UUID를 기록합니다. 메모는 유형과 대상 UUID로 귀속합니다. <a href="#schema">상세 스키마</a></figcaption>
-  </figure>
-<div id="schema"><div class="schema-dag" role="img" aria-label="공통 polymorphic Memo와 Center 기준 정보에서 Client 종속 테이블, Schedule과 Counsel, Invoice와 Payment 순서로 내려가는 오늘상담 데이터베이스 의존성">
-            <div class="memo-rail">
-              <div class="memo-rail-label">공통 축<br>대상 유형별 메모 연결</div>
-              <div class="memo-rail-body"><strong>Memo</strong><code>entityId + entityType: MemoEntityType</code><span>CLIENT</span><span>CLIENT_SCHEDULE</span><span>CENTER_SCHEDULE</span><span>COUNSEL</span><span>INVOICE</span><span>EXPENSE</span><span>PHONE_RECORD</span><span>NOTE</span></div>
-            </div>
-            <div class="dag-layer"><div class="dag-label">0단계<br>센터 기준 정보</div><div class="dag-nodes"><span class="dag-node">Center</span><span class="dag-node">UserToCenter</span><span class="dag-node">ClientLevel</span><span class="dag-node">ClientType</span><span class="dag-node">ClientSource</span><span class="dag-node">PhoneType</span><span class="dag-node">MemoType</span><span class="dag-node">Tag</span><span class="dag-node">ClientConnectionType</span></div></div>
-            <div class="dag-arrow" aria-hidden="true"></div>
-            <div class="dag-layer complete"><div class="dag-label">1단계<br>고객 · 완료</div><div class="dag-nodes"><span class="dag-node primary">Client</span><span class="dag-node">referrer → Client</span><span class="dag-node">centerId</span><span class="dag-node">level / type / source FK</span></div></div>
-            <div class="dag-arrow" aria-hidden="true"></div>
-            <div class="dag-layer complete"><div class="dag-label">2단계<br>고객 종속 기록 · 완료</div><div class="dag-nodes"><span class="dag-node primary">Phone</span><span class="dag-node primary">ClientToCounselor</span><span class="dag-node primary">ClientToTag</span><span class="dag-node primary">ClientConnection</span><span class="dag-node primary">Memo[CLIENT]</span></div></div>
-            <div class="dag-arrow" aria-hidden="true"></div>
-            <div class="dag-layer next"><div class="dag-label">3단계<br>일정·상담</div><div class="dag-nodes"><span class="dag-node future">Schedule</span><span class="dag-inline-arrow">↔</span><span class="dag-node bridge">ScheduleToCounsel</span><span class="dag-inline-arrow">↔</span><span class="dag-node future">Counsel</span><span class="dag-node bridge">CounselSubject</span><span class="dag-node bridge">ScheduleToCounselSubject</span><span class="dag-node bridge">CounselToCounselSubject</span><span class="dag-node future">Memo[CLIENT_SCHEDULE / COUNSEL]</span></div></div>
-            <div class="dag-arrow" aria-hidden="true"></div>
-            <div class="dag-layer last"><div class="dag-label">4단계<br>수납·결제</div><div class="dag-nodes"><span class="dag-node future">Invoice</span><span class="dag-inline-arrow">→</span><span class="dag-node future">Payment</span><span class="dag-node bridge">ScheduleToInvoice</span><span class="dag-node bridge">InvoiceToCounselSubject</span><span class="dag-node future">Memo[INVOICE]</span></div></div>
-          </div><div class="boundary-note"><code>memoTypeId</code>는 센터의 메모 종류를 참조합니다. <code>Memo.entityId</code>는 유형에 따라 대상 테이블이 달라지므로, 후속 도메인에서는 메모 유형별로 대상이 실제로 존재하는지 추가 검증해야 합니다.</div></div>
+<ol aria-label="오늘상담 이관 의존 순서" class="crm-schema-flow">
+<li><strong>User + Center</strong><span>UserToCenter<br/>센터 기준정보</span></li>
+<li data-scope="production"><strong>Client</strong><span>Phone · 담당자 관계<br/>태그 · 고객 메모</span></li>
+<li><strong>Schedule</strong><span>고객 UUID<br/>담당자·작성자 소속</span></li>
+<li><strong>Counsel</strong><span>고객 UUID<br/>연결된 일정이 있으면 일정 UUID</span></li>
+<li><strong>Invoice → Payment</strong><span>고객 UUID와 선택적 일정 UUID<br/>결제 기록은 수납 ID 참조</span></li>
+</ol>
+<div class="crm-memo-band">
+<strong>Memo</strong>
+<div><code>entityType: MemoEntityType</code><span aria-hidden="true"> + </span><code>entityId</code></div>
+<span class="crm-memo-types">예 · CLIENT · CLIENT_SCHEDULE · COUNSEL · INVOICE</span>
+</div>
+<figcaption>상담·수납은 고객을 참조하고, 연결할 일정이 있을 때 일정 UUID를 기록합니다. 메모는 유형과 대상 UUID로 귀속합니다. <a href="#schema">상세 스키마</a></figcaption>
+</figure>
+<div id="schema"><div aria-label="공통 polymorphic Memo와 Center 기준 정보에서 Client 종속 테이블, Schedule과 Counsel, Invoice와 Payment 순서로 내려가는 오늘상담 데이터베이스 의존성" class="schema-dag" role="img">
+<div class="memo-rail">
+<div class="memo-rail-label">공통 축<br/>대상 유형별 메모 연결</div>
+<div class="memo-rail-body"><strong>Memo</strong><code>entityId + entityType: MemoEntityType</code><span>CLIENT</span><span>CLIENT_SCHEDULE</span><span>CENTER_SCHEDULE</span><span>COUNSEL</span><span>INVOICE</span><span>EXPENSE</span><span>PHONE_RECORD</span><span>NOTE</span></div>
+</div>
+<div class="dag-layer"><div class="dag-label">0단계<br/>센터 기준 정보</div><div class="dag-nodes"><span class="dag-node">Center</span><span class="dag-node">UserToCenter</span><span class="dag-node">ClientLevel</span><span class="dag-node">ClientType</span><span class="dag-node">ClientSource</span><span class="dag-node">PhoneType</span><span class="dag-node">MemoType</span><span class="dag-node">Tag</span><span class="dag-node">ClientConnectionType</span></div></div>
+<div aria-hidden="true" class="dag-arrow"></div>
+<div class="dag-layer complete"><div class="dag-label">1단계<br/>고객 · 완료</div><div class="dag-nodes"><span class="dag-node primary">Client</span><span class="dag-node">referrer → Client</span><span class="dag-node">centerId</span><span class="dag-node">level / type / source FK</span></div></div>
+<div aria-hidden="true" class="dag-arrow"></div>
+<div class="dag-layer complete"><div class="dag-label">2단계<br/>고객 종속 기록 · 완료</div><div class="dag-nodes"><span class="dag-node primary">Phone</span><span class="dag-node primary">ClientToCounselor</span><span class="dag-node primary">ClientToTag</span><span class="dag-node primary">ClientConnection</span><span class="dag-node primary">Memo[CLIENT]</span></div></div>
+<div aria-hidden="true" class="dag-arrow"></div>
+<div class="dag-layer next"><div class="dag-label">3단계<br/>일정·상담</div><div class="dag-nodes"><span class="dag-node future">Schedule</span><span class="dag-inline-arrow">↔</span><span class="dag-node bridge">ScheduleToCounsel</span><span class="dag-inline-arrow">↔</span><span class="dag-node future">Counsel</span><span class="dag-node bridge">CounselSubject</span><span class="dag-node bridge">ScheduleToCounselSubject</span><span class="dag-node bridge">CounselToCounselSubject</span><span class="dag-node future">Memo[CLIENT_SCHEDULE / COUNSEL]</span></div></div>
+<div aria-hidden="true" class="dag-arrow"></div>
+<div class="dag-layer last"><div class="dag-label">4단계<br/>수납·결제</div><div class="dag-nodes"><span class="dag-node future">Invoice</span><span class="dag-inline-arrow">→</span><span class="dag-node future">Payment</span><span class="dag-node bridge">ScheduleToInvoice</span><span class="dag-node bridge">InvoiceToCounselSubject</span><span class="dag-node future">Memo[INVOICE]</span></div></div>
+</div><div class="boundary-note"><code>memoTypeId</code>는 센터의 메모 종류를 참조합니다. <code>Memo.entityId</code>는 유형에 따라 대상 테이블이 달라지므로, 후속 도메인에서는 메모 유형별로 대상이 실제로 존재하는지 추가 검증해야 합니다.</div></div>
+</section></details>
 
-</details>
+
+
+
 </section>
-<section class="story-step" id="crm-before-upload" data-short="사전 검증">
-<h2>메모 칸 충돌로 빠진 비상연락망 한 건</h2>
+<section class="story-step" data-short="사전 검증" id="crm-before-upload">
+<h2>11행에서 겹친 두 메모</h2>
 <p>133행 파일에 ‘주 호소문제’를 추가하자 미리보기의 비상연락망이 <a href="#crm-appendix">25건에서 24건으로</a> 줄었습니다. 두 열 모두 같은 메모 칸을 썼고, 11행에 두 값이 함께 있었습니다.</p>
 <div class="story-scroll narrow-evidence crm-counts">
 <table aria-label="같은 원본 133행의 매핑별 미리보기 결과">
@@ -309,111 +323,105 @@ columns.push({
 <tbody>
 <tr><th scope="row">LLM 후보로 비상연락망만 변환</th><td><strong>25건</strong></td></tr>
 <tr><th scope="row">두 열 모두 <code>memo1</code></th><td><strong>24건</strong> <span>11행에서 1건 누락</span></td></tr>
-<tr><th scope="row">비상연락망은 <code>memo1</code><br>주 호소문제는 <code>memo2</code></th><td><strong>25건</strong> <span>주 호소문제 3건도 보존</span></td></tr>
+<tr><th scope="row">비상연락망은 <code>memo1</code><br/>주 호소문제는 <code>memo2</code></th><td><strong>25건</strong> <span>주 호소문제 3건도 보존</span></td></tr>
 </tbody></table></div>
 <p>열 연결을 잘못 정하면 그 열 전체가 영향을 받습니다. 주 호소문제만 두 번째 칸으로 옮겨 미리보기를 다시 만든 뒤 11행의 두 값과 전체 건수를 대조했습니다.</p>
-<p>생년월일 형식이 틀린 경우에는 <strong>해당 행만 고쳐 다시 검증</strong>합니다. 아래 가상 화면의 ‘미리보기 만들기’에서 42행 수정부터 최종 적재까지 진행할 수 있습니다.</p>
-<div id="crm-migration-improvements">
+<p>생년월일 형식 오류는 해당 행만 고친 뒤 재검증합니다. 담당자용 승인 화면은 후속 설계로, 아래 예시에서 42행을 수정해 볼 수 있습니다.</p>
+<details class="story-proof extra11"><summary>원본 133행 대조와 오류별 재검증 범위</summary><section class="archive-item"><h3>승인 화면 시연 · 42행 수정과 최종 적재</h3><div id="crm-migration-improvements">
 <div id="reading-detail-1">
 <div class="crm-migration-compare">
-    <section class="crm-manager-panel" id="crm-manager-workflow">
-      <strong class="crm-comparison-heading">담당자용 승인 화면 · 후속 설계 예시</strong>
-      <section id="crm-review-example" aria-labelledby="crm-review-title">
-        <header class="app-header">
-          <div>
-            <strong id="crm-review-title">고객 이관 검토</strong>
-            <p class="meta">상담센터 A · 고객정보.xlsx</p>
-          </div>
-          <span class="app-data-label">가상 데이터</span>
-        </header>
-        <div class="review-views" aria-label="이관 예시 선택" role="group">
-          <button type="button" data-review-view="first" aria-controls="crm-first-review" aria-pressed="false">처음 이관</button>
-          <button type="button" data-review-view="repeat" aria-controls="crm-repeat-demo" aria-pressed="true">같은 양식 다시 이관</button>
-        </div>
-        <div class="layout" id="crm-first-review" hidden>
-          <aside>
-            <nav aria-label="이관 검토 단계"><ol id="crm-review-steps"></ol></nav>
-          </aside>
-          <section class="workarea" id="crm-review-workarea" aria-label="현재 검토 항목"><noscript>단계별 예시를 사용하려면 JavaScript를 켜 주세요.</noscript></section>
-        </div>
-        <section class="layout" id="crm-repeat-demo" aria-label="승인 이력 재사용 예시">
-          <aside aria-label="반복 이관 진행 상태">
-            <ol class="repeat-stages">
-              <li class="step" data-repeat-stage="upload"><span>승인 이력 불러오기</span><span class="state"></span></li>
-              <li class="step" data-repeat-stage="reference"><span>센터 메모 유형 확인</span><span class="state"></span></li>
-              <li class="step" data-repeat-stage="preservation"><span>메모 매핑 충돌 검사</span><span class="state"></span></li>
-              <li class="step" data-repeat-stage="preview"><span>미리보기</span><span class="state"></span></li>
+<section class="crm-manager-panel" id="crm-manager-workflow">
+<strong class="crm-comparison-heading">담당자용 승인 화면 · 후속 설계 예시</strong>
+<section aria-labelledby="crm-review-title" id="crm-review-example">
+<header class="app-header">
+<div>
+<strong id="crm-review-title">고객 이관 검토</strong>
+<p class="meta">상담센터 A · 고객정보.xlsx</p>
+</div>
+<span class="app-data-label">가상 데이터</span>
+</header>
+<div aria-label="이관 예시 선택" class="review-views" role="group">
+<button aria-controls="crm-first-review" aria-pressed="false" data-review-view="first" type="button">처음 이관</button>
+<button aria-controls="crm-repeat-demo" aria-pressed="true" data-review-view="repeat" type="button">같은 양식 다시 이관</button>
+</div>
+<div class="layout" hidden="" id="crm-first-review">
+<aside>
+<nav aria-label="이관 검토 단계"><ol id="crm-review-steps"></ol></nav>
+</aside>
+<section aria-label="현재 검토 항목" class="workarea" id="crm-review-workarea"><noscript>단계별 예시를 사용하려면 JavaScript를 켜 주세요.</noscript></section>
+</div>
+<section aria-label="승인 이력 재사용 예시" class="layout" id="crm-repeat-demo">
+<aside aria-label="반복 이관 진행 상태">
+<ol class="repeat-stages">
+<li class="step" data-repeat-stage="upload"><span>승인 이력 불러오기</span><span class="state"></span></li>
+<li class="step" data-repeat-stage="reference"><span>센터 메모 유형 확인</span><span class="state"></span></li>
+<li class="step" data-repeat-stage="preservation"><span>메모 매핑 충돌 검사</span><span class="state"></span></li>
+<li class="step" data-repeat-stage="preview"><span>미리보기</span><span class="state"></span></li>
 <li class="step" data-repeat-stage="validate"><span>오류 행 검증</span><span class="state"></span></li>
-              <li class="step" data-repeat-stage="execute"><span>최종 적재</span><span class="state"></span></li>
+<li class="step" data-repeat-stage="execute"><span>최종 적재</span><span class="state"></span></li>
 </ol>
-          </aside>
-          <div class="workarea step-content">
-            <strong>승인 이력으로 다시 이관</strong>
-            <noscript><p>단계별 예시를 사용하려면 JavaScript를 켜 주세요.</p></noscript>
-            <label for="crm-repeat-scenario">확인할 상황</label>
-            <div class="repeat-controls">
-              <select id="crm-repeat-scenario">
-                <option value="ready" selected>전용 메모 유형 있음 · 충돌 없음</option>
-                <option value="missing-type">센터에 비상연락망 전용 메모 유형 없음</option>
-                <option value="slot-conflict">주 호소문제도 memo1에 배정됨</option>
-              </select>
-              <button type="button" class="primary" data-repeat-action="load">고객정보.xlsx 불러오기</button>
-            </div>
-
-            <div class="repeat-evidence step-content" data-repeat-content="history" hidden>
-              <strong>이전 이관에서 승인한 위치</strong>
-              <p class="muted">고객정보.xlsx · 비상연락망 보존 · 133행</p>
-              <dl class="facts">
-                <div><dt>비상연락망</dt><dd>원본 컬럼명과 값 보존 · <code>memo1</code></dd></div>
-                <div><dt>주 호소문제</dt><dd>별도 메모로 보존 · <code>memo2</code></dd></div>
-              </dl>
-            </div>
-
-            <div class="repeat-block step-content" data-repeat-content="reference" hidden>
-              <strong tabindex="-1">참조값 연결에서 차단</strong>
-              <p>대상 센터에 ‘비상연락망’ 메모 유형이 없습니다. 센터의 메모 유형 ID가 있어야 다음 단계로 진행할 수 있습니다.</p>
-              <div class="actions"><button type="button" data-repeat-action="add-type">가상 센터에 유형 추가</button></div>
-            </div>
-
-            <div class="repeat-block step-content" data-repeat-content="preservation" hidden>
-              <strong tabindex="-1">원본 보존에서 차단</strong>
-              <p>이번 파일에서는 두 열이 모두 <code>memo1</code>을 사용합니다. Excel 11행에서는 이대로 진행하면 비상연락망이 빠집니다.</p>
-              <div class="actions"><button type="button" data-repeat-action="restore-slot">주 호소문제를 memo2로 되돌리기</button></div>
-            </div>
-
-            <div class="repeat-evidence step-content" data-repeat-content="ready" hidden>
-              <strong tabindex="-1">미리보기 준비 완료</strong>
-              <p>센터의 전용 메모 유형을 연결했고, 두 메모의 입력 칸이 분리됐습니다.</p>
-            </div>
-
-            <div class="completed step-content" data-repeat-content="result" hidden>
-              <strong tabindex="-1">133행 미리보기</strong>
-              <dl class="facts">
-                <div><dt>비상연락망</dt><dd><strong>25건</strong> · 전용 메모 유형</dd></div>
-                <div><dt>주 호소문제</dt><dd><strong>3건</strong> · 별도 메모 유형</dd></div>
-              </dl>
-              <p>Excel 11행의 두 값도 각각의 메모에 남았습니다.</p>
-              <a href="#crm-all-preview-rows">마스킹한 133행 결과 보기</a>
-            </div>
-<div class="repeat-evidence step-content" data-repeat-content="validation" hidden>
-              <strong tabindex="-1" data-outcome></strong>
-              <p data-detail></p>
-            </div>
-<div class="actions" data-repeat-content="actions" hidden>
-              <button type="button" class="primary" data-repeat-action="preview" disabled>미리보기 만들기</button>
-<button type="button" class="primary" data-repeat-action="next" hidden>Validate 실행</button>
-<button type="button" data-repeat-action="reset">다시 시작</button>
-            </div>
-            <p id="crm-repeat-status" class="sr-only" role="status"></p>
-          </div>
-        </section>
-        <p id="crm-review-status" class="sr-only" aria-live="polite"></p>
-      </section>
-    </section>
-  </div>
+</aside>
+<div class="workarea step-content">
+<strong>승인 이력으로 다시 이관</strong>
+<noscript><p>단계별 예시를 사용하려면 JavaScript를 켜 주세요.</p></noscript>
+<label for="crm-repeat-scenario">확인할 상황</label>
+<div class="repeat-controls">
+<select id="crm-repeat-scenario">
+<option selected="" value="ready">전용 메모 유형 있음 · 충돌 없음</option>
+<option value="missing-type">센터에 비상연락망 전용 메모 유형 없음</option>
+<option value="slot-conflict">주 호소문제도 memo1에 배정됨</option>
+</select>
+<button class="primary" data-repeat-action="load" type="button">고객정보.xlsx 불러오기</button>
+</div>
+<div class="repeat-evidence step-content" data-repeat-content="history" hidden="">
+<strong>이전 이관에서 승인한 위치</strong>
+<p class="muted">고객정보.xlsx · 비상연락망 보존 · 133행</p>
+<dl class="facts">
+<div><dt>비상연락망</dt><dd>원본 컬럼명과 값 보존 · <code>memo1</code></dd></div>
+<div><dt>주 호소문제</dt><dd>별도 메모로 보존 · <code>memo2</code></dd></div>
+</dl>
+</div>
+<div class="repeat-block step-content" data-repeat-content="reference" hidden="">
+<strong tabindex="-1">참조값 연결에서 차단</strong>
+<p>대상 센터에 ‘비상연락망’ 메모 유형이 없습니다. 센터의 메모 유형 ID가 있어야 다음 단계로 진행할 수 있습니다.</p>
+<div class="actions"><button data-repeat-action="add-type" type="button">가상 센터에 유형 추가</button></div>
+</div>
+<div class="repeat-block step-content" data-repeat-content="preservation" hidden="">
+<strong tabindex="-1">원본 보존에서 차단</strong>
+<p>이번 파일에서는 두 열이 모두 <code>memo1</code>을 사용합니다. Excel 11행에서는 이대로 진행하면 비상연락망이 빠집니다.</p>
+<div class="actions"><button data-repeat-action="restore-slot" type="button">주 호소문제를 memo2로 되돌리기</button></div>
+</div>
+<div class="repeat-evidence step-content" data-repeat-content="ready" hidden="">
+<strong tabindex="-1">미리보기 준비 완료</strong>
+<p>센터의 전용 메모 유형을 연결했고, 두 메모의 입력 칸이 분리됐습니다.</p>
+</div>
+<div class="completed step-content" data-repeat-content="result" hidden="">
+<strong tabindex="-1">133행 미리보기</strong>
+<dl class="facts">
+<div><dt>비상연락망</dt><dd><strong>25건</strong> · 전용 메모 유형</dd></div>
+<div><dt>주 호소문제</dt><dd><strong>3건</strong> · 별도 메모 유형</dd></div>
+</dl>
+<p>Excel 11행의 두 값도 각각의 메모에 남았습니다.</p>
+<a href="#crm-all-preview-rows">마스킹한 133행 결과 보기</a>
+</div>
+<div class="repeat-evidence step-content" data-repeat-content="validation" hidden="">
+<strong data-outcome="" tabindex="-1"></strong>
+<p data-detail=""></p>
+</div>
+<div class="actions" data-repeat-content="actions" hidden="">
+<button class="primary" data-repeat-action="preview" disabled="" type="button">미리보기 만들기</button>
+<button class="primary" data-repeat-action="next" hidden="" type="button">Validate 실행</button>
+<button data-repeat-action="reset" type="button">다시 시작</button>
+</div>
+<p class="sr-only" id="crm-repeat-status" role="status"></p>
+</div>
+</section>
+<p aria-live="polite" class="sr-only" id="crm-review-status"></p>
+</section>
+</section>
 </div>
 </div>
-<details class="story-proof" id="crm-review-paths"><summary>최초 승인과 반복 이관의 검토 범위</summary>
+</div></section><section class="archive-item" id="crm-review-paths"><h3>최초 승인과 반복 이관의 검토 범위</h3>
 <p>처음에는 파일의 의미를 확정해야 합니다. 같은 양식을 다시 받으면 지난번 결정을 유지하고, 이번 파일에서 달라진 항목만 확인하도록 화면을 설계했습니다.</p>
 <div class="story-scroll narrow-evidence crm-grid"><table aria-label="두 화면에서 담당자가 하는 일">
 <thead><tr><th scope="col">진입 경로</th><th scope="col">담당자가 확인할 항목</th></tr></thead>
@@ -423,170 +431,166 @@ columns.push({
 <tr><th scope="row">공통 확인</th><td>원본과 미리보기를 대조합니다. 형식 오류가 있는 행을 고치면 다시 검증하기 전까지 적재를 막습니다.</td></tr>
 </tbody></table></div>
 <p>열을 제외할 때는 누락될 값을 명시하고 확인을 한 번 더 받습니다. 앞 단계의 선택을 바꾸면 그 선택에 의존하던 뒤 단계의 승인도 다시 확인합니다.</p>
-</details>
-<details class="story-proof" id="crm-reference"><summary>담당자·메모 유형 누락 시 연결 보류</summary>
-
+</section><section class="archive-item" id="crm-reference"><h3>담당자·메모 유형 누락 시 연결 보류</h3>
 <p>고객을 구분해도 담당자 이름만으로 어느 센터의 직원을 연결할지 알 수 없습니다. 데모 센터를 만들 때 기준 데이터를 준비하고, 배치 API에서 해당 센터에 소속된 담당자를 조회했습니다. 등록되지 않은 담당자라면 해당 행의 담당자 필드에 오류를 반환합니다.</p>
 <p>전용 메모 유형이 필요한 경우에도 같은 원칙을 적용합니다. 반복 이관 화면에서 ‘센터에 비상연락망 전용 메모 유형 없음’을 선택하고 파일을 불러오면 참조 연결 단계에서 멈춥니다. 유형을 추가한 뒤에야 메모 위치를 검사합니다.</p>
-</details>
-<details class="story-proof" id="crm-appendix"><summary>11행의 원본 셀과 고객 133행 대조</summary>
+</section><section class="archive-item" id="crm-appendix"><h3>11행의 원본 셀과 고객 133행 대조</h3>
 <span aria-hidden="true" class="story-alias" id="crm-preservation"></span><span aria-hidden="true" class="story-alias" id="crm-dedicated-memo"></span><span aria-hidden="true" class="story-alias" id="reading-step-9"></span><span aria-hidden="true" class="story-alias" id="crm-emergency-memory-json"></span><span aria-hidden="true" class="story-alias" id="crm-emergency-memory-title"></span><span aria-hidden="true" class="story-alias" id="crm-emergency-memory"></span>
 <p>11행의 G열과 P열을 원본과 대조했습니다. 두 값을 각각 <code>memo1</code>과 <code>memo2</code>에 보존한 결과입니다.</p>
 <p>반복 이관 화면의 ‘주 호소문제도 memo1에 배정됨’은 이 문제를 재현한 예시입니다. 기존 비상연락망 위치는 유지하고 주 호소문제만 이전에 승인한 두 번째 칸으로 되돌립니다.</p>
 <div class="crm-reading-details" id="reading-detail-11">
-      <p id="crm-all-preview-rows"><strong>11행과 133행 전체 미리보기 · 값 마스킹</strong></p>
+<p id="crm-all-preview-rows"><strong>11행과 133행 전체 미리보기 · 값 마스킹</strong></p>
 <div class="story-scroll crm-cell-detail" tabindex="0"><table class="crm-judgment-evidence">
-      <caption>11행의 두 메모와 원본 셀</caption>
-      <thead><tr><th scope="col">셀</th><th scope="col">필드</th><th scope="col">미리보기 값</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">G11</th><td><code>memo1</code></td><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td></tr>
-        <tr><th scope="row">P11</th><td><code>memo2</code></td><td>[주 호소문제 원문 마스킹]</td></tr>
-      </tbody>
-    </table></div>
-      <div class="crm-column-results" role="region" aria-label="승인안의 비상연락망과 주 호소문제 미리보기 133행" tabindex="0">
-        <table class="crm-judgment-evidence">
-          <caption>비상연락망 25건 · 주 호소문제 3건 · 값 마스킹</caption>
-          <thead><tr><th scope="col">Excel 행</th><th scope="col">비상연락망 <code>memo1</code></th><th scope="col">주 호소문제 <code>memo2</code></th></tr></thead>
-          <tbody>
-          <tr><th scope="row">2</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">3</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">4</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">5</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">6</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">7</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">8</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">9</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">10</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">11</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td>[주 호소문제 원문 마스킹]</td></tr>
-          <tr><th scope="row">12</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">13</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">14</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">15</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">16</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">17</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">18</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">19</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">20</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">21</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">22</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">23</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">24</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">25</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">26</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">27</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">28</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">29</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">30</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">31</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">32</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">33</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">34</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">35</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">36</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">37</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">38</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">39</th><td><code>""</code></td><td>[주 호소문제 원문 마스킹]</td></tr>
-          <tr><th scope="row">40</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">41</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">42</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">43</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">44</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">45</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">46</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">47</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">48</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">49</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">50</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">51</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">52</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">53</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">54</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">55</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">56</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">57</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">58</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">59</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">60</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">61</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">62</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">63</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">64</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">65</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">66</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">67</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">68</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">69</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">70</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">71</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">72</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">73</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">74</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">75</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">76</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">77</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">78</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">79</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">80</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">81</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">82</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">83</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">84</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">85</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">86</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">87</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">88</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">89</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">90</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">91</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">92</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">93</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">94</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">95</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">96</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">97</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">98</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">99</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">100</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">101</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">102</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">103</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">104</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">105</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">106</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">107</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">108</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">109</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">110</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">111</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">112</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">113</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">114</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">115</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">116</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">117</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">118</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">119</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">120</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">121</th><td><code>""</code></td><td>[주 호소문제 원문 마스킹]</td></tr>
-          <tr><th scope="row">122</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">123</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">124</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">125</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">126</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">127</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">128</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
-          <tr><th scope="row">129</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">130</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">131</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">132</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">133</th><td><code>""</code></td><td><code>""</code></td></tr>
-          <tr><th scope="row">134</th><td><code>""</code></td><td><code>""</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-</details>
-<details class="story-proof" id="crm-fix-scope"><summary>매핑 수정과 한 행 재검증의 차이</summary>
+<caption>11행의 두 메모와 원본 셀</caption>
+<thead><tr><th scope="col">셀</th><th scope="col">필드</th><th scope="col">미리보기 값</th></tr></thead>
+<tbody>
+<tr><th scope="row">G11</th><td><code>memo1</code></td><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td></tr>
+<tr><th scope="row">P11</th><td><code>memo2</code></td><td>[주 호소문제 원문 마스킹]</td></tr>
+</tbody>
+</table></div>
+<div aria-label="승인안의 비상연락망과 주 호소문제 미리보기 133행" class="crm-column-results" role="region" tabindex="0">
+<table class="crm-judgment-evidence">
+<caption>비상연락망 25건 · 주 호소문제 3건 · 값 마스킹</caption>
+<thead><tr><th scope="col">Excel 행</th><th scope="col">비상연락망 <code>memo1</code></th><th scope="col">주 호소문제 <code>memo2</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">2</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">3</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">4</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">5</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">6</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">7</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">8</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">9</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">10</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">11</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td>[주 호소문제 원문 마스킹]</td></tr>
+<tr><th scope="row">12</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">13</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">14</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">15</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">16</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">17</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">18</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">19</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">20</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">21</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">22</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">23</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">24</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">25</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">26</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">27</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">28</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">29</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">30</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">31</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">32</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">33</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">34</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">35</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">36</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">37</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">38</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">39</th><td><code>""</code></td><td>[주 호소문제 원문 마스킹]</td></tr>
+<tr><th scope="row">40</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">41</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">42</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">43</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">44</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">45</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">46</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">47</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">48</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">49</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">50</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">51</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">52</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">53</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">54</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">55</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">56</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">57</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">58</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">59</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">60</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">61</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">62</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">63</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">64</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">65</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">66</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">67</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">68</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">69</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">70</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">71</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">72</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">73</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">74</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">75</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">76</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">77</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">78</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">79</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">80</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">81</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">82</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">83</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">84</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">85</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">86</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">87</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">88</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">89</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">90</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">91</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">92</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">93</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">94</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">95</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">96</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">97</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">98</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">99</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">100</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">101</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">102</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">103</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">104</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">105</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">106</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">107</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">108</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">109</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">110</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">111</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">112</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">113</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">114</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">115</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">116</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">117</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">118</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">119</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">120</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">121</th><td><code>""</code></td><td>[주 호소문제 원문 마스킹]</td></tr>
+<tr><th scope="row">122</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">123</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">124</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">125</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">126</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">127</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">128</th><td>[비상연락망[이름/전화번호/이메일/관계]] [비상연락처 원문] 010-****-****</td><td><code>""</code></td></tr>
+<tr><th scope="row">129</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">130</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">131</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">132</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">133</th><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><th scope="row">134</th><td><code>""</code></td><td><code>""</code></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section><section class="archive-item" id="crm-fix-scope"><h3>매핑 수정과 한 행 재검증의 차이</h3>
 <div class="story-scroll narrow-evidence crm-grid"><table aria-label="수정에 따른 재개 지점">
 <thead><tr><th scope="col">발견한 문제</th><th scope="col">수정 범위와 재개 지점</th></tr></thead>
 <tbody>
@@ -595,46 +599,29 @@ columns.push({
 <tr><th scope="row">재검증 오류</th><td>이전 성공본이 남아 있어도 업로드를 차단합니다. 최신 입력이 검증을 통과하면 저장 직전에 한 번 더 검사합니다.</td></tr>
 </tbody></table></div>
 <p><a href="#crm-batch-reuse">재검증 실패 시 이전본 적재 차단</a>에서 실제 검증본과 적재 허용 조건을 확인할 수 있습니다.</p>
-</details>
-</section>
-<section class="story-step" id="crm-operating-result" data-short="반복 이관">
-<span aria-hidden="true" class="story-alias" id="crm-product"></span><span aria-hidden="true" class="story-alias" id="crm-product-tab"></span><span aria-hidden="true" class="story-alias" id="result"></span><span aria-hidden="true" class="story-alias" id="crm-current-spec"></span><span aria-hidden="true" class="story-alias" id="crm-measurement-title"></span>
-<h2>승인 매핑으로 반복 이관 약 2~3분</h2>
-<p><a href="/jeonneungit/case-demo/">데모 센터 생성 기능</a>이 운영 DB에 대상 센터와 필수 데이터를 만듭니다. 배치 API가 <strong>그 센터에 등록된 담당자와 메모 유형을 조회해 연결</strong>하므로 다른 DB로 옮기며 ID를 다시 맞출 필요가 없습니다.</p>
-<p>같은 CRM·같은 양식에서 승인 매핑을 다시 쓰면 몇 행만 수정해 이관을 마칠 수 있었습니다. <strong>새 양식의 최초 매핑과 일정·상담·수납 이관은 이 시간에서 제외했습니다.</strong></p>
-<details class="story-proof" id="crm-replaced-work" open><summary>기존 수작업 7단계와 고객 이관의 변화</summary>
-<div class="story-scroll narrow-evidence crm-grid crm-before-after"><table aria-label="기존 수작업 7단계와 고객 이관의 변화">
-<thead><tr><th scope="col">기존 작업</th><th scope="col">반복 이관에서 달라진 작업</th></tr></thead>
-<tbody>
-<tr><th scope="row">01 Excel</th><td>승인한 매핑을 쓰고 새 분류만 확인</td></tr>
-<tr><th scope="row">02 Auto-XL</th><td>기존 변환 규칙 재사용으로 코드 수정 생략</td></tr>
-<tr><th scope="row">03 Python</th><td>확정한 값으로 고객별 배치 입력 생성</td></tr>
-<tr><th scope="row">04 DBeaver</th><td>대상 센터의 담당자와 메모 유형을 적재 전에 확인</td></tr>
-<tr><th scope="row">05 SQL 보정</th><td>원문을 보존한 메모를 배치 입력에 포함</td></tr>
-<tr><th scope="row">06 수동 확인</th><td>미리보기에서 누락 대조 후 검증 오류가 난 행만 수정</td></tr>
-<tr><th scope="row">07 Mage AI</th><td>대상 센터에 바로 적재해 별도 전송 생략</td></tr>
-</tbody></table></div>
-</details>
+</section></details>
 
-<a class="case-continue" href="#integrity">다음 · 배치 API와 실패 격리 →</a>
-</section>
+
+
+
+<a class="case-continue" href="#integrity">다음 · 배치 API와 실패 격리 →</a></section>
+
 </div>
-
-<div class="case-panel case-prose story-flow" id="integrity" aria-labelledby="tab-integrity">
-<section class="story-step" id="crm-batch-contract" data-short="수신 동의">
+<div aria-labelledby="tab-integrity" class="case-panel case-prose story-flow" id="integrity"><aside class="result11"><strong>운영 배치와 기능 브랜치의 검증 범위</strong><p>운영 API는 고객별로 커밋해 한 행의 실패를 격리합니다. 매핑을 바꾼 뒤 이전 검증본의 업로드를 막는 조건은 기능 브랜치에서 단위 테스트로 확인했습니다.</p></aside>
+<section class="story-step" data-short="수신 동의" id="crm-batch-contract">
 <span aria-hidden="true" class="story-alias" id="contract"></span><span aria-hidden="true" class="story-alias" id="crm-client-contract"></span>
 <h2>예약 문자 허용과 광고 문자 거부</h2>
 <p>‘수신여부’ 열의 ‘예약만’을 단순히 ‘동의’로 바꾸면 광고 문자까지 허용하게 됩니다. 양식마다 표현이 달라도 전화번호를 저장할 때는 <strong>예약 문자 허용과 광고 문자 거부</strong>가 모두 남아야 합니다.</p>
 <p>고객 계층에서 양식별로 값을 해석하고, 어댑터가 그 결과를 배치 API의 입력 형식으로 맞춥니다. 새 양식이 들어오면 해석 규칙만 추가하고 저장 코드는 그대로 씁니다.</p>
 <figure class="data-path"><figcaption>‘예약만’ 한 값의 변환 경로 · 단위 테스트 예시</figcaption>
-<ol><li><strong>고객 계층</strong><span>수신여부 해석<br>예약 문자만 허용</span></li><li><strong>어댑터</strong><span>allowSms = true<br>allowAds = false</span></li><li><strong>고객 배치 API</strong><span>전화번호별로<br>두 동의 값 유지</span></li></ol></figure>
+<ol><li><strong>고객 계층</strong><span>수신여부 해석<br/>예약 문자만 허용</span></li><li><strong>어댑터</strong><span>allowSms = true<br/>allowAds = false</span></li><li><strong>고객 배치 API</strong><span>전화번호별로<br/>두 동의 값 유지</span></li></ol></figure>
 <p class="crm-kind"><strong>운영 적용 · 고객 배치 API</strong></p>
 <p><code>createClientByExcel</code>은 같은 고객 목록을 받아 <code>isUpload</code>로 검증과 적재를 구분합니다.</p>
 <div class="story-scroll narrow-evidence crm-grid"><table aria-label="고객 배치의 모드별 응답 계약">
 <thead><tr><th scope="col">요청</th><th scope="col">응답과 후속 처리</th></tr></thead>
 <tbody>
-<tr><th scope="row">Validate<br><code>false</code></th><td><code>errorRows</code>에서 행 위치와 오류 필드, 사유를 읽습니다. 이 단계에서 고객은 저장하지 않습니다.</td></tr>
-<tr><th scope="row">Upload<br><code>true</code></th><td><code>successCount</code>와 <code>failedRows</code>로 실제 저장 건수와 실패한 입력을 구분합니다.</td></tr>
+<tr><th scope="row">Validate<br/><code>false</code></th><td><code>errorRows</code>에서 행 위치와 오류 필드, 사유를 읽습니다. 이 단계에서 고객은 저장하지 않습니다.</td></tr>
+<tr><th scope="row">Upload<br/><code>true</code></th><td><code>successCount</code>와 <code>failedRows</code>로 실제 저장 건수와 실패한 입력을 구분합니다.</td></tr>
 </tbody></table></div>
 <p class="crm-kind"><strong>기능 브랜치 구현 · 고객 어댑터</strong></p>
 <p>단위 테스트에서 ‘예약만’이 두 값으로 나뉘고, 두 값 모두 전화번호 저장용 입력까지 유지되는 것을 확인했습니다.</p>
@@ -679,8 +666,57 @@ private async executeBatchUpload(
   return new CreateClientByExcelResponse(successCount, failedRows, errorRows);
 }</code></pre></div>
 </details>
+</section><section class="story-step" data-short="실패 격리" id="crm-batch-engine">
+<span aria-hidden="true" class="story-alias" id="batch"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-evidence"></span><span aria-hidden="true" class="story-alias" id="crm-engineering-story"></span><span aria-hidden="true" class="story-alias" id="crm-architecture"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-tab"></span>
+<h2>고객별 커밋으로 실패 행 격리</h2>
+<p class="crm-kind"><strong>운영 적용 · 고객별 트랜잭션</strong></p>
+<p>A·B·C 중 B의 생성 호출만 실패시킨 모의 테스트에서 C까지 저장을 시도했습니다. 응답은 <strong><code>successCount = 2</code>, <code>failedRows = [1]</code></strong>이었습니다. 두 번째 고객만 다시 처리하면 됩니다.</p>
+<p>저장 호출은 고객 수만큼 필요합니다. 대신 고객 한 명과 그 UUID에 연결되는 전화번호·담당자·태그·메모를 한 트랜잭션으로 묶었습니다. 메모 저장에 실패하면 그 고객과 종속 기록이 함께 롤백됩니다.</p>
+<p>새 전화 유형·유입 경로·고객 유형·등급은 고객 생성 전에 만들기 때문에 롤백 후에도 남을 수 있습니다.</p>
+<details class="story-proof" id="crm-batch-code"><summary>고객별 트랜잭션과 실패 위치 기록 · 코드</summary>
+<div class="story-scroll" tabindex="0"><pre><code>    return this.prismaService.$transaction(
+      async (tx) =&gt; {
+        const client = await tx.client.create({
+          // …
+        });
+        // …
+        await tx.center.update({
+          where: {
+            id: centerId,
+          },
+          data: {
+            currentCode: createClientDto.code,
+          },
+        });
+        // …
+        await this.centerMemoService.createMemos(
+          createClientDto.memos,
+          centerUser,
+          centerId,
+          client.id,
+          DefaultMemoEntityType.CLIENT,
+          tx,
+        );
+        // …
+        return client;
+      },
+      // …
+    );</code></pre></div>
+<p><strong>고객별 성공 수와 실패 위치</strong></p><span aria-hidden="true" class="story-alias" id="crm-code-transaction"></span>
+<div class="story-scroll" tabindex="0"><pre><code>try {
+  await this.createClient(centerId, centerUser, createClientDto);
+  successCount += 1;
+} catch (error) {
+  this.logger.error(JSON.stringify(error.message || error));
+  failedRows.push(index);
+}</code></pre></div></details>
+<p>기능 브랜치의 <code>UPLOADED</code>는 요청 처리가 끝났다는 뜻입니다. 개별 성공 여부는 응답으로 확인합니다. <a href="#crm-recovery">응답을 받지 못하면</a> 어디까지 저장됐는지 따로 대조해야 합니다.</p>
+<details class="story-proof" id="crm-unit-evidence"><summary>기존 단위 테스트 69건과 추가 확인 7건</summary>
+<p>기능 브랜치에서 이관 실행 38건, 고객 어댑터 13건, 매핑 제안 처리 5건, 실행 상태·오류·수정 함수 9건, 고객 메모·수신 동의 처리 4건이 통과했습니다.</p>
+<p>이 사례를 정리하면서 순차·동시 호출 2건, 요청 크기 3건, 날짜 형식 1건, 부분 실패 1건을 추가로 재현했습니다. 모두 외부 의존성을 대체한 단위 테스트입니다. 실제 DB의 롤백과 동시 쓰기, 부하 시험은 포함하지 않았습니다.</p></details>
+
 </section>
-<section class="story-step" id="crm-extension" data-short="필드 수정">
+<section class="story-step" data-short="필드 수정" id="crm-extension">
 <span aria-hidden="true" class="story-alias" id="crm-extension-diagram"></span><span aria-hidden="true" class="story-alias" id="crm-domain-extension"></span>
 <h2>오류 행의 지정 필드만 수정</h2>
 <p class="crm-kind"><strong>기능 브랜치 구현 · 공통 오류 처리</strong></p>
@@ -690,10 +726,10 @@ private async executeBatchUpload(
 <div class="story-scroll narrow-evidence crm-grid crm-tree"><table aria-label="저장소 디렉터리별 책임">
 <thead><tr><th scope="col">코드 위치</th><th scope="col">책임</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>runtime/<wbr>contracts</code><br><code>runtime/<wbr>utils</code></th><td>실행 단계, 차단 사유, 오류와 수정 형식을 정의합니다. 오류를 필드별로 나누고 지정한 값만 교체합니다.</td></tr>
+<tr><th scope="row"><code>runtime/<wbr/>contracts</code><br/><code>runtime/<wbr/>utils</code></th><td>실행 단계, 차단 사유, 오류와 수정 형식을 정의합니다. 오류를 필드별로 나누고 지정한 값만 교체합니다.</td></tr>
 <tr><th scope="row"><code>decision-layers</code></th><td>열 해석 결과를 바탕으로 식별·참조·보존에 필요한 판단을 나눕니다.</td></tr>
-<tr><th scope="row"><code>orchestration/<wbr>client</code></th><td>고객 이관의 진행 순서와 승인 조건을 검사하고 검증본을 선택합니다.</td></tr>
-<tr><th scope="row"><code>adapters/<wbr>client</code></th><td>확정된 값을 고객 배치 요청으로 조립하고 검증과 적재를 호출합니다.</td></tr>
+<tr><th scope="row"><code>orchestration/<wbr/>client</code></th><td>고객 이관의 진행 순서와 승인 조건을 검사하고 검증본을 선택합니다.</td></tr>
+<tr><th scope="row"><code>adapters/<wbr/>client</code></th><td>확정된 값을 고객 배치 요청으로 조립하고 검증과 적재를 호출합니다.</td></tr>
 </tbody></table></div>
 <p><strong>공통 함수 검증</strong>　고객의 <code>birth</code>와 가상 일정의 <code>endTime</code> 오류를 <code>flattenValidationErrors</code>로 펼친 뒤 <code>applyRecordFixes</code>로 수정했습니다. 두 경우 모두 원본은 유지됐고 복사본에서 지정한 필드만 바뀌었습니다.</p>
 <div class="story-scroll" tabindex="0"><pre><code>export function applyRecordFixes&lt;TRecord extends object&gt;(
@@ -719,46 +755,46 @@ private async executeBatchUpload(
 </details>
 <p>일정의 시간 범위와 담당자·고객 연결은 별도 검사가 필요합니다. 일정 전용 검증 규칙과 어댑터, 배치 API는 후속 설계입니다.</p>
 <details class="story-proof"><summary>후속 설계 · 일정·상담·수납의 선행 ID와 메모 귀속</summary>
-<div class="story-scroll" tabindex="0"><table class="crm-combinations crm-extension-table" aria-label="후속 배치 API별 의존 데이터와 메모 귀속">
-      <thead><tr><th scope="col">배치 API</th><th scope="col">선행 ID와 종속 테이블</th><th scope="col">메모 귀속</th></tr></thead>
-      <tbody>
-        <tr>
-          <th scope="row">Schedule</th>
-          <td><code>clientId</code>와 담당자·작성자의 <code>UserToCenter</code> ID를 확인합니다. 시간·상태를 검증한 일정에서 <code>scheduleId</code>를 남깁니다.</td>
-          <td><code>CLIENT_SCHEDULE</code><br>대상은 일정 UUID</td>
-        </tr>
-        <tr>
-          <th scope="row">Counsel</th>
-          <td><code>clientId</code>로 상담을 만들고, 원본에 일정 참조가 있으면 <code>ScheduleToCounsel</code>을 함께 씁니다.</td>
-          <td><code>COUNSEL</code><br>대상은 상담 UUID</td>
-        </tr>
-        <tr>
-          <th scope="row">Invoice</th>
-          <td><code>clientId</code>로 수납 내역을 만들고, 연결할 일정은 <code>ScheduleToInvoice</code>에 기록합니다. 결제에 넘길 <code>invoiceId</code>를 남깁니다.</td>
-          <td><code>INVOICE</code><br>대상은 수납 UUID</td>
-        </tr>
-        <tr>
-          <th scope="row">Payment</th>
-          <td><code>invoiceId</code>와 <code>clientId</code>를 함께 확인합니다. 원본 수납·환불액을 대사해 과거 결제 기록으로 적재합니다.</td>
-          <td>결제 메모는 원본 결제 키를 붙여 해당 수납 건의 <code>INVOICE</code> 메모로 남깁니다.</td>
-        </tr>
-      </tbody>
-    </table></div>
+<div class="story-scroll" tabindex="0"><table aria-label="후속 배치 API별 의존 데이터와 메모 귀속" class="crm-combinations crm-extension-table">
+<thead><tr><th scope="col">배치 API</th><th scope="col">선행 ID와 종속 테이블</th><th scope="col">메모 귀속</th></tr></thead>
+<tbody>
+<tr>
+<th scope="row">Schedule</th>
+<td><code>clientId</code>와 담당자·작성자의 <code>UserToCenter</code> ID를 확인합니다. 시간·상태를 검증한 일정에서 <code>scheduleId</code>를 남깁니다.</td>
+<td><code>CLIENT_SCHEDULE</code><br/>대상은 일정 UUID</td>
+</tr>
+<tr>
+<th scope="row">Counsel</th>
+<td><code>clientId</code>로 상담을 만들고, 원본에 일정 참조가 있으면 <code>ScheduleToCounsel</code>을 함께 씁니다.</td>
+<td><code>COUNSEL</code><br/>대상은 상담 UUID</td>
+</tr>
+<tr>
+<th scope="row">Invoice</th>
+<td><code>clientId</code>로 수납 내역을 만들고, 연결할 일정은 <code>ScheduleToInvoice</code>에 기록합니다. 결제에 넘길 <code>invoiceId</code>를 남깁니다.</td>
+<td><code>INVOICE</code><br/>대상은 수납 UUID</td>
+</tr>
+<tr>
+<th scope="row">Payment</th>
+<td><code>invoiceId</code>와 <code>clientId</code>를 함께 확인합니다. 원본 수납·환불액을 대사해 과거 결제 기록으로 적재합니다.</td>
+<td>결제 메모는 원본 결제 키를 붙여 해당 수납 건의 <code>INVOICE</code> 메모로 남깁니다.</td>
+</tr>
+</tbody>
+</table></div>
 </details>
 </section>
-<section class="story-step" id="crm-task-decision" data-short="승인 조건">
+<section class="story-step" data-short="승인 조건" id="crm-task-decision">
 <h2>미결정 열이 있을 때 미리보기 차단</h2>
 <p class="crm-kind"><strong>기능 브랜치 구현 · 단계별 승인 조건</strong></p>
 <p>‘특이사항’의 저장 위치를 정하지 않아도 고객번호는 대조할 수 있습니다. 다만 미리보기까지 그대로 넘기면 원문이 빠질 수 있습니다.</p>
 <p>열마다 처리 방식을 기록하고, 서버는 <code>runId</code>별로 다음 단계에 필요한 결정만 검사합니다.</p>
-<div class="story-scroll narrow-evidence crm-grid"><table aria-label="단계별 실행 조건과 단위 테스트 결과">
+
+<details class="story-proof"><summary>식별 통과와 보존 차단 · 단위 테스트 발췌</summary><div class="story-scroll narrow-evidence crm-grid"><table aria-label="단계별 실행 조건과 단위 테스트 결과">
 <thead><tr><th scope="col">입력 조건</th><th scope="col">서버가 허용한 동작</th></tr></thead>
 <tbody>
 <tr><th scope="row">미분류 열 존재</th><td>식별 조건을 충족하면 참조 연결까지 진행합니다.</td></tr>
 <tr><th scope="row">열 제외·결합 미승인</th><td>보존 단계에서 차단 사유를 반환합니다. 미결정 열이 남으면 승인 후에도 미리보기를 막습니다.</td></tr>
 <tr><th scope="row">보존 처리 재요청</th><td>기존 결과를 반환하고 다음 단계는 미리보기로 유지합니다.</td></tr>
 </tbody></table></div>
-<details class="story-proof"><summary>식별 통과와 보존 차단 · 단위 테스트 발췌</summary>
 <p>열별 결정은 <code>columnDecisionScan</code>에 남깁니다. 재호출 응답에서 방금 처리한 단계(<code>currentTask</code>)와 저장된 다음 단계(<code>persistedCurrentTask</code>)를 구분합니다.</p>
 <div class="story-scroll" tabindex="0"><pre><code>const snapshot = runStore.get&lt;ClientConversionRunSnapshot&gt;(interpret.runId);
 expect(snapshot.taskStatus).toBe(ClientConversionTaskStatus.READY);
@@ -776,18 +812,18 @@ expect(blocked.blockingReasons).toContain(
 );</code></pre></div>
 </details>
 </section>
-<section class="story-step" id="crm-mapping-reuse" data-short="재사용">
+<section class="story-step" data-short="재사용" id="crm-mapping-reuse">
 <h2>매핑 변경 시에만 재계산</h2>
 <p class="crm-kind"><strong>기능 브랜치 구현 · 같은 실행 안의 결과 재사용</strong></p>
 <p>메모 한 칸을 검토할 때마다 전체 열을 다시 해석하면 확정된 매핑에 새 제안이 섞일 수 있습니다. 같은 실행에서는 매핑 지시가 바뀔 때만 다시 계산합니다.</p>
-<div class="story-scroll narrow-evidence crm-grid"><table aria-label="매핑 지시 변경에 따른 실행 결과">
+
+<details class="story-proof"><summary>재계산 횟수와 변경된 필드 · 단위 테스트 발췌</summary><div class="story-scroll narrow-evidence crm-grid"><table aria-label="매핑 지시 변경에 따른 실행 결과">
 <thead><tr><th scope="col">단위 테스트 조건</th><th scope="col">확인한 결과</th></tr></thead>
 <tbody>
 <tr><th scope="row">참조 연결</th><td>매핑 지시가 같으면 LLM 추가 호출 0회</td></tr>
 <tr><th scope="row">원본 보존</th><td>열별 결정·값 분포·보존 계획 계산 함수 모두 추가 호출 0회</td></tr>
 <tr><th scope="row">휴대폰 우선으로 변경</th><td>휴대폰을 대표번호에 연결하고 이전 생년월일 매핑 제거</td></tr>
 </tbody></table></div>
-<details class="story-proof"><summary>재계산 횟수와 변경된 필드 · 단위 테스트 발췌</summary>
 <p>한 실행 안에서의 호출 횟수를 검사했습니다. <a href="#crm-operating-result">반복 이관 약 2~3분</a>은 다음 파일에 승인 매핑을 다시 적용한 운영 사례입니다.</p>
 <div class="story-scroll" tabindex="0"><pre><code>expect(buildColumnDecisionScanSpy).toHaveBeenCalledTimes(
   beforeColumnDecisionScan,
@@ -801,18 +837,18 @@ expect(buildPreservationPlanSpy).toHaveBeenCalledTimes(
 
 // 별도 테스트 — 매핑 변경 후
 expect(suggestClientMappingSpec).toHaveBeenCalledTimes(2);
-expect(phoneDecision?.targetFields).toEqual([&#x27;phoneNumber1&#x27;]);
+expect(phoneDecision?.targetFields).toEqual(['phoneNumber1']);
 expect(birthDecision?.targetFields).toBeUndefined();
 expect(snapshot.normalizationSummary).toBeDefined();
 expect(snapshot.preservationPlan).toBeDefined();</code></pre></div>
 </details>
 </section>
-<section class="story-step" id="crm-batch-reuse" data-short="재검증">
+<section class="story-step" data-short="재검증" id="crm-batch-reuse">
 <span aria-hidden="true" class="story-alias" id="crm-error-types-title"></span>
 <h2>재검증 실패 시 이전본 적재 차단</h2>
 <p class="crm-kind"><strong>기능 브랜치 구현 · 실행 조건</strong></p>
 <p>매핑을 수정한 뒤 재검증에 실패해도 <code>snapshotId</code>로 보관한 이전 검증본은 남습니다. 그대로 올리면 방금 바꾼 매핑이 빠집니다. 그래서 최신 입력이 검증을 통과해야만 적재를 허용했습니다.</p>
-<div id="system-map" class="validation-example"><div class="story-scroll narrow-evidence crm-grid snapshot-flow"><table aria-label="수정 전후 검증 스냅샷과 업로드 허용 조건">
+<div class="validation-example" id="system-map"><div class="story-scroll narrow-evidence crm-grid snapshot-flow"><table aria-label="수정 전후 검증 스냅샷과 업로드 허용 조건">
 <thead><tr><th scope="col">검증 순서</th><th scope="col">보관한 검증본</th><th scope="col">업로드</th></tr></thead>
 <tbody>
 <tr><th scope="row">첫 검증 통과</th><td>검증본 A</td><td>A로 진행 가능</td></tr>
@@ -822,11 +858,10 @@ expect(snapshot.preservationPlan).toBeDefined();</code></pre></div>
 <p>기능 브랜치 단위 테스트에서 재검증에 실패한 뒤 <strong>검증본 A로 적재를 호출한 횟수는 0회</strong>였습니다.</p>
 <p>검증 뒤 센터의 담당자나 메모 유형이 바뀔 수 있습니다. 배치 API는 저장 직전에 엑셀을 다시 변환하는 대신 검증본 B를 현재 센터 정보와 대조합니다.</p>
 <details class="story-proof"><summary>재검증 실패 테스트와 저장 직전 검사 코드</summary>
-
 <p><a href="#crm-first-review">첫 이관 예시</a>에서 한 행을 고쳐 다시 검증하는 경로입니다.</p>
 <figure class="data-path">
 <figcaption>생년월일 오류 1건 수정 · 가상 예시</figcaption>
-<ol><li><strong>Validate</strong><span>1992-12-0X<br>해당 행과 필드 반환</span></li><li><strong>수정·재검증</strong><span>원본과 대조해<br>1992-12-04로 수정</span></li><li><strong>Upload</strong><span>검증을 통과한<br>입력으로 고객 저장</span></li></ol>
+<ol><li><strong>Validate</strong><span>1992-12-0X<br/>해당 행과 필드 반환</span></li><li><strong>수정·재검증</strong><span>원본과 대조해<br/>1992-12-04로 수정</span></li><li><strong>Upload</strong><span>검증을 통과한<br/>입력으로 고객 저장</span></li></ol>
 </figure>
 <div class="story-scroll" tabindex="0"><pre><code>assertExecutionContract(executeResult, {
   uploaded: false,
@@ -881,60 +916,11 @@ const uploadResult = await this.clientBatchUploadAdapter.uploadPayload(
   executableSnapshot.payload,
 );</code></pre></div>
 </details>
-</section>
-<section class="story-step" id="crm-batch-engine" data-short="실패 격리">
-<span aria-hidden="true" class="story-alias" id="batch"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-evidence"></span><span aria-hidden="true" class="story-alias" id="crm-engineering-story"></span><span aria-hidden="true" class="story-alias" id="crm-architecture"></span><span aria-hidden="true" class="story-alias" id="crm-architecture-tab"></span>
-<h2>고객별 커밋으로 실패 행 격리</h2>
-<p class="crm-kind"><strong>운영 적용 · 고객별 트랜잭션</strong></p>
-<p>A·B·C 중 B의 생성 호출만 실패시킨 모의 테스트에서 C까지 저장을 시도했습니다. 응답은 <strong><code>successCount = 2</code>, <code>failedRows = [1]</code></strong>이었습니다. 두 번째 고객만 다시 처리하면 됩니다.</p>
-<p>저장 호출은 고객 수만큼 필요합니다. 대신 고객 한 명과 그 UUID에 연결되는 전화번호·담당자·태그·메모를 한 트랜잭션으로 묶었습니다. 메모 저장에 실패하면 그 고객과 종속 기록이 함께 롤백됩니다.</p>
-<p>새 전화 유형·유입 경로·고객 유형·등급은 고객 생성 전에 만들기 때문에 롤백 후에도 남을 수 있습니다.</p>
-<details id="crm-batch-code" class="story-proof"><summary>고객별 트랜잭션과 실패 위치 기록 · 코드</summary>
-<div class="story-scroll" tabindex="0"><pre><code>    return this.prismaService.$transaction(
-      async (tx) =&gt; {
-        const client = await tx.client.create({
-          // …
-        });
-        // …
-        await tx.center.update({
-          where: {
-            id: centerId,
-          },
-          data: {
-            currentCode: createClientDto.code,
-          },
-        });
-        // …
-        await this.centerMemoService.createMemos(
-          createClientDto.memos,
-          centerUser,
-          centerId,
-          client.id,
-          DefaultMemoEntityType.CLIENT,
-          tx,
-        );
-        // …
-        return client;
-      },
-      // …
-    );</code></pre></div>
-<p><strong>고객별 성공 수와 실패 위치</strong></p><span aria-hidden="true" class="story-alias" id="crm-code-transaction"></span>
-<div class="story-scroll" tabindex="0"><pre><code>try {
-  await this.createClient(centerId, centerUser, createClientDto);
-  successCount += 1;
-} catch (error) {
-  this.logger.error(JSON.stringify(error.message || error));
-  failedRows.push(index);
-}</code></pre></div></details>
-<p>기능 브랜치의 <code>UPLOADED</code>는 요청 처리가 끝났다는 뜻입니다. 개별 성공 여부는 응답으로 확인합니다. <a href="#crm-recovery">응답을 받지 못하면</a> 어디까지 저장됐는지 따로 대조해야 합니다.</p>
-<details class="story-proof" id="crm-unit-evidence"><summary>기존 단위 테스트 69건과 추가 확인 7건</summary>
-<p>기능 브랜치에서 이관 실행 38건, 고객 어댑터 13건, 매핑 제안 처리 5건, 실행 상태·오류·수정 함수 9건, 고객 메모·수신 동의 처리 4건이 통과했습니다.</p>
-<p>이 사례를 정리하면서 순차·동시 호출 2건, 요청 크기 3건, 날짜 형식 1건, 부분 실패 1건을 추가로 재현했습니다. 모두 외부 의존성을 대체한 단위 테스트입니다. 실제 DB의 롤백과 동시 쓰기, 부하 시험은 포함하지 않았습니다.</p></details>
-<a class="case-continue" href="#resilience">다음 · 장애 복구와 확장 설계 →</a>
-</section>
+<a class="case-continue" href="#resilience">다음 · 장애 복구와 확장 설계 →</a></section>
+
 </div>
-<div class="case-panel case-prose story-flow" id="resilience" aria-labelledby="tab-resilience">
-<section class="story-step" id="crm-concurrency" data-short="동시 요청">
+<div aria-labelledby="tab-resilience" class="case-panel case-prose story-flow" id="resilience">
+<section class="story-step" data-short="동시 요청" id="crm-concurrency">
 <h2>동시 업로드 시 모의 저장 함수 2회 호출</h2>
 <p class="crm-scope-note"><strong>후속 설계 · 운영 적용 전</strong>코드 검토와 단위 테스트로 확인한 한계입니다. 실제 DB와 워커를 연결한 장애·부하 시험은 아직 진행하지 않았습니다.</p>
 <p>기능 브랜치에서는 저장이 끝나야 <code>UPLOADED</code>를 기록합니다. 이 기록이 생기기 전에 두 요청이 모두 완료 검사를 통과할 수 있어, 같은 <code>runId</code>로 호출 순서만 바꿔 비교했습니다.</p>
@@ -962,7 +948,7 @@ uploadedAt,
 terminalStatus: ClientConversionTerminalStatus.UPLOADED,</code></pre></div>
 <p><strong>동일 실행의 순차·동시 요청</strong></p>
 <div class="story-scroll" tabindex="0"><pre><code>it.each([false, true])(
-  &#x27;concurrent=%s&#x27;,
+  'concurrent=%s',
   async (concurrent) =&gt; {
     const validatePayload = jest
       .fn()
@@ -1004,7 +990,7 @@ terminalStatus: ClientConversionTerminalStatus.UPLOADED,</code></pre></div>
 <div><dt>검증 기준</dt><dd>동시에 출발한 두 워커 중 하나만 실행권을 얻어야 합니다. 재할당 뒤 늦게 도착한 쓰기까지 차단해 고객과 메모가 한 번씩만 남아야 합니다.</dd></div>
 </dl>
 </section>
-<section class="story-step" id="crm-recovery" data-short="중단·재개">
+<section class="story-step" data-short="중단·재개" id="crm-recovery">
 <h2>커밋 직후 응답 유실</h2>
 <p>고객 A·B·C를 <a href="#crm-batch-engine">한 명씩 커밋</a>하다 B를 저장한 직후 워커가 멈췄다고 가정합니다. 응답이 없으면 호출자는 B부터 다시 쓸지, C부터 쓸지 알 수 없습니다.</p>
 <p><code>failedRows</code>는 고객 생성 중 잡힌 오류만 담습니다. 기준값을 만들다 중단되면 응답 자체가 없을 수 있어 현재는 원본과 대상 센터의 고객·메모를 직접 대조해야 합니다.</p>
@@ -1018,8 +1004,7 @@ terminalStatus: ClientConversionTerminalStatus.UPLOADED,</code></pre></div>
 <div><dt>후속 설계</dt><dd>센터·작업·도메인·원본 키 조합에 유일성 제약을 둡니다. 고객·종속 기록, 원본 키와 대상 UUID의 대응, 완료 기록을 함께 커밋합니다. 재시도 때 같은 키를 쓰고 검증본 버전을 대조합니다.</dd></div>
 <div><dt>검증 기준</dt><dd>B의 커밋 전후에 워커를 각각 중단해 표의 대상만 재처리합니다. 원본 키와 고객별 메모 수가 한 번 실행한 결과와 같아야 합니다.</dd></div>
 </dl>
-
-<div id="crm-restart" class="crm-subcase">
+<div class="crm-subcase" id="crm-restart">
 <h3>새 저장소에서 기존 실행 조회 시 404</h3>
 <p>기능 브랜치는 실행 단계와 검증본을 프로세스 내부의 <code>Map</code>에 둡니다. 새 저장소 인스턴스에서 기존 <code>runId</code>를 조회하자 404가 반환됐습니다. 저장된 고객을 찾아도 승인한 입력은 복원할 수 없습니다.</p>
 <details class="story-proof"><summary>실행 저장소 코드와 청크별 재개 조건</summary>
@@ -1029,7 +1014,7 @@ terminalStatus: ClientConversionTerminalStatus.UPLOADED,</code></pre></div>
   get&lt;T extends ConversionRunIdentifiable&gt;(runId: string): T {
     const snapshot = this.runs.get(runId);
     if (!snapshot) {
-      throw new NotFoundException(&#x27;conversion run을 찾을 수 없습니다.&#x27;);
+      throw new NotFoundException('conversion run을 찾을 수 없습니다.');
     }
 
     return snapshot as T;
@@ -1042,7 +1027,7 @@ terminalStatus: ClientConversionTerminalStatus.UPLOADED,</code></pre></div>
 </details>
 </div>
 </section>
-<section class="story-step" id="crm-cardinality" data-short="관계 검증">
+<section class="story-step" data-short="관계 검증" id="crm-cardinality">
 <h2>건수 대조를 통과한 예약 누락</h2>
 <p><a href="#crm-appendix">고객 수는 그대로인데 메모가 빠졌던 사례</a>를 일정 이관에 대입했습니다. 고객 A의 예약 두 건을 옮기는 가상 예시입니다.</p>
 <div class="story-scroll narrow-evidence crm-grid snapshot-flow"><table aria-label="고객 A의 일정 두 건 대조 · 가상 예시">
@@ -1058,7 +1043,7 @@ terminalStatus: ClientConversionTerminalStatus.UPLOADED,</code></pre></div>
 <div><dt>검증 기준</dt><dd>예약 중복과 다른 고객으로의 연결, 합계가 같은 결제·환불 누락을 각각 넣습니다. 문제가 생긴 고객과 키를 특정하고 해당 범위의 완료 처리를 막아야 합니다.</dd></div>
 </dl>
 </section>
-<section class="story-step" id="crm-batch-limits" data-short="배치 한도">
+<section class="story-step" data-short="배치 한도" id="crm-batch-limits">
 <h2>1,001건 검증 통과 후 업로드 거부</h2>
 <p>모의 저장 함수로 검증과 적재를 비교했습니다. 고객 1,000건 제한은 <code>isUpload</code>가 참일 때만 적용됐습니다.</p>
 <div class="story-scroll narrow-evidence crm-grid snapshot-flow"><table aria-label="고객 배치 엔진 직접 호출 · 단위 테스트">
@@ -1070,14 +1055,13 @@ terminalStatus: ClientConversionTerminalStatus.UPLOADED,</code></pre></div>
 </tbody></table></div>
 <details class="story-proof"><summary>업로드 한도 검사와 분할 후 원본 행 추적</summary>
 <div class="story-scroll" tabindex="0"><pre><code>if (isUpload &amp;&amp; records.length &gt; 1000) {
-  throw new BadRequestException(&#x27;고객은 한번에 1천명까지 등록 가능합니다.&#x27;);
+  throw new BadRequestException('고객은 한번에 1천명까지 등록 가능합니다.');
 }</code></pre></div>
 <p>요청 한도를 확인한 테스트입니다. <a href="#crm-operating-result">전체 이관 약 2~3분</a>의 처리 건수를 뜻하지 않습니다.</p>
 <p>고객별 입력을 조립한 뒤 검증 전에 청크와 원본 행의 대응을 고정합니다. 수정으로 고객 묶음이 바뀌면 검증본과 분할 계획을 함께 갱신합니다.</p>
 <p>1,001건을 1,000건과 1건으로 나눴을 때 두 번째 청크의 위치 0은 원본의 마지막 고객이어야 합니다. 이 행을 고친 뒤 첫 청크를 다시 저장하지 않아야 합니다.</p>
 </details>
-
-<div id="crm-contention" class="crm-subcase">
+<div class="crm-subcase" id="crm-contention">
 <span aria-hidden="true" class="story-alias" id="crm-scale-architecture"></span><span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="crm-scale-design"></span>
 <h3>센터별 고객 코드 갱신 경합 가능성</h3>
 <p>고객 생성마다 <code>centerId</code>로 같은 행을 찾아 <code>currentCode</code>를 갱신합니다. 청크를 나눠도 같은 센터의 쓰기가 이 행에서 대기할 수 있습니다. 잠금 대기 시간은 아직 측정하지 않았습니다.</p>
@@ -1094,39 +1078,39 @@ terminalStatus: ClientConversionTerminalStatus.UPLOADED,</code></pre></div>
 <p>우선 센터별로 작업을 나누고 같은 센터에서는 변환과 검증만 병렬로 처리하는 안입니다. 동일한 건수를 한 센터와 여러 센터에 각각 적재하며 워커 수에 따른 처리량·잠금 대기·커밋 지연·재시작 시간을 비교할 계획입니다.</p>
 <details class="story-proof"><summary>규모별 적재 목표 · 부하 시험 전</summary>
 <p id="crm-scale-slo-scope">아래 시간은 적재 단계의 설계 목표로, 아직 부하 시험으로 검증하지 않았습니다. 첫 탭의 약 2~3분은 담당자가 반복 이관을 마칠 때까지의 시간입니다.</p>
-<div class="story-scroll" tabindex="0"><table class="crm-combinations crm-scale-table" id="crm-scale-slo" aria-describedby="crm-scale-slo-scope">
-    <caption>규모별 목표 처리량과 시험 조건</caption>
-    <thead><tr><th scope="col">대상 행과 완료 시간</th><th scope="col">목표를 맞추기 위한 처리 구조</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row"><span>50만 행</span><strong>120초 이내</strong><small>약 4,200행/초</small></th>
-<td><strong>동기 요청 시간 초과</strong><br>API는 작업 ID를 반환하고 워커가 파일을 나눠 일괄 저장합니다. 청크마다 데이터와 완료 기록을 함께 커밋합니다. 청크 크기를 바꾸며 처리 시간과 실패 시 재처리 건수를 측정합니다.</td>
+<div class="story-scroll" tabindex="0"><table aria-describedby="crm-scale-slo-scope" class="crm-combinations crm-scale-table" id="crm-scale-slo">
+<caption>규모별 목표 처리량과 시험 조건</caption>
+<thead><tr><th scope="col">대상 행과 완료 시간</th><th scope="col">목표를 맞추기 위한 처리 구조</th></tr></thead>
+<tbody>
+<tr>
+<th scope="row"><span>50만 행</span><strong>120초 이내</strong><small>약 4,200행/초</small></th>
+<td><strong>동기 요청 시간 초과</strong><br/>API는 작업 ID를 반환하고 워커가 파일을 나눠 일괄 저장합니다. 청크마다 데이터와 완료 기록을 함께 커밋합니다. 청크 크기를 바꾸며 처리 시간과 실패 시 재처리 건수를 측정합니다.</td>
 </tr>
-      <tr>
-        <th scope="row"><span>500만 행</span><strong>600초 이내</strong><small>약 8,300행/초</small></th>
-<td><strong>병렬 쓰기의 잠금 경합</strong><br>센터·도메인·키 범위로 작업을 나눕니다. 부모 UUID가 확정되고 쓰기 범위가 겹치지 않는 작업만 병렬로 실행합니다. 워커를 늘리며 잠금 대기와 처리량을 비교합니다.</td>
+<tr>
+<th scope="row"><span>500만 행</span><strong>600초 이내</strong><small>약 8,300행/초</small></th>
+<td><strong>병렬 쓰기의 잠금 경합</strong><br/>센터·도메인·키 범위로 작업을 나눕니다. 부모 UUID가 확정되고 쓰기 범위가 겹치지 않는 작업만 병렬로 실행합니다. 워커를 늘리며 잠금 대기와 처리량을 비교합니다.</td>
 </tr>
-      <tr>
-        <th scope="row"><span>5,000만 행</span><strong>3,600초 이내</strong><small>약 13,900행/초</small></th>
-<td><strong>메모리와 개별 참조 조회 비용</strong><br>분할 파일을 중간 테이블에 적재하고 SQL 조인으로 부모 ID를 찾습니다. 키 범위별로 짧게 커밋하며 복제 지연과 누락·중복, 수납 합계를 확인합니다.</td>
+<tr>
+<th scope="row"><span>5,000만 행</span><strong>3,600초 이내</strong><small>약 13,900행/초</small></th>
+<td><strong>메모리와 개별 참조 조회 비용</strong><br/>분할 파일을 중간 테이블에 적재하고 SQL 조인으로 부모 ID를 찾습니다. 키 범위별로 짧게 커밋하며 복제 지연과 누락·중복, 수납 합계를 확인합니다.</td>
 </tr>
-    </tbody>
-  </table></div>
+</tbody>
+</table></div>
 </details>
 </div>
 <p><strong>병렬도를 높이는 조건은 순차 실행과 같은 결과입니다.</strong> 동시 요청과 재시작을 거쳐도 고객별 원본 키, 종속 기록과 센터 코드가 모두 일치해야 합니다.</p>
 </section>
 </div>
 <a class="next-case" href="/jeonneungit/case-observability/"><div><span>다음 프로젝트</span><strong>재시작 이틀 뒤 재발한 Grafana 502</strong></div><b>→</b></a></article>
-    </div>
-  </main>
-  <footer><span>02 · CRM 고객 이관</span></footer>
-  <a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a>
-  <script src="/jeonneungit/case-tabs.js?v=4"></script>
-  <script src="/jeonneungit/app.js?v=20261203-3"></script>
-  <script src="/jeonneungit/case-prose.js?v=2"></script>
-  <script src="/jeonneungit/case-crm/review.js?v=4"></script>
-  <script src="/jeonneungit/case-crm/repeat-review.js?v=4"></script>
-  <script src="/jeonneungit/case-crm/judgment.js?v=2"></script>
+</div>
+</main>
+<footer><span>02 · CRM 고객 이관</span></footer>
+<a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a>
+<script src="/jeonneungit/case-tabs.js?v=11"></script>
+<script src="/jeonneungit/app.js?v=20261203-3"></script>
+<script src="/jeonneungit/case-prose.js?v=2"></script>
+<script src="/jeonneungit/case-crm/review.js?v=4"></script>
+<script src="/jeonneungit/case-crm/repeat-review.js?v=4"></script>
+<script src="/jeonneungit/case-crm/judgment.js?v=2"></script>
 </body>
 </html>

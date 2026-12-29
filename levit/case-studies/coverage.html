@@ -1,34 +1,31 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta content="같은 운동화가 검색돼도 고객이 찾는 사이즈가 없으면 구매할 수 없습니다. 모델명만으로 집계하면 이 상품도 보유 목록에 들어갑니다." name="description"/>
-  <title>구매 옵션별 상품 보유율 | 서형석</title>
-  <link rel="stylesheet" href="/levit/styles.css?v=levit-112">
-  <link rel="stylesheet" href="/levit/editorial.css?v=levit-112">
-  <link rel="stylesheet" href="/levit/case-prose.css?v=levit-112">
-<link href="/levit/case-layout.css?v=1" rel="stylesheet">
-
-<link href="/reading.css?v=2" rel="stylesheet">
-</link></head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="같은 운동화가 검색돼도 고객이 찾는 사이즈가 없으면 구매할 수 없습니다. 모델명만으로 집계하면 이 상품도 보유 목록에 들어갑니다." name="description">
+<title>구매 옵션별 상품 보유율 | 서형석</title>
+<link href="/levit/styles.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/editorial.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-prose.css?v=levit-112" rel="stylesheet"/>
+<link href="/levit/case-layout.css?v=1" rel="stylesheet"/>
+<link href="/reading.css?v=2" rel="stylesheet"/>
+<link href="/portfolio.css?v=11" rel="stylesheet"/></head>
 <body class="selected-case impact-case case-reading case-reading-light case-layout-levit">
-  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
-  <header class="site-header">
-    <a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>서형석 · 레브잇 포트폴리오</span></a>
-    <nav class="global-nav"><a href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a aria-current="page" href="/levit/case-studies/coverage.html">Project 03 · 상품 보유율</a></nav>
-  </header>
-
-  <main class="article-shell">
-
-
-    <article class="article">
+<div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
+<header class="site-header">
+<a class="brand" href="/levit/"><span class="brand-mark">ML</span><span>서형석 · 레브잇 포트폴리오</span></a>
+<nav class="global-nav"><a href="/levit/project-2/">Project 01 · 상품 수집</a><a href="/levit/project-1/">Project 02 · 가격 검증</a><a aria-current="page" href="/levit/case-studies/coverage.html">Project 03 · 상품 보유율</a></nav>
+</header>
+<main class="article-shell">
+<article class="article">
 <header class="article-header case-article-header">
-        <div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#projects">Project 03</a></div>
-        <div class="case-header-meta"><span class="case-keyword">Measurement System</span><span>Production</span><span>Commerce Discovery</span><time datetime="2026-08">2026.08</time></div>
-        <h1>구매 옵션별 상품 보유율</h1>
-        <p class="dek">같은 운동화가 검색돼도 고객이 찾는 사이즈가 없으면 구매할 수 없습니다. 모델명만으로 집계하면 이 상품도 보유 목록에 들어갑니다.</p>
-        <p class="case-summary"><a href="#result"><strong>구매 옵션과 미보유 사유의 일일 집계</strong></a><span>쿠팡·네이버 검색 결과와 쇼포트의 회차별 대조</span></p>
+<div class="breadcrumbs"><a href="/levit/">Portfolio</a><span>/</span><a href="/levit/#projects">Project 03</a></div>
+<div class="case-header-meta"><span class="case-keyword">Measurement System</span><span>Production</span><span>Commerce Discovery</span><time datetime="2026-08">2026.08</time></div>
+<h1>구매 옵션별 상품 보유율</h1>
+<p class="dek">같은 운동화도 270mm가 없으면 그 사이즈를 찾는 고객은 살 수 없습니다. 운영팀이 모델을 새로 수집할지, 기존 모델의 옵션을 보완할지 판단할 수 있게 미보유 사유를 구분했습니다.</p>
+<p class="case-summary"><a href="#result"><strong>구매 옵션과 미보유 사유의 일일 집계</strong></a><span>쿠팡·네이버 검색 결과와 쇼포트의 회차별 대조</span></p>
 </header>
 <nav aria-label="본문 목차" class="reading-index" id="reading-index">
 <a href="#option-match">같은 모델에 빠진 사이즈</a>
@@ -49,8 +46,8 @@
 <section class="story-step" id="stratified"><h2>검색어 출처와 순위 구간별 층화</h2>
 <p>카테고리별로 검색어를 출처에 따라 구분하고, 문서 수(<code>docCount</code>) 순위에 따라 상위·중위·하위 세 구간을 3:4:3으로 나눴습니다. 각 구간의 할당량만큼 검색어를 뽑고, 전체 후보 수와 추출 확률을 함께 남겼습니다.</p>
 <figure class="section-visual">
-          <img alt="검색어를 수요 규모와 출처별로 나눠 뽑고, 원본 상품·구매 옵션·판매처 매핑을 대조해 보유를 판정했습니다." decoding="async" height="159" src="/levit/assets/editorial/coverage-sampling.svg" width="340"/>
-        </figure>
+<img alt="검색어를 수요 규모와 출처별로 나눠 뽑고, 원본 상품·구매 옵션·판매처 매핑을 대조해 보유를 판정했습니다." decoding="async" height="159" src="/levit/assets/editorial/coverage-sampling.svg" width="340"/>
+</figure>
 <details class="story-proof" open=""><summary>카테고리별 검색어 추출 코드</summary>
 <div class="story-scroll" tabindex="0"><pre><code>const draw = shuffled(
   eligible.sort((a, b) =&gt; a.query.localeCompare(b.query)),
@@ -70,12 +67,12 @@ return {
 <section class="story-step" id="identity"><span aria-hidden="true" class="story-alias" id="lineage"></span><h2>상품과 구매 옵션을 나눈 보유 판정</h2>
 <p>270mm를 찾는 검색 결과를 내부 상품과 연결한 뒤, 해당 사이즈의 SKU까지 있는지 한 번 더 확인합니다. 모델만 있고 270mm가 없으면 해당 옵션은 미보유입니다. 원천 상품과 내부 상품의 식별자를 연결하지 못하면 미확정으로 남깁니다.</p>
 <figure class="ownership-example">
-          <figcaption><strong>한 상품의 보유 판정 예시</strong><span>설명용 예시 · 세 좌표가 모두 이어져야 보유로 계산</span></figcaption>
-          <div class="ownership-row head"><span>상품</span><span>옵션</span><span>원천 item</span><span>catalog SKU</span><span>platform mapping</span><b>판정</b></div>
-          <div class="ownership-row"><span>A</span><span>260</span><span>일치</span><span>일치</span><span>일치</span><b class="owned">보유</b></div>
-          <div class="ownership-row"><span>A</span><span>270</span><span>일치</span><span>불일치</span><span>일치</span><b>미보유</b></div>
-          <div class="ownership-row"><span>A</span><span>260</span><span>일치</span><span>일치</span><span>없음</span><b>미확정</b></div>
-        </figure>
+<figcaption><strong>한 상품의 보유 판정 예시</strong><span>설명용 예시 · 세 좌표가 모두 이어져야 보유로 계산</span></figcaption>
+<div class="ownership-row head"><span>상품</span><span>옵션</span><span>원천 item</span><span>catalog SKU</span><span>platform mapping</span><b>판정</b></div>
+<div class="ownership-row"><span>A</span><span>260</span><span>일치</span><span>일치</span><span>일치</span><b class="owned">보유</b></div>
+<div class="ownership-row"><span>A</span><span>270</span><span>일치</span><span>불일치</span><span>일치</span><b>미보유</b></div>
+<div class="ownership-row"><span>A</span><span>260</span><span>일치</span><span>일치</span><span>없음</span><b>미확정</b></div>
+</figure>
 <p>여러 카테고리에서 같은 후보를 뽑을 수 있습니다. 전체 보유율을 계산할 때는 후보 식별자로 중복을 제거합니다.</p>
 <details class="story-proof" open=""><summary>플랫폼별 후보 식별자 선택</summary>
 <div class="story-scroll" tabindex="0"><pre><code>const candidateId = platform === 'smartstore'
@@ -91,19 +88,18 @@ return {
 <p>지난주에 확보한 270mm 옵션 수를 이번 주 검색 결과 수로 나누면 상품이 그대로여도 보유율은 달라집니다. 판정 결과와 그때의 분모를 한 회차로 저장했습니다.</p>
 <p>요청한 회차가 없으면 API가 404를 반환하는지 테스트했습니다. 운영팀은 해당 회차의 결과에서 모델이 빠졌는지, 구매 옵션이 부족했는지 확인할 수 있습니다.</p>
 </section>
-<section class="story-start" id="crawl-impact"><h2>검색어 확장으로 쿠팡 원본 상품 레코드 약 24배</h2>
+<section class="story-start" id="crawl-impact"><h2>검색어 확장 후 팀의 원본 레코드 약 24배</h2>
 <span class="story-alias" id="keyword-discovery"></span><p>같은 검색어를 반복하면 새로 찾는 상품이 줄었습니다. 저는 검색 결과에서 얻은 자동완성과 연관검색어를 다음 조회에 쓰는 방식을 설계했습니다. 동료가 수집기에 적용한 뒤 팀이 확보한 원본 상품 레코드는 약 660만 건에서 1억 5,800만 건으로 늘었습니다.</p>
 <span class="story-alias" id="keyword-expansion"></span><span class="story-alias" id="keyword-volume"></span>
 <figure class="section-visual">
-    <img alt="키워드 확장 전략 적용 후 쿠팡 원본 상품 레코드가 약 660만 건에서 약 1억 5,800만 건으로 늘었습니다." decoding="async" height="153" src="/levit/assets/editorial/coverage-growth.svg" width="340"/>
-  </figure>
-<p>구매 가능한 옵션이 얼마나 늘었는지는 앞서 정한 검색 수요 표본에서 SKU를 대조해야 알 수 있습니다.</p>
+<img alt="키워드 확장 전략 적용 후 쿠팡 원본 상품 레코드가 약 660만 건에서 약 1억 5,800만 건으로 늘었습니다." decoding="async" height="153" src="/levit/assets/editorial/coverage-growth.svg" width="340"/>
+</figure>
+<p>원본 레코드에는 같은 상품이 여러 번 등장할 수 있습니다. 확장 효과를 판단할 때는 같은 수요 표본에서 고객이 살 수 있는 SKU가 늘었는지 다시 대조해야 합니다.</p>
 </section></div>
-<nav class="case-next-nav" aria-label="다음 사례"><a href="/levit/case-studies/stale-remap.html"><span>Next · Catalog Matching · LLM Offline Evaluation</span><strong>판매 종료 상품의 동일 옵션 검증</strong></a></nav></article>
-  </main>
-
-  <footer><span>Selected Case · Measurement System</span><span><a href="/levit/#projects">포트폴리오 홈</a></span></footer>
-  <script src="/levit/app.js?v=levit-112"></script>
-  <script src="/levit/case-prose.js?v=levit-112"></script>
+<nav aria-label="다음 사례" class="case-next-nav"><a href="/levit/case-studies/stale-remap.html"><span>Next · Catalog Matching · LLM Offline Evaluation</span><strong>판매 종료 상품의 동일 옵션 검증</strong></a></nav></article>
+</main>
+<footer><span>Selected Case · Measurement System</span><span><a href="/levit/#projects">포트폴리오 홈</a></span></footer>
+<script src="/levit/app.js?v=levit-112"></script>
+<script src="/levit/case-prose.js?v=levit-112"></script>
 <a aria-label="본문 목차로 돌아가기" class="reading-top" href="#reading-index">↑ 목차</a></body>
 </html>

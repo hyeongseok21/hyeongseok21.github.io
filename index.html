@@ -1,24 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>Hyungseok Seo</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서형석 | 백엔드 엔지니어 포트폴리오</title>
+<meta name="description" content="서형석의 백엔드 포트폴리오. 쇼포트에서 구축한 상품 수집과 가격 검증 시스템, 오늘상담에서 운영한 알림과 데이터 이관 사례입니다.">
+<link rel="stylesheet" href="/home.css">
 </head>
 <body>
-  <h1>HyeongSeok Seo</h1>
-  <p>Backend Engineer interested in ML Infrastructure, Recommender Systems, and LLM Serving.</p>
-
-  <h2>Portfolios</h2>
-  <ul>
-    <li><a href="/levit/">Levit ML &amp; Data Systems Portfolio</a></li>
-    <li><a href="/jeonneungit/">Jeonneung IT Backend Systems Portfolio</a></li>
-  </ul>
-
-  <h2>Posts</h2>
-  <ul>
-    <li>ICML 2026 Notes: ML Systems from a Backend Engineer's View</li>
-    <li>KV Cache and LLM Serving Architecture</li>
-    <li>Recommender Systems under Sparse Marketplace Regimes</li>
-  </ul>
-</body>
-</html>
+<header><div class="frame mast">
+<a href="/" class="brand" aria-label="서형석 홈"><span>SH</span>서형석</a>
+<nav aria-label="포트폴리오"><a href="/levit/">레브잇</a><a href="/jeonneungit/">전능아이티</a><a href="#research">연구</a><a href="https://github.com/hyeongseok21">GitHub ↗</a></nav>
+</div></header>
+<main class="frame">
+<section class="lead">
+<div class="bio"><div class="tag">Backend Engineer</div>
+<h1>서형석</h1>
+<p>상담센터 CRM ‘오늘상담’에서 고객 데이터 이관과 실시간 알림을 맡았습니다. 쇼포트에서는 패션 상품을 수집하고 고객이 본 최저가를 검증하는 시스템을 구축했습니다.</p>
+<div class="links"><a href="/levit/">레브잇 사례 →</a><a href="/jeonneungit/">전능아이티 사례 →</a></div></div>
+<a class="feature" href="/jeonneungit/case-crm/">
+<div class="topline"><span>전능아이티　/　오늘상담</span><b aria-hidden="true">↗</b></div>
+<h2>CRM 고객 이관 시간 단축</h2>
+<div class="duration"><div><span>기존 수작업</span><strong>3시간 이상</strong></div><b aria-label="변경 후">→</b><div><span>승인 매핑 재사용</span><strong>약 2~3분</strong></div></div>
+<p class="meaning">연락처 하나가 빠져도 엑셀 수정부터 다시 시작해야 했습니다. 같은 양식에서는 이미 승인한 열 연결을 불러오고, 저장 전에 오류가 난 행만 고칠 수 있게 했습니다.</p>
+<small>비숙련자 기준 · 동일 CRM과 양식으로 데모 센터 생성부터 고객 업로드까지<br>최초 매핑과 일정·상담·수납 이관 제외</small>
+</a>
+</section>
+<section class="cases" aria-labelledby="work"><h2 id="work">수집 범위 확대와 운영 비용 절감</h2>
+<a class="entry" href="/levit/project-2/"><span class="firm">레브잇<time>2026.10</time></span><div><h3>상품 목록과 상세 조회의 독립 확장</h3><p>상세 작업 수천 건이 다음 판매처의 목록 수집을 늦추지 않도록 Kafka 토픽과 워커를 분리했습니다.</p></div><div class="metric"><strong>약 78 → 212건/초</strong><small>카페24 Kafka 커밋 · 동일한 파드 10개<br>워커·파서 등 복합 변경 직후 560초</small></div><span class="go">↗</span></a>
+<a class="entry" href="/levit/project-1/?stage=contract#delivery-only"><span class="firm">레브잇<time>2026.09</time></span><div><h3>배송비가 빠진 상품의 최저가 판정</h3><p>할인 적용 가격이 현재 최저 총액보다 비싸면 배송비가 0원이어도 순위가 바뀌지 않습니다. 동률이나 역전이 가능한 경우만 배송비를 확인했습니다.</p></div><div class="metric"><strong>130 → 425건</strong><small>별도 표본 1,000건 중 최저가 확정<br>배송비 하한 판정 적용 전후</small></div><span class="go">↗</span></a>
+<a class="entry green" href="/jeonneungit/case-alerts/"><span class="firm">전능아이티<time>2026.03–06</time></span><div><h3>MySQL 이력과 화면 갱신 신호의 분리</h3><p>알림은 재접속 후 다시 읽을 수 있어 Redis로 화면 갱신 신호만 전달했습니다. 전용 브로커를 제거하고 파드를 재배치했습니다.</p></div><div class="metric"><strong>12대 → 9대</strong><small>상용 EKS 워커 수<br>월 EKS 비용 16.9~20.3% 절감 추정</small></div><span class="go">↗</span></a>
+<a class="entry green" href="/jeonneungit/case-agreement/"><span class="firm">전능아이티<time>2026.06</time></span><div><h3>서명본 저장 전 다음 동의서 접수</h3><p>상담사가 다음 문서를 작성할 때는 서명 이미지가 필요하지 않아, 저장 작업을 요청한 뒤 동의 내용을 기록하고 응답했습니다.</p></div><div class="metric"><strong>약 2.5초 → 0.6초</strong><small>상담사 화면 첫 API 응답 관측값<br>변경 후 이미지 저장 시간 제외</small></div><span class="go">↗</span></a>
+</section>
+<section id="research"><h2>실험 재개와 중복 제출 방지</h2>
+<a class="entry" href="/levit/case-studies/agentic-browser-runtime.html"><span class="firm">프로토타입<time>2026.11</time></span><div><h3>브라우저 실행기의 복구 한계</h3><p>중단 전 관측을 복원해 다음 판단으로 이어 갔습니다. 후속 실험에서는 워커가 바뀌어도 결제 결과가 불분명하면 같은 요청을 다시 보내지 않도록 했습니다.</p></div><div class="metric"><strong>18건 복원 · 재전송 0건</strong><small>실제 브라우저 과제 3건 모두 미통과<br>운영 미배포</small></div><span class="go">↗</span></a></section>
+</main><footer class="frame"><span>서형석 · Backend Engineer</span><span>관심 분야　ML 인프라 · 추천 시스템 · LLM 서빙</span></footer>
+</body></html>

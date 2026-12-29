@@ -1,57 +1,55 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
-  <meta content="동의서 이미지 생성 요청을 접수하고 동의 내용을 저장한 뒤 응답하도록 바꿔 상담사 화면의 첫 응답을 약 2.5초에서 0.6초로 줄였습니다." name="description"/>
-  <title>서명본 저장과 분리한 동의서 API 응답 | 서형석</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261203-3">
-  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
-  <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=6">
-  <link rel="stylesheet" href="/jeonneungit/case-agreement/article.css?v=5">
-
-<link href="/reading.css?v=2" rel="stylesheet">
-<link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=10">
-<link rel="stylesheet" href="/architecture/maps.css">
-</head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index,follow" name="robots"/><meta content="#f5f6f2" name="theme-color"/>
+<meta content="동의서 이미지 생성 요청을 접수하고 동의 내용을 저장한 뒤 응답하도록 바꿔 상담사 화면의 첫 응답을 약 2.5초에서 0.6초로 줄였습니다." name="description">
+<title>서명본 저장과 분리한 동의서 API 응답 | 서형석</title>
+<link href="/jeonneungit/styles.css?v=20261203-3" rel="stylesheet"/>
+<link href="/jeonneungit/jeonneungit-editorial.css?v=1" rel="stylesheet"/>
+<link href="/jeonneungit/case-prose.css?v=6" rel="stylesheet"/>
+<link href="/jeonneungit/case-agreement/article.css?v=5" rel="stylesheet"/>
+<link href="/reading.css?v=2" rel="stylesheet"/>
+<link href="/jeonneungit/case-tabs.css?v=10" rel="stylesheet"/>
+<link href="/architecture/maps.css" rel="stylesheet"/>
+<link href="/portfolio.css?v=11" rel="stylesheet"/></head>
 <body class="case-reading case-reading-jeon case-agreement">
-  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
-  <header class="site-header">
-    <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
-    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-demo/">다음 · 데모 센터</a></nav>
-  </header>
-
-  <main>
-    <header class="case-hero shell">
-      <div class="case-hero-meta"><span class="case-category">비동기 처리 · 서명본 복구</span><time class="case-project-period" datetime="2026-06">2026.06</time></div>
-      <h1>서명본 저장과 분리한 동의서 API 응답</h1>
-      <p class="case-metric">상담사 화면 첫 API 응답 <strong>약 2.5초 → 0.6초</strong></p>
-      <p class="lead">JPEG 한 장을 처리하는 시간의 약 80%가 S3 입출력에 들었습니다. 상담사가 다음 문서를 바로 작성할 수 있도록 서명본 저장을 비동기로 분리했습니다.</p>
-    </header>
-
-    <div class="case-layout">
-      <article class="article case-prose" id="case-story">
+<div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
+<header class="site-header">
+<a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+<nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-demo/">다음 · 데모 센터</a></nav>
+</header>
+<main>
+<header class="case-hero shell">
+<div class="case-hero-meta"><span class="case-category">비동기 처리 · 서명본 복구</span><time class="case-project-period" datetime="2026-06">2026.06</time></div>
+<h1>서명본 저장과 분리한 동의서 API 응답</h1>
+<p class="case-metric">상담사 화면 첫 API 응답 <strong>약 2.5초 → 0.6초</strong></p>
+<p class="lead">상담사가 다음 문서를 열 수 있게 이미지 생성 요청이 접수되고 동의 내용이 저장되면 응답했습니다. 서명본 저장은 이후에도 이어집니다. 당시 표본 수와 문서당 페이지 수는 확인하지 못했습니다.</p>
+</header>
+<div class="case-layout">
+<article class="article case-prose" id="case-story">
 <nav aria-label="사례 읽기" class="case-tabs" id="reading-index">
-  <a href="#response" id="tab-response"><span aria-hidden="true">01</span>응답 시간 단축</a>
-  <a href="#recovery" id="tab-recovery"><span aria-hidden="true">02</span>서명본 저장과 복구</a>
+<a href="#response" id="tab-response"><span aria-hidden="true">01</span>응답 시간 단축</a>
+<a href="#recovery" id="tab-recovery"><span aria-hidden="true">02</span>서명본 저장과 복구</a>
 </nav>
-<div class="case-panel case-prose story-flow" id="response" aria-labelledby="tab-response">
-<section class="story-step" id="async" data-short="응답 시점"><span aria-hidden="true" class="story-alias" id="async-evidence"></span><span aria-hidden="true" class="story-alias" id="scope"></span>
+<div aria-labelledby="tab-response" class="case-panel case-prose story-flow" id="response">
+<section class="story-step" data-short="응답 시점" id="async"><span aria-hidden="true" class="story-alias" id="async-evidence"></span><span aria-hidden="true" class="story-alias" id="scope"></span>
 <h2>서명본 저장 전 다음 동의서 접수</h2>
 <p>상담사는 앞 문서의 모든 이미지가 S3에 저장될 때까지 기다렸습니다. 서명본 전체가 필요한 시점은 고객이 문서를 다시 열 때였습니다.</p>
 <div id="api-measurement"><figure id="system-map">
-  <figcaption>응답 전 대기 구간의 차이<a href="/architecture/case-agreement.svg" target="_blank" rel="noopener" aria-label="응답 전 대기 구간의 차이 큰 그림으로 보기, 새 창">크게 보기 ↗</a></figcaption>
-  <picture>
-    <source media="screen and (max-width: 730px)" srcset="/architecture/case-agreement-small.svg" width="398" height="659">
-    <img src="/architecture/case-agreement.svg" width="1000" height="698" alt="동기 호출 때는 모든 페이지의 S3 저장 결과를 받은 다음 동의 내용을 저장하고 응답했습니다. 비동기 호출에서는 API가 각 페이지의 S3 키를 미리 정하고 Lambda의 접수 응답을 받으면 키와 동의 내용을 저장하고 응답합니다.">
-  </picture>
-  <div class="map-note">API 응답은 동의 내용과 페이지별 키를 저장했다는 뜻입니다. 서명본을 모두 열 수 있는지는 S3에 각 이미지가 저장됐는지 따로 확인해야 합니다.</div>
+<figcaption>응답 전 대기 구간의 차이<a aria-label="응답 전 대기 구간의 차이 큰 그림으로 보기, 새 창" href="/architecture/case-agreement.svg?v=11" rel="noopener" target="_blank">크게 보기 ↗</a></figcaption>
+<picture>
+<source height="659" media="screen and (max-width: 730px)" srcset="/architecture/case-agreement-small.svg?v=11" width="398"/>
+<img alt="동기 호출 때는 모든 페이지의 S3 저장 결과를 받은 다음 동의 내용을 저장하고 응답했습니다. 비동기 호출에서는 API가 각 페이지의 S3 키를 미리 정하고 Lambda의 접수 응답을 받으면 키와 동의 내용을 저장하고 응답합니다." height="698" src="/architecture/case-agreement.svg?v=11" width="1000"/>
+</picture>
+<div class="map-note">API 응답은 동의 내용과 페이지별 키를 저장했다는 뜻입니다. 서명본을 모두 열 수 있는지는 S3에 각 이미지가 저장됐는지 따로 확인해야 합니다.</div>
 </figure></div>
 <details class="story-proof"><summary>호출 방식별 S3 키 반환 시점</summary><p>동기 호출에서는 실행 결과의 <code>body.targetObjectKey</code>를 읽었습니다. 비동기 <code>Event</code> 호출에서는 Lambda가 202를 반환하면 미리 정한 <code>targetObjectKey</code>를 사용합니다.</p></details>
 <p>페이지별 S3 키는 호출 전에 정해 두었습니다. <code>createAgreementImage</code>가 접수 직후 돌려준 키를 페이지 순서대로 정렬해 저장할 수 있었던 이유입니다.</p>
-<p class="evidence-note">상담사 화면에서 첫 API 호출 시간을 비교했습니다. Lambda 초기화 대기가 포함될 수 있습니다. 당시 표본 수와 문서당 페이지 수는 미상입니다.</p>
+<p class="evidence-note">첫 호출 시간에는 Lambda 초기화 대기가 포함될 수 있습니다.</p>
 </section>
-<section class="story-step" id="response-choice" data-short="적용 결정">
+<section class="story-step" data-short="적용 결정" id="response-choice">
 <h2>JPEG 인코딩과 비동기 호출 채택</h2>
 <div class="story-scroll narrow-evidence choice-comparison">
 <table aria-label="동의서 이미지 처리 방식별 근거와 결정">
@@ -62,67 +60,65 @@
 <tr><th scope="row">실행 환경 사전 준비</th><td>환경 2개 기준 호출 배정 비율 64.9%, 월 유지비 약 42달러로 추정</td><td>검토</td></tr>
 <tr><th scope="row">비동기 호출</th><td>접수와 DB 저장 직후 다음 문서 작성 가능</td><td><strong>적용</strong></td></tr>
 </tbody></table></div>
-
 </section>
-<section class="story-step" id="first-call" data-short="이미지 처리"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span>
+<section class="story-step" data-short="이미지 처리" id="first-call"><span aria-hidden="true" class="story-alias" id="reading-evidence"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span>
 <h2 id="bottleneck">JPEG 한 장당 S3 입출력 약 521ms</h2>
 <p>초기화가 끝난 Lambda에서 같은 이미지 5장을 PNG와 JPEG로 각각 5회씩 처리했습니다.</p>
 <p>PNG를 JPEG로 바꾸자 평균 인코딩 시간이 386ms에서 24ms로 줄었습니다. JPEG 한 장의 평균 처리 시간 648ms 중 <strong>약 80%</strong>가 S3 읽기와 쓰기에 들었습니다.</p>
-<figure class="agreement-chart" aria-labelledby="agreement-timing-caption">
-            <figcaption id="agreement-timing-caption">이미지 한 장의 평균 처리 시간 · 형식별 25회</figcaption>
-            <div class="agreement-chart-legend" aria-hidden="true">
-              <span class="agreement-chart-s3">S3 읽기·쓰기</span>
-              <span class="agreement-chart-encoding">인코딩</span>
-              <span class="agreement-chart-other">로드·합성 등 나머지 시간</span>
-            </div>
-            <div class="agreement-chart-rows" role="img" aria-label="1,000밀리초 기준 누적 막대. PNG는 S3 입출력 509.88, 인코딩 386.32, 나머지 시간 98.60으로 합계 994.80밀리초. JPEG는 각각 521.44, 23.92, 102.48로 합계 647.84밀리초.">
-              <div class="agreement-chart-row" aria-hidden="true">
-                <strong>PNG</strong>
-                <span class="agreement-chart-track">
-                  <i class="agreement-chart-s3" style="--portion:50.988%"></i>
-                  <i class="agreement-chart-encoding" style="--portion:38.632%"></i>
-                  <i class="agreement-chart-other" style="--portion:9.86%"></i>
-                </span>
-                <b>995ms</b>
-              </div>
-              <div class="agreement-chart-row" aria-hidden="true">
-                <strong>JPEG</strong>
-                <span class="agreement-chart-track">
-                  <i class="agreement-chart-s3" style="--portion:52.144%"></i>
-                  <i class="agreement-chart-encoding" style="--portion:2.392%"></i>
-                  <i class="agreement-chart-other" style="--portion:10.248%"></i>
-                </span>
-                <b>648ms</b>
-              </div>
-            </div>
-          </figure>
+<figure aria-labelledby="agreement-timing-caption" class="agreement-chart">
+<figcaption id="agreement-timing-caption">이미지 한 장의 평균 처리 시간 · 형식별 25회</figcaption>
+<div aria-hidden="true" class="agreement-chart-legend">
+<span class="agreement-chart-s3">S3 읽기·쓰기</span>
+<span class="agreement-chart-encoding">인코딩</span>
+<span class="agreement-chart-other">로드·합성 등 나머지 시간</span>
+</div>
+<div aria-label="1,000밀리초 기준 누적 막대. PNG는 S3 입출력 509.88, 인코딩 386.32, 나머지 시간 98.60으로 합계 994.80밀리초. JPEG는 각각 521.44, 23.92, 102.48로 합계 647.84밀리초." class="agreement-chart-rows" role="img">
+<div aria-hidden="true" class="agreement-chart-row">
+<strong>PNG</strong>
+<span class="agreement-chart-track">
+<i class="agreement-chart-s3" style="--portion:50.988%"></i>
+<i class="agreement-chart-encoding" style="--portion:38.632%"></i>
+<i class="agreement-chart-other" style="--portion:9.86%"></i>
+</span>
+<b>995ms</b>
+</div>
+<div aria-hidden="true" class="agreement-chart-row">
+<strong>JPEG</strong>
+<span class="agreement-chart-track">
+<i class="agreement-chart-s3" style="--portion:52.144%"></i>
+<i class="agreement-chart-encoding" style="--portion:2.392%"></i>
+<i class="agreement-chart-other" style="--portion:10.248%"></i>
+</span>
+<b>648ms</b>
+</div>
+</div>
+</figure>
+<details class="story-proof extra11"><summary>PNG·JPEG 처리 단계별 측정값</summary><div class="story-scroll" id="first-call-evidence">
+<table aria-label="형식별 Lambda 처리 단계 평균" class="agreement-timing" id="measure">
+<thead><tr><th scope="col">처리 단계</th><th scope="col">PNG</th><th scope="col">JPEG</th></tr></thead>
+<tbody>
+<tr><th scope="row">S3 원본 읽기</th><td>108.44ms</td><td>113.08ms</td></tr>
+<tr><th scope="row">이미지 로드</th><td>50.60ms</td><td>52.64ms</td></tr>
+<tr><th scope="row">Canvas·텍스트</th><td>30.16ms</td><td>30.80ms</td></tr>
+<tr><th scope="row">인코딩</th><td>386.32ms</td><td>23.92ms</td></tr>
+<tr><th scope="row">S3 결과 쓰기</th><td>401.44ms</td><td>408.36ms</td></tr>
+<tr><th scope="row">미분류 시간</th><td>17.84ms</td><td>19.04ms</td></tr>
+<tr><th scope="row">함수 내부 합계</th><td>994.80ms</td><td>647.84ms</td></tr>
+</tbody>
+</table></div><p class="evidence-note">JPEG 한 장의 처리 시간(평균 648ms)은 별도 실험에서 측정했습니다. 이미지 처리는 첫 API 응답(약 0.6초) 뒤에도 이어질 수 있습니다. 미분류 시간은 함수 전체 시간에서 다섯 단계의 합을 뺀 값입니다.</p></details>
 
-<div class="story-scroll" id="first-call-evidence">
-<table class="agreement-timing" id="measure" aria-label="형식별 Lambda 처리 단계 평균">
-            <thead><tr><th scope="col">처리 단계</th><th scope="col">PNG</th><th scope="col">JPEG</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">S3 원본 읽기</th><td>108.44ms</td><td>113.08ms</td></tr>
-              <tr><th scope="row">이미지 로드</th><td>50.60ms</td><td>52.64ms</td></tr>
-              <tr><th scope="row">Canvas·텍스트</th><td>30.16ms</td><td>30.80ms</td></tr>
-              <tr><th scope="row">인코딩</th><td>386.32ms</td><td>23.92ms</td></tr>
-              <tr><th scope="row">S3 결과 쓰기</th><td>401.44ms</td><td>408.36ms</td></tr>
-              <tr><th scope="row">미분류 시간</th><td>17.84ms</td><td>19.04ms</td></tr>
-              <tr><th scope="row">함수 내부 합계</th><td>994.80ms</td><td>647.84ms</td></tr>
-            </tbody>
-          </table></div>
-<p class="evidence-note">JPEG 한 장의 처리 시간(평균 648ms)은 별도 실험에서 측정했습니다. 이미지 처리는 첫 API 응답(약 0.6초) 뒤에도 이어질 수 있습니다. 미분류 시간은 함수 전체 시간에서 다섯 단계의 합을 뺀 값입니다.</p>
 <h3 id="parallel">배치보다 빨랐던 페이지별 병렬 호출</h3>
 <p><code>Promise.all</code>로 페이지별 <code>createAgreementImage</code>를 병렬 호출했습니다. 각 Lambda는 원본 키와 결과 키를 한 쌍씩 받아 서명을 합성하고 저장했습니다.</p>
 <p>호출 횟수를 줄이려고 API에서 페이지를 묶는 방식과 Lambda 핸들러 하나가 여러 장을 처리하는 방식을 시험했습니다. 두 방식 모두 더 느려 페이지별 호출을 유지했습니다.</p>
 <p class="evidence-note">두 실험의 기록에는 기존 방식이 더 빨랐다는 결과만 남아 있습니다. 별도 로그에서 타임아웃은 3쪽 묶음 1건, 4쪽 묶음 4건이었습니다. 단일 호출에도 타임아웃과 연결 초기화 오류가 있었습니다. 시도 횟수와 입력 조건이 같았는지 불분명해 지연 원인을 특정하기 어렵습니다.</p>
 </section>
-<section class="story-step" id="provisioned-concurrency" data-short="초기화">
+<section class="story-step" data-short="초기화" id="provisioned-concurrency">
 <h2>실행 환경 2개 기준 호출 배정률 64.9% 추정</h2>
 <p>첫 호출의 초기화 대기를 줄이기 위해 실행 환경을 미리 확보하는 방안을 검토했습니다. 운영 로그에서 Lambda 호출 775건의 실행 구간을 복원해 도착 순서대로 빈 환경에 배정했습니다.</p>
-<figure class="coverage-plot" aria-labelledby="agreement-coverage-caption">
+<figure aria-labelledby="agreement-coverage-caption" class="coverage-plot">
 <figcaption id="agreement-coverage-caption">미리 준비한 환경에 배정 가능한 호출 수</figcaption>
-<div><span>환경 1개</span><span class="coverage-track" aria-hidden="true"><i style="width:46.1%"></i></span><strong>357건 · 46.1%</strong></div>
-<div><span>환경 2개</span><span class="coverage-track" aria-hidden="true"><i style="width:64.9%"></i></span><strong>503건 · 64.9%</strong></div>
+<div><span>환경 1개</span><span aria-hidden="true" class="coverage-track"><i style="width:46.1%"></i></span><strong>357건 · 46.1%</strong></div>
+<div><span>환경 2개</span><span aria-hidden="true" class="coverage-track"><i style="width:64.9%"></i></span><strong>503건 · 64.9%</strong></div>
 </figure>
 <p><strong>한 페이지의 초기화 시간을 줄여도 다른 페이지가 더 늦게 끝나면 문서 전체의 대기 시간은 그대로입니다.</strong> 64.9%는 호출 배정 비율의 추정치입니다. 응답 시간이 얼마나 줄어드는지는 문서 단위로 따로 측정해야 합니다.</p>
 <p>두 환경에 배정 가능한 503건 중 <code>Init Duration</code>이 기록된 270건의 초기화 시간 중앙값은 약 0.54초였습니다. 두 환경의 월 유지비는 약 42달러로 추산했습니다.</p>
@@ -130,18 +126,16 @@
 <p><strong>호출 구간 추정</strong> 2026년 4월 28일~5월 27일 UTC 기준 Lambda <code>REPORT</code>의 종료 시각, 실행 시간, 초기화 시간을 사용했습니다. 환경을 바꿔도 실행 시간은 같다고 가정했습니다.</p>
 <p><strong>비용 추정</strong> 서울 리전의 당시 Provisioned Concurrency 단가에 1,600MB x86 환경 두 개를 730시간 유지하는 조건을 적용했습니다. 실행료와 요청료는 별도입니다.</p>
 </div>
-<aside class="story-links" aria-label="Lambda 호출과 비용 참고 자료"><a href="https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html" rel="noopener noreferrer">AWS Lambda Invoke API</a>
-
+<aside aria-label="Lambda 호출과 비용 참고 자료" class="story-links"><a href="https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html" rel="noopener noreferrer">AWS Lambda Invoke API</a>
 <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html" rel="noopener noreferrer">AWS Lambda 동시 실행 모델</a>
 <a href="https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html" rel="noopener noreferrer">AWS Provisioned Concurrency</a>
 <a href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20260521184754/ap-northeast-2/index.json" rel="noopener noreferrer">2026년 5월 AWS 서울 리전 단가표</a>
 </aside>
 </section>
-
 <a class="case-continue" href="#recovery">다음 · 서명본 저장과 복구 →</a>
 </div>
-<div class="case-panel case-prose story-flow" id="recovery" aria-labelledby="tab-recovery">
-<section class="story-step" id="decision" data-short="대응 범위"><span aria-hidden="true" class="story-alias" id="consistency"></span>
+<div aria-labelledby="tab-recovery" class="case-panel case-prose story-flow" id="recovery">
+<section class="story-step" data-short="대응 범위" id="decision"><span aria-hidden="true" class="story-alias" id="consistency"></span>
 <h2>동의 기록과 서명 이미지의 불일치</h2>
 <p>MySQL 저장에 실패해도 이미 접수된 작업은 S3에 파일을 쓸 수 있습니다. 동의 기록을 저장한 뒤 렌더링에 실패하면 해당 페이지의 이미지가 누락됩니다.</p>
 <div class="story-scroll narrow-evidence" id="delivery-scope">
@@ -149,7 +143,7 @@
 <thead><tr><th scope="col">목적</th><th scope="col">대상과 처리 방식</th><th scope="col">적용 상태</th></tr></thead>
 <tbody>
 <tr><th scope="row">정상 처리</th><td>모든 페이지 접수와 MySQL 저장 후 응답, Lambda는 비동기로 S3에 저장</td><td>운영 적용</td></tr>
-<tr><th scope="row">누락 복구</th><td>최종 실패한 페이지의 입력을 Redis에 보관하고 이미지를 다시 생성</td><td>구현<br>미배포</td></tr>
+<tr><th scope="row">누락 복구</th><td>최종 실패한 페이지의 입력을 Redis에 보관하고 이미지를 다시 생성</td><td>구현<br/>미배포</td></tr>
 <tr><th scope="row">사후 정리</th><td>기한이 지난 파일 중 동의 기록과 진행 중인 재시도가 모두 없는 파일 선별</td><td>후속 설계</td></tr>
 <tr><th scope="row">발생 예방</th><td>DB 저장 실패 시 렌더링도 막도록 동의 기록과 작업을 함께 커밋한 뒤 Outbox로 발행</td><td>후속 설계</td></tr>
 </tbody></table></div>
@@ -158,85 +152,85 @@
 <p class="evidence-note" id="decision-evidence">2025.05.28~2026.05.28 운영 로그에서 재시도를 포함해 집계했습니다. 최종 누락 문서 수는 문서별 저장 결과로 확인해야 합니다.</p>
 <p>모든 페이지의 상태를 추적하려면 중복 실행을 제어하고 중단된 작업도 점검해야 합니다. 오류 빈도와 구현 비용을 고려해 <strong>Lambda가 최대 두 번 재시도한 뒤에도 실패한 페이지만 재생성</strong>하기로 했습니다.</p>
 </section>
-<section class="story-step" id="page-retry" data-short="미배포 복구"><span aria-hidden="true" class="story-alias" id="recovery-code"></span>
+<section class="story-step" data-short="미배포 복구" id="page-retry"><span aria-hidden="true" class="story-alias" id="recovery-code"></span>
 <h2><span class="phase">구현 · 미병합 · 미배포</span>최종 실패한 페이지의 재생성</h2>
 <p>최종 실패 콜백에서 해당 페이지의 서명 입력을 받아 Redis에 임시 보관하도록 구현했습니다. 이 입력으로 Lambda를 동기 호출해 처음 정한 S3 키에 이미지를 다시 저장합니다.</p>
 <p class="takeaway">S3 저장에 성공하면 Redis에서 입력을 삭제합니다. 재처리에 실패하면 다음 시도를 위해 입력을 보관합니다.</p>
-<figure class="agreement-flow" id="agreement-flow-title" aria-labelledby="agreement-flow-caption" data-agreement-flow>
-            <figcaption id="agreement-flow-caption">최종 실패한 페이지의 복구 경로</figcaption>
-            <div class="agreement-flow-controls" data-flow-controls hidden>
-              <div aria-label="운영 경로와 미배포 복구 코드" class="agreement-flow-choice" role="group">
-                <span>구현 범위</span>
-                <button type="button" data-flow-scenario="normal" aria-pressed="false">정상 저장 · 운영</button>
-                <button type="button" data-flow-scenario="recovery" aria-pressed="true">실패 복구 · 미배포</button>
-              </div>
-              <div class="agreement-flow-choice" role="group" aria-label="후속 설계 시나리오">
-                <span>후속 설계</span>
-                <button type="button" data-flow-scenario="reconcile" aria-pressed="false">S3 결과로 복구</button>
-                <button type="button" data-flow-scenario="deadLetter" aria-pressed="false">재시도 소진·DLQ</button>
-              </div>
-              <div class="agreement-flow-player">
-                <div class="agreement-flow-buttons" role="group" aria-label="요청 흐름 재생">
-                  <button type="button" data-flow-play>재생</button>
-                  <button type="button" data-flow-prev>이전</button>
-                  <button type="button" data-flow-next>다음</button>
-                </div>
-                <progress data-flow-progress aria-label="현재 재생 단계"></progress>
-                <span data-flow-counter aria-hidden="true"></span>
-              </div>
-              <div class="agreement-flow-status" role="status" aria-atomic="true">
-                <strong data-flow-stage></strong>
-                <span data-flow-description></span>
-              </div>
-            </div>
-            <div class="agreement-flow-map" data-flow-view="live">
-              <ol class="agreement-flow-nodes agreement-flow-entry" role="list">
-                <li data-flow-node="api"><strong>상담사 API</strong><span>페이지별 서명 입력 준비</span></li>
-                <li data-flow-node="event"><strong>Lambda Event</strong><span>렌더링 접수 · 202</span></li>
-              </ol>
-              <div class="agreement-flow-lanes">
-                <div class="agreement-flow-lane">
-                  <strong>상담사 API 응답</strong>
-                  <div data-flow-node="mysql"><strong>MySQL → 상담사 응답</strong><span>동의 응답·결과 키 저장</span></div>
-                </div>
-                <div class="agreement-flow-lane">
-                  <strong>서명본 생성</strong>
-                  <div data-flow-node="s3"><strong>S3 저장</strong><span>렌더링 성공 · 이미지 조회 가능</span></div>
-                  <div data-flow-node="retry" data-flow-tone="failure"><strong>렌더링 오류</strong><span>Lambda 자동 재시도 최대 2회</span></div>
-                </div>
-              </div>
-              <div class="agreement-flow-recovery">
-                <strong>최종 실패 페이지 재처리 · 미배포</strong>
-                <ol class="agreement-flow-nodes" role="list">
-                  <li data-flow-node="callback"><strong>실패 콜백</strong><span>실패한 페이지 입력 수신</span></li>
-                  <li data-flow-node="redis"><strong>Redis</strong><span>서명 입력 임시 저장</span></li>
-                  <li data-flow-node="sync"><strong>동기 Lambda</strong><span>다시 렌더링해 S3 저장</span></li>
-                </ol>
-                <div class="agreement-flow-outcome" data-flow-node="cleanup"><strong>복구 결과</strong><span>성공하면 Redis 입력 삭제 · 실패하면 입력 유지</span></div>
-              </div>
-            </div>
-            <div class="agreement-flow-map" data-flow-view="future" hidden>
-              <strong>페이지별 S3 저장</strong>
-              <ol class="agreement-flow-nodes" role="list">
-                <li data-flow-node="job"><strong>MySQL + Outbox</strong><span>페이지 작업 <code>PENDING</code></span></li>
-                <li data-flow-node="worker"><strong>렌더링 워커</strong><span>실행권 획득 · <code>RUNNING</code></span></li>
-                <li data-flow-node="futureS3"><strong>S3</strong><span>실행 세대별 결과 저장</span></li>
-              </ol>
-              <div class="agreement-flow-outcome" data-flow-node="reconcile"><strong>점검 워커</strong><span>실행권이 만료되면 현재 세대의 S3 결과 대조</span></div>
-              <ul class="agreement-flow-nodes agreement-flow-results" role="list" aria-label="상태 확인 결과">
-                <li data-flow-node="ready"><strong>READY</strong><span>S3 결과 있음</span></li>
-                <li data-flow-node="retryWait" data-flow-tone="failure"><strong>RETRY_WAIT</strong><span>결과 없음 · 재시도 가능</span></li>
-                <li data-flow-node="dlq" data-flow-tone="failure"><strong>FAILED · DLQ</strong><span>재시도 소진 · 영구 오류</span></li>
-              </ul>
-            </div>
-            <span class="agreement-flow-token" data-flow-token aria-hidden="true"></span>
-          </figure>
+<figure aria-labelledby="agreement-flow-caption" class="agreement-flow" data-agreement-flow="" id="agreement-flow-title">
+<figcaption id="agreement-flow-caption">최종 실패한 페이지의 복구 경로</figcaption>
+<div class="agreement-flow-controls" data-flow-controls="" hidden="">
+<div aria-label="운영 경로와 미배포 복구 코드" class="agreement-flow-choice" role="group">
+<span>구현 범위</span>
+<button aria-pressed="false" data-flow-scenario="normal" type="button">정상 저장 · 운영</button>
+<button aria-pressed="true" data-flow-scenario="recovery" type="button">실패 복구 · 미배포</button>
+</div>
+<div aria-label="후속 설계 시나리오" class="agreement-flow-choice" role="group">
+<span>후속 설계</span>
+<button aria-pressed="false" data-flow-scenario="reconcile" type="button">S3 결과로 복구</button>
+<button aria-pressed="false" data-flow-scenario="deadLetter" type="button">재시도 소진·DLQ</button>
+</div>
+<div class="agreement-flow-player">
+<div aria-label="요청 흐름 재생" class="agreement-flow-buttons" role="group">
+<button data-flow-play="" type="button">재생</button>
+<button data-flow-prev="" type="button">이전</button>
+<button data-flow-next="" type="button">다음</button>
+</div>
+<progress aria-label="현재 재생 단계" data-flow-progress=""></progress>
+<span aria-hidden="true" data-flow-counter=""></span>
+</div>
+<div aria-atomic="true" class="agreement-flow-status" role="status">
+<strong data-flow-stage=""></strong>
+<span data-flow-description=""></span>
+</div>
+</div>
+<div class="agreement-flow-map" data-flow-view="live">
+<ol class="agreement-flow-nodes agreement-flow-entry" role="list">
+<li data-flow-node="api"><strong>상담사 API</strong><span>페이지별 서명 입력 준비</span></li>
+<li data-flow-node="event"><strong>Lambda Event</strong><span>렌더링 접수 · 202</span></li>
+</ol>
+<div class="agreement-flow-lanes">
+<div class="agreement-flow-lane">
+<strong>상담사 API 응답</strong>
+<div data-flow-node="mysql"><strong>MySQL → 상담사 응답</strong><span>동의 응답·결과 키 저장</span></div>
+</div>
+<div class="agreement-flow-lane">
+<strong>서명본 생성</strong>
+<div data-flow-node="s3"><strong>S3 저장</strong><span>렌더링 성공 · 이미지 조회 가능</span></div>
+<div data-flow-node="retry" data-flow-tone="failure"><strong>렌더링 오류</strong><span>Lambda 자동 재시도 최대 2회</span></div>
+</div>
+</div>
+<div class="agreement-flow-recovery">
+<strong>최종 실패 페이지 재처리 · 미배포</strong>
+<ol class="agreement-flow-nodes" role="list">
+<li data-flow-node="callback"><strong>실패 콜백</strong><span>실패한 페이지 입력 수신</span></li>
+<li data-flow-node="redis"><strong>Redis</strong><span>서명 입력 임시 저장</span></li>
+<li data-flow-node="sync"><strong>동기 Lambda</strong><span>다시 렌더링해 S3 저장</span></li>
+</ol>
+<div class="agreement-flow-outcome" data-flow-node="cleanup"><strong>복구 결과</strong><span>성공하면 Redis 입력 삭제 · 실패하면 입력 유지</span></div>
+</div>
+</div>
+<div class="agreement-flow-map" data-flow-view="future" hidden="">
+<strong>페이지별 S3 저장</strong>
+<ol class="agreement-flow-nodes" role="list">
+<li data-flow-node="job"><strong>MySQL + Outbox</strong><span>페이지 작업 <code>PENDING</code></span></li>
+<li data-flow-node="worker"><strong>렌더링 워커</strong><span>실행권 획득 · <code>RUNNING</code></span></li>
+<li data-flow-node="futureS3"><strong>S3</strong><span>실행 세대별 결과 저장</span></li>
+</ol>
+<div class="agreement-flow-outcome" data-flow-node="reconcile"><strong>점검 워커</strong><span>실행권이 만료되면 현재 세대의 S3 결과 대조</span></div>
+<ul aria-label="상태 확인 결과" class="agreement-flow-nodes agreement-flow-results" role="list">
+<li data-flow-node="ready"><strong>READY</strong><span>S3 결과 있음</span></li>
+<li data-flow-node="retryWait" data-flow-tone="failure"><strong>RETRY_WAIT</strong><span>결과 없음 · 재시도 가능</span></li>
+<li data-flow-node="dlq" data-flow-tone="failure"><strong>FAILED · DLQ</strong><span>재시도 소진 · 영구 오류</span></li>
+</ul>
+</div>
+<span aria-hidden="true" class="agreement-flow-token" data-flow-token=""></span>
+</figure>
 </section>
-<section class="story-step" id="consistency-evidence" data-short="실패 재현">
+<section class="story-step" data-short="실패 재현" id="consistency-evidence">
 <h2><span class="phase">모의 실행</span>키 삭제 후 뒤늦은 S3 쓰기</h2>
 <p>Lambda가 첫 페이지의 요청을 접수하고 둘째 페이지의 요청을 거절하면 <code>Promise.all</code>이 실패합니다. API가 첫 페이지의 키를 삭제한 뒤에도 Lambda는 같은 키로 서명 이미지를 저장할 수 있습니다.</p>
 <p class="evidence-note">두 페이지의 Lambda 응답과 S3 쓰기 순서를 바꿔 세 가지 상황을 비교했습니다.</p>
-<div class="story-scroll narrow-evidence" role="region" aria-label="두 페이지의 모의 실행 결과" id="simulated-writes"><table><thead><tr><th scope="col">사건 순서</th><th scope="col">모의 결과와 대응</th></tr></thead>
+<div aria-label="두 페이지의 모의 실행 결과" class="story-scroll narrow-evidence" id="simulated-writes" role="region"><table><thead><tr><th scope="col">사건 순서</th><th scope="col">모의 결과와 대응</th></tr></thead>
 <tbody>
 <tr><th scope="row">모두 접수 → API 응답 → 파일 쓰기</th><td>응답 시 파일 0개, 쓰기 완료 후 2개.<small>정상 완료</small></td></tr>
 <tr><th scope="row">첫 쪽 접수 → 둘째 쪽 거절 → 키 삭제 → 첫 쪽 쓰기</th><td>동의 기록 0건, 파일 1개.<small>남은 파일 1개 정리 검토</small></td></tr>
@@ -266,7 +260,7 @@ return saveAgreement(
 <p><code>Promise.allSettled</code>로 모든 접수 응답을 기다려도 S3 쓰기는 그 뒤에 끝날 수 있습니다. 두 쪽 모두 접수된 뒤 MySQL 저장에 실패하면 파일 두 개가 남을 수 있습니다.</p>
 <p class="proposal"><strong>후속 설계</strong> 처리 기한이 지난 파일 중 연결된 동의 기록도, 진행 중인 재시도도 없는 파일만 정리 대상으로 분류합니다.</p>
 </section>
-<section class="story-step" id="page-audit" data-short="후속 설계"><span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="talk-evidence"></span>
+<section class="story-step" data-short="후속 설계" id="page-audit"><span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="talk-evidence"></span>
 <h2><span class="phase">후속 설계 · 미적용</span>동의 기록과 작업의 동시 커밋</h2>
 <p>DB 저장에 실패한 작업의 발행을 막고, 실패 콜백이 누락된 페이지도 기한을 기준으로 찾도록 설계했습니다.</p>
 <div class="story-scroll" id="outbox-comparison">
@@ -281,7 +275,7 @@ return saveAgreement(
 <p id="agreement-transition-caption">문서 완료율은 완료 기한이 지난 접수 문서 중 기한 안에 모든 필수 페이지를 열 수 있었던 비율입니다. 접수부터 마지막 페이지 저장까지 걸린 시간과 가장 오래된 미완료 페이지의 대기 시간도 확인합니다.</p>
 <h3 id="recovery-transition">S3 저장 직후 중단된 작업의 완료 판정</h3>
 <p>워커가 파일을 쓴 직후 종료될 수 있어 시도별로 다른 S3 키를 씁니다. 실행권이 만료되면 점검 워커가 현재 시도의 키를 조회해 결과가 있을 때만 완료로 처리합니다.</p>
-<div class="story-scroll narrow-evidence" role="region" aria-label="페이지 상태와 전환 조건"><table><thead><tr><th scope="col">상태 전환</th><th scope="col">전환 조건</th></tr></thead>
+<div aria-label="페이지 상태와 전환 조건" class="story-scroll narrow-evidence" role="region"><table><thead><tr><th scope="col">상태 전환</th><th scope="col">전환 조건</th></tr></thead>
 <tbody>
 <tr><th scope="row">PENDING → RUNNING</th><td>워커가 실행권을 얻고 이번 시도의 결과 키를 정합니다.</td></tr>
 <tr><th scope="row">RUNNING → READY</th><td>S3 저장이 끝나고 현재 시도와 일치할 때만 완료로 기록합니다.</td></tr>
@@ -291,19 +285,17 @@ return saveAgreement(
 </tbody></table></div>
 <p>시도 번호가 일치할 때만 상태를 갱신해 이전 작업이 늦게 끝나도 현재 시도의 완료 기록을 유지합니다.</p>
 </section>
-
 <aside aria-label="비동기 호출 참고 자료" class="story-links">
 <a href="https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html" rel="noopener noreferrer">AWS 비동기 호출의 오류와 재시도</a>
 </aside></div>
-<nav class="agreement-next" aria-label="다음 프로젝트"><a href="/jeonneungit/case-demo/">다음 프로젝트 · 영업 데모 센터 생성</a></nav></article>
-    </div>
-  </main>
-
-  <footer><span>서형석 · Backend Engineer</span></footer>
-  <a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a>
-  <script src="/jeonneungit/case-tabs.js?v=4"></script>
-  <script src="/jeonneungit/app.js?v=20261203-3"></script>
-  <script src="/jeonneungit/case-prose.js?v=2"></script>
-  <script src="/jeonneungit/case-agreement/flow.js?v=tabs1" type="module"></script>
+<nav aria-label="다음 프로젝트" class="agreement-next"><a href="/jeonneungit/case-demo/">다음 프로젝트 · 영업 데모 센터 생성</a></nav></article>
+</div>
+</main>
+<footer><span>서형석 · Backend Engineer</span></footer>
+<a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a>
+<script src="/jeonneungit/case-tabs.js?v=11"></script>
+<script src="/jeonneungit/app.js?v=20261203-3"></script>
+<script src="/jeonneungit/case-prose.js?v=2"></script>
+<script src="/jeonneungit/case-agreement/flow.js?v=tabs1" type="module"></script>
 </body>
 </html>

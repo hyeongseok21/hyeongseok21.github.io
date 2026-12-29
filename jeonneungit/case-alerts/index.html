@@ -1,60 +1,58 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index,follow"><meta name="theme-color" content="#f5f6f2">
-  <meta name="description" content="오늘상담의 알림 이력은 MySQL에 남기고 화면 갱신 신호를 Redis Pub/Sub으로 옮겼습니다. Redpanda 제거 후 파드를 재배치해 EKS 워커를 12대에서 9대로 줄였습니다. 2026년 6월에 확인한 상용 구성 기록을 바탕으로 12월에 재추산한 월 EKS 비용 절감률은 약 20%입니다. 전환 후에는 수신자가 연결된 Pod에서만 미읽음 수를 조회하도록 바꿨습니다.">
-  <title>실시간 알림 인프라 경량화와 중복 조회 개선 | 서형석</title>
-  <link rel="stylesheet" href="/jeonneungit/styles.css?v=20261204-8">
-  <link rel="stylesheet" href="/jeonneungit/jeonneungit-editorial.css?v=1">
-  <link rel="stylesheet" href="/jeonneungit/case-prose.css?v=7">
-  <link rel="stylesheet" href="/reading.css?v=2">
-  <link rel="stylesheet" href="/jeonneungit/case-tabs.css?v=9">
-  <link rel="stylesheet" href="/jeonneungit/case-alerts/article.css?v=8">
-<link rel="stylesheet" href="/architecture/maps.css">
-</head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index,follow" name="robots"/><meta content="#f5f6f2" name="theme-color"/>
+<meta content="오늘상담의 알림 이력은 MySQL에 남기고 화면 갱신 신호를 Redis Pub/Sub으로 옮겼습니다. Redpanda 제거 후 파드를 재배치해 EKS 워커를 12대에서 9대로 줄였습니다. 2026년 6월에 확인한 상용 구성 기록을 바탕으로 12월에 재추산한 월 EKS 비용 절감률은 약 20%입니다. 전환 후에는 수신자가 연결된 Pod에서만 미읽음 수를 조회하도록 바꿨습니다." name="description"/>
+<title>실시간 알림 인프라 경량화와 중복 조회 개선 | 서형석</title>
+<link href="/jeonneungit/styles.css?v=20261204-8" rel="stylesheet"/>
+<link href="/jeonneungit/jeonneungit-editorial.css?v=1" rel="stylesheet"/>
+<link href="/jeonneungit/case-prose.css?v=7" rel="stylesheet"/>
+<link href="/reading.css?v=2" rel="stylesheet"/>
+<link href="/jeonneungit/case-tabs.css?v=9" rel="stylesheet"/>
+<link href="/jeonneungit/case-alerts/article.css?v=8" rel="stylesheet"/>
+<link href="/architecture/maps.css" rel="stylesheet"/>
+<link href="/portfolio.css?v=11" rel="stylesheet"/></head>
 <body class="case-reading case-reading-jeon case-alerts">
-  <div class="progress" aria-hidden="true"><span id="reading-progress"></span></div>
-  <header class="site-header">
-    <a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
-    <nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-crm/">다음 · 고객 이관</a></nav>
-  </header>
-
-  <main>
-    <header class="case-hero shell">
-      <div class="case-hero-meta"><span class="case-category">실시간 알림 · 오늘상담</span><span class="case-project-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
-      <h1><span>실시간 알림 인프라 경량화와</span> <span>중복 조회 개선</span></h1>
-      <p class="case-metric">EKS 워커 12대 → 9대 <strong>월 비용 약 20% 절감 추정</strong></p>
-      <p class="lead">알림 이력은 MySQL에 남기고 화면 갱신 신호만 기존 Redis Pub/Sub으로 옮겼습니다. Redpanda를 제거하고, 전환 검증 중에 발견한 중복 조회도 줄였습니다.</p>
-    </header>
-
-    <div class="case-layout">
-      <article class="article" id="case-story">
-<nav class="case-tabs" id="reading-index" aria-label="사례 읽기">
-  <a href="#history" id="tab-history"><span aria-hidden="true">01</span>브로커 배치 제약</a>
-  <a href="#subscriber" id="tab-subscriber"><span aria-hidden="true">02</span>알림 수신 후 중복 조회</a>
+<div aria-hidden="true" class="progress"><span id="reading-progress"></span></div>
+<header class="site-header">
+<a class="brand" href="/jeonneungit/"><span class="brand-mark">SH</span><span>서형석 · Backend Engineer</span></a>
+<nav class="global-nav"><a href="/jeonneungit/">전체 프로젝트</a><a href="/jeonneungit/case-crm/">다음 · 고객 이관</a></nav>
+</header>
+<main>
+<header class="case-hero shell">
+<div class="case-hero-meta"><span class="case-category">실시간 알림 · 오늘상담</span><span class="case-project-period"><time datetime="2026-03">2026.03</time> ~ <time datetime="2026-06">2026.06</time></span></div>
+<h1><span>실시간 알림 인프라 경량화와</span> <span>중복 조회 개선</span></h1>
+<p class="case-metric">상용 EKS 워커 <strong>12대 → 9대</strong></p>
+<p class="lead">알림 이력이 MySQL에 남아 화면 갱신 신호만 Redis로 옮겼습니다. Redpanda를 제거하고 파드를 재배치했습니다. 별도로 <a href="#local-socket">수신자가 없는 파드의 중복 조회</a>를 줄였습니다.</p>
+</header>
+<div class="case-layout">
+<article class="article" id="case-story">
+<nav aria-label="사례 읽기" class="case-tabs" id="reading-index">
+<a href="#history" id="tab-history"><span aria-hidden="true">01</span>브로커 배치 제약</a>
+<a href="#subscriber" id="tab-subscriber"><span aria-hidden="true">02</span>알림 수신 후 중복 조회</a>
 </nav>
-<div class="case-panel case-prose story-flow" id="history" aria-labelledby="tab-history">
-
-<section id="problem" class="story-step" data-short="워커">
-<span class="story-alias" id="reframe" aria-hidden="true"></span><h2>브로커 간 워커 공유 제약</h2>
+<div aria-labelledby="tab-history" class="case-panel case-prose story-flow" id="history">
+<section class="story-step" data-short="워커" id="problem">
+<span aria-hidden="true" class="story-alias" id="reframe"></span><h2>브로커 간 워커 공유 제약</h2>
 <p>Redpanda 브로커 세 개는 서로 다른 워커에 배치해야 했습니다. 다른 서비스와 워커를 공유해도 이 제약은 남았습니다.</p>
 <div class="story-scroll narrow-evidence alert-states">
 <table aria-label="Redpanda 제거 전후의 파드 배치와 상용 EKS 워커 수">
-  <thead><tr><th scope="col">상용 워커</th><th scope="col">파드 배치</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">전환 전 <b>12대</b></th><td>브로커 3개를 서로 다른 워커에 배치</td></tr>
-    <tr><th scope="row">전환 후 <b>9대</b></th><td>브로커 제거 후 남은 파드를 재배치</td></tr>
-  </tbody>
+<thead><tr><th scope="col">상용 워커</th><th scope="col">파드 배치</th></tr></thead>
+<tbody>
+<tr><th scope="row">전환 전 <b>12대</b></th><td>브로커 3개를 서로 다른 워커에 배치</td></tr>
+<tr><th scope="row">전환 후 <b>9대</b></th><td>브로커 제거 후 남은 파드를 재배치</td></tr>
+</tbody>
 </table>
 </div>
-<span class="story-alias" id="alert-evidence" aria-hidden="true"></span><span class="story-alias" id="case-source-content" aria-hidden="true"></span><span class="story-alias" id="case-sources" aria-hidden="true"></span><span class="story-alias" id="case-evidence" aria-hidden="true"></span><span class="story-alias" id="alert-evidence-title" aria-hidden="true"></span><span class="story-alias" id="transfer-estimate" aria-hidden="true"></span><span class="story-alias" id="reading-evidence" aria-hidden="true"></span>
+<span aria-hidden="true" class="story-alias" id="alert-evidence"></span><span aria-hidden="true" class="story-alias" id="case-source-content"></span><span aria-hidden="true" class="story-alias" id="case-sources"></span><span aria-hidden="true" class="story-alias" id="case-evidence"></span><span aria-hidden="true" class="story-alias" id="alert-evidence-title"></span><span aria-hidden="true" class="story-alias" id="transfer-estimate"></span><span aria-hidden="true" class="story-alias" id="reading-evidence"></span>
 <p>Mimir와 Tempo의 분산 구성은 유지하면서 <strong>상용 워커 수를 25% 줄였습니다.</strong> 월 EKS 비용 절감률은 워커 사양에 따라 16.9~20.3%로 추산했습니다.</p>
 <p class="evidence-note">감축한 세 대의 사양과 항목별 청구 내역은 확인하지 못해 2026년 6월의 상용 구성 기록으로 같은 해 12월에 비용을 다시 계산했습니다.</p>
 <details class="story-proof" id="cost-scenarios"><summary>워커 사양별 월 비용과 절감률 계산식</summary>
 <p>6월에 확인한 감축 후 구성의 월 환산액은 <strong>$1,034.60</strong>입니다. 여기에 같은 사양의 워커 세 대를 더해 감축 전 월 비용을 추정했습니다. 이 금액에서 세 대의 요금이 차지하는 비율을 절감률로 계산했습니다.</p>
 <div class="story-scroll narrow-evidence alert-cost"><table aria-label="같은 사양의 워커 세 대를 추가한 구성에서 다시 세 대를 줄이는 경우의 월 비용 차이">
-<thead><tr><th scope="col">가정한 사양</th><th scope="col">시간당<br>한 대</th><th scope="col">월 차액<br>세 대</th><th scope="col">절감률</th></tr></thead>
+<thead><tr><th scope="col">가정한 사양</th><th scope="col">시간당<br/>한 대</th><th scope="col">월 차액<br/>세 대</th><th scope="col">절감률</th></tr></thead>
 <tbody>
 <tr><th scope="row">t3a.large</th><td>$0.0936</td><td>$210.46</td><td>16.9%</td></tr>
 <tr><th scope="row">t3.large</th><td>$0.104</td><td>$233.23</td><td>18.4%</td></tr>
@@ -67,18 +65,18 @@
 <p>배포에 쓴 Helm 차트의 기본 <code>podAntiAffinity</code> 규칙은 호스트 이름을 기준으로 브로커를 분리합니다. 브로커 하나를 내리더라도 같은 워커에 다른 파드가 남아 있으면 그 워커는 계속 필요합니다. 그래서 실제 감축 대수는 파드 재배치 전후의 워커 수로 확인했습니다.</p>
 </details>
 </section>
-<section id="decision" class="story-step" data-short="수신자">
-<span class="story-alias" id="talk" aria-hidden="true"></span><span class="story-alias" id="boundary" aria-hidden="true"></span><span class="story-alias" id="alternatives" aria-hidden="true"></span><h2>담당자 변경 한 번에 예약 알림 두 건</h2>
+<section class="story-step" data-short="수신자" id="decision">
+<span aria-hidden="true" class="story-alias" id="talk"></span><span aria-hidden="true" class="story-alias" id="boundary"></span><span aria-hidden="true" class="story-alias" id="alternatives"></span><h2>담당자 변경 한 번에 예약 알림 두 건</h2>
 <p>브로커를 교체하기 전, 알림 유형별로 수신자와 표시 순서를 확인했습니다. 예약 담당자가 바뀌면 <strong>새 담당자에게는 예약 생성 알림을, 이전 담당자에게는 예약 삭제 알림을</strong> 보냅니다. 예약은 유지되고 두 사람의 캘린더만 달라집니다.</p>
 <p>담당자 변경과 두 알림은 같은 MySQL 트랜잭션에 저장했습니다. 재접속하면 알림 목록에서 놓친 내역을, 일정 화면에서 현재 담당자를 확인할 수 있었습니다.</p>
 </section>
-<section id="ordering" class="story-step" data-short="정렬">
+<section class="story-step" data-short="정렬" id="ordering">
 <h2>예약 상태 알림의 순서 역전 위험</h2>
 <p>같은 일정이 ‘상담 중’에서 ‘완료’로 바뀌면 <strong>신호가 거꾸로 도착해도 목록에는 ‘완료’가 먼저 보여야 합니다.</strong></p>
 <figure class="response-path alarm-order">
-  <figcaption>오후 2시 상담의 상태를 연달아 입력한 예시</figcaption>
-  <div><strong>상담 중</strong><span>일정 14:00 · 알림 14:45:01</span></div>
-  <div><strong>완료</strong><span>일정 14:00 · 알림 14:45:03</span></div>
+<figcaption>오후 2시 상담의 상태를 연달아 입력한 예시</figcaption>
+<div><strong>상담 중</strong><span>일정 14:00 · 알림 14:45:01</span></div>
+<div><strong>완료</strong><span>일정 14:00 · 알림 14:45:03</span></div>
 </figure>
 <p>두 알림의 <code>eventTime</code>은 같은 일정 시작 시각을 가리킵니다. 목록 API는 알림 생성 시각인 <code>alarmTime</code>을 기준으로 정렬해 2초 뒤에 기록한 ‘완료’를 먼저 보여줍니다.</p>
 <p>MySQL 커밋 뒤에 신호를 보내므로 목록을 다시 읽으면 최신 상태를 확인할 수 있었습니다. <strong>당시 처리량에서는 별도 순번을 두지 않았습니다.</strong></p>
@@ -88,42 +86,42 @@
 </details>
 <p>놓친 알림은 DB에서 다시 읽을 수 있었습니다. Redis Streams를 쓰면 같은 알림을 브로커에도 보관하고 미처리 메시지의 회수 시점까지 관리해야 했습니다.</p>
 <figure class="archive-evidence">
-  <button type="button" class="archive-open" id="open-redis-comparison" aria-label="전환 당시의 Redis Streams와 Pub/Sub 비교표 확대">
-    <img width="748" height="303" src="/jeonneungit/case-alerts/drive-redis-comparison.png" alt="Streams는 메시지 보관과 처리 확인, 재처리가 필요합니다. Pub/Sub에서는 DB에 저장한 알림을 목록과 미읽음 API로 다시 조회하고 alarmTime과 id로 정렬합니다.">
-  </button>
-  <figcaption><label for="open-redis-comparison">전환 당시의 Redis Streams와 Pub/Sub 비교표</label></figcaption>
+<button aria-label="전환 당시의 Redis Streams와 Pub/Sub 비교표 확대" class="archive-open" id="open-redis-comparison" type="button">
+<img alt="Streams는 메시지 보관과 처리 확인, 재처리가 필요합니다. Pub/Sub에서는 DB에 저장한 알림을 목록과 미읽음 API로 다시 조회하고 alarmTime과 id로 정렬합니다." height="303" src="/jeonneungit/case-alerts/drive-redis-comparison.png" width="748"/>
+</button>
+<figcaption><label for="open-redis-comparison">전환 당시의 Redis Streams와 Pub/Sub 비교표</label></figcaption>
 </figure>
 <p><strong>접속 중인 상담사에게 보낼 화면 갱신 신호만 Redis Pub/Sub에 맡겼습니다.</strong> 브라우저에는 계속 WebSocket으로 전달했습니다.</p>
 <details class="story-proof" id="transport-path"><summary>세 가지 전달 방식과 전환 구간</summary>
 <div class="story-scroll narrow-evidence alert-options">
 <table aria-label="알림 전달 방식별 운영 조건과 선택">
-  <thead><tr><th scope="col">전달 방식</th><th scope="col">운영 조건</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Kafka 경로 유지</th><td>토픽에 보관한 메시지를 다시 읽을 수 있습니다. 브로커 세 개를 분산 배치해야 합니다.</td></tr>
-    <tr><th scope="row">Redis Streams</th><td>미처리 메시지를 회수할 수 있습니다. 처리 확인과 회수 시점, 보존 기간을 관리해야 합니다.</td></tr>
-    <tr><th scope="row">Redis Pub/Sub</th><td>기존 Redis로 접속 중인 구독자에게 전달합니다. 구독이 끊긴 동안의 신호는 재전송하지 않습니다.</td></tr>
-  </tbody>
+<thead><tr><th scope="col">전달 방식</th><th scope="col">운영 조건</th></tr></thead>
+<tbody>
+<tr><th scope="row">Kafka 경로 유지</th><td>토픽에 보관한 메시지를 다시 읽을 수 있습니다. 브로커 세 개를 분산 배치해야 합니다.</td></tr>
+<tr><th scope="row">Redis Streams</th><td>미처리 메시지를 회수할 수 있습니다. 처리 확인과 회수 시점, 보존 기간을 관리해야 합니다.</td></tr>
+<tr><th scope="row">Redis Pub/Sub</th><td>기존 Redis로 접속 중인 구독자에게 전달합니다. 구독이 끊긴 동안의 신호는 재전송하지 않습니다.</td></tr>
+</tbody>
 </table>
 </div>
-<figure class="alert-transport-compare" aria-labelledby="alert-transport-caption">
-      <figcaption id="alert-transport-caption">Kafka에서 Redis로 교체한 구간</figcaption>
-      <picture>
-        <source media="(max-width: 690px)" srcset="/jeonneungit/assets/editorial/alerts-transport.svg?v=2&amp;layout=compact#compact" width="340" height="223">
-        <img alt="전환 전후 모두 MySQL 커밋 뒤 WebSocket으로 화면을 갱신합니다. 중간 전달 계층을 Kafka에서 Redis Pub/Sub으로 바꿨습니다." decoding="async" height="256" src="/jeonneungit/assets/editorial/alerts-transport.svg?v=2" width="864"/>
-      </picture>
-    </figure>
+<figure aria-labelledby="alert-transport-caption" class="alert-transport-compare">
+<figcaption id="alert-transport-caption">Kafka에서 Redis로 교체한 구간</figcaption>
+<picture>
+<source height="223" media="(max-width: 690px)" srcset="/jeonneungit/assets/editorial/alerts-transport.svg?v=2&amp;layout=compact#compact" width="340"/>
+<img alt="전환 전후 모두 MySQL 커밋 뒤 WebSocket으로 화면을 갱신합니다. 중간 전달 계층을 Kafka에서 Redis Pub/Sub으로 바꿨습니다." decoding="async" height="256" src="/jeonneungit/assets/editorial/alerts-transport.svg?v=2" width="864">
+</img></picture>
+</figure>
 </details>
 </section>
-<section id="parity" class="story-step" data-short="커밋">
+<section class="story-step" data-short="커밋" id="parity">
 <h2>롤백 시 예약 삭제 알림 오발송 위험</h2>
 <p>예약 삭제 알림을 먼저 보냈다가 담당자 변경이 롤백되면 이전 담당자의 화면에서 예약만 사라집니다. 이를 막기 위해 두 알림을 모아 <strong>커밋 후에만 일괄 발행했습니다.</strong></p>
 <div class="story-scroll narrow-evidence alert-failures">
 <table aria-label="담당자 변경 트랜잭션과 발행 결과">
-  <thead><tr><th scope="col">중단 시점</th><th scope="col">남는 기록과 화면 상태</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">커밋 전 롤백</th><td>일정과 두 알림이 함께 취소됩니다. 화면 갱신 신호도 발행하지 않습니다.</td></tr>
-    <tr><th scope="row">커밋 직후 프로세스 종료</th><td>변경한 일정과 알림은 남습니다. 발행 전에 종료되면 열린 화면은 다음 조회까지 이전 상태일 수 있습니다.</td></tr>
-  </tbody>
+<thead><tr><th scope="col">중단 시점</th><th scope="col">남는 기록과 화면 상태</th></tr></thead>
+<tbody>
+<tr><th scope="row">커밋 전 롤백</th><td>일정과 두 알림이 함께 취소됩니다. 화면 갱신 신호도 발행하지 않습니다.</td></tr>
+<tr><th scope="row">커밋 직후 프로세스 종료</th><td>변경한 일정과 알림은 남습니다. 발행 전에 종료되면 열린 화면은 다음 조회까지 이전 상태일 수 있습니다.</td></tr>
+</tbody>
 </table>
 </div>
 <p>다음 조회에서 화면이 갱신되므로 커밋 직후의 신호 유실은 허용했습니다. 이 구간도 복구해야 한다면 같은 트랜잭션에 이벤트를 저장하고 발행을 재시도하는 Outbox를 쓸 수 있습니다.</p>
@@ -141,54 +139,53 @@
 }
 <span class="kw">return</span> result;</code></pre></div></details>
 </section>
-<section id="transport" class="story-step" data-short="소켓">
-<span class="story-alias" id="recipients" aria-hidden="true"></span><h2>파티션 할당과 소켓 위치의 불일치</h2>
+<section class="story-step" data-short="소켓" id="transport">
+<span aria-hidden="true" class="story-alias" id="recipients"></span><h2>파티션 할당과 소켓 위치의 불일치</h2>
 <p>관리자가 Pod A에서 담당자를 바꾸고, 이전 담당자는 B에, 새 담당자는 C에 접속했다고 가정합니다. ALB가 관리자의 요청을 A로 고정해도 A는 두 상담사의 소켓 위치를 알 수 없습니다.</p>
 <p>초기에는 Kafka 소비자 그룹이 하나였고 알림 토픽마다 파티션이 하나였습니다. A가 예약 삭제 알림을 소비하면 같은 그룹의 B는 받지 못합니다. 파티션을 늘려도 수신자의 접속 위치에 맞춰 배정할 수는 없습니다.</p>
 <p>전환 직전에는 <strong>인스턴스마다 소비자 그룹을 두고 모든 알림 토픽을 구독했습니다.</strong> 각 Pod가 같은 메시지를 받아 자기 소켓 목록에서 수신자를 찾았습니다.</p>
 </section>
-<section id="channel" class="story-step" data-short="팬아웃">
+<section class="story-step" data-short="팬아웃" id="channel">
 <h2>전체 Pod에 단일 채널로 팬아웃</h2>
 <p>Kafka 토픽은 유형을 구분하는 데 썼고, 알림 이력과 읽음 상태는 MySQL에서 복구했습니다. 모든 Pod가 모든 유형을 받으므로 Redis 채널을 나눠도 수신량은 같았습니다. <strong>수신자별로 <code>userId</code>와 알림 유형을 담아 한 채널에 발행했습니다.</strong></p>
-<figure class="alert-diagram signal-route" aria-labelledby="routing-caption">
-  <figcaption id="routing-caption">예약 담당자 변경 · 두 방식 모두 발행 2건, 수신 6건</figcaption>
-  <div class="route-record"><b>MySQL</b> · 예약 담당자 변경과 알림 2건 저장<br><span>커밋 후 Pod A에서 발행</span></div>
-  <div class="transport-versions">
-    <div class="distribution via-kafka">
-      <b>전환 직전 · Kafka</b>
-      <div class="signal-source"><span>예약 생성 알림<small>토픽당 파티션 1개</small></span><span>예약 삭제 알림<small>토픽당 파티션 1개</small></span></div>
-      <div class="delivery-rule">Pod별 소비자 그룹 · 두 토픽 모두 구독</div>
-      <div class="destinations"><span>Pod A<small>두 알림 수신</small></span><span>Pod B<small>두 알림 수신</small></span><span>Pod C<small>두 알림 수신</small></span></div>
-    </div>
-    <div class="distribution via-redis">
-      <b>전환 후 · Redis Pub/Sub</b>
-      <div class="signal-source"><span>알림 채널 1개<small>예약 생성 알림과 예약 삭제 알림 공용</small></span></div>
-      <div class="delivery-rule">세 Pod가 같은 채널 구독</div>
-      <div class="destinations"><span>Pod A<small>두 알림 수신</small></span><span>Pod B<small>두 알림 수신</small></span><span>Pod C<small>두 알림 수신</small></span></div>
-    </div>
-  </div>
-  <div class="socket-targets"><b>WebSocket 전송 · 전환 전후 동일</b><span>Pod A<small>전송 없음</small></span><span>Pod B<small>이전 담당자에게<br>예약 삭제 알림</small></span><span>Pod C<small>새 담당자에게<br>예약 생성 알림</small></span></div>
-  <p class="alert-chart-note">재접속 시 두 방식 모두 MySQL에서 알림 이력과 읽음 상태를 조회합니다.</p>
-</figure>
+<details class="story-proof extra11"><summary>전환 전후 예약 알림 전파 경로</summary><figure aria-labelledby="routing-caption" class="alert-diagram signal-route">
+<figcaption id="routing-caption">예약 담당자 변경 · 두 방식 모두 발행 2건, 수신 6건</figcaption>
+<div class="route-record"><b>MySQL</b> · 예약 담당자 변경과 알림 2건 저장<br/><span>커밋 후 Pod A에서 발행</span></div>
+<div class="transport-versions">
+<div class="distribution via-kafka">
+<b>전환 직전 · Kafka</b>
+<div class="signal-source"><span>예약 생성 알림<small>토픽당 파티션 1개</small></span><span>예약 삭제 알림<small>토픽당 파티션 1개</small></span></div>
+<div class="delivery-rule">Pod별 소비자 그룹 · 두 토픽 모두 구독</div>
+<div class="destinations"><span>Pod A<small>두 알림 수신</small></span><span>Pod B<small>두 알림 수신</small></span><span>Pod C<small>두 알림 수신</small></span></div>
+</div>
+<div class="distribution via-redis">
+<b>전환 후 · Redis Pub/Sub</b>
+<div class="signal-source"><span>알림 채널 1개<small>예약 생성 알림과 예약 삭제 알림 공용</small></span></div>
+<div class="delivery-rule">세 Pod가 같은 채널 구독</div>
+<div class="destinations"><span>Pod A<small>두 알림 수신</small></span><span>Pod B<small>두 알림 수신</small></span><span>Pod C<small>두 알림 수신</small></span></div>
+</div>
+</div>
+<div class="socket-targets"><b>WebSocket 전송 · 전환 전후 동일</b><span>Pod A<small>전송 없음</small></span><span>Pod B<small>이전 담당자에게<br/>예약 삭제 알림</small></span><span>Pod C<small>새 담당자에게<br/>예약 생성 알림</small></span></div>
+<p class="alert-chart-note">재접속 시 두 방식 모두 MySQL에서 알림 이력과 읽음 상태를 조회합니다.</p>
+</figure></details>
 <p>Redis의 초당 전송량은 <strong>평균 메시지 크기 × 초당 발행 건수 × 구독 Pod 수</strong>로 가늠했습니다. 당시 알림 빈도와 Pod 수라면 추가 통신비는 크지 않다고 판단했습니다. 특정 유형만 처리하는 Pod가 생기면 채널을 나눠 수신량을 줄일 수 있습니다.</p>
 <p>알림 한 건을 여러 Pod가 받아 <a href="#user-fanout">수신자의 소켓</a>을 찾습니다. 발행과 수신 건수가 달라 <a href="#measurement">오류율도 따로 계산했습니다.</a></p>
 </section>
-<aside class="story-links" aria-label="알림 전달 참고 자료">
+<aside aria-label="알림 전달 참고 자료" class="story-links">
 <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#sticky-sessions" rel="noopener noreferrer">ALB 세션 고정</a>
 <a href="https://socket.io/docs/v4/using-multiple-nodes/" rel="noopener noreferrer">Socket.IO 다중 서버 구성</a>
 <a href="https://github.com/redpanda-data/helm-charts/blob/redpanda-5.9.1/charts/redpanda/values.yaml#L632-L705" rel="noopener noreferrer">Redpanda 5.9.1 기본 설정</a>
 </aside>
 <a class="case-continue" href="#subscriber">다음 · 알림 수신 후 중복 조회 →</a>
 </div>
-
-<div class="case-panel case-prose story-flow" id="subscriber" aria-labelledby="tab-subscriber">
-<section id="dispatch" class="story-step" data-short="오류">
-<span class="story-alias" id="monitoring" aria-hidden="true"></span><h2>반복 일정 알림에 집중된 호출 오류</h2>
+<div aria-labelledby="tab-subscriber" class="case-panel case-prose story-flow" id="subscriber"><aside class="result11"><strong>수신자 한 명, 세 파드의 중복 조회</strong><p>브로커 전환 전부터 소켓을 찾기 전에 권한을 검사했습니다. 소켓 확인을 먼저 하도록 바꾸자 세 파드 중 하나에만 연결된 예시에서 미읽음 계산이 3회에서 1회로 줄었습니다. <a href="#user-fanout">연결 수별 계산 →</a></p></aside>
+<section class="story-step" data-short="오류" id="dispatch">
+<span aria-hidden="true" class="story-alias" id="monitoring"></span><h2>반복 일정 알림에 집중된 호출 오류</h2>
 <p>Redis 전환 후 반복 일정 알림이 몰릴 때 <code>dispatch_error</code>가 집중됐습니다. 오류를 추적하다가 <strong>수신자가 없는 Pod까지 여러 센터의 미읽음 알림을 조회하고 권한을 검사하는 구조</strong>를 발견했습니다.</p>
-<p id="alert-fanout-caption">담당자를 바꿀 때 나가는 두 알림 중 <a href="#user-fanout">이전 담당자의 예약 삭제 알림</a>을 따라가 봤습니다. 이전 담당자가 Pod B에만 접속한 경우에도 A와 C가 각각 미읽음 수를 계산했습니다.</p>
+<p id="alert-fanout-caption">담당자 변경 시 나가는 두 알림 중 이전 담당자에게 보내는 예약 삭제 알림을 추적했습니다.</p>
 <p>조회가 세 번이든 한 번이든 <a href="#transport">이전 담당자</a>의 화면에는 알림이 한 건만 뜹니다. 화면 동작을 검증하는 테스트로는 <a href="#metrics">Pod별 중복 조회</a>가 드러나지 않았습니다.</p>
 </section>
-<section id="verification" class="story-step" data-short="TDD">
+<section class="story-step" data-short="TDD" id="verification">
 <h2>역순 도착에도 최신 상태 우선</h2>
 <p>전환 전 TDD로 설계한 핵심 시나리오는 <a href="#ordering">같은 일정의 알림이 역순으로 도착하는 경우</a>였습니다. <strong>목록에서는 ‘완료’가 ‘상담 중’보다 위에 보여야 합니다.</strong></p>
 <p>E2E 테스트에서는 서로 다른 두 일정으로 <code>alarmTime</code> 내림차순 정렬을 확인했습니다. 같은 일정의 신호를 역순으로 주입하는 단계까지 자동화하지는 않았습니다.</p>
@@ -202,24 +199,24 @@
 <tr><th scope="row">롤백</th><td>트랜잭션 안에서 모은 알림을 한 건도 발행하지 않습니다.</td></tr>
 </tbody></table></div>
 <figure class="archive-evidence">
-  <button type="button" class="archive-open" id="open-test-coverage" aria-label="알림 전환 전 작성한 단위 테스트와 E2E 설계표 확대">
-    <img width="730" height="538" src="/jeonneungit/case-alerts/drive-test-coverage.png" alt="알림 발생 조건과 트랜잭션 분기는 단위 테스트로, 여러 세션으로의 전달과 재접속 시 목록 복구는 단위 테스트와 E2E로 검증하도록 나눈 표입니다.">
-  </button>
-  <figcaption><label for="open-test-coverage">알림 전환 전 작성한 단위 테스트와 E2E 설계표</label></figcaption>
+<button aria-label="알림 전환 전 작성한 단위 테스트와 E2E 설계표 확대" class="archive-open" id="open-test-coverage" type="button">
+<img alt="알림 발생 조건과 트랜잭션 분기는 단위 테스트로, 여러 세션으로의 전달과 재접속 시 목록 복구는 단위 테스트와 E2E로 검증하도록 나눈 표입니다." height="538" src="/jeonneungit/case-alerts/drive-test-coverage.png" width="730"/>
+</button>
+<figcaption><label for="open-test-coverage">알림 전환 전 작성한 단위 테스트와 E2E 설계표</label></figcaption>
 </figure>
 </details>
 <p>같은 계정의 두 세션 모두 알림을 받았습니다. 재접속하면 부재중 알림은 남고 권한을 잃은 알림은 빠졌습니다. 개발 환경에서도 기능 이상은 발견하지 못했습니다.</p>
 </section>
-<section id="measurement" class="story-step" data-short="지표">
+<section class="story-step" data-short="지표" id="measurement">
 <h2>Kafka 운영 당시 없던 오류 지표</h2>
 <p>운영 중 어느 단계에서 얼마나 자주 실패하는지 확인하려고 Redis 전환 때 <strong>OpenTelemetry 카운터 세 개를 직접 설계해 발행자와 구독자에 추가했습니다.</strong></p>
 <p>발행 오류율은 발행 시도 건수, 수신 오류율은 구독자의 처리 건수를 기준으로 계산했습니다. 구독 연결 종료와 재연결 시도도 따로 기록했습니다.</p>
-<figure class="archive-evidence">
-  <button type="button" class="archive-open" id="open-metrics" aria-label="ConfigMap으로 제어한 Pod별 지표 전송 확대">
-    <img width="554" height="86" src="/jeonneungit/case-alerts/drive-metrics.png" alt="ConfigMap에서 지표 전송을 켜면 각 Pod가 Pub/Sub 처리 결과를 OTLP로 OpenTelemetry Collector에 보냅니다. Grafana에서 결과를 확인합니다.">
-  </button>
-  <figcaption><label for="open-metrics">ConfigMap으로 제어한 Pod별 지표 전송</label></figcaption>
-</figure>
+<details class="story-proof extra11"><summary>파드별 지표 전송 설정</summary><figure class="archive-evidence">
+<button aria-label="ConfigMap으로 제어한 Pod별 지표 전송 확대" class="archive-open" id="open-metrics" type="button">
+<img alt="ConfigMap에서 지표 전송을 켜면 각 Pod가 Pub/Sub 처리 결과를 OTLP로 OpenTelemetry Collector에 보냅니다. Grafana에서 결과를 확인합니다." height="86" src="/jeonneungit/case-alerts/drive-metrics.png" width="554"/>
+</button>
+<figcaption><label for="open-metrics">ConfigMap으로 제어한 Pod별 지표 전송</label></figcaption>
+</figure></details>
 <details class="story-proof" id="metric-counters"><summary>오류율 계산식과 Gateway 단계별 로그</summary>
 <div class="story-scroll narrow-evidence"><table aria-label="OpenTelemetry 카운터별 집계 기준과 오류율 산식">
 <thead><tr><th scope="col">기록 지점</th><th scope="col">같은 시간 구간의 집계 기준</th></tr></thead>
@@ -234,7 +231,7 @@
 <thead><tr><th scope="col">실패 지점</th><th scope="col">Gateway 로그</th><th scope="col">구독자 지표</th></tr></thead>
 <tbody>
 <tr><th scope="row">JSON 파싱</th><td>호출 전 종료</td><td><code>parse_error</code></td></tr>
-<tr><th scope="row">미읽음 조회</th><td><code>getUnread<wbr>AlarmCount</code></td><td rowspan="2"><code>dispatch_error</code></td></tr>
+<tr><th scope="row">미읽음 조회</th><td><code>getUnread<wbr/>AlarmCount</code></td><td rowspan="2"><code>dispatch_error</code></td></tr>
 <tr><th scope="row">소켓 전송</th><td><code>broadcast</code></td></tr>
 </tbody>
 </table>
@@ -242,46 +239,47 @@
 </details>
 <p>미읽음 조회와 소켓 전송 중 어느 쪽이 실패해도 <code>dispatch_error</code>로 기록됐습니다. 두 단계를 구분하려고 Gateway에 로그를 추가했습니다.</p>
 </section>
-<section id="metrics" class="story-step" data-short="호출 순서">
+<section class="story-step" data-short="호출 순서" id="metrics">
 <h2>Pod마다 반복된 센터별 권한 검사</h2>
 <p>한 센터에서 예약이 생겨도 배지에는 <strong>여러 센터의 미읽음 수를 합산</strong>해 표시합니다. <code>userId</code>로 미읽음 목록을 읽고, 목록에 나온 <code>centerId</code>별로 소속과 권한을 확인해 열람 가능한 알림만 셉니다.</p>
 <p>Redis 단일 채널로 바꾸면서 조회가 늘었는지 확인하려고 전환 전후의 호출 순서를 대조했습니다.</p>
-<span class="story-alias" id="burst" aria-hidden="true"></span><span class="story-alias" id="fan-out" aria-hidden="true"></span>
+<span aria-hidden="true" class="story-alias" id="burst"></span><span aria-hidden="true" class="story-alias" id="fan-out"></span>
 <div class="story-scroll narrow-evidence alert-call-order">
 <table aria-label="Kafka 소비자와 소켓 확인 순서를 고치기 전 Redis 구독자의 Gateway 호출 비교">
 <thead><tr><th scope="col">비교 항목</th><th scope="col">전환 직전 Kafka</th><th scope="col">전환 직후 Redis</th></tr></thead>
 <tbody>
-  <tr><th scope="row">미읽음 조회</th><td>소켓 확인 전</td><td>소켓 확인 전</td></tr>
-  <tr><th scope="row">호출 결과</th><td>완료 전 반환</td><td><code>await</code>로 확인</td></tr>
-  <tr><th scope="row">호출 예외</th><td>별도 지표 없음</td><td><code>dispatch_error</code>로 기록</td></tr>
+<tr><th scope="row">미읽음 조회</th><td>소켓 확인 전</td><td>소켓 확인 전</td></tr>
+<tr><th scope="row">호출 결과</th><td>완료 전 반환</td><td><code>await</code>로 확인</td></tr>
+<tr><th scope="row">호출 예외</th><td>별도 지표 없음</td><td><code>dispatch_error</code>로 기록</td></tr>
 </tbody>
 </table>
 </div>
 <p><strong>Kafka를 쓸 때부터 모든 Pod가 소켓을 찾기 전에 같은 조회와 권한 검사를 반복했습니다.</strong> 개별 오류의 원인까지 특정할 수는 없어, 코드에서 확인한 중복 작업부터 줄였습니다.</p>
 </section>
-<section id="local-socket" class="story-step" data-short="조기 반환">
-<span class="story-alias" id="delivery" aria-hidden="true"></span><h2>수신자 없는 Pod의 조기 반환</h2>
+<section class="story-step" data-short="조기 반환" id="local-socket">
+<span aria-hidden="true" class="story-alias" id="delivery"></span><h2>수신자 없는 Pod의 조기 반환</h2>
 <p>각 Pod가 <code>userId</code>로 수신자의 소켓을 먼저 찾도록 순서를 바꿨습니다. 앞서 본 예약 삭제 알림은 세 Pod에 도착하지만, 이전 담당자의 소켓은 B에만 있습니다.</p>
-<div id="user-fanout"><figure id="system-map" class="control-map">
-<figcaption>이전 담당자에게 보낸 삭제 알림 한 건<a href="/architecture/case-alerts.svg" target="_blank" rel="noopener" aria-label="이전 담당자에게 보낸 삭제 알림 한 건 확대">크게 보기 ↗</a></figcaption>
-<picture><source media="screen and (max-width: 730px)" srcset="/architecture/case-alerts-small.svg" width="398" height="598"><img src="/architecture/case-alerts.svg" width="1000" height="647" alt="알림 서비스가 MySQL에 이력을 커밋한 뒤 Redis에 갱신 신호를 한 번 발행합니다. 이전 담당자가 연결된 Pod B만 미읽음 수를 계산합니다. A와 C는 소켓 확인 직후 멈춥니다."></picture><div class="map-note">같은 Pod에 기기 두 대가 연결되면 한 번 계산해 두 소켓에 보냅니다. 기기가 서로 다른 Pod에 연결되면 각 Pod가 한 번씩 계산합니다.</div>
+<div id="user-fanout"><figure class="control-map" id="system-map">
+<figcaption>이전 담당자에게 보낸 삭제 알림 한 건<a aria-label="이전 담당자에게 보낸 삭제 알림 한 건 확대" href="/architecture/case-alerts.svg?v=11" rel="noopener" target="_blank">크게 보기 ↗</a></figcaption>
+<picture><source height="598" media="screen and (max-width: 730px)" srcset="/architecture/case-alerts-small.svg?v=11" width="398"/><img alt="알림 서비스가 MySQL에 이력을 커밋한 뒤 Redis에 갱신 신호를 한 번 발행합니다. 이전 담당자가 연결된 Pod B만 미읽음 수를 계산합니다. A와 C는 소켓 확인 직후 멈춥니다." height="647" src="/architecture/case-alerts.svg?v=11" width="1000"/></picture><div class="map-note">같은 Pod에 기기 두 대가 연결되면 한 번 계산해 두 소켓에 보냅니다. 기기가 서로 다른 Pod에 연결되면 각 Pod가 한 번씩 계산합니다.</div>
 </figure></div>
-<div class="alert-example" hidden>
-  <fieldset>
-    <legend>미읽음 수 계산 횟수 <small>가정에 따른 예시</small></legend>
-    <div class="example-settings">
-      <label>알림 수<select name="messages"><option selected>1</option><option>100</option><option>200</option></select></label>
-      <label>구독 Pod 수<select name="pods"><option selected>3</option><option>5</option><option>8</option><option>10</option></select></label>
-      <label>수신자 연결 Pod 수<select name="local"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
-    </div>
-    <div class="example-result" aria-live="polite" aria-atomic="true">
-      <div><span>변경 전</span><i><b></b></i><output>3회</output></div>
-      <div><span>변경 후</span><i><b></b></i><output>1회</output></div>
-      <small></small>
-    </div>
-  </fieldset>
+<details class="story-proof extra11"><summary>접속한 파드 수에 따른 미읽음 계산기</summary><div class="alert-example" hidden="">
+<fieldset>
+<legend>미읽음 수 계산 횟수 <small>가정에 따른 예시</small></legend>
+<div class="example-settings">
+<label>알림 수<select name="messages"><option selected="">1</option><option>100</option><option>200</option></select></label>
+<label>구독 Pod 수<select name="pods"><option selected="">3</option><option>5</option><option>8</option><option>10</option></select></label>
+<label>수신자 연결 Pod 수<select name="local"><option>0</option><option selected="">1</option><option>2</option><option>3</option></select></label>
+</div>
+<div aria-atomic="true" aria-live="polite" class="example-result">
+<div><span>변경 전</span><i><b></b></i><output>3회</output></div>
+<div><span>변경 후</span><i><b></b></i><output>1회</output></div>
+<small></small>
+</div>
+</fieldset>
 </div>
 <p class="evidence-note">미읽음 조회와 권한 검사를 포함한 함수 호출 횟수입니다. 알림마다 수신자가 연결된 Pod 수는 같다고 가정했습니다. 한 번의 계산에 드는 비용은 후속 과제로 남겼습니다.</p>
+</details>
 <details class="story-proof" id="subscriber-code"><summary>수신자 확인과 Gateway 호출 코드 · 축약</summary>
 <div class="story-scroll" tabindex="0"><pre><code><span class="kw">const</span> alarm = JSON.parse(message);
 
@@ -295,49 +293,49 @@
   deleteOldAlarm: <span class="kw">false</span>,
 });</code></pre></div></details>
 </section>
-<section id="outcome" class="story-step" data-short="7일 검증">
-<span class="story-alias" id="operations" aria-hidden="true"></span><span class="story-alias" id="reading-step-13" aria-hidden="true"></span><h2>수정 후 7일간 오류 집중 미관측</h2>
+<section class="story-step" data-short="7일 검증" id="outcome">
+<span aria-hidden="true" class="story-alias" id="operations"></span><span aria-hidden="true" class="story-alias" id="reading-step-13"></span><h2>수정 후 7일간 오류 집중 미관측</h2>
 <p>테스트에서 조기 반환한 Pod는 Gateway 호출과 결과 기록을 모두 건너뛰었습니다. <strong>수신 오류율의 분모가 달라져</strong> 전후 수치를 직접 비교하기 어려웠습니다. 대신 반복 일정 알림이 몰릴 때 오류가 다시 집중되는지 살폈습니다.</p>
 <div class="alert-panels">
 <figure class="alert-panel">
-  <figcaption id="alert-observation-caption">Redis 전환 후 30일 조회</figcaption>
-  <a class="alert-snapshot" href="/jeonneungit/assets/alert-metrics-before-30d.png" aria-label="Redis 전환 후 30일 조회 · 대시보드 원본 확대">
-    <img src="/jeonneungit/assets/alert-metrics-before-30d.png" alt="수신 오류율 2.94%. 수신 결과 그래프에 dispatch_error가 기록된 구간이 있습니다." width="1579" height="836" decoding="sync">
-    <span class="snapshot-key" aria-hidden="true"><b>발행 오류율</b><b>수신 오류율</b></span>
-    <span class="snapshot-link">전체 대시보드 확대 ↗</span>
-  </a>
-  <p>마지막 유효 시점 직전 5분의 수신 오류율은 2.94%였습니다. 초록색은 호출 오류, 노란색은 처리 성공입니다.</p>
+<figcaption id="alert-observation-caption">Redis 전환 후 30일 조회</figcaption>
+<a aria-label="Redis 전환 후 30일 조회 · 대시보드 원본 확대" class="alert-snapshot" href="/jeonneungit/assets/alert-metrics-before-30d.png">
+<img alt="수신 오류율 2.94%. 수신 결과 그래프에 dispatch_error가 기록된 구간이 있습니다." decoding="sync" height="836" src="/jeonneungit/assets/alert-metrics-before-30d.png" width="1579"/>
+<span aria-hidden="true" class="snapshot-key"><b>발행 오류율</b><b>수신 오류율</b></span>
+<span class="snapshot-link">전체 대시보드 확대 ↗</span>
+</a>
+<p>마지막 유효 시점 직전 5분의 수신 오류율은 2.94%였습니다. 초록색은 호출 오류, 노란색은 처리 성공입니다.</p>
 </figure>
 <figure class="alert-panel">
-  <figcaption id="after-caption">소켓 확인 순서 변경 후 7일 조회</figcaption>
-  <a class="alert-snapshot" href="/jeonneungit/assets/alert-metrics-after-7d.png" aria-label="소켓 확인 순서 변경 후 7일 조회 · 대시보드 원본 확대">
-    <img src="/jeonneungit/assets/alert-metrics-after-7d.png" alt="수신 오류율 패널은 No data이며 수신 결과 그래프에는 성공 건수가 보입니다." width="1579" height="836" decoding="sync">
-    <span class="snapshot-key" aria-hidden="true"><b>발행 오류율</b><b>수신 오류율</b></span>
-    <span class="snapshot-link">전체 대시보드 확대 ↗</span>
-  </a>
-  <p>수신 성공 건수는 기록됐지만 수신 오류율 패널에는 <code>No data</code>가 표시됐습니다.</p>
+<figcaption id="after-caption">소켓 확인 순서 변경 후 7일 조회</figcaption>
+<a aria-label="소켓 확인 순서 변경 후 7일 조회 · 대시보드 원본 확대" class="alert-snapshot" href="/jeonneungit/assets/alert-metrics-after-7d.png">
+<img alt="수신 오류율 패널은 No data이며 수신 결과 그래프에는 성공 건수가 보입니다." decoding="sync" height="836" src="/jeonneungit/assets/alert-metrics-after-7d.png" width="1579"/>
+<span aria-hidden="true" class="snapshot-key"><b>발행 오류율</b><b>수신 오류율</b></span>
+<span class="snapshot-link">전체 대시보드 확대 ↗</span>
+</a>
+<p>수신 성공 건수는 기록됐지만 수신 오류율 패널에는 <code>No data</code>가 표시됐습니다.</p>
 </figure>
 </div>
 <p>두 그래프 모두 Redis 전환 후 기록이며 조회 기간이 일부 겹칩니다. <code>No data</code>는 오류율 0%를 의미하지 않습니다. 브라우저에서 놓친 알림 수도 이 지표로는 알 수 없습니다.</p>
 <p><strong>수정 후 7일 동안 같은 현상은 관측되지 않았습니다.</strong> 검증을 마치고 Redis Pub/Sub 전용 모니터링을 껐습니다.</p>
 </section>
-<aside class="story-links" aria-label="수신 지표 참고 자료">
+<aside aria-label="수신 지표 참고 자료" class="story-links">
 <a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#increase" rel="noopener noreferrer">Prometheus 구간 증가량</a>
 <a href="https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/query-transform-data/calculation-types/" rel="noopener noreferrer">Grafana의 마지막 유효값</a>
 </aside>
 </div>
 <a class="next-case" href="/jeonneungit/case-crm/"><div><span>다음 프로젝트</span><strong>CRM 고객 이관 셀프서비스 설계</strong></div><b>→</b></a></article>
-    </div>
-  </main>
-  <footer><span>01 · 실시간 알림 인프라 경량화와 중복 조회 개선</span></footer>
-  <a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a>
-  <dialog class="alert-original" aria-labelledby="snapshot-title">
-    <div><strong id="snapshot-title">운영 대시보드</strong><button type="button" class="alert-zoom">실제 크기</button><button type="button" class="alert-close">닫기</button></div>
-    <div class="alert-view" tabindex="0"><img alt="운영 대시보드 원본"></div>
-  </dialog>
-  <script src="/jeonneungit/case-tabs.js?v=4"></script>
-  <script src="/jeonneungit/app.js?v=20261204-7"></script>
-  <script src="/jeonneungit/case-prose.js?v=2"></script>
-  <script src="/jeonneungit/case-alerts/example.js?v=4"></script>
+</div>
+</main>
+<footer><span>01 · 실시간 알림 인프라 경량화와 중복 조회 개선</span></footer>
+<a aria-label="탭으로 돌아가기" class="reading-top" href="#reading-index">↑ 탭으로</a>
+<dialog aria-labelledby="snapshot-title" class="alert-original">
+<div><strong id="snapshot-title">운영 대시보드</strong><button class="alert-zoom" type="button">실제 크기</button><button class="alert-close" type="button">닫기</button></div>
+<div class="alert-view" tabindex="0"><img alt="운영 대시보드 원본"/></div>
+</dialog>
+<script src="/jeonneungit/case-tabs.js?v=11"></script>
+<script src="/jeonneungit/app.js?v=20261204-7"></script>
+<script src="/jeonneungit/case-prose.js?v=2"></script>
+<script src="/jeonneungit/case-alerts/example.js?v=4"></script>
 </body>
 </html>
